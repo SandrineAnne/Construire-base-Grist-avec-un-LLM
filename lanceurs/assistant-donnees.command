@@ -1,0 +1,44 @@
+#!/bin/bash
+# SPDX-License-Identifier: EUPL-1.2
+# Assistant de reprise des données — Mac et Linux. Double-cliquer (ou, dans un terminal : bash assistant-donnees.command).
+# Tout se passe sur ce poste : aucune donnée n'est envoyée ailleurs (sauf l'option 6, vers VOTRE instance Grist).
+cd "$(dirname "$0")/../scripts" || exit 1
+PY=python3
+command -v $PY >/dev/null 2>&1 || { echo "Python 3 est introuvable. Demandez son installation au service informatique."; read -r -p "Entrée pour fermer"; exit 1; }
+
+chemin() {  # lit un chemin de fichier (on peut glisser le fichier dans la fenêtre)
+  local f; read -r -p "$1 " f
+  f="${f%"${f##*[![:space:]]}"}"; f="${f#\'}"; f="${f%\'}"; f="${f#\"}"; f="${f%\"}"; f="${f//\\ / }"
+  echo "$f"
+}
+openpyxl() { $PY -c "import openpyxl" 2>/dev/null || { echo "Installation de la bibliothèque de lecture Excel (une seule fois)…"; $PY -m pip install --user openpyxl || return 1; }; }
+
+while true; do
+  echo
+  echo "=== Assistant de reprise des données (Grist) ==="
+  echo "1. Analyser la structure de tableurs (sans afficher leurs données)"
+  echo "2. Vérifier la lecture d'une grille calendrier (diagnostic, rien n'est écrit)"
+  echo "3. Convertir une grille calendrier en fichiers à importer"
+  echo "4. Préparer les fichiers d'import vides à partir du modèle Grist (.grist)"
+  echo "5. Vérifier un fichier .grist avant de le partager"
+  echo "6. Importer des fichiers CSV dans Grist (clé d'API nécessaire)"
+  echo "0. Quitter"
+  read -r -p "Votre choix : " c
+  case "$c" in
+    1) openpyxl && f=$(chemin "Glissez ici le fichier ou le dossier, puis Entrée :") && $PY analyser_tableurs.py "$f" --sans-exemples ;;
+    2) openpyxl && f=$(chemin "Glissez ici la grille (.xlsx), puis Entrée :") && read -r -p "Année du premier mois de la feuille (ex. 2026) : " an && $PY convertir_grille.py "$f" --annee "$an" --diagnostic ;;
+    3) openpyxl && f=$(chemin "Glissez ici la grille (.xlsx), puis Entrée :") && read -r -p "Année du premier mois (ex. 2026) : " an \
+       && k=$(chemin "Liste des codes (export CSV de la table des codes, ou Entrée pour aucune) :") \
+       && d="$(dirname "$f")/sortie" && if [ -n "$k" ]; then $PY convertir_grille.py "$f" --annee "$an" --codes "$k" --sortie "$d"; else $PY convertir_grille.py "$f" --annee "$an" --sortie "$d"; fi ;;
+    4) f=$(chemin "Glissez ici le modèle .grist, puis Entrée :") && $PY modeles_import.py "$f" "$(dirname "$f")/modeles_import" ;;
+    5) f=$(chemin "Glissez ici le fichier .grist, puis Entrée :") && $PY inspecter_grist.py "$f" ;;
+    6) read -r -p "Adresse de Grist (ex. https://grist.exemple.fr) : " s && read -r -p "Identifiant du document : " d \
+       && read -r -s -p "Clé d'API (rien ne s'affiche, c'est normal) : " k && echo && export GRIST_API_KEY="$k" \
+       && f=$(chemin "Glissez ici le fichier CSV, puis Entrée :") && read -r -p "Table de destination (ex. Agents) : " t \
+       && $PY importer_grist.py --serveur "$s" --doc "$d" --import "$f=$t" --simulation \
+       && read -r -p "Simulation réussie. Écrire pour de bon ? (oui/non) " o && [ "$o" = "oui" ] && $PY importer_grist.py --serveur "$s" --doc "$d" --import "$f=$t"
+       unset GRIST_API_KEY ;;
+    0) exit 0 ;;
+    *) echo "Choix inconnu." ;;
+  esac
+done

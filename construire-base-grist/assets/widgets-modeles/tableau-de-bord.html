@@ -1,0 +1,230 @@
+<!-- SPDX-License-Identifier: EUPL-1.2 -->
+<!-- MODÈLE DE WIDGET GRIST (Widget Creator) — skill « construire-base-grist »
+     Rôle : Tableau de bord (indicateurs, priorités, graphiques SVG)
+     Exemple complet tiré d’un cas réel « suivi de maintenance d’équipements » (données fictives).
+     Table du widget : Sites (colonnes affichées : Nom + compteurs) · Accès : complet (lecture seule)
+     Tables lues : Sites, Familles, Equipements, Controles, Suivi, Anomalies
+     Pour l’adapter : renommer les tables et colonnes lues, garder la structure ; couleurs dans les variables CSS en tête. -->
+<script src="grist-plugin-api.js"></script>
+<style>
+  :root { --turq: #44BDD0; --navy: #283583; --rose: #ED6E6C; --jaune: #FAB40A; --gris: #B8B8B8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; font: 14px Arial, Helvetica, sans-serif; color: var(--grist-theme-text, #262633); background: var(--grist-theme-widget-bg, #ffffff); }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid var(--turq); padding-bottom: 12px; margin-bottom: 16px; }
+  header h1 { font-size: 20px; font-weight: bold; margin: 0; color: var(--navy); }
+  [data-grist-appearance="dark"] header h1 { color: var(--turq); }
+  header .sub { font-size: 12px; color: var(--grist-theme-text-light, #6b6b76); margin-top: 4px; }
+  header .stamp { font-size: 12px; color: var(--grist-theme-text-light, #6b6b76); }
+  h2 { font-size: 14px; font-weight: bold; margin: 0 0 12px 0; color: var(--navy); }
+  [data-grist-appearance="dark"] h2 { color: var(--turq); }
+  .section-title { font-size: 12px; font-weight: bold; text-transform: none; letter-spacing: .2px; color: var(--grist-theme-text-light, #6b6b76); margin: 20px 0 8px 0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .kpi { border: 1px solid var(--grist-theme-widget-border, #d9d9d9); border-left: 4px solid var(--gris); border-radius: 8px; padding: 12px 16px; }
+  .kpi.alert { border-left-color: var(--rose); }
+  .kpi.warn { border-left-color: var(--jaune); }
+  .kpi.info { border-left-color: var(--navy); }
+  .kpi.ok { border-left-color: var(--turq); }
+  .kpi .v { font-size: 28px; font-weight: bold; line-height: 1.1; }
+  .kpi .l { font-size: 12px; margin-top: 4px; }
+  .kpi .h { font-size: 11px; color: var(--grist-theme-text-light, #6b6b76); margin-top: 2px; }
+  .card { border: 1px solid var(--grist-theme-widget-border, #d9d9d9); border-radius: 8px; padding: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .prio { list-style: none; margin: 0; padding: 0; }
+  .prio li { display: grid; grid-template-columns: 76px 1fr auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--grist-theme-table-body-border, #e3e3e3); }
+  .prio li:last-child { border-bottom: 0; }
+  .badge { display: inline-block; border-radius: 4px; padding: 2px 8px; font-size: 12px; font-weight: bold; text-align: center; white-space: nowrap; }
+  .b-rose { background: var(--rose); color: #2B0A0A; }
+  .b-dark { background: var(--navy); color: #ffffff; }
+  .b-jaune { background: var(--jaune); color: #2B2100; }
+  .b-turq { background: #BDE8F0; color: #0B3C47; }
+  .prio .t { font-weight: bold; }
+  .prio .s { font-size: 12px; color: var(--grist-theme-text-light, #6b6b76); }
+  .prio .r { font-size: 12px; text-align: right; color: var(--grist-theme-text-light, #6b6b76); }
+  .bar-row { display: grid; grid-template-columns: minmax(110px, 42%) 1fr 32px; align-items: center; gap: 8px; margin: 8px 0; }
+  .bar-label { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { background: var(--grist-theme-page-bg, #f1f3f5); border-radius: 4px; height: 16px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; }
+  .bar-val { text-align: right; font-weight: bold; font-variant-numeric: tabular-nums; }
+  .donut-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .legend { list-style: none; margin: 0; padding: 0; font-size: 12px; flex: 1; min-width: 160px; }
+  .legend li { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .dot { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  .legend .n { margin-left: auto; font-weight: bold; font-variant-numeric: tabular-nums; }
+  .cols { display: flex; align-items: flex-end; gap: 4px; height: 150px; }
+  .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
+  .col .b { width: 100%; border-radius: 4px 4px 0 0; min-height: 2px; }
+  .col .n { font-size: 11px; font-weight: bold; margin-bottom: 2px; min-height: 14px; }
+  .col .m { font-size: 10px; margin-top: 4px; color: var(--grist-theme-text-light, #6b6b76); white-space: nowrap; }
+  .empty { color: var(--grist-theme-text-light, #6b6b76); font-size: 13px; padding: 8px 0; }
+  .ok-msg { color: var(--grist-theme-text, #262633); font-size: 13px; padding: 8px 12px; border-radius: 4px; background: rgba(68,189,208,.15); }
+  .note { font-size: 11px; color: var(--grist-theme-text-light, #6b6b76); margin-top: 12px; }
+  @media print { body { padding: 0; } .card, .kpi { break-inside: avoid; } }
+</style>
+<div id="app"><div class="empty">Chargement des indicateurs...</div></div>
+<script>
+  grist.ready({ requiredAccess: "full" });
+  const C = { turq: "#44BDD0", navy: "#283583", rose: "#ED6E6C", jaune: "#FAB40A", gris: "#B8B8B8", rosef: "#B8403E" };
+  const STATUT_COL = { "En retard": C.rose, "Jamais contrôlé": C.navy, "Échéance sous 60 jours": C.jaune, "À jour": C.turq, "Périodicité à définir": C.gris };
+  const RAPP_COL = { "Conforme à l'inventaire du mainteneur": C.turq, "Absent de l'inventaire du mainteneur": C.jaune, "Inexistant sur site": C.rose, "Caractéristiques différentes (ex. motorisé vs manuel)": C.navy, "Non comparé": C.gris };
+  const GRAV_COL = { "Critique": C.rosef, "Majeure": C.rose, "Mineure": C.jaune, "Non précisée": C.gris };
+  const RECU_COL = { "Reçu": C.turq, "Manquant": C.rose };
+  const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  let busy = false, again = false;
+  grist.onRecords(() => refresh());
+
+  const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const plural = (n, s, p) => n > 1 ? p : s;
+  function rows(t) { const k = Object.keys(t); return (t.id || []).map((id, i) => { const o = {}; k.forEach(c => o[c] = t[c][i]); return o; }); }
+  function countBy(list, fn) { const m = new Map(); list.forEach(x => { const k = fn(x); if (k === null || k === undefined || k === "") return; m.set(k, (m.get(k) || 0) + 1); }); return m; }
+
+  function kpi(value, label, tone, hint) {
+    return `<div class="kpi ${tone || ""}"><div class="v">${value}</div><div class="l">${esc(label)}</div>${hint ? `<div class="h">${esc(hint)}</div>` : ""}</div>`;
+  }
+  function bars(title, entries, note, colorMap) {
+    const max = Math.max(1, ...entries.map(e => e.value));
+    const body = entries.length ? entries.map(e => `
+      <div class="bar-row">
+        <div class="bar-label" title="${esc(e.label)}">${esc(e.label)}</div>
+        <div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:${(100 * e.value / max).toFixed(1)}%;background:${e.color || (colorMap && colorMap[e.label]) || C.turq}"></div></div>
+        <div class="bar-val">${e.value}</div>
+      </div>`).join("") : '<div class="empty">Aucune donnée pour le moment.</div>';
+    return `<div class="card"><h2>${esc(title)}</h2>${body}${note ? `<div class="note">${esc(note)}</div>` : ""}</div>`;
+  }
+  function donut(title, entries, unit, note) {
+    const total = entries.reduce((t, e) => t + e.value, 0);
+    if (!total) return `<div class="card"><h2>${esc(title)}</h2><div class="empty">Aucune donnée pour le moment.</div></div>`;
+    const R = 42, Cc = 2 * Math.PI * R; let off = 0;
+    const segs = entries.map(e => {
+      const len = Cc * e.value / total;
+      const s = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${e.color}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(Cc - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 60 60)"></circle>`;
+      off += len; return s;
+    }).join("");
+    const aria = entries.map(e => `${e.label} : ${e.value}`).join(", ");
+    const legend = entries.map(e => `<li><span class="dot" style="background:${e.color}"></span><span>${esc(e.label)}</span><span class="n">${e.value} <span style="font-weight:normal;color:var(--grist-theme-text-light,#6b6b76)">(${Math.round(100 * e.value / total)} %)</span></span></li>`).join("");
+    return `<div class="card"><h2>${esc(title)}</h2>
+      <div class="donut-wrap">
+        <svg viewBox="0 0 120 120" width="140" height="140" role="img" aria-label="${esc(aria)}">${segs}
+          <text x="60" y="62" text-anchor="middle" font-size="24" font-weight="bold" fill="currentColor" font-family="Arial">${total}</text>
+          <text x="60" y="78" text-anchor="middle" font-size="9" fill="currentColor" font-family="Arial">${esc(unit)}</text></svg>
+        <ul class="legend">${legend}</ul>
+      </div>${note ? `<div class="note">${esc(note)}</div>` : ""}</div>`;
+  }
+  function columns(title, entries, note) {
+    const max = Math.max(1, ...entries.map(e => e.value));
+    const aria = entries.filter(e => e.value).map(e => `${e.label} : ${e.value}`).join(", ") || "aucune échéance";
+    const body = entries.map(e => `
+      <div class="col">
+        <div class="n">${e.value || ""}</div>
+        <div class="b" style="height:${(100 * e.value / max * 0.85).toFixed(1)}%;background:${e.color}"></div>
+        <div class="m">${esc(e.label)}</div>
+      </div>`).join("");
+    return `<div class="card"><h2>${esc(title)}</h2><div class="cols" role="img" aria-label="${esc(aria)}">${body}</div>${note ? `<div class="note">${esc(note)}</div>` : ""}</div>`;
+  }
+
+  async function refresh() {
+    if (busy) { again = true; return; }
+    busy = true;
+    try {
+      const names = ["Sites", "Familles", "Equipements", "Controles", "Suivi", "Anomalies"];
+      const t = await Promise.all(names.map(n => grist.docApi.fetchTable(n)));
+      const sites = rows(t[0]), fam = rows(t[1]), eq = rows(t[2]), ctl = rows(t[3]), sui = rows(t[4]), ano = rows(t[5]);
+      const famName = new Map(fam.map(f => [f.id, f.Libelle]));
+      const siteName = new Map(sites.map(s => [s.id, s.Nom]));
+
+      const retards = sui.filter(s => s.Statut === "En retard");
+      const jamais = sui.filter(s => s.Statut === "Jamais contrôlé");
+      const sous60 = sui.filter(s => s.Statut === "Échéance sous 60 jours");
+      const rapManq = ctl.filter(c => c.Date_visite && c.Statut_rapport === "Manquant").length;
+      const anoOuv = ano.filter(a => a.Statut !== "Levée");
+      const anoCrit = anoOuv.filter(a => a.Gravite === "Critique").length;
+      const ecartsList = ["Inexistant sur site", "Absent de l'inventaire du mainteneur", "Caractéristiques différentes (ex. motorisé vs manuel)"];
+      const ecarts = eq.filter(e => ecartsList.includes(e.Rapprochement)).length;
+      const penal = sui.reduce((s, x) => s + (Number(x.Penalite_estimee) || 0), 0);
+      const plusAncien = retards.reduce((m, s) => Math.max(m, Number(s.Jours_retard) || 0), 0);
+
+      const kpisRisque = [
+        kpi(retards.length, plural(retards.length, "famille en retard de contrôle", "familles en retard de contrôle"), retards.length ? "alert" : "ok", plusAncien ? `le plus ancien : ${plusAncien} jours` : "aucun retard"),
+        kpi(sous60.length, plural(sous60.length, "échéance sous 60 jours", "échéances sous 60 jours"), sous60.length ? "warn" : "ok", "à planifier avec le mainteneur"),
+        kpi(jamais.length, plural(jamais.length, "famille jamais contrôlée", "familles jamais contrôlées"), jamais.length ? "info" : "ok", "aucun contrôle enregistré"),
+        kpi(penal ? penal.toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }) : "-", "pénalités estimées", "info", penal ? "estimation, à confirmer au marché" : "taux non renseigné dans Familles")
+      ].join("");
+      const kpisDocs = [
+        kpi(rapManq, plural(rapManq, "rapport manquant", "rapports manquants"), rapManq ? "alert" : "ok", "PDF à réclamer au mainteneur"),
+        kpi(anoOuv.length, plural(anoOuv.length, "anomalie ouverte", "anomalies ouvertes"), anoCrit ? "alert" : (anoOuv.length ? "warn" : "ok"), anoCrit ? `dont ${anoCrit} critique${anoCrit > 1 ? "s" : ""}` : "aucune critique"),
+        kpi(ecarts, plural(ecarts, "écart avec l'inventaire du mainteneur", "écarts avec l'inventaire du mainteneur"), ecarts ? "warn" : "ok", "à contester ou à régulariser"),
+        kpi(`${eq.length}`, `équipements sur ${sites.length} ${plural(sites.length, "site", "sites")}`, "", "parc inventorié")
+      ].join("");
+
+      // à traiter en priorité
+      const prio = retards.slice().sort((a, b) => (b.Jours_retard || 0) - (a.Jours_retard || 0)).concat(jamais).slice(0, 8);
+      const nbRapManqFam = new Map();
+      ctl.forEach(c => { if (c.Date_visite && c.Statut_rapport === "Manquant") { const k = c.Site + "-" + c.Famille; nbRapManqFam.set(k, (nbRapManqFam.get(k) || 0) + 1); } });
+      const prioHtml = prio.length ? `<ul class="prio">${prio.map(s => {
+        const late = s.Statut === "En retard";
+        const badge = late ? `<span class="badge b-rose">+${s.Jours_retard || 0} j</span>` : `<span class="badge b-dark">jamais</span>`;
+        const manque = nbRapManqFam.get(s.Site + "-" + s.Famille);
+        const sub = [siteName.get(s.Site) || "Site ?", s.Dernier_intervenant ? "dernier intervenant : " + s.Dernier_intervenant : (late ? "" : "aucun contrôle enregistré")].filter(Boolean).join(" · ");
+        return `<li>${badge}<div><div class="t">${esc(famName.get(s.Famille) || "Famille ?")}</div><div class="s">${esc(sub)}</div></div><div class="r">${manque ? `rapport manquant` : ""}</div></li>`;
+      }).join("")}</ul><div class="note">Classement par ancienneté du retard. Le détail complet est dans la page « Échéances dépassées (pénalités) ».</div>`
+        : `<div class="ok-msg">Aucune famille en retard ni jamais contrôlée.</div>`;
+
+      // graphiques
+      const ordreStatut = ["En retard", "Jamais contrôlé", "Échéance sous 60 jours", "À jour", "Périodicité à définir"];
+      const cs = countBy(sui, s => s.Statut);
+      const chStatut = donut("Où en sont les contrôles ?", ordreStatut.filter(k => cs.has(k)).map(k => ({ label: k, value: cs.get(k), color: STATUT_COL[k] })), "familles", "Une famille = un type d'équipement sur un site.");
+
+      const now = new Date();
+      const buckets = [{ label: "Dépassées", value: 0, color: C.rose }];
+      for (let i = 0; i < 12; i++) {
+        const d = new Date(Date.UTC(now.getFullYear(), now.getMonth() + i, 1));
+        buckets.push({ label: MOIS[d.getUTCMonth()], value: 0, color: i === 0 ? C.jaune : C.turq });
+      }
+      const startKey = now.getFullYear() * 12 + now.getMonth();
+      sui.forEach(s => {
+        if (s.Statut === "En retard") { buckets[0].value++; return; }
+        if (!s.Echeance_retenue) return;
+        const d = new Date(s.Echeance_retenue * 1000);
+        const idx = d.getUTCFullYear() * 12 + d.getUTCMonth() - startKey + 1;
+        if (idx >= 1 && idx <= 12) buckets[idx].value++;
+      });
+      const chMois = columns("Échéances à venir sur 12 mois", buckets, "La première barre regroupe les échéances déjà dépassées.");
+
+      const retSite = new Map();
+      sui.filter(s => s.Statut === "En retard" || s.Statut === "Jamais contrôlé").forEach(s => { const n = siteName.get(s.Site) || "Site ?"; retSite.set(n, (retSite.get(n) || 0) + 1); });
+      const chSite = bars("Sites les plus en retard", [...retSite.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => ({ label: k, value: v, color: C.rose })), "Familles en retard ou jamais contrôlées, par site.");
+
+      const ordreRap = ["Conforme à l'inventaire du mainteneur", "Absent de l'inventaire du mainteneur", "Inexistant sur site", "Caractéristiques différentes (ex. motorisé vs manuel)", "Non comparé"];
+      const cr = countBy(eq, e => e.Rapprochement || "Non comparé");
+      const chRap = bars("Relevé terrain et inventaire du mainteneur", ordreRap.filter(k => cr.has(k)).map(k => ({ label: k, value: cr.get(k) })), "Sert à contester ce qui est facturé au contrat.", RAPP_COL);
+
+      const ce = countBy(eq, e => famName.get(e.Famille) || "Sans famille");
+      const chFam = bars("Équipements par famille", [...ce.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v })));
+
+      const crp = countBy(ctl.filter(c => c.Date_visite), c => c.Statut_rapport);
+      const chRapp = donut("Rapports des mainteneurs", ["Reçu", "Manquant"].filter(k => crp.has(k)).map(k => ({ label: k, value: crp.get(k), color: RECU_COL[k] })), "contrôles", "À réclamer avant la commission de sécurité.");
+
+      const ca = countBy(anoOuv, a => a.Gravite || "Non précisée");
+      const chAno = bars("Anomalies ouvertes par gravité", ["Critique", "Majeure", "Mineure", "Non précisée"].filter(k => ca.has(k)).map(k => ({ label: k, value: ca.get(k) })), "", GRAV_COL);
+
+      const stamp = new Date().toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
+      app.innerHTML = `
+        <header>
+          <div><h1>Équipements de sécurité : maintenance et contrôles</h1>
+          <div class="sub">Suivi des échéances, des rapports des mainteneurs et des anomalies des sites suivis</div></div>
+          <div class="stamp">Situation au ${esc(stamp)}</div>
+        </header>
+        <div class="section-title">Retards et risques de pénalités</div>
+        <div class="kpis">${kpisRisque}</div>
+        <div class="section-title">Rapports, anomalies et inventaire</div>
+        <div class="kpis">${kpisDocs}</div>
+        <div class="section-title">À traiter en priorité</div>
+        <div class="card">${prioHtml}</div>
+        <div class="section-title">Vue d'ensemble</div>
+        <div class="grid">${chStatut}${chMois}${chSite}${chRap}${chRapp}${chAno}${chFam}</div>`;
+    } catch (e) {
+      app.innerHTML = `<div class="empty">Chargement impossible : ${esc(e.message || e)}</div>`;
+    }
+    busy = false;
+    if (again) { again = false; refresh(); }
+  }
+</script>

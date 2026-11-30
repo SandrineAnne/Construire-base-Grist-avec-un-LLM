@@ -1,0 +1,95 @@
+<!-- SPDX-License-Identifier: EUPL-1.2 -->
+<!-- MODÈLE DE WIDGET GRIST (Widget Creator) — skill « construire-base-grist »
+     Rôle : Carte Leaflet, noms toujours visibles sans chevauchement, couleur selon statut
+     Exemple complet tiré d’un cas réel « suivi de maintenance d’équipements » (données fictives).
+     Table du widget : Sites (Nom, Latitude, Longitude + compteurs) · Accès : lecture de la table
+     Tables lues : table du widget uniquement
+     Pour l’adapter : renommer les tables et colonnes lues, garder la structure ; couleurs dans les variables CSS en tête. -->
+<script src="grist-plugin-api.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; font-family: Arial, Helvetica, sans-serif; }
+  #carte { position: absolute; inset: 0; }
+  .etiquette { background: #ffffff; color: #283583; border: 1px solid #283583; border-radius: 6px; padding: 3px 8px; font: bold 13px Arial, Helvetica, sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,.2); white-space: nowrap; }
+  .etiquette::before { display: none; }
+  .panneau { background: #ffffff; color: #262633; border-radius: 8px; padding: 10px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.25); font-size: 13px; line-height: 1.5; }
+  .panneau h3 { margin: 0 0 6px; font-size: 14px; color: #283583; }
+  .panneau i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #283583; margin-right: 6px; vertical-align: -2px; }
+  .panneau label { display: flex; gap: 6px; align-items: center; margin-top: 6px; cursor: pointer; }
+  .popup b { color: #283583; font-size: 14px; }
+  .popup td { padding: 1px 8px 1px 0; }
+  .vide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #6b6b76; font-size: 14px; }
+</style>
+<div id="carte"></div>
+<script>
+  grist.ready({ requiredAccess: 'read table' });
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmt = d => { if (!d) return '–'; const x = d instanceof Date ? d : new Date(typeof d === 'number' ? d * 1000 : d); return isNaN(x) ? '–' : x.toLocaleDateString('fr-FR', { timeZone: 'UTC' }); };
+  const couleur = s => (s.Nb_familles_en_retard > 0 ? '#ED6E6C' : (s.Nb_rapports_manquants > 0 || s.Nb_anomalies_ouvertes > 0) ? '#FAB40A' : '#44BDD0');
+
+  const carte = L.map('carte', { zoomControl: true });
+  const planIGN = L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
+    { maxZoom: 19, attribution: '© IGN, Géoplateforme' });
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© les contributeurs d’OpenStreetMap' });
+  planIGN.addTo(carte);
+  L.control.layers({ 'Plan IGN': planIGN, 'OpenStreetMap': osm }, null, { position: 'topright' }).addTo(carte);
+  carte.setView([46.6, 2.4], 6);   // vue de départ (France), recadrée ensuite sur les points
+
+  let marqueurs = [], afficherNoms = true, premiereFois = true;
+  const legende = L.control({ position: 'bottomleft' });
+  legende.onAdd = () => {
+    const d = L.DomUtil.create('div', 'panneau');
+    d.innerHTML = '<h3>Sites</h3><div><i style="background:#ED6E6C"></i>Contrôle en retard ou jamais fait</div>' +
+      '<div><i style="background:#FAB40A"></i>Rapport manquant ou anomalie ouverte</div><div><i style="background:#44BDD0"></i>À jour</div>' +
+      '<label><input type="checkbox" id="noms" checked> Afficher les noms des sites</label>';
+    L.DomEvent.disableClickPropagation(d);
+    d.querySelector('#noms').addEventListener('change', e => { afficherNoms = e.target.checked; placerEtiquettes(); });
+    return d;
+  };
+  legende.addTo(carte);
+
+  // Place chaque nom à droite, à gauche, au-dessus ou au-dessous de son point, là où il ne chevauche pas un autre nom.
+  function placerEtiquettes() {
+    const boites = [];
+    const chevauche = b => boites.some(o => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
+    marqueurs.forEach(({ m, s }) => {
+      m.unbindTooltip();
+      if (!afficherNoms) return;
+      const p = carte.latLngToContainerPoint(m.getLatLng()), w = s.Nom.length * 7.4 + 18, h = 24;
+      const essais = [
+        { dir: 'right', off: [12, 0], b: { x: p.x + 12, y: p.y - h / 2, w, h } },
+        { dir: 'left', off: [-12, 0], b: { x: p.x - 12 - w, y: p.y - h / 2, w, h } },
+        { dir: 'top', off: [0, -12], b: { x: p.x - w / 2, y: p.y - 12 - h, w, h } },
+        { dir: 'bottom', off: [0, 12], b: { x: p.x - w / 2, y: p.y + 12, w, h } },
+      ];
+      const choix = essais.find(e => !chevauche(e.b)) || essais[0];
+      boites.push(choix.b);
+      m.bindTooltip(esc(s.Nom), { permanent: true, direction: choix.dir, offset: choix.off, className: 'etiquette' });
+    });
+  }
+  carte.on('zoomend moveend', placerEtiquettes);
+
+  grist.onRecords(sites => {
+    marqueurs.forEach(({ m }) => m.remove());
+    marqueurs = [];
+    // Grist met 0 dans une colonne numérique vide : (0, 0) veut dire « pas de coordonnées », pas le golfe de Guinée
+    const avecCoord = sites.filter(s => typeof s.Latitude === 'number' && typeof s.Longitude === 'number' && s.Nom && !(s.Latitude === 0 && s.Longitude === 0) && Math.abs(s.Latitude) <= 90 && Math.abs(s.Longitude) <= 180);
+    avecCoord.forEach(s => {
+      const m = L.circleMarker([s.Latitude, s.Longitude], { radius: 10, color: '#283583', weight: 3, fillColor: couleur(s), fillOpacity: 1 }).addTo(carte);
+      m.bindPopup(`<div class="popup"><b>${esc(s.Nom)}</b><div>${esc([s.Typologie, s.Commune].filter(Boolean).join(' · '))}</div><table>
+        <tr><td>Équipements</td><td>${s.Nb_equipements ?? 0}</td></tr><tr><td>Familles en retard</td><td>${s.Nb_familles_en_retard ?? 0}</td></tr>
+        <tr><td>Rapports manquants</td><td>${s.Nb_rapports_manquants ?? 0}</td></tr><tr><td>Anomalies ouvertes</td><td>${s.Nb_anomalies_ouvertes ?? 0}</td></tr>
+        <tr><td>Prochaine commission</td><td>${fmt(s.Prochaine_commission)}</td></tr></table></div>`);
+      m.on('click', () => { try { grist.setCursorPos({ rowId: s.id }); } catch (e) { /* sans effet si non disponible */ } });
+      marqueurs.push({ m, s });
+    });
+    if (avecCoord.length && premiereFois) {
+      carte.fitBounds(L.latLngBounds(avecCoord.map(s => [s.Latitude, s.Longitude])), { padding: [80, 80], maxZoom: 14 });
+      premiereFois = false;
+    }
+    placerEtiquettes();
+    const sans = sites.length - avecCoord.length;
+    document.title = sans ? `${sans} site(s) sans coordonnées` : 'Carte des sites';
+  });
+</script>
