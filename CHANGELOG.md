@@ -1,15 +1,35 @@
 # Journal des versions
 
-## 1.0.0 — 2026-12 (première publication)
-- **Parcours selon l'infrastructure** : assistant en ligne ou local, Grist en ligne, auto-hébergé ou instance mutualisée ; une seule question posée à l'agent (`references/parcours.md`).
-- **Nouvelle étape 7 « Reprendre les données réelles »** (`references/reprise-donnees.md`) : modèles d'import, remise en forme sur le poste, import par l'interface ou par l'API, contrôles.
-- **Nouveaux outils** : `modeles_import.py`, `convertir_grille.py` (grilles calendrier, avec ou sans matin / après-midi, jours fériés calculés), `importer_grist.py` (contrôles avant écriture, références résolues, comptes vérifiés).
-- **Lanceurs à double-cliquer** (Mac, Linux, Windows).
-- **Fiche pour le service informatique** (`references/fiche-service-informatique.md`).
-- **Point de départ « captures d'écran »**, avec rappel de masquer les noms.
-- `inspecter_grist.py` : signale l'historique du document, les adresses de courriel présentes, la langue et le fuseau.
-- `creer_base_grist.py` : certificat interne (`--cafile`), erreurs réseau expliquées, fuseau Europe/Paris, références non trouvées signalées, clé de table reprise du schéma.
-- `tester_widget.py` : le Grist simulé garde les écritures.
-- `analyser_tableurs.py` : repère les grilles calendrier.
-- Documentation : limites des widgets (identité, mémoire), téléchargement sans historique, plan de repli quand le connecteur ne peut pas ajouter de colonne.
-- Licence EUPL 1.2, mentions des composants tiers.
+## 2.1.0 — 2026-12-01
+- **Parcours selon l'infrastructure** : assistant en ligne, local ou absent ; Grist en ligne, auto-hébergé ou instance mutualisée ; une seule question posée à l'agent (`references/parcours.md`).
+- **Étape 7 « Reprendre les données réelles »** (`references/reprise-donnees.md`) et nouveaux outils : `modeles_import.py`, `convertir_grille.py` (grilles calendrier, jours fériés calculés), `importer_grist.py` (contrôles avant écriture, rapprochement des écarts de casse et d'accents, comptes vérifiés).
+- **Lanceurs à double-cliquer** (Mac, Linux, Windows) et **fiche pour le service informatique**.
+- Point de départ « captures d'écran », avec rappel de masquer les noms.
+- `inspecter_grist.py` : historique, adresses de courriel, langue et fuseau signalés avant partage. `creer_base_grist.py` : `--cafile`, erreurs réseau expliquées, fuseau, références non trouvées signalées, clé de table reprise du schéma. `tester_widget.py` : Grist simulé qui garde les écritures. `analyser_tableurs.py` : repère les grilles calendrier.
+- Sécurité : règle sur les couleurs venant des données (code hexadécimal uniquement), limites des widgets documentées (identité, mémoire).
+- Correction : la reconnaissance des codes respecte d'abord la casse (« TTEL » et « Ttel » sont deux codes).
+- Tests : `tests/test_reprise.py` (conversion, modèles d'import, import par l'API contre un serveur simulé, inspection de l'historique).
+- **Licence : passage à l'EUPL 1.2** ; les versions jusqu'à 2.0.0 restent sous MIT.
+
+## 2.0.0 — 2026-11-30
+- Indépendante de l'assistant IA : `PROMPT-SYSTEME.md` (ChatGPT, Mistral, modèles locaux), `AGENTS.md`, trois voies de construction (connecteur, API, à la main).
+- Nouveau script `creer_base_grist.py` : construit la base par l'API REST de Grist à partir du plan (mode simulation).
+- Nouveau script `analyser_formats.py` : JSON, XML, structure SQL (CREATE TABLE), ODS ; `analyser_documents.py` lit aussi les .odt.
+- Tous navigateurs : widgets testés sur Chromium, Firefox et WebKit ; suppression des expressions régulières non prises en charge par les anciens Safari ; `tester_widget.py --navigateur`.
+- Vérification automatique pour GitHub (Actions) et GitLab (CI).
+- Sécurité : audit et tests d'attaque des widgets ; injection de code par les données corrigée dans 4 widgets (valeurs numériques désormais échappées) ; bibliothèques vérifiées par empreinte SHA-384 (SRI pour Leaflet, import vérifié pour pdf.js) ; `tests/test_securite.py`.
+- Tests : suite pytest (62 tests) et essai réel dans Grist. Défauts trouvés et corrigés : structure SQL sans point-virgule final, listes JSON de valeurs simples, objets JSON vides, « x » pris pour un booléen, formules Excel ignorées, clé d'affichage de type référence (désormais signalée ; libellé lisible ajouté à l'exemple), points de carte en (0, 0) pour des coordonnées vides.
+
+## 1.2.0 — 2026-11-30
+- Points de départ non tabulaires : fiches et formulaires (Word, PDF, papier en photo), mails, rapports, dossiers de documents.
+- Nouveau script `analyser_documents.py` : rubriques « Libellé : valeur », cases à cocher, tableaux internes à lignes répétées (table liée), regroupement par type de document, lecture d'une arborescence (`tree /F`) sans ouvrir les fichiers, brouillon de schéma.
+- `analyser_structure.py` accepte aussi une liste de rubriques collée, une par ligne.
+
+## 1.1.0 — 2026-11-30
+- Nouveau point de départ « structure des fichiers seulement » : coller la ligne des en-têtes de chaque fichier Excel (et une ou deux lignes fictives), la liste des noms de fichiers ou une capture d'écran ; aucune donnée ne circule.
+- Nouveau script `analyser_structure.py` : types devinés d'après les noms de colonnes, colonnes répétées, références probables, ce qui varie dans les noms de fichiers (année, site), brouillon de schéma au format de `valider_schema.py`.
+
+## 1.0.0 — 2026-11-30
+- Première version publique : questionnaire selon le point de départ, modélisation, fiche de cadrage, construction dans Grist public, rapatriement vers une instance auto-hébergée.
+- Scripts : analyse de tableurs, validation de schéma et plan de création, inspection de documents .grist, banc d'essai des widgets (Grist et navigateur ancien simulés).
+- 5 widgets modèles issus d'un cas réel, compatibles avec les navigateurs anciens.

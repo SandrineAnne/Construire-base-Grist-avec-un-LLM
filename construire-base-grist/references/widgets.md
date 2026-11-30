@@ -27,7 +27,10 @@
 ## Règles d'écriture
 - Première ligne : `<script src="grist-plugin-api.js"></script>`, telle quelle (Grist fournit le fichier).
 - Pas de `alert`, `confirm`, `print` (cadre isolé) : messages dans la page, zone `role="status"`.
-- Afficher tout texte venant des données par échappement (`esc()`), jamais en HTML brut.
+- **Échapper toute valeur venant des données** (`esc()`), y compris les nombres et les compteurs : Grist accepte du texte dans une colonne numérique, et un widget à accès complet qui exécuterait ce texte donnerait la main sur tout le document (XSS stockée). Le test `tests/test_securite.py` piège tous les champs et doit passer.
+- **Bibliothèques extérieures vérifiées** : balise `<script>` avec `integrity` (SRI) et `crossorigin`, ou, pour un module chargé par `import()`, la fonction `importerVerifie()` de l'analyseur (empreinte SHA-384 contrôlée avant exécution). Mieux encore : héberger les fichiers en interne, en gardant les empreintes.
+- **Couleurs venant des données** (colonne « couleur » d'un référentiel) : ne jamais les insérer telles quelles dans un attribut `style` ; n'accepter qu'un code hexadécimal (`/^#[0-9a-fA-F]{3,8}$/`) et sinon une couleur par défaut. Sinon une valeur comme `red;background-image:url(https://…)` fait partir une requête vers l'extérieur à chaque affichage.
+- **Aucune autre sortie réseau** que la bibliothèque et le serveur Grist lui-même ; pas de `localStorage`, pas de cookie ; jeton d'API en lecture seule quand c'est possible.
 - Couleurs : celles de l'organisation, rangées dans les variables CSS en tête de chaque widget (les modèles utilisent bleu foncé #283583, turquoise #44BDD0, saumon #ED6E6C pour retard et critique, jaune #FAB40A pour « à surveiller ») ; variables de thème Grist pour le fond et le texte (mode sombre).
 - Sélection intégrée (liste déroulante) plutôt qu'un tableau lié ; choix par défaut utile (ex. commission la plus proche, contrôle le plus récent avec un rapport).
 - Le widget qui écrit : marquer ce qui est « déjà enregistré », éviter les doublons, dire ce qui a été écrit.

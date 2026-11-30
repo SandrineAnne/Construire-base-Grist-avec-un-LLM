@@ -56,7 +56,10 @@ def main() -> int:
             info = f"widget externe {vue.get('widgetId') or vue.get('url') or ''}"
         print(f'  [{ident}] {titre} : {info}')
     print('\nPièces jointes :')
-    pj = c.execute('select id, fileName, fileSize from _grist_Attachments').fetchall()
+    try:
+        pj = c.execute('select id, fileName, fileSize from _grist_Attachments').fetchall()
+    except sqlite3.OperationalError:
+        pj = []
     for ident, nom, taille in pj:
         print(f'  [{ident}] {nom} ({(taille or 0) // 1024} Ko)')
     if not pj:

@@ -161,7 +161,7 @@
       ctl.forEach(c => { if (c.Date_visite && c.Statut_rapport === "Manquant") { const k = c.Site + "-" + c.Famille; nbRapManqFam.set(k, (nbRapManqFam.get(k) || 0) + 1); } });
       const prioHtml = prio.length ? `<ul class="prio">${prio.map(s => {
         const late = s.Statut === "En retard";
-        const badge = late ? `<span class="badge b-rose">+${s.Jours_retard || 0} j</span>` : `<span class="badge b-dark">jamais</span>`;
+        const badge = late ? `<span class="badge b-rose">+${esc(s.Jours_retard || 0)} j</span>` : `<span class="badge b-dark">jamais</span>`;
         const manque = nbRapManqFam.get(s.Site + "-" + s.Famille);
         const sub = [siteName.get(s.Site) || "Site ?", s.Dernier_intervenant ? "dernier intervenant : " + s.Dernier_intervenant : (late ? "" : "aucun contrôle enregistré")].filter(Boolean).join(" · ");
         return `<li>${badge}<div><div class="t">${esc(famName.get(s.Famille) || "Famille ?")}</div><div class="s">${esc(sub)}</div></div><div class="r">${manque ? `rapport manquant` : ""}</div></li>`;

@@ -1,0 +1,73 @@
+# construire-base-grist
+
+Une **méthode pour assistant IA**, compatible avec tout assistant (Claude, ChatGPT, Le Chat, Copilot, modèle local) ou utilisable sans assistant, pour qu'un agent **non informaticien** remplace ses tableurs partagés et ses fichiers éparpillés par une vraie base de données [Grist](https://www.getgrist.com/) : conçue à partir de ses besoins, testée avec des **données fictives**, installée dans l'instance de son organisation, puis alimentée avec ses **données réelles**, traitées sur son poste.
+
+> Règle d'or : ce que l'agent doit faire ou décider est écrit pour lui ; ce qui relève de l'informatique est rassemblé dans une fiche à transmettre au service informatique.
+
+Née d'un cas réel dans une collectivité : une trentaine de fichiers Excel de suivi de maintenance remplacés par une base unique, avec tableau de bord, carte, formulaire de saisie et analyseur de rapports PDF intégré.
+
+## Ce que fait la skill
+0. **Repère le parcours** par une seule question : où vivra la base (Grist en ligne, auto-hébergé, instance mutualisée), avec quel assistant (en ligne, local, aucun).
+1. **Questionne selon le point de départ** (transcription, **captures d'écran**, tableurs ou leur ligne d'en-têtes, fiches et formulaires vides, mails, dossiers de documents, exports, base existante, simple idée), une question à la fois, avec une proposition par défaut.
+2. **Modélise** et fait valider une fiche de cadrage d'une page.
+3. **Construit** le prototype avec des données fictives (connecteur Grist, API ou à la main).
+4. **Ajoute des widgets** testés : tableau de bord, formulaire, fiche, carte, analyseur PDF.
+5. **Fait tester** par l'utilisateur.
+6. **Installe** le modèle dans l'instance cible : téléchargement sans historique, inspection, notice, fiche pour le service informatique.
+7. **Reprend les données réelles** sur le poste : modèles d'import, conversion des grilles calendrier, import par l'interface de Grist ou par l'API, contrôles. L'assistant ne voit jamais ces données.
+
+## Utiliser avec votre assistant IA
+| Assistant | Comment |
+|---|---|
+| Claude (claude.ai, Claude Code, Cowork) | importer `construire-base-grist.skill` (*Releases*) ou copier le dossier `construire-base-grist/` dans les skills ; connecteur Grist conseillé |
+| Assistants qui lisent le format Agent Skills | copier le dossier `construire-base-grist/` dans leur dossier de skills |
+| ChatGPT (GPT personnalisé), Mistral Le Chat (agent), Copilot | coller `PROMPT-SYSTEME.md` dans les instructions, joindre les fichiers de `references/` comme connaissances |
+| Modèle local (Open WebUI, AnythingLLM, LibreChat…) | même chose : instructions système + fichiers de `references/` en base de connaissances |
+| Agents de code (Codex, Aider, Claude Code…) | lire `AGENTS.md` à la racine |
+| Sans assistant | suivre `SKILL.md` ; lancer les outils avec les menus de `lanceurs/` |
+
+## Les outils
+| Script | Usage |
+|---|---|
+| `analyser_tableurs.py` | types, clés, listes de choix, fichiers à fusionner, colonnes répétées, **grilles calendrier** (`--sans-exemples` : aucune valeur affichée) |
+| `analyser_structure.py` | à partir des seules lignes d'en-têtes collées et des noms de fichiers |
+| `analyser_documents.py` | fiches, formulaires, mails, arborescences de dossiers |
+| `analyser_formats.py` | JSON, XML, structure SQL, ODS |
+| `valider_schema.py` | contrôles du modèle et plan de création |
+| `creer_base_grist.py` | construction par l'API (simulation, certificat interne, fuseau) |
+| `tester_widget.py` | test d'un widget dans un Grist simulé qui garde les écritures ; plusieurs navigateurs |
+| `inspecter_grist.py` | contenu d'un .grist et, avant partage : historique, adresses de courriel, langue et fuseau |
+| `modeles_import.py` | fichiers d'import vides et valeurs acceptées, à partir du modèle |
+| `convertir_grille.py` | grille « personnes × jours » (avec ou sans matin / après-midi) → table d'événements |
+| `importer_grist.py` | import de CSV par l'API, contrôles avant écriture, références résolues, comptes vérifiés |
+
+**Lanceurs à double-cliquer** : `construire-base-grist/lanceurs/assistant-donnees.command` (Mac, Linux ; sinon `bash assistant-donnees.command`) et `assistant-donnees.bat` (Windows).
+
+Python 3.9 ou plus ; `openpyxl` (tableurs), `python-docx` et `pypdf` (documents), `playwright` (test des widgets) : `pip install -r requirements.txt`.
+
+## Tests
+- `python3 -m pytest tests/ -q` : cas normaux, cas limites, confidentialité, non-régression, sécurité des widgets, reprise des données (conversion de grilles, modèles d'import, import par l'API contre un serveur simulé).
+- `python3 tests/verifier.py` : parcours complet, dont les 5 widgets sur Chromium, Firefox et WebKit.
+- Non testé contre un vrai serveur : `creer_base_grist.py` et `importer_grist.py` (serveur simulé). Lanceur Windows non éprouvé en intégration continue.
+
+## Sécurité
+- Les widgets échappent toutes les valeurs affichées, y compris les nombres (Grist accepte du texte dans une colonne numérique) ; une couleur venant des données n'est acceptée qu'en code hexadécimal.
+- Les bibliothèques chargées depuis un CDN sont vérifiées par empreinte SHA-384 et refusées si elles ont été modifiées.
+- Ce qui sort du navigateur : le téléchargement des bibliothèques (sans données) et, pour la carte, les tuiles du fond de plan (elles révèlent la zone affichée). Aucune donnée de la base ni aucun document n'est envoyé ailleurs qu'au serveur Grist. Pour supprimer ces sorties : héberger les bibliothèques et un serveur de tuiles en interne.
+- Les widgets ne créent aucun service à l'écoute ; ils tournent dans le navigateur de l'utilisateur. Ceux qui ont un accès complet doivent être relus avant usage avec des données réelles.
+- Les scripts de reprise ne communiquent qu'avec l'instance Grist indiquée (`importer_grist.py`) ; les autres n'ouvrent aucune connexion.
+
+## Données et confidentialité
+- Prototype : **uniquement des données fictives**, dans Grist en ligne ou dans un document de test de l'instance.
+- Données réelles : converties et importées sur le poste ; les rapports des scripts ne contiennent pas de noms ; les fichiers intermédiaires sont à supprimer après l'import. L'assistant en ligne ne demande jamais les fichiers de données.
+- Un .grist téléchargé avec son historique garde d'anciennes valeurs et l'adresse des auteurs : télécharger sans historique avant tout partage (`inspecter_grist.py` le vérifie).
+
+## Composants tiers
+Voir `NOTICE-tiers.md` (pdf.js, Leaflet, fonds de carte IGN et OpenStreetMap, openpyxl, Playwright).
+
+## Contribuer
+Voir `CONTRIBUTING.md`. Publication pas à pas : `PUBLIER.md`. Ne jamais joindre de données réelles ni de captures non masquées.
+
+## Licence
+Licence publique de l'Union européenne **EUPL 1.2** depuis la version 2.1.0 (voir `LICENSE` ; texte français sur [EUR-Lex](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32017D0863)). Les versions antérieures (jusqu'à 2.0.0) restent disponibles sous licence MIT.
+© 2026 Les contributeurs de construire-base-grist.

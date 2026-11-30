@@ -509,12 +509,27 @@ function brancherResultat(c) {
   if (b) b.addEventListener('click', () => enregistrer(c));
 }
 
+// Empreintes SHA-384 des deux fichiers de pdf.js 6.5.438 « legacy » (identiques au paquet npm officiel) :
+// si le fichier servi a été modifié (serveur compromis, mauvaise version), il est refusé. Valables aussi en hébergement interne.
+const EMPREINTE_PDFJS = 'sha384-8Nzt4NtLKsO5Ksqwrdc+JzLh0297H8590bi0lcBPKcMRxReio/DNZsRsiBMZydqe';
+const EMPREINTE_WORKER = 'sha384-h2OX4gf3I6e1sZFfB/7wpAKzqaygzUba1e7GWT5x1gZqWrNDRIrSERQHlEFPSfu+';
+async function importerVerifie(url, empreinte) {
+  const rep = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (!rep.ok) throw new Error('bibliothèque de lecture introuvable (code ' + rep.status + ')');
+  const octets = await rep.arrayBuffer();
+  if (!(window.crypto && crypto.subtle)) throw new Error('vérification de la bibliothèque impossible sur ce navigateur');
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-384', octets));
+  let b = ''; for (let i = 0; i < h.length; i++) b += String.fromCharCode(h[i]);
+  if ('sha384-' + btoa(b) !== empreinte) throw new Error('bibliothèque de lecture modifiée (empreinte inattendue) : chargement refusé');
+  return import(URL.createObjectURL(new Blob([octets], { type: 'text/javascript' })));
+}
+
 function chargerPdfjs() {
   if (!window._pdfjs) {
     window._pdfjs = (async () => {
-      const lib = await import(PDFJS);
+      const lib = await importerVerifie(PDFJS, EMPREINTE_PDFJS);
       // Le moteur de lecture tourne dans la page (et non dans un « worker ») : les compléments pour navigateurs anciens s'y appliquent aussi.
-      globalThis.pdfjsWorker = await import(PDFJS_WORKER);
+      globalThis.pdfjsWorker = await importerVerifie(PDFJS_WORKER, EMPREINTE_WORKER);
       lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
       return lib;
     })();

@@ -242,10 +242,10 @@
     const pills = [`<span class="pill">${eqs.length} équipement${eqs.length > 1 ? "s" : ""} inventorié${eqs.length > 1 ? "s" : ""}</span>`];
     if (s) {
       pills.unshift(`<span class="badge ${badgeClass(s.Statut)}">${esc(s.Statut || "Sans suivi")}</span>`);
-      if (s.Statut === "En retard") pills.push(`<span class="pill">${s.Jours_retard} jours de retard</span>`);
+      if (s.Statut === "En retard") pills.push(`<span class="pill">${esc(s.Jours_retard)} jours de retard</span>`);
       pills.push(`<span class="pill">${s.Dernier_controle ? "dernier contrôle le " + fmt(s.Dernier_controle) : "aucun contrôle enregistré"}</span>`);
-      if (s.Rapports_manquants) pills.push(`<span class="pill">${s.Rapports_manquants} rapport(s) manquant(s)</span>`);
-      if (s.Anomalies_ouvertes) pills.push(`<span class="pill">${s.Anomalies_ouvertes} anomalie(s) ouverte(s)</span>`);
+      if (s.Rapports_manquants) pills.push(`<span class="pill">${esc(s.Rapports_manquants)} rapport(s) manquant(s)</span>`);
+      if (s.Anomalies_ouvertes) pills.push(`<span class="pill">${esc(s.Anomalies_ouvertes)} anomalie(s) ouverte(s)</span>`);
     } else pills.unshift('<span class="badge s-na">Pas encore suivi</span>');
     ctx.innerHTML = pills.join("");
   }

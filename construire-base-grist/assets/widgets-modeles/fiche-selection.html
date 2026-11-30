@@ -109,7 +109,7 @@
 
       <h2>Échéances de contrôle, famille par famille</h2>
       ${suivi.length ? `<table><thead><tr><th>Famille</th><th>Statut</th><th>Dernier contrôle</th><th>Échéance</th><th>Retard</th><th>Dernier intervenant</th></tr></thead><tbody>
-        ${suivi.map(x => `<tr><td>${esc(nomFam(x.Famille))}</td><td>${chip(x.Statut, CL_STATUT[x.Statut])}</td><td>${fmt(x.Dernier_controle)}</td><td>${fmt(x.Echeance_retenue)}</td><td>${x.Jours_retard ? x.Jours_retard + " j" : "–"}</td><td>${esc(x.Dernier_intervenant || "–")}</td></tr>`).join("")}
+        ${suivi.map(x => `<tr><td>${esc(nomFam(x.Famille))}</td><td>${chip(x.Statut, CL_STATUT[x.Statut])}</td><td>${fmt(x.Dernier_controle)}</td><td>${fmt(x.Echeance_retenue)}</td><td>${x.Jours_retard ? esc(x.Jours_retard) + " j" : "–"}</td><td>${esc(x.Dernier_intervenant || "–")}</td></tr>`).join("")}
       </tbody></table>` : '<div class="vide">Aucune famille suivie pour ce site.</div>'}
 
       <h2>Contrôles et rapports des mainteneurs</h2>

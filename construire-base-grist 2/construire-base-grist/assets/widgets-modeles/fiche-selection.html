@@ -1,0 +1,127 @@
+<!-- SPDX-License-Identifier: EUPL-1.2 -->
+<!-- MODÈLE DE WIDGET GRIST (Widget Creator) — skill « construire-base-grist »
+     Rôle : Fiche d’un objet choisi dans une liste (ici : préparer une commission de sécurité)
+     Exemple complet tiré d’un cas réel « suivi de maintenance d’équipements » (données fictives).
+     Table du widget : Sites · Accès : complet (lecture seule)
+     Tables lues : Sites, Familles, Suivi, Controles, Mainteneurs, Anomalies
+     Pour l’adapter : renommer les tables et colonnes lues, garder la structure ; couleurs dans les variables CSS en tête. -->
+<script src="grist-plugin-api.js"></script>
+<style>
+  :root { --turq: #44BDD0; --navy: #283583; --rose: #ED6E6C; --jaune: #FAB40A; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; font: 14px Arial, Helvetica, sans-serif; color: var(--grist-theme-text, #262633); background: var(--grist-theme-widget-bg, #ffffff); }
+  .wrap { max-width: 1100px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; border-bottom: 2px solid var(--turq); padding-bottom: 12px; margin-bottom: 16px; }
+  header h1 { font-size: 20px; margin: 0; color: var(--navy); flex: 1 1 320px; }
+  [data-grist-appearance="dark"] header h1, [data-grist-appearance="dark"] h2 { color: var(--turq); }
+  label.choix { display: grid; gap: 4px; font-size: 12px; color: var(--grist-theme-text-light, #6b6b76); min-width: 320px; }
+  select { font: inherit; font-size: 15px; color: var(--grist-theme-text, #262633); background: var(--grist-theme-widget-bg, #ffffff); border: 1px solid var(--grist-theme-input-border, #b9b9c2); border-radius: 6px; padding: 8px 10px; min-height: 40px; }
+  h2 { font-size: 15px; margin: 22px 0 8px; color: var(--navy); }
+  .infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .info { border: 1px solid var(--grist-theme-widget-border, #d9d9d9); border-radius: 8px; padding: 10px 12px; }
+  .info .l { font-size: 11px; color: var(--grist-theme-text-light, #6b6b76); }
+  .info .v { font-size: 16px; font-weight: bold; margin-top: 2px; }
+  .bilan { border-radius: 8px; padding: 12px 14px; margin-top: 14px; border-left: 5px solid var(--turq); background: rgba(68,189,208,.14); }
+  .bilan.ko { border-left-color: var(--rose); background: rgba(237,110,108,.14); }
+  .bilan b { display: block; margin-bottom: 4px; }
+  .bilan ul { margin: 4px 0 0; padding-left: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grist-theme-table-body-border, #e3e3e3); vertical-align: top; }
+  th { font-size: 12px; color: var(--grist-theme-text-light, #6b6b76); font-weight: bold; }
+  .chip { display: inline-block; border-radius: 4px; padding: 2px 8px; font-weight: bold; font-size: 12px; white-space: nowrap; }
+  .c-retard, .c-Critique, .c-Ouverte, .c-Manquant, .c-nonconf { background: #ED6E6C; color: #2B0A0A; }
+  .c-jamais { background: #283583; color: #ffffff; }
+  .c-60, .c-Majeure, .c-dem, .c-obs { background: #FAB40A; color: #2B2100; }
+  .c-ok, .c-Recu, .c-Levee, .c-conf { background: #BDE8F0; color: #0B3C47; }
+  .c-Mineure, .c-cours, .c-na { background: #E8E8E8; color: #333333; }
+  .vide { color: var(--grist-theme-text-light, #6b6b76); font-size: 13px; padding: 6px 0; }
+  .doux { color: var(--grist-theme-text-light, #6b6b76); font-size: 12px; }
+</style>
+<div class="wrap" id="app"><div class="vide">Chargement…</div></div>
+<script>
+  grist.ready({ requiredAccess: "full" });
+  let D = null, siteId = null, busy = false, again = false;
+  const app = document.getElementById("app");
+  const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const rows = t => { const k = Object.keys(t); return (t.id || []).map((id, i) => { const o = {}; k.forEach(c => o[c] = t[c][i]); return o; }); };
+  const fmt = s => s ? new Date(s * 1000).toLocaleDateString("fr-FR", { timeZone: "UTC" }) : "–";
+  const auj = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 1000; };
+  const CL_STATUT = { "En retard": "c-retard", "Jamais contrôlé": "c-jamais", "Échéance sous 60 jours": "c-60", "À jour": "c-ok", "Périodicité à définir": "c-na" };
+  const CL_ANO = { "Ouverte": "c-Ouverte", "Demandée au mainteneur": "c-dem", "En cours": "c-cours", "Levée": "c-Levee" };
+  const CL_RES = { "Conforme": "c-conf", "Conforme avec observations": "c-obs", "Non conforme": "c-nonconf" };
+  const chip = (txt, cl) => txt ? `<span class="chip ${cl || "c-na"}">${esc(txt)}</span>` : "–";
+
+  grist.onRecords(() => charger());
+
+  async function charger() {
+    if (busy) { again = true; return; }
+    busy = true;
+    try {
+      const noms = ["Sites", "Familles", "Suivi", "Controles", "Mainteneurs", "Anomalies"];
+      const t = await Promise.all(noms.map(n => grist.docApi.fetchTable(n)));
+      D = { sites: rows(t[0]), fams: rows(t[1]), suivi: rows(t[2]), ctls: rows(t[3]), mains: rows(t[4]), anos: rows(t[5]) };
+      if (!siteId || !D.sites.some(s => s.id === siteId)) {
+        // Par défaut : le site dont la commission est la plus proche
+        const a = auj();
+        const futurs = D.sites.filter(s => s.Prochaine_commission && s.Prochaine_commission >= a).sort((x, y) => x.Prochaine_commission - y.Prochaine_commission);
+        siteId = (futurs[0] || D.sites[0] || {}).id || null;
+      }
+      afficher();
+    } catch (e) { app.innerHTML = `<div class="vide">Chargement impossible : ${esc(e.message || e)}</div>`; }
+    busy = false;
+    if (again) { again = false; charger(); }
+  }
+
+  function afficher() {
+    if (!D.sites.length) { app.innerHTML = '<div class="vide">Aucun site dans la base.</div>'; return; }
+    const s = D.sites.find(x => x.id === siteId);
+    const nomFam = id => (D.fams.find(f => f.id === id) || {}).Libelle || "–";
+    const nomMain = id => (D.mains.find(m => m.id === id) || {}).Nom || "–";
+    const options = D.sites.slice().sort((a, b) => String(a.Nom).localeCompare(String(b.Nom), "fr"))
+      .map(x => `<option value="${x.id}" ${x.id === siteId ? "selected" : ""}>${esc(x.Nom)}${x.Prochaine_commission ? " – commission le " + fmt(x.Prochaine_commission) : ""}</option>`).join("");
+    const suivi = D.suivi.filter(x => x.Site === siteId).sort((a, b) => (b.Jours_retard || 0) - (a.Jours_retard || 0));
+    const ctls = D.ctls.filter(x => x.Site === siteId).sort((a, b) => (b.Date_visite || 0) - (a.Date_visite || 0));
+    const anos = D.anos.filter(x => x.Site === siteId && x.Statut !== "Levée");
+    const ordreG = { Critique: 0, Majeure: 1, Mineure: 2 };
+    anos.sort((a, b) => (ordreG[a.Gravite] ?? 3) - (ordreG[b.Gravite] ?? 3));
+
+    // Ce qu'il reste à régler avant la commission
+    const points = [];
+    const retards = suivi.filter(x => x.Statut === "En retard"), jamais = suivi.filter(x => x.Statut === "Jamais contrôlé");
+    if (retards.length) points.push(`${retards.length} famille(s) en retard de contrôle : ${retards.map(x => nomFam(x.Famille)).join(", ")}`);
+    if (jamais.length) points.push(`${jamais.length} famille(s) jamais contrôlée(s) : ${jamais.map(x => nomFam(x.Famille)).join(", ")}`);
+    const manquants = ctls.filter(c => c.Date_visite && c.Statut_rapport === "Manquant");
+    if (manquants.length) points.push(`${manquants.length} rapport(s) à réclamer au mainteneur`);
+    const crit = anos.filter(a => a.Gravite === "Critique");
+    if (crit.length) points.push(`${crit.length} anomalie(s) critique(s) à lever`);
+    if (anos.length - crit.length > 0) points.push(`${anos.length - crit.length} autre(s) anomalie(s) ouverte(s)`);
+
+    app.innerHTML = `
+      <header><h1>Préparer la commission de sécurité</h1>
+        <label class="choix">Site<select id="site">${options}</select></label></header>
+      <div class="infos">
+        <div class="info"><div class="l">Typologie</div><div class="v">${esc(s.Typologie || "–")}</div></div>
+        <div class="info"><div class="l">ERP</div><div class="v">${esc([s.Type_ERP, s.Categorie_ERP ? "cat. " + s.Categorie_ERP : ""].filter(Boolean).join(", ") || "–")}</div></div>
+        <div class="info"><div class="l">Dernière commission</div><div class="v">${fmt(s.Derniere_commission)}${s.Avis_commission ? " – " + esc(s.Avis_commission) : ""}</div></div>
+        <div class="info"><div class="l">Prochaine commission</div><div class="v">${fmt(s.Prochaine_commission)}</div></div>
+      </div>
+      <div class="bilan ${points.length ? "ko" : ""}">${points.length ? `<b>À régler avant la commission</b><ul>${points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : "<b>Rien à signaler : contrôles à jour, rapports reçus, aucune anomalie ouverte.</b>"}</div>
+
+      <h2>Échéances de contrôle, famille par famille</h2>
+      ${suivi.length ? `<table><thead><tr><th>Famille</th><th>Statut</th><th>Dernier contrôle</th><th>Échéance</th><th>Retard</th><th>Dernier intervenant</th></tr></thead><tbody>
+        ${suivi.map(x => `<tr><td>${esc(nomFam(x.Famille))}</td><td>${chip(x.Statut, CL_STATUT[x.Statut])}</td><td>${fmt(x.Dernier_controle)}</td><td>${fmt(x.Echeance_retenue)}</td><td>${x.Jours_retard ? esc(x.Jours_retard) + " j" : "–"}</td><td>${esc(x.Dernier_intervenant || "–")}</td></tr>`).join("")}
+      </tbody></table>` : '<div class="vide">Aucune famille suivie pour ce site.</div>'}
+
+      <h2>Contrôles et rapports des mainteneurs</h2>
+      ${ctls.length ? `<table><thead><tr><th>Date</th><th>Famille</th><th>Intervention</th><th>Intervenant</th><th>Résultat</th><th>Rapport</th></tr></thead><tbody>
+        ${ctls.map(c => `<tr><td>${fmt(c.Date_visite)}</td><td>${esc(nomFam(c.Famille))}</td><td>${esc(c.Type_intervention || "–")}</td><td>${esc(nomMain(c.Mainteneur))}</td><td>${chip(c.Resultat, CL_RES[c.Resultat])}</td><td>${chip(c.Statut_rapport === "Reçu" ? "Reçu" : "Manquant", c.Statut_rapport === "Reçu" ? "c-Recu" : "c-Manquant")}</td></tr>`).join("")}
+      </tbody></table>` : '<div class="vide">Aucun contrôle enregistré pour ce site.</div>'}
+
+      <h2>Anomalies à lever</h2>
+      ${anos.length ? `<table><thead><tr><th>Gravité</th><th>Famille</th><th>Description</th><th>Constat</th><th>Statut</th></tr></thead><tbody>
+        ${anos.map(a => `<tr><td>${chip(a.Gravite, "c-" + (a.Gravite || "na"))}</td><td>${esc(nomFam(a.Famille))}</td><td>${esc(a.Description || "")}</td><td>${fmt(a.Date_constat)}</td><td>${chip(a.Statut, CL_ANO[a.Statut])}</td></tr>`).join("")}
+      </tbody></table>` : '<div class="vide">Aucune anomalie ouverte.</div>'}
+      <p class="doux" style="margin-top:16px">Fiche calculée à partir des tables Sites, Suivi, Contrôles et Anomalies. Pour modifier une donnée, passer par la page de la table concernée ou par le formulaire de saisie.</p>`;
+    document.getElementById("site").addEventListener("change", e => { siteId = Number(e.target.value); afficher(); });
+  }
+</script>

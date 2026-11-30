@@ -6,8 +6,9 @@
      Tables lues : table du widget uniquement
      Pour l’adapter : renommer les tables et colonnes lues, garder la structure ; couleurs dans les variables CSS en tête. -->
 <script src="grist-plugin-api.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous" referrerpolicy="no-referrer">
+<!-- Empreinte (SRI) : le navigateur refuse la bibliothèque si son contenu a été modifié sur le serveur. À garder en cas d'hébergement interne. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
   html, body { margin: 0; height: 100%; font-family: Arial, Helvetica, sans-serif; }
   #carte { position: absolute; inset: 0; }
@@ -78,8 +79,8 @@
     avecCoord.forEach(s => {
       const m = L.circleMarker([s.Latitude, s.Longitude], { radius: 10, color: '#283583', weight: 3, fillColor: couleur(s), fillOpacity: 1 }).addTo(carte);
       m.bindPopup(`<div class="popup"><b>${esc(s.Nom)}</b><div>${esc([s.Typologie, s.Commune].filter(Boolean).join(' · '))}</div><table>
-        <tr><td>Équipements</td><td>${s.Nb_equipements ?? 0}</td></tr><tr><td>Familles en retard</td><td>${s.Nb_familles_en_retard ?? 0}</td></tr>
-        <tr><td>Rapports manquants</td><td>${s.Nb_rapports_manquants ?? 0}</td></tr><tr><td>Anomalies ouvertes</td><td>${s.Nb_anomalies_ouvertes ?? 0}</td></tr>
+        <tr><td>Équipements</td><td>${esc(s.Nb_equipements ?? 0)}</td></tr><tr><td>Familles en retard</td><td>${esc(s.Nb_familles_en_retard ?? 0)}</td></tr>
+        <tr><td>Rapports manquants</td><td>${esc(s.Nb_rapports_manquants ?? 0)}</td></tr><tr><td>Anomalies ouvertes</td><td>${esc(s.Nb_anomalies_ouvertes ?? 0)}</td></tr>
         <tr><td>Prochaine commission</td><td>${fmt(s.Prochaine_commission)}</td></tr></table></div>`);
       m.on('click', () => { try { grist.setCursorPos({ rowId: s.id }); } catch (e) { /* sans effet si non disponible */ } });
       marqueurs.push({ m, s });

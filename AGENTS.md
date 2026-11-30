@@ -1,0 +1,10 @@
+# Instructions pour les agents de code et assistants IA
+
+Ce dépôt contient une méthode et des scripts pour concevoir et construire une base de données Grist.
+
+- La méthode complète est dans `construire-base-grist/SKILL.md` (format « Agent Skills », lisible par tout assistant) ; les détails sont dans `construire-base-grist/references/`.
+- Pour un assistant sans prise en charge des skills : `construire-base-grist/PROMPT-SYSTEME.md`.
+- Scripts (Python 3.10+, dans `construire-base-grist/scripts/`) : analyser l'existant (`analyser_structure.py`, `analyser_tableurs.py`, `analyser_documents.py`, `analyser_formats.py`), valider le schéma (`valider_schema.py`), construire par l'API (`creer_base_grist.py`), inspecter un .grist (`inspecter_grist.py`), tester un widget (`tester_widget.py`), reprendre les données réelles (`modeles_import.py`, `convertir_grille.py`, `importer_grist.py`). Menus pour les utilisateurs : `construire-base-grist/lanceurs/`.
+- Avant de proposer une modification : `python3 -m pytest tests/ -q` et `python3 tests/verifier.py` doivent passer ; ajouter un test pour tout défaut corrigé.
+- Règle absolue : aucune donnée réelle dans les exemples, les tests ou Grist public ; un assistant en ligne ne lit jamais les fichiers de données d'un utilisateur, seulement les messages des scripts.
+- Widgets : échapper toute valeur venant des données (nombres compris), couleurs en hexadécimal uniquement, bibliothèques vérifiées par empreinte ; `tests/test_securite.py` doit passer.
