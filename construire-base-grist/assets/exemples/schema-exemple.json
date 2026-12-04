@@ -210,6 +210,10 @@
      "type": "Ref:Sites"
     },
     {
+     "id": "Famille",
+     "type": "Ref:Familles"
+    },
+    {
      "id": "Equipement",
      "libelle": "Équipement",
      "type": "Ref:Equipements"
@@ -237,6 +241,21 @@
       "En cours",
       "Levée"
      ]
+    },
+    {
+     "id": "Date_constat",
+     "libelle": "Date du constat",
+     "type": "Date"
+    },
+    {
+     "id": "Date_levee",
+     "libelle": "Date de levée",
+     "type": "Date"
+    },
+    {
+     "id": "Suite",
+     "libelle": "Source et suite donnée",
+     "type": "Text"
     }
    ]
   }

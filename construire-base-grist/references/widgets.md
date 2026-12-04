@@ -15,6 +15,7 @@
 
 - Toujours repartir des identifiants : `fetchTable` sur les tables utiles, puis relier par `id`.
 - Écrire : `grist.getTable('Anomalies').create([{ fields: {...} }])` ; références = identifiants ; dates = secondes.
+- Écrire plusieurs choses d'un coup (ajouts, mises à jour, retraits) : une seule liste d'actions, `grist.docApi.applyUserActions([['AddRecord', 'Anomalies', null, {...}], ['UpdateRecord', 'Anomalies', id, {...}], ['BulkRemoveRecord', 'Anomalies', [id, id]]])` : tout passe ou rien ne passe, et un seul Ctrl+Z annule l'ensemble.
 - Pièce jointe : `const j = await grist.docApi.getAccessToken({ readOnly: true }); fetch(j.baseUrl + '/attachments/' + id + '/download?auth=' + encodeURIComponent(j.token))`.
 - Nom du fichier joint : `fetchTable('_grist_Attachments')` (colonne `fileName`), dans un try/catch.
 
@@ -33,7 +34,13 @@
 - **Aucune autre sortie réseau** que la bibliothèque et le serveur Grist lui-même ; pas de `localStorage`, pas de cookie ; jeton d'API en lecture seule quand c'est possible.
 - Couleurs : celles de l'organisation, rangées dans les variables CSS en tête de chaque widget (les modèles utilisent bleu foncé #283583, turquoise #44BDD0, saumon #ED6E6C pour retard et critique, jaune #FAB40A pour « à surveiller ») ; variables de thème Grist pour le fond et le texte (mode sombre).
 - Sélection intégrée (liste déroulante) plutôt qu'un tableau lié ; choix par défaut utile (ex. commission la plus proche, contrôle le plus récent avec un rapport).
-- Le widget qui écrit : marquer ce qui est « déjà enregistré », éviter les doublons, dire ce qui a été écrit.
+- Le widget qui écrit doit pouvoir être relancé sans créer de doublon (l'utilisateur se trompe, relance, double-clique) :
+  - **relire la table juste avant d'écrire** (`fetchTable`) : une modification faite ailleurs (autre page, collègue) ne parvient pas toujours au widget ; comparer avec une clé tolérante (texte sans accents, sans majuscules ni espaces en trop) : même équipement et même nature, même événement et même date… ;
+  - **refaire un traitement remplace le précédent, il ne s'y ajoute pas** : reconnaître ce que le widget a lui-même écrit (mention de la source et du widget), apparier un pour un avec le nouveau résultat (les plus ressemblants d'abord), mettre à jour ce qui correspond, retirer ce qui n'est plus retenu ;
+  - **ne jamais toucher à ce qu'un humain a fait** : une ligne saisie à la main n'est ni modifiée ni retirée ; une ligne déjà suivie (statut changé, date de levée, commentaire ajouté) est gardée, et sa mise à jour conserve statut et commentaire ;
+  - **annoncer avant d'écrire** combien de lignes seront ajoutées, mises à jour, retirées ou gardées, puis **dire ce qui a été écrit** ; tout écrire en une seule action (Ctrl+Z) ;
+  - **un seul enregistrement à la fois** : un drapeau `occupe` (ou le bouton désactivé) pendant l'écriture, pour qu'un double clic n'écrive qu'une fois.
+  Le modèle `analyseur-pdf.html` applique ces règles (fonctions `rapprocher`, `bilan`, `enregistrer`).
 - Mentionner la version du widget dans ce qu'il écrit (`Suite : Source …, produit avec le widget vX.Y`).
 
 ## Adapter un modèle
@@ -45,5 +52,6 @@
 `python3 scripts/tester_widget.py widget.html donnees.json [--ancien] [--capture sortie.png] [--cliquer SELECTEUR]`
 - `donnees.json` : `{"NomTable": {"id": [...], "Colonne": [...]}, ...}` au format de `fetchTable` (colonnes).
 - `--ancien` : retire les fonctions récentes du navigateur (voir `compatibilite-navigateurs.md`).
-- Le script signale les erreurs JavaScript, le texte affiché et les lignes créées. Le Grist simulé **garde les écritures** : après une création, `fetchTable` et `onRecords` voient la nouvelle ligne, ce qui permet de tester un formulaire qui enregistre puis réaffiche.
+- Le script signale les erreurs JavaScript, le texte affiché et les lignes créées. Le Grist simulé **garde les écritures** : après une création, `fetchTable` et `onRecords` voient la nouvelle ligne, ce qui permet de tester un formulaire qui enregistre puis réaffiche. `applyUserActions` est simulé de la même façon (tout ou rien) et refuse une colonne inconnue, comme Grist.
+- Pour un widget qui écrit, tester aussi la relance : traiter, enregistrer, relancer (un résultat corrigé, un décoché), enregistrer : aucune ligne en double, la ligne suivie est gardée (exemple : `tests/test_relance_sans_doublon.py`).
 - Vérifier la syntaxe : `node --check` sur chaque bloc `<script>` (le script le fait).

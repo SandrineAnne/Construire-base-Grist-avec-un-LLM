@@ -14,6 +14,7 @@ Usage :
 - --cliquer : sélecteurs CSS cliqués dans l'ordre (ex. "[data-pj]" puis "#enregistrer").
 - Le Grist simulé garde les écritures : après une création, fetchTable et onRecords voient la nouvelle ligne
   (utile pour tester un formulaire qui enregistre puis affiche ce qu'il a enregistré).
+  docApi.applyUserActions est simulé de même (tout ou rien, colonne inconnue refusée comme dans Grist).
 
 Affiche : erreurs JavaScript, syntaxe de chaque bloc <script> (node --check), texte visible,
 lignes que le widget aurait créées ou supprimées. Code de sortie 1 en cas d'erreur.
@@ -28,6 +29,36 @@ import sys
 import tempfile
 
 ICI = pathlib.Path(__file__).resolve().parent
+
+# applyUserActions simulé : les actions modifient les tables simulées comme getTable().create/update/destroy,
+# tout ou rien comme dans Grist, et une colonne inconnue est refusée (Grist refuserait l'écriture).
+# Actions reconnues : AddRecord, BulkAddRecord, UpdateRecord, BulkUpdateRecord, RemoveRecord, BulkRemoveRecord.
+ACTIONS_SIMULEES = r"""
+window.appliquerActions = async (actions) => {
+  const avant = JSON.stringify(window.T), res = [];
+  const tab = (n) => { if (!window.T[n]) throw new Error('table inconnue ' + n); return window.T[n]; };
+  const pos = (t, n, id) => { const i = t.id.indexOf(id); if (i < 0) throw new Error('ligne ' + id + ' inconnue dans ' + n); return i; };
+  const colonne = (t, n, c) => { if (!(c in t)) throw new Error('colonne inconnue ' + n + '.' + c); };
+  const ajouter = (n, f) => { const t = tab(n); Object.keys(f).forEach((c) => colonne(t, n, c)); const id = Math.max(0, ...t.id) + 1;
+    Object.keys(t).forEach((c) => t[c].push(c === 'id' ? id : (c in f ? f[c] : null))); CREES.push([n, f]); return id; };
+  const modifier = (n, id, f) => { const t = tab(n), i = pos(t, n, id); Object.keys(f).forEach((c) => { colonne(t, n, c); t[c][i] = f[c]; }); CREES.push([n + ' (maj)', { id, fields: f }]); };
+  const retirer = (n, id) => { const t = tab(n), i = pos(t, n, id); Object.keys(t).forEach((c) => t[c].splice(i, 1)); SUPPRIMES.push([n, id]); };
+  const lignes = (ids, cols) => ids.map((id, k) => [id, Object.fromEntries(Object.keys(cols).map((c) => [c, cols[c][k]]))]);
+  try {
+    for (const [type, n, a, b] of actions) {
+      if (type === 'AddRecord') res.push(ajouter(n, b || {}));
+      else if (type === 'BulkAddRecord') res.push(lignes(a, b || {}).map(([, f]) => ajouter(n, f)));
+      else if (type === 'UpdateRecord') res.push(modifier(n, a, b || {}));
+      else if (type === 'BulkUpdateRecord') res.push(lignes(a, b || {}).forEach(([id, f]) => modifier(n, id, f)));
+      else if (type === 'RemoveRecord') res.push(retirer(n, a));
+      else if (type === 'BulkRemoveRecord') res.push(a.forEach((id) => retirer(n, id)));
+      else throw new Error('action non simulée : ' + type);
+    }
+  } catch (e) { window.T = JSON.parse(avant); throw e; }
+  if (typeof __rappel === 'function') __rappel();
+  return { retValues: res };
+};
+"""
 
 
 def verifier_syntaxe(html: str) -> list[str]:
@@ -67,10 +98,12 @@ def main() -> int:
     # Grist simulé AVEC MÉMOIRE : les créations, mises à jour et suppressions modifient les tables,
     # fetchTable renvoie l'état à jour et onRecords est rappelé, comme dans Grist.
     simulation = ('<script>window.T=' + json.dumps(tables, ensure_ascii=False) + ';window.CREES=[];window.SUPPRIMES=[];window.__cb=[];'
+                  + ACTIONS_SIMULEES +
                   'function __rappel(){__cb.forEach(f=>setTimeout(()=>f([]),10));}'
                   'window.grist={ready(){},onRecord(cb){setTimeout(()=>cb({id:' + json.dumps(premier) + '}),50)},'
                   'onRecords(cb){__cb.push(cb);setTimeout(()=>cb([]),50)},onOptions(){},setOption(){},setCursorPos(){},'
                   'docApi:{fetchTable:async(n)=>{if(!T[n])throw new Error("table inconnue "+n);return JSON.parse(JSON.stringify(T[n]))},'
+                  'applyUserActions:appliquerActions,'
                   'getAccessToken:async()=>({token:"x",baseUrl:"https://grist.simule/api/docs/d"})},'
                   'getTable:(n)=>({'
                   'create:async(r)=>{const a=Array.isArray(r)?r:[r];const t=T[n]=T[n]||{id:[]};const ids=a.map(x=>{const id=Math.max(0,...t.id)+1;t.id.push(id);'
@@ -79,6 +112,9 @@ def main() -> int:
                   'update:async(r)=>{const a=Array.isArray(r)?r:[r];const t=T[n];a.forEach(x=>{const i=t.id.indexOf(x.id);if(i<0)return;Object.keys(x.fields).forEach(c=>{if(!(c in t))t[c]=t.id.map(()=>null);t[c][i]=x.fields[c]})});CREES.push([n+" (maj)",r]);__rappel()},'
                   'destroy:async(ids)=>{ids=Array.isArray(ids)?ids:[ids];const t=T[n];ids.forEach(id=>{const i=t.id.indexOf(id);if(i>=0)Object.keys(t).forEach(c=>t[c].splice(i,1))});SUPPRIMES.push([n,ids]);__rappel()}})};</script>')
     page_html = html.replace('<script src="grist-plugin-api.js"></script>', simulation)
+    # Grist sert le widget en UTF-8 ; un fichier local sans déclaration serait lu autrement par Safari (WebKit)
+    if 'charset' not in page_html[:2000].lower():
+        page_html = '<meta charset="utf-8">\n' + page_html
     tmp = pathlib.Path(tempfile.mkdtemp()) / 'widget.html'
     tmp.write_text(page_html, encoding='utf-8')
 

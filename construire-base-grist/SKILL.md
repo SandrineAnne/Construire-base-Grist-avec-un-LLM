@@ -47,7 +47,7 @@ Selon le parcours : dans Grist en ligne, ou directement dans l'instance cible si
 Régler la langue (fr-FR) et le fuseau (Europe/Paris) du document. Données fictives réalistes couvrant tous les cas.
 
 ### 4. Ajouter les widgets
-Adapter `assets/widgets-modeles/` en gardant leurs protections : toute valeur venant des données est échappée, y compris les nombres, et une couleur n'est acceptée qu'en code hexadécimal ; bibliothèques extérieures vérifiées par empreinte (`references/widgets.md`). Tester avec `scripts/tester_widget.py` (Grist simulé qui garde les écritures ; `--navigateur`, `--ancien`). Limites à connaître et à dire à l'utilisateur : `references/widgets.md` (un widget ne connaît pas l'identité de la personne connectée et ne mémorise rien).
+Adapter `assets/widgets-modeles/` en gardant leurs protections : toute valeur venant des données est échappée, y compris les nombres, et une couleur n'est acceptée qu'en code hexadécimal ; bibliothèques extérieures vérifiées par empreinte (`references/widgets.md`). Un widget qui écrit doit pouvoir être relancé sans créer de doublon : il relit la table avant d'écrire, refaire un traitement remplace le précédent, et rien de ce qu'un humain a saisi ou suivi n'est touché. Tester avec `scripts/tester_widget.py` (Grist simulé qui garde les écritures ; `--navigateur`, `--ancien`). Limites à connaître et à dire à l'utilisateur : `references/widgets.md` (un widget ne connaît pas l'identité de la personne connectée et ne mémorise rien).
 
 ### 5. Faire tester
 Parcours de test court (quoi cliquer, résultat attendu) ; corrections à partir des captures (masquées) et des messages d'erreur exacts.
