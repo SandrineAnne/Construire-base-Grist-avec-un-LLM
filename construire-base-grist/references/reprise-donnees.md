@@ -36,6 +36,8 @@ Les codes et valeurs non reconnus ne sont jamais perdus : ils sont gardés en «
 4. Contrôler : nombre de lignes = celui du rapport de conversion ; **aucune valeur en rouge** dans les colonnes de référence (une valeur rouge = texte qui ne correspond à aucune ligne de la table visée).
 5. En cas de rouge ou d'écart : vider la table, corriger la source, réimporter.
 
+**Par vagues, une fois la base en service** (les fichiers arrivent au fil de l'eau, le même fichier est parfois réimporté) : ne plus vider la table, qui contient des saisies. Cocher « mettre à jour les enregistrements existants » et choisir comme colonnes de rapprochement une **clé stable** (code du site, code de la prestation, numéro), jamais un libellé retapé à la main ; un import maison (widget, script) rapproche avec une clé tolérante (sans accents, majuscules ni espaces en trop), garde la clé de la ligne existante et ne recrée pas un événement déjà saisi à la main (même objet, même date). Tester en réimportant deux fois le même fichier, dont une fois avec une valeur retapée autrement : les nombres de lignes ne doivent pas bouger. Le tableau de bord peut aussi compter les lignes en double par table (même clé tolérante) et les signaler avec leurs numéros, sans rien modifier.
+
 **Par l'API (option)**
 `importer_grist.py --serveur … --doc … --import Personnes.csv=Personnes --import Evenements.csv=Evenements --vider --simulation`, puis sans `--simulation`. Le script refuse d'écrire tant qu'un en-tête, une date ou une référence pose problème, rapproche les écarts de majuscules et d'accents sans ambiguïté, et compare les comptes après écriture. `--details` montre les valeurs en cause, sur le poste seulement.
 

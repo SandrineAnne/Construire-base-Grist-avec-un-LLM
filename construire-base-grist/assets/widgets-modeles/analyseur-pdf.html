@@ -398,7 +398,7 @@
 </script>
 <script>
 'use strict';
-const APP_VERSION = '0.2.2-widget';
+const APP_VERSION = '0.3.0-widget';
 const MENTION = 'Produit avec le widget Analyse des rapports de contrôle v' + APP_VERSION;
 // Version « legacy » de pdf.js : compatible avec les navigateurs des postes qui ne connaissent pas encore « Iterator ».
 // Prototype : pdf.js chargé depuis un serveur public de bibliothèques (version figée, seul le code de la bibliothèque est téléchargé).
@@ -443,8 +443,35 @@ function equipementDe(c, repere) {
   const n = AnalyseCoeur.norm(repere);
   return D.equipements.find((e) => e.Site === c.Site && AnalyseCoeur.norm(e.Repere) === n) || null;
 }
-function dejaEnregistree(c, a) {
-  return D.anomalies.some((x) => x.Controle === c.id && AnalyseCoeur.similitude(x.Description || '', a.description) >= 0.6);
+// Relancer l'analyse d'un rapport REMPLACE la précédente, elle ne s'y ajoute jamais :
+// - un constat qui ressemble à une anomalie déjà produite par ce widget pour ce contrôle la met à jour
+//   (texte, gravité, équipement) sans toucher à son statut ni à ce que le bureau a ajouté ;
+// - une anomalie du même rapport qui n'est plus retenue (décochée, disparue) est retirée,
+//   sauf si elle est déjà suivie (statut changé, date de levée, texte ajouté dans Suite) ;
+// - une anomalie saisie à la main n'est jamais modifiée ni retirée.
+const SEUIL = 0.6;
+const RE_MENTION = /Produit avec le widget Analyse des rapports de contrôle v[\w.-]+\.?/;
+const estAnalyse = (x) => RE_MENTION.test(x.Suite || '');
+const memeRapport = (x) => String(x.Suite || '').startsWith('Source : ' + R.fichier + ', page');
+const ajoutBureau = (x) => String(x.Suite || '').replace(/^Source : [\s\S]*?Produit avec le widget Analyse des rapports de contrôle v[\w.-]+\.?\s*/, '').trim();
+const suivie = (x) => (x.Statut && x.Statut !== 'Ouverte') || !!x.Date_levee || !!ajoutBureau(x);
+const sansRepere = (d) => String(d || '').replace(/^\[[^\]]*\]\s*/, '');
+function rapprocher(c) {
+  const anal = D.anomalies.filter((x) => x.Controle === c.id && estAnalyse(x));
+  const main = D.anomalies.filter((x) => x.Controle === c.id && !estAnalyse(x));
+  const score = (x, a) => Math.max(AnalyseCoeur.similitude(sansRepere(x.Description), a.texteLu), AnalyseCoeur.similitude(sansRepere(x.Description), a.description));
+  // appariement un pour un, les paires les plus ressemblantes d'abord
+  const paires = [];
+  R.anomalies.forEach((a, i) => { a.remplace = null; anal.forEach((x) => { const v = score(x, a); if (v >= SEUIL) paires.push([v, i, x.id]); }); });
+  paires.sort((p, q) => q[0] - p[0]);
+  const fait = new Set(), pris = new Set();
+  paires.forEach(([, i, id]) => { if (fait.has(i) || pris.has(id)) return; R.anomalies[i].remplace = id; fait.add(i); pris.add(id); });
+  R.anomalies.forEach((a) => { a.manuelle = !a.remplace && main.some((x) => score(x, a) >= SEUIL); });
+}
+function bilan(c) {
+  const ch = R.anomalies.filter((a) => a.garder), repris = new Set(ch.map((a) => a.remplace).filter(Boolean));
+  const orphelines = D.anomalies.filter((x) => x.Controle === c.id && estAnalyse(x) && memeRapport(x) && !repris.has(x.id));
+  return { ajout: ch.filter((a) => !a.remplace), maj: ch.filter((a) => a.remplace), suppr: orphelines.filter((x) => !suivie(x)), garde: orphelines.filter(suivie) };
 }
 
 function afficher(message, classe) {
@@ -487,11 +514,14 @@ function resultatHtml(c) {
       <div class="tete"><input type="checkbox" data-champ="garder" ${a.garder ? 'checked' : ''} aria-label="Enregistrer cette anomalie">
       <select data-champ="gravite" aria-label="Gravité">${GRAVITES.map((g) => `<option ${g === a.gravite ? 'selected' : ''}>${g}</option>`).join('')}</select>
       <input type="text" data-champ="equipement" value="${esc(a.equipement)}" placeholder="équipement" aria-label="Repère de l'équipement">
-      <span>${a.equipement ? (eq ? '<span class="pill">dans l\'inventaire</span>' : '<span class="pill">absent de l\'inventaire</span>') : ''} <span class="doux">p. ${esc(a.pages.join(', '))}</span>${a.deja ? ' <span class="pill">déjà enregistrée</span>' : ''}</span></div>
+      <span>${a.equipement ? (eq ? '<span class="pill">dans l\'inventaire</span>' : '<span class="pill">absent de l\'inventaire</span>') : ''} <span class="doux">p. ${esc(a.pages.join(', '))}</span>${a.remplace ? ' <span class="pill">remplace l\'anomalie déjà enregistrée</span>' : ''}${a.manuelle ? ' <span class="pill">déjà saisie à la main</span>' : ''}</span></div>
       <textarea data-champ="description" aria-label="Constat">${esc(a.description)}</textarea></div>`;
   });
-  const n = R.anomalies.filter((a) => a.garder).length;
-  if (R.anomalies.length) h += `<div class="ligne" style="margin-top:8px"><button class="btn plein" id="enregistrer" ${n ? '' : 'disabled'}>Enregistrer ${n} anomalie(s) dans la table Anomalies</button><span class="doux">Rattachées à ce contrôle, à son site et à sa famille.</span></div>`;
+  const b = bilan(c), total = b.ajout.length + b.maj.length + b.suppr.length;
+  const deja = D.anomalies.some((x) => x.Controle === c.id && estAnalyse(x));
+  if (deja) h += `<div class="msg att">Ce contrôle a déjà des anomalies issues d'une analyse : la nouvelle analyse <b>remplace</b> la précédente, elle ne s'y ajoute pas. À l'enregistrement : ${b.ajout.length} ajoutée(s), ${b.maj.length} mise(s) à jour (statut et suivi conservés), ${b.suppr.length} retirée(s) (décochées ou disparues, pas encore suivies)${b.garde.length ? `, ${b.garde.length} conservée(s) car déjà suivie(s)` : ''}.</div>`;
+  const libelle = deja ? `Enregistrer : ${b.ajout.length} ajout(s), ${b.maj.length} mise(s) à jour, ${b.suppr.length} retrait(s)` : `Enregistrer ${b.ajout.length} anomalie(s) dans la table Anomalies`;
+  if (R.anomalies.length || b.suppr.length) h += `<div class="ligne" style="margin-top:8px"><button class="btn plein" id="enregistrer" ${total ? '' : 'disabled'}>${libelle}</button><span class="doux">Rattachées à ce contrôle, à son site et à sa famille. Annulable avec Ctrl+Z.</span></div>`;
   if (R.ecartes.length) h += `<details><summary>Ce qui a été écarté (${R.ecartes.length})</summary><ul>${R.ecartes.slice(0, 60).map((e) => `<li>p. ${e.page}, ${esc(e.raison)} : ${esc(e.extrait.slice(0, 160))}</li>`).join('')}</ul></details>`;
   return h + '</div>';
 }
@@ -554,8 +584,11 @@ async function lire(octets, nom) {
   }
   tache.destroy().catch(() => {});
   const r = AnalyseCoeur.analyserRapport(nom, pages);
+  await charger(); // relire la base : un statut a pu changer depuis l'ouverture de la page
   const c = controle();
-  r.anomalies.forEach((a) => { a.deja = dejaEnregistree(c, a); a.garder = !a.deja; });
+  R = r; r.anomalies.forEach((a) => { a.texteLu = a.description; });
+  rapprocher(c);
+  r.anomalies.forEach((a) => { a.garder = !a.manuelle; });
   return r;
 }
 
@@ -586,26 +619,40 @@ async function analyserFichier(fichier) {
 }
 
 async function enregistrer(c) {
-  const choisies = R.anomalies.filter((a) => a.garder);
-  if (!choisies.length) return;
+  if (occupe) return; // un double clic n'enregistre qu'une fois
   occupe = true;
   try {
-    const nouvelles = choisies.map((a) => {
-      const eq = equipementDe(c, a.equipement);
-      const f = { Site: c.Site, Famille: c.Famille, Controle: c.id, Gravite: a.gravite, Statut: 'Ouverte',
-        Description: (a.equipement && !eq ? '[' + a.equipement + '] ' : '') + a.description,
-        Suite: `Source : ${R.fichier}, page${a.pages.length > 1 ? 's' : ''} ${a.pages.join(', ')}. ${MENTION}.` };
-      if (eq) f.Equipement = eq.id;
-      if (c.Date_visite) f.Date_constat = c.Date_visite;
-      return { fields: f };
-    });
-    await grist.getTable('Anomalies').create(nouvelles);
+    // relire la base juste avant d'écrire : un statut ou un commentaire a pu changer entre-temps
     await charger();
-    R.anomalies.forEach((a) => { if (a.garder) { a.deja = true; a.garder = false; } });
-    afficher(`${nouvelles.length} anomalie(s) enregistrée(s) dans la table Anomalies, rattachée(s) à ce contrôle.`);
+    c = controle() || c;
+    rapprocher(c);
+    const b = bilan(c);
+    if (!b.ajout.length && !b.maj.length && !b.suppr.length) { afficher('Rien à enregistrer : la base est déjà à jour.'); return; }
+    const source = (a) => `Source : ${R.fichier}, page${a.pages.length > 1 ? 's' : ''} ${a.pages.join(', ')}. ${MENTION}.`;
+    const champs = (a, existante) => {
+      const eq = equipementDe(c, a.equipement);
+      const f = { Site: c.Site, Famille: c.Famille, Controle: c.id, Gravite: a.gravite, Equipement: eq ? eq.id : 0,
+        Description: (a.equipement && !eq ? '[' + a.equipement + '] ' : '') + a.description };
+      // mise à jour : le statut ne change pas, et ce que le bureau a écrit après la source est conservé
+      f.Suite = existante && ajoutBureau(existante) ? source(a) + ' ' + ajoutBureau(existante) : source(a);
+      if (!existante) f.Statut = 'Ouverte';
+      if (c.Date_visite) f.Date_constat = c.Date_visite;
+      return f;
+    };
+    // une seule action Grist : tout ou rien, et un seul Ctrl+Z pour revenir en arrière
+    const actions = [
+      ...b.ajout.map((a) => ['AddRecord', 'Anomalies', null, champs(a, null)]),
+      ...b.maj.map((a) => ['UpdateRecord', 'Anomalies', a.remplace, champs(a, D.anomalies.find((x) => x.id === a.remplace))]),
+    ];
+    if (b.suppr.length) actions.push(['BulkRemoveRecord', 'Anomalies', b.suppr.map((x) => x.id)]);
+    await grist.docApi.applyUserActions(actions);
+    await charger();
+    rapprocher(c); R.anomalies.forEach((a) => { a.garder = a.garder && !a.manuelle; });
+    afficher(`Enregistré : ${b.ajout.length} anomalie(s) ajoutée(s), ${b.maj.length} mise(s) à jour, ${b.suppr.length} retirée(s)${b.garde.length ? `, ${b.garde.length} conservée(s) car déjà suivie(s)` : ''}. Annulable avec Ctrl+Z.`);
   } catch (e) {
     afficher('Enregistrement impossible : ' + (e && e.message ? e.message : e) + '.', 'ko');
+  } finally {
+    occupe = false;
   }
-  occupe = false;
 }
 </script>

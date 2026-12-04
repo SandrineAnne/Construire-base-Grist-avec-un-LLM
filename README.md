@@ -46,7 +46,7 @@ Née d'un cas réel dans une collectivité : une trentaine de fichiers Excel de 
 Python 3.9 ou plus ; `openpyxl` (tableurs), `python-docx` et `pypdf` (documents), `playwright` (test des widgets) : `pip install -r requirements.txt`.
 
 ## Tests
-- `python3 -m pytest tests/ -q` : cas normaux, cas limites, confidentialité, non-régression, sécurité des widgets, reprise des données (conversion de grilles, modèles d'import, import par l'API contre un serveur simulé).
+- `python3 -m pytest tests/ -q` : cas normaux, cas limites, confidentialité, non-régression, sécurité des widgets, relance d'une analyse sans doublon, reprise des données (conversion de grilles, modèles d'import, import par l'API contre un serveur simulé).
 - `python3 tests/verifier.py` : parcours complet, dont les 5 widgets sur Chromium, Firefox et WebKit.
 - Non testé contre un vrai serveur : `creer_base_grist.py` et `importer_grist.py` (serveur simulé). Lanceur Windows non éprouvé en intégration continue.
 
