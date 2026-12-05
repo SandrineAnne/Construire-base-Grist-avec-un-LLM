@@ -1,6 +1,6 @@
 ---
 name: construire-base-grist
-description: "Aide des agents non informaticiens à concevoir, construire puis alimenter une base Grist à partir de leurs besoins. Points de départ : réunion ou transcription, captures d'écran, tableurs ou leurs en-têtes, fiches et formulaires vides, mails, dossiers de documents, exports JSON, XML ou SQL, base existante, simple idée. Construit le modèle avec des données fictives (connecteur, API ou à la main), l'installe dans l'instance cible (Grist en ligne, auto-hébergé ou instance mutualisée) puis guide la reprise des données réelles sur le poste, sans que l'assistant les voie. Valable avec un assistant en ligne ou un modèle local. Utiliser dès que quelqu'un veut créer, structurer, faire évoluer ou alimenter une base, un suivi, un planning, un tableau de bord, une carte, un formulaire ou un widget dans Grist, remplacer des tableurs partagés, importer des fichiers existants dans Grist ou rapatrier un document Grist, même sans parler de modèle de données."
+description: "Aide des agents non informaticiens à concevoir, construire puis alimenter une base Grist à partir de leurs besoins. Points de départ : réunion ou transcription, captures d'écran, tableurs ou leurs en-têtes, fiches et formulaires vides, mails, dossiers de documents, exports JSON, XML ou SQL, base existante, simple idée. Construit le modèle avec des données fictives (connecteur, API ou à la main), l'installe dans l'instance cible (en ligne, auto-hébergée ou mutualisée) puis guide la reprise des données réelles sur le poste, sans que l'assistant les voie. Valable avec un assistant en ligne ou un modèle local. Utiliser dès que quelqu'un veut créer, structurer, faire évoluer ou alimenter une base, un suivi, un planning, un tableau de bord, une carte, un formulaire, un widget ou un guichet (page d'entrée unique) dans Grist, simplifier l'usage d'une base, remplacer des tableurs partagés, importer des fichiers existants dans Grist ou rapatrier un document Grist, même sans parler de modèle de données."
 ---
 
 # Construire une base Grist : partir du besoin, livrer un outil utilisé
@@ -16,7 +16,8 @@ Méthode indépendante de l'assistant IA utilisé (en ligne ou local). Quand une
 4. **Les données réelles ne passent jamais par l'assistant en ligne ni par un espace public.** Le modèle se construit avec des données fictives ; les vraies données sont converties et importées sur le poste, directement dans l'instance cible (`references/reprise-donnees.md`).
 5. **L'humain valide** ce qu'un widget ou un script propose avant toute écriture ; ne jamais présenter comme fait ce qui ne l'est pas, et dire ce qui a été vérifié et ce qui ne l'a pas été.
 6. **Un seul affichage par page** ; une sélection se fait par une liste déroulante intégrée au widget.
-7. **Tous les navigateurs**, y compris anciens (`references/compatibilite-navigateurs.md`).
+7. **Une base adoptée a une porte d'entrée** : dès qu'elle dépasse six ou sept pages ou que plusieurs personnes saisissent, un guichet propose les actions du métier et écrit dans les vraies tables, jamais dans une table « surcouche » (`references/guichet.md`).
+8. **Tous les navigateurs**, y compris anciens (`references/compatibilite-navigateurs.md`).
 
 ## Déroulé
 
@@ -49,6 +50,9 @@ Régler la langue (fr-FR) et le fuseau (Europe/Paris) du document. Données fict
 ### 4. Ajouter les widgets
 Adapter `assets/widgets-modeles/` en gardant leurs protections : toute valeur venant des données est échappée, y compris les nombres, et une couleur n'est acceptée qu'en code hexadécimal ; bibliothèques extérieures vérifiées par empreinte (`references/widgets.md`). Un widget qui écrit doit pouvoir être relancé sans créer de doublon : il relit la table avant d'écrire, refaire un traitement remplace le précédent, et rien de ce qu'un humain a saisi ou suivi n'est touché. Tester avec `scripts/tester_widget.py` (Grist simulé qui garde les écritures ; `--navigateur`, `--ancien`). Limites à connaître et à dire à l'utilisateur : `references/widgets.md` (un widget ne connaît pas l'identité de la personne connectée et ne mémorise rien).
 
+### 4 bis. Ouvrir la base par un guichet
+Quand la base dépasse six ou sept pages, ou que d'autres utilisateurs viendront (terrain, contributeurs occasionnels) : recueillir les actions dans les mots du métier, qui s'en servira maintenant et plus tard, ce qui doit se créer tout seul, ce que devient un signalement ; adapter `assets/widgets-modeles/guichet.html` (bloc `CONFIG` seulement : tables, champs, clé qui désigne « la même chose », cas proches à confirmer). **Aucun doublon** : relecture et clé simplifiée avant d'écrire (« P 12 » = « p-12 »), puis relecture après avoir écrit (si un collègue a enregistré la même chose au même instant, les deux lignes sont réunies, la plus ancienne reste). Ranger le menu : guichet en tête, pages rares sous « Pour aller plus loin ». Proposer les droits par profil (mainteneur, chargé, lecteur, contributeur) et les tester avec un compte de chaque profil. Détail : `references/guichet.md` ; test : `tests/test_guichet.py`.
+
 ### 5. Faire tester
 Parcours de test court (quoi cliquer, résultat attendu) ; corrections à partir des captures (masquées) et des messages d'erreur exacts.
 
@@ -72,7 +76,7 @@ L'assistant en ligne ne lit que les messages des scripts (sans noms) ; il ne dem
 ## Contenu
 | Dossier | Contenu |
 |---|---|
-| `references/` | parcours, questionnaire, modélisation, fiche de cadrage, connecteur Grist, widgets, compatibilité navigateurs, installation dans l'instance, reprise des données, fiche pour le service informatique |
+| `references/` | parcours, questionnaire, modélisation, fiche de cadrage, connecteur Grist, widgets, guichet (page d'entrée, doublons, menu, droits), compatibilité navigateurs, installation dans l'instance, reprise des données, fiche pour le service informatique |
 | `scripts/` | analyse (`analyser_*`), schéma (`valider_schema`), construction (`creer_base_grist`), widgets (`tester_widget`), inspection (`inspecter_grist`), données réelles (`modeles_import`, `convertir_grille`, `importer_grist`) |
 | `lanceurs/` | menus à double-cliquer (Mac et Linux, Windows) pour lancer les scripts sans taper de commande |
-| `assets/` | 5 widgets modèles, exemples (schéma, données fictives, rapport PDF fictif), compléments pour navigateurs anciens |
+| `assets/` | 6 widgets modèles (dont le guichet), exemples (schéma, données fictives, rapport PDF fictif), compléments pour navigateurs anciens |

@@ -86,6 +86,16 @@ def test_aucune_injection_par_les_donnees(tmp_path, widget):
                 pg.locator('path.leaflet-interactive').nth(k).click(force=True); pg.wait_for_timeout(100)
         if widget == 'analyseur-pdf.html':
             pg.click('[data-pj]'); pg.wait_for_selector('#enregistrer, .msg.ko', timeout=30000); pg.wait_for_timeout(300)
+        if widget == 'guichet.html':                              # ouvrir chaque action : listes, doublons annoncés
+            for action in pg.eval_on_selector_all('[data-action]', 'bs => bs.map((b) => b.dataset.action)'):
+                pg.click(f'[data-action="{action}"]'); pg.wait_for_timeout(150)
+                for sel in pg.eval_on_selector_all('select', 'ss => ss.map((s) => s.id)'):
+                    vals = pg.eval_on_selector_all(f'#{sel} option', 'os => os.map((o) => o.value).filter(Boolean)')
+                    if vals:
+                        pg.select_option(f'#{sel}', vals[0]); pg.wait_for_timeout(80)
+                for champ in pg.eval_on_selector_all('input[type=text], textarea', 'cs => cs.map((c) => c.id)'):
+                    pg.fill(f'#{champ}', PIEGE + 'P1'); pg.wait_for_timeout(80)
+                pg.click('#retour'); pg.wait_for_timeout(100)
         executions = pg.evaluate('window.PIEGE || 0')
         nav.close()
     assert executions == 0, f'{widget} : {executions} exécution(s) de code injecté'
@@ -136,9 +146,12 @@ def test_pas_d_envoi_de_donnees_vers_l_exterieur():
     """Les seuls appels réseau du code sont : la bibliothèque (vérifiée) et la pièce jointe sur le serveur Grist lui-même."""
     for w in W.glob('*.html'):
         code = w.read_text(encoding='utf-8')
+        # seule exception : l'en-tête exigé par Grist pour déposer une pièce jointe sur son propre serveur (guichet)
+        code = code.replace("'X-Requested-With': 'XMLHttpRequest'", '')
         for motif in ('sendBeacon', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'new Image(', 'localStorage', 'document.cookie'):
             assert motif not in code, f'{motif} dans {w.name}'
         for appel in re.findall(r'fetch\(([^,)]+)', code):
             appel = appel.strip()
-            assert appel == 'url' or appel.startswith('`${jeton.baseUrl}/attachments/'), (w.name, appel)   # bibliothèque vérifiée, ou pièce jointe sur le serveur Grist
+            # bibliothèque vérifiée, lecture d'une pièce jointe ou dépôt d'un fichier : toujours sur le serveur Grist lui-même
+            assert appel == 'url' or appel.startswith('`${jeton.baseUrl}/attachments/') or appel.startswith('`${jeton.baseUrl}/attachments?auth='), (w.name, appel)
     assert 'readOnly: true' in (W / 'analyseur-pdf.html').read_text(encoding='utf-8')   # jeton en lecture seule

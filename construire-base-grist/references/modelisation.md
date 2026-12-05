@@ -64,3 +64,5 @@ Une formule qui lit une table créée plus tard s'ajoute en second passage : `sc
 ## Pages
 - Une page par table (consultation, corrections), plus les pages métier : retards ou échéances dépassées, tableau de bord, carte, saisie, fiche de préparation, outil intégré.
 - **Un seul affichage par page** : si une sélection est nécessaire, elle est intégrée au widget (liste déroulante) plutôt que dans un tableau lié.
+- **Ordre du menu** : une page d'entrée « Guichet » en tête (ou juste après l'accueil) quand la base a plus de six pages ; les pages métier du quotidien au premier niveau ; tables complètes, référentiels, imports et historique rangés en sous-pages de « Pour aller plus loin » (`guichet.md`).
+- **Une clé métier par table saisie** : les colonnes qui, ensemble, désignent la même chose (site + repère, site + date…). Grist n'impose pas l'unicité : ce sont les widgets et les imports qui la font respecter, en comparant une forme simplifiée (sans accents, majuscules, espaces ni ponctuation).

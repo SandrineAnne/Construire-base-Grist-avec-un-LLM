@@ -15,6 +15,9 @@
 
 **Pages (un seul affichage chacune)**
 - … (table) · retards · tableau de bord · carte · saisie · fiche · outil intégré
+- Guichet (si plus de six pages ou plusieurs personnes qui saisissent) : actions … ; clé de chaque action (ce qui désigne « la même chose ») : … ; pages rangées sous « Pour aller plus loin » : …
+
+**Qui utilise la base :** maintenant … ; plus tard … ; profils et droits proposés : mainteneur / chargé / lecteur / contributeur
 
 **Parcours :** où se construit le prototype, où vivra la base, comment les données réelles seront importées (interface ou API) — une phrase
 **Reprise de l'existant :** quoi, depuis quand, sous quelle forme (liste, grille calendrier, fichiers multiples, formulaires), qui la fait

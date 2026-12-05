@@ -18,6 +18,7 @@
 - Écrire plusieurs choses d'un coup (ajouts, mises à jour, retraits) : une seule liste d'actions, `grist.docApi.applyUserActions([['AddRecord', 'Anomalies', null, {...}], ['UpdateRecord', 'Anomalies', id, {...}], ['BulkRemoveRecord', 'Anomalies', [id, id]]])` : tout passe ou rien ne passe, et un seul Ctrl+Z annule l'ensemble.
 - Pièce jointe : `const j = await grist.docApi.getAccessToken({ readOnly: true }); fetch(j.baseUrl + '/attachments/' + id + '/download?auth=' + encodeURIComponent(j.token))`.
 - Nom du fichier joint : `fetchTable('_grist_Attachments')` (colonne `fileName`), dans un try/catch.
+- Déposer un fichier : `const j = await grist.docApi.getAccessToken({ readOnly: false }); const fd = new FormData(); fd.append('upload', fichier, fichier.name); const ids = await (await fetch(j.baseUrl + '/attachments?auth=' + encodeURIComponent(j.token), { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json();` puis écrire `['L', ids[0]]` dans la colonne. L'en-tête `X-Requested-With` est exigé par Grist (sans lui, « Failed to fetch »). Modèle : fonction `deposer` de `guichet.html`.
 
 ## Limites à connaître (et à dire à l'utilisateur avant de promettre)
 - **Identité** : un widget ne connaît pas la personne connectée (ni nom ni courriel). Un formulaire « personnel » se fait par une liste déroulante de noms ; restreindre la modification à ses propres lignes relève des règles d'accès de Grist (service informatique), pas du widget.
@@ -40,7 +41,8 @@
   - **ne jamais toucher à ce qu'un humain a fait** : une ligne saisie à la main n'est ni modifiée ni retirée ; une ligne déjà suivie (statut changé, date de levée, commentaire ajouté) est gardée, et sa mise à jour conserve statut et commentaire ;
   - **annoncer avant d'écrire** combien de lignes seront ajoutées, mises à jour, retirées ou gardées, puis **dire ce qui a été écrit** ; tout écrire en une seule action (Ctrl+Z) ;
   - **un seul enregistrement à la fois** : un drapeau `occupe` (ou le bouton désactivé) pendant l'écriture, pour qu'un double clic n'écrive qu'une fois.
-  Le modèle `analyseur-pdf.html` applique ces règles (fonctions `rapprocher`, `bilan`, `enregistrer`).
+  - **vérifier encore après avoir écrit** quand deux personnes peuvent créer la même chose (saisie) : relire ; si une ligne plus ancienne porte la même clé, la compléter, retirer la sienne et le dire (« la plus ancienne reste », chacun ne retire que ce qu'il vient de créer).
+  Le modèle `analyseur-pdf.html` applique ces règles à une analyse relancée (fonctions `rapprocher`, `bilan`, `enregistrer`), le modèle `guichet.html` à la saisie (fonctions `plan`, `enregistrer`, `verifierApres` ; `references/guichet.md`).
 - Mentionner la version du widget dans ce qu'il écrit (`Suite : Source …, produit avec le widget vX.Y`).
 
 ## Adapter un modèle
