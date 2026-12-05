@@ -99,11 +99,13 @@ if shutil.which('node'):
             if '« .anom » : 6' not in r.stdout:
                 echecs += 1
                 print(f'ÉCHEC {n} : 6 constats attendus')
-            for w in ['tableau-de-bord.html', 'formulaire-saisie.html', 'fiche-selection.html', 'carte-etiquettes.html']:
+            for w in ['tableau-de-bord.html', 'formulaire-saisie.html', 'fiche-selection.html', 'carte-etiquettes.html', 'guichet.html']:
                 lancer(f'widget {w} sur {n}', [str(S / 'tester_widget.py'), str(A / 'widgets-modeles' / w), str(A / 'exemples' / 'donnees-test-fictives.json'), '--navigateur', n])
         lancer('widget analyseur PDF en navigateur ancien simulé', [str(S / 'tester_widget.py'), str(A / 'widgets-modeles' / 'analyseur-pdf.html'),
                str(A / 'exemples' / 'donnees-test-fictives.json'), '--ancien', '--pdf', str(A / 'exemples' / 'rapport-fictif-portes.pdf'),
                '--cliquer', '[data-pj]', '--attendre', '#enregistrer'])
+        lancer('widget guichet en navigateur ancien simulé', [str(S / 'tester_widget.py'), str(A / 'widgets-modeles' / 'guichet.html'),
+               str(A / 'exemples' / 'donnees-test-fictives.json'), '--ancien', '--cliquer', '[data-action="anomalie"]', '--attendre', '#enregistrer'])
     except ImportError:
         print('SAUTÉ widgets (playwright absent)')
 print('\nRésultat :', 'tout est bon' if not echecs else f'{echecs} échec(s)')

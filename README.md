@@ -4,14 +4,14 @@ Une **méthode pour assistant IA**, compatible avec tout assistant (Claude, Chat
 
 > Règle d'or : ce que l'agent doit faire ou décider est écrit pour lui ; ce qui relève de l'informatique est rassemblé dans une fiche à transmettre au service informatique.
 
-Née d'un cas réel dans une collectivité : une trentaine de fichiers Excel de suivi de maintenance remplacés par une base unique, avec tableau de bord, carte, formulaire de saisie et analyseur de rapports PDF intégré.
+Née d'un cas réel dans une collectivité : une trentaine de fichiers Excel de suivi de maintenance remplacés par une base unique, avec tableau de bord, carte, formulaire de saisie, analyseur de rapports PDF intégré et un guichet qui sert de porte d'entrée unique aux utilisateurs.
 
 ## Ce que fait la skill
 0. **Repère le parcours** par une seule question : où vivra la base (Grist en ligne, auto-hébergé, instance mutualisée), avec quel assistant (en ligne, local, aucun).
 1. **Questionne selon le point de départ** (transcription, **captures d'écran**, tableurs ou leur ligne d'en-têtes, fiches et formulaires vides, mails, dossiers de documents, exports, base existante, simple idée), une question à la fois, avec une proposition par défaut.
 2. **Modélise** et fait valider une fiche de cadrage d'une page.
 3. **Construit** le prototype avec des données fictives (connecteur Grist, API ou à la main).
-4. **Ajoute des widgets** testés : tableau de bord, formulaire, fiche, carte, analyseur PDF.
+4. **Ajoute des widgets** testés : tableau de bord, formulaire, fiche, carte, analyseur PDF, et un **guichet** : une seule page d'entrée qui propose les actions du métier, écrit dans les vraies tables et refuse les doublons (deux vérifications, même quand deux personnes enregistrent la même chose au même instant).
 5. **Fait tester** par l'utilisateur.
 6. **Installe** le modèle dans l'instance cible : téléchargement sans historique, inspection, notice, fiche pour le service informatique.
 7. **Reprend les données réelles** sur le poste : modèles d'import, conversion des grilles calendrier, import par l'interface de Grist ou par l'API, contrôles. L'assistant ne voit jamais ces données.
@@ -46,14 +46,15 @@ Née d'un cas réel dans une collectivité : une trentaine de fichiers Excel de 
 Python 3.9 ou plus ; `openpyxl` (tableurs), `python-docx` et `pypdf` (documents), `playwright` (test des widgets) : `pip install -r requirements.txt`.
 
 ## Tests
-- `python3 -m pytest tests/ -q` : cas normaux, cas limites, confidentialité, non-régression, sécurité des widgets, relance d'une analyse sans doublon, reprise des données (conversion de grilles, modèles d'import, import par l'API contre un serveur simulé).
-- `python3 tests/verifier.py` : parcours complet, dont les 5 widgets sur Chromium, Firefox et WebKit.
+- `python3 -m pytest tests/ -q` : cas normaux, cas limites, confidentialité, non-régression, sécurité des widgets, relance d'une analyse sans doublon, guichet sans doublon (même chose écrite autrement, double clic, deux enregistrements simultanés), reprise des données (conversion de grilles, modèles d'import, import par l'API contre un serveur simulé).
+- `python3 tests/verifier.py` : parcours complet, dont les 6 widgets sur Chromium, Firefox et WebKit.
 - Non testé contre un vrai serveur : `creer_base_grist.py` et `importer_grist.py` (serveur simulé). Lanceur Windows non éprouvé en intégration continue.
 
 ## Sécurité
 - Les widgets échappent toutes les valeurs affichées, y compris les nombres (Grist accepte du texte dans une colonne numérique) ; une couleur venant des données n'est acceptée qu'en code hexadécimal.
 - Les bibliothèques chargées depuis un CDN sont vérifiées par empreinte SHA-384 et refusées si elles ont été modifiées.
 - Ce qui sort du navigateur : le téléchargement des bibliothèques (sans données) et, pour la carte, les tuiles du fond de plan (elles révèlent la zone affichée). Aucune donnée de la base ni aucun document n'est envoyé ailleurs qu'au serveur Grist. Pour supprimer ces sorties : héberger les bibliothèques et un serveur de tuiles en interne.
+- Le guichet dépose les fichiers joints sur le serveur Grist lui-même (jeton d'écriture), jamais ailleurs.
 - Les widgets ne créent aucun service à l'écoute ; ils tournent dans le navigateur de l'utilisateur. Ceux qui ont un accès complet doivent être relus avant usage avec des données réelles.
 - Les scripts de reprise ne communiquent qu'avec l'instance Grist indiquée (`importer_grist.py`) ; les autres n'ouvrent aucune connexion.
 

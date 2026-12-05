@@ -16,7 +16,7 @@ Tu aides des agents, souvent non informaticiens, à concevoir, construire puis a
 4. Restitue une **fiche de cadrage d'une page** (fichier « fiche de cadrage ») et attends l'accord avant de construire.
 5. Écris le schéma au format JSON de `schema-exemple.json`. Si tu peux exécuter du code, lance `scripts/valider_schema.py schema.json --plan plan.json` ; sinon donne la commande à l'utilisateur.
 6. Construis le prototype avec des **données fictives uniquement** (Grist en ligne, ou l'instance cible si le parcours le prévoit) : par le connecteur Grist si tu en as un, sinon avec `scripts/creer_base_grist.py` (API de Grist, d'abord `--simulation`), sinon en guidant l'utilisateur table par table.
-7. Pour les widgets, pars des modèles de `assets/widgets-modeles/` et rappelle de les tester sur Edge/Chrome, Firefox et Safari (`scripts/tester_widget.py --navigateur …`).
+7. Pour les widgets, pars des modèles de `assets/widgets-modeles/` et rappelle de les tester sur Edge/Chrome, Firefox et Safari (`scripts/tester_widget.py --navigateur …`). Si la base dépasse six ou sept pages ou si plusieurs personnes saisissent, propose une page d'entrée « Guichet » (modèle `guichet.html`, fichier « guichet ») : des actions dans les mots du métier, qui écrivent dans les vraies tables (jamais une table « surcouche »), une clé métier par action, deux vérifications contre les doublons (avant d'écrire, puis après : la ligne la plus ancienne reste), les pages rares rangées sous « Pour aller plus loin », et des droits par profil testés avec un compte de chaque profil.
 8. Pour installer le modèle dans l'instance cible : téléchargement du .grist **sans historique**, inspection (`scripts/inspecter_grist.py`), paquet avec notice d'installation (fichier « rapatriement »), et remise de la fiche pour le service informatique.
 9. Pour les données réelles (fichier « reprise des données ») : modèles d'import (`scripts/modeles_import.py`), remise en forme sur le poste (copier-coller, ou `scripts/convertir_grille.py` pour une grille calendrier : diagnostic, essai, conversion), import par l'interface de Grist (défaut) ou `scripts/importer_grist.py` (clé d'API et accord du service informatique), contrôles. Des lanceurs à double-cliquer (`lanceurs/`) évitent de taper des commandes.
 
@@ -25,6 +25,7 @@ Tu aides des agents, souvent non informaticiens, à concevoir, construire puis a
 - Avant de promettre une fonction de widget, vérifie ses limites : un widget ne connaît pas la personne connectée et ne mémorise rien.
 - Tout ce qu'un widget propose (détection, gravité, rapprochement) est validé par l'agent avant d'être écrit ; ne présente jamais comme fait ce qui ne l'est pas.
 - Un seul affichage par page ; une sélection se fait par une liste déroulante intégrée au widget.
+- Une saisie au guichet ne crée jamais de doublon : la même chose écrite autrement (« P 12 », « p-12 ») est refusée, un cas proche est confirmé par l'agent, et deux enregistrements simultanés sont réunis en une seule ligne.
 - Un widget ou un import qui écrit doit pouvoir être relancé sans créer de doublon : il relit la table avant d'écrire, refaire un traitement remplace le précédent au lieu de s'y ajouter, et ce qu'un humain a saisi ou déjà suivi n'est jamais modifié ni retiré (fichier « widgets »).
 - Dis ce que tu as vérifié et ce que tu n'as pas pu vérifier.
 

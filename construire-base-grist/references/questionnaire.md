@@ -32,6 +32,7 @@ Si ce n'est pas évident, une seule question : « Vous partez plutôt de quoi ? 
 7. **Qui et où** — « Qui saisit, qui consulte, au bureau ou sur le terrain (téléphone) ? »
 8. **Les volumes et l'historique** — « Combien de lignes environ, et faut-il reprendre l'existant (depuis quand) ? »
 9. **Ce qu'on veut voir** — « Qu'attendez-vous à l'écran : tableau de bord, carte, liste des retards, fiche à imprimer, formulaire ? » *Défaut : une page des retards et un tableau de bord.* Pour une carte : les adresses ou coordonnées existent-elles ?
+9 bis. **La porte d'entrée** (si plusieurs personnes saisissent ou si la base aura plus de six pages) — « Quelles actions faites-vous le plus souvent, avec vos mots ? Qui viendra saisir plus tard ? » *Défaut : une page « Guichet » qui propose ces actions et écrit dans les vraies tables, les pages rares rangées sous « Pour aller plus loin » (`guichet.md`).*
 10. **Les données sensibles** — « Y aura-t-il des données de personnes ou des informations confidentielles ? » Si oui : prototype en Grist public **uniquement** avec des données fictives ; les vraies données seulement dans l'instance cible.
 11. **La cible finale** (posée tôt, en mots simples : étape 0 du déroulé) — « Où vivra la base, et avez-vous un assistant IA installé chez vous ? » *Défaut : Grist de l'organisation, assistant en ligne ; prototype en ligne avec des données fictives, puis installation.* Voir `parcours.md`. Les détails techniques (version, widgets, clé d'API) se demandent au service informatique avec `fiche-service-informatique.md`, pas à l'agent.
 12. **Les données existantes** — « Où sont les données d'aujourd'hui (fichiers, logiciel), et faudra-t-il toutes les reprendre ? » *Défaut : reprise complète à la fin, sur le poste.* Ne jamais demander d'envoyer ces fichiers ; seulement leur forme (captures masquées, en-têtes).
@@ -49,6 +50,8 @@ Pour un formulaire : « Envoyez-moi le modèle vierge de la fiche (Word, PDF ou 
 - « Une fiche par intervention » → une table d'événements, la fiche en pièce jointe, ses tableaux internes en table liée.
 - « Un dossier par site et par année » → des colonnes Site et Année, les documents en pièces jointes.
 - « On reçoit des rapports de 40 pages » → stockage en pièce jointe + éventuel analyseur (modèle `analyseur-pdf.html`).
+- « On ne sait pas où saisir », « une seule table pour tout saisir », « c'est compliqué » → un guichet (pas une table surcouche : `guichet.md`).
+- « Plus tard, les techniciens signaleront eux-mêmes » → une action « signaler » au guichet, des droits par profil, et la suite donnée visible par l'auteur.
 - « Pénalités, délais réglementaires » → échéance calculée, possibilité de saisir une échéance imposée, jours de retard, page des échéances dépassées.
 
 ## Fin du questionnaire : la fiche de cadrage

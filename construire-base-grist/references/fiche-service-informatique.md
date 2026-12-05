@@ -14,12 +14,13 @@ Une base Grist conçue avec un assistant IA à partir des besoins d'un service, 
 | Certificat | L'instance utilise-t-elle une autorité de certification interne ? Si oui, fournir le fichier .pem | Option `--cafile` des scripts |
 | Python | Python 3.9 ou plus et la bibliothèque `openpyxl` sont-ils disponibles sur le poste ? | Scripts de conversion et d'import, lancés en local |
 | Comptes | Qui crée les comptes des utilisateurs de la base ? | Ouverture aux équipes |
-| Règles d'accès | Faut-il restreindre la modification (chacun ses lignes, gestionnaires) ou la lecture de certaines colonnes ? | Données de personnes |
+| Règles d'accès | Faut-il restreindre la modification (chacun ses lignes, gestionnaires) ou la lecture de certaines colonnes ? Profils proposés : mainteneur (propriétaire), chargé (éditeur), lecteur, contributeur occasionnel (création de signalements seulement) ; « on ne supprime que ce qu'on a créé » par une colonne « Créé par » (`user.Email` à la création) | Données de personnes, ouverture à d'autres équipes |
 | Sauvegarde | Le document est-il couvert par la sauvegarde de l'instance ? | Remplacement d'un fichier partagé |
 
 ## Points de vigilance
 - **Historique du fichier .grist** : un document téléchargé avec son historique conserve d'anciennes valeurs et l'adresse des comptes qui l'ont modifié. Le modèle doit être téléchargé sans historique ; `scripts/inspecter_grist.py` le vérifie.
 - **Identité dans les widgets** : un widget ne connaît pas la personne connectée. Si la saisie doit être limitée à ses propres lignes, cela passe par les règles d'accès de Grist (par exemple, comparer le courriel de connexion `user.Email` à une colonne courriel de la table des personnes), à concevoir et tester par vos soins.
+- **Widgets et règles d'accès** : un widget à accès complet (guichet, analyseur) lit et écrit avec les droits de la personne connectée ; pour un profil restreint il peut échouer. Tester avec un compte de chaque profil avant l'ouverture ; prévoir une entrée à part pour les contributeurs restreints si besoin.
 - **Code des widgets** : il est enregistré dans le document, lisible dans l'éditeur de widget, et sans appel réseau autre que les bibliothèques listées dans `NOTICE-tiers.md`. Une relecture est recommandée avant la mise en service.
 - **Données sensibles** : le DPO peut avoir à se prononcer (absences pour raison de santé, données sociales…).
 
