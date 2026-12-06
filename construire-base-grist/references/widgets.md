@@ -53,6 +53,10 @@
 - **Une case vide n'est pas toujours `null`.** Dans un vrai Grist, une ligne ajoutée sans valeur pour une colonne Nombre, Entier ou Référence reçoit `0` (et `''` pour un texte) ; seul un `null` écrit explicitement reste vide. Tester `> 0` plutôt que `!== null` (« un montant est-il saisi ? »), et écrire `null` dans les colonnes numériques qu'on veut laisser vides, sinon l'utilisateur voit « 0,00 € ». Le Grist simulé des tests renvoie `null` : seule la recette en vrai Grist montre l'écart (cas réel : des pénalités calculées à 0 € au lieu de « montant à renseigner »).
 - **Lire un PDF avec pdf.js « consomme » le tampon** (il est transféré, puis inutilisable : « detached ArrayBuffer »). Calculer l'empreinte du fichier ou toute autre lecture **avant**, ou passer une copie (`tampon.slice(0)`).
 
+- **Ouvrir une pièce jointe depuis un widget** : jeton `grist.docApi.getAccessToken({ readOnly: true })` (il expire en quelques minutes : le redemander), puis `fetch(baseUrl + '/attachments/' + id + '/download?auth=' + jeton)` → `blob` → `URL.createObjectURL`. Afficher une photo depuis cette adresse et l'agrandir dans le widget ; télécharger un PDF par un lien `download` sur cette adresse. **Ne pas compter sur un nouvel onglet** (`target="_blank"`, `window.open`) : sur une instance réelle, le cadre du widget n'avait pas `allow-popups` (`allow-scripts allow-modals allow-downloads allow-forms`), et rien ne s'ouvre, sans erreur.
+- **Tester qu'une image est affichée** : `img.complete` vaut `true` pour une image **sans adresse** ; attendre une adresse posée et `naturalWidth > 0`, sinon le test conclut trop tôt (cas réel : un contrôle en échec à tort, puis réussi).
+- **Lire une liste de références ou de pièces jointes** : l'API REST renvoie `["L", 12, 13]`, le point d'accès SQL renvoie `[12,13]` (texte JSON, sans `"L"`). Ne garder que les nombres.
+
 ## Tester avant de poser
 `python3 scripts/tester_widget.py widget.html donnees.json [--ancien] [--capture sortie.png] [--cliquer SELECTEUR]`
 - `donnees.json` : `{"NomTable": {"id": [...], "Colonne": [...]}, ...}` au format de `fetchTable` (colonnes).

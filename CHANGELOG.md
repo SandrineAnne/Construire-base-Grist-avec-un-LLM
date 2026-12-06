@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 2.7.0 — 2026-12-06
+- **Faire évoluer une base en service sans perdre aucune donnée** (nouvelle référence `references/evolution-sans-perte.md`, étape 8 de la méthode) : script de mise à jour qui ajoute sans rien effacer, sauvegarde avant de commencer, **inventaire de chaque table avant et après** (lignes, valeurs saisies et empreinte de leur contenu) avec arrêt en clair au moindre écart, recette avec la dernière sauvegarde réelle qui prouve aussi que le contrôle voit une perte, fiche d'une page pour le propriétaire avec le retour arrière. Leçon d'un cas réel, à la demande de l'utilisatrice.
+- **Guichet : tout ce qui s'affiche s'ouvre** (`references/guichet.md`) : chaque objet ouvre sa fiche et ses objets liés, chaque chiffre de l'accueil se déplie jusqu'à la ligne et à l'action qui la règle, pile de retour (« ← Revenir à … », Échap), petites décisions prises dans la fiche. Lecture des images d'un classeur (flottantes et « dans la cellule »), dépôt de photos réduites en une seule écriture.
+- `references/widgets.md` : ouvrir une pièce jointe par `fetch` et une adresse `blob:` (le cadre du widget n'ouvre pas toujours de nouvel onglet) ; `img.complete` est vrai pour une image sans adresse ; une liste de références se lit `[12,13]` en SQL et `["L", 12, 13]` en REST.
+
 ## 2.6.1 — 2026-12-06
 - Deux leçons d'un cas réel (base de maintenance des bâtiments : contrats des mainteneurs lus au guichet, pénalités de retard calculées), dans `references/widgets.md` : dans un vrai Grist, une case Nombre, Entier ou Référence laissée vide se lit `0`, pas `null` (le Grist simulé des tests ne le montre pas) ; pdf.js rend inutilisable le tampon qu'il lit (calculer l'empreinte avant).
 
