@@ -3,7 +3,8 @@
 ## 2.4.0 — 2026-12-06
 - **Tout se termine au guichet.** Nouvelle règle dans `references/guichet.md`, tirée d'une impasse rencontrée en service : le guichet reconnaissait un fichier puis renvoyait vers une autre page, sans rien importer. Une page existante s'affiche désormais dans le guichet : `assets/pages-integrees/pont.html` (remplace l'accès direct à Grist dans la page) et `hote.js` (cadre côté guichet, messages limités à trois appels et acceptés du seul cadre ouvert). Test `tests/test_pages_integrees.py` sur Chromium, Firefox et WebKit.
 - **Importer n'importe quel tableur au guichet** : méthode de l'assistant (ligne des titres, nature des lignes, correspondance des colonnes par synonymes, colonnes sans équivalent gardées en commentaire, valeurs saisies jamais remplacées, modèle de fichier retenu) et pièges rencontrés (motifs trop larges, fiche prise pour un tableau de suivi).
-- Guichet : suivre autant que créer (lever une anomalie, noter un contrôle), retour toujours visible, recherche et chiffres du jour à l'accueil, encadré « Je faisais ça dans mon tableur ».
+- Guichet : suivre autant que créer (lever une anomalie, noter un contrôle), **consulter** (action « Voir… » : fiche d'identité d'un objet et tout ce qui s'y rattache), retour toujours visible, recherche et chiffres du jour à l'accueil, encadré « Je faisais ça dans mon tableur ».
+- **Relire le guichet avec les yeux d'un nouvel arrivant** : encadré « Nouveau dans l'équipe ? Commencez ici » (situations du métier → action), lexique court, une phrase sous le titre de chaque action, actions rangées par intention, choix d'un site sans connaître son code, mentions techniques en bas de page.
 - Icônes : symboles Unicode 6.0 seulement (carrés vides sur les postes sous Windows ancien), dans `compatibilite-navigateurs.md`.
 
 ## 2.3.0 — 2026-12-05

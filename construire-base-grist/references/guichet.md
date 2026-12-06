@@ -80,6 +80,18 @@ Plus : un seul enregistrement à la fois (double clic sans effet), annonce de ce
 - Une page **« Pour aller plus loin »**, avec une phrase par sous-page, sous laquelle on range en retrait les pages rarement utiles : tables complètes, référentiels, imports, historique. Dans Grist, faire glisser une page vers la droite sous une autre la range en sous-page (colonne `indentation` de `_grist_Pages` par l'API).
 - Garder les pages métier utiles au quotidien (retards, tableau de bord, carte) au premier niveau.
 
+## Relire le guichet avec les yeux d'un nouvel arrivant
+Les auteurs de la base connaissent les sigles, les tables et l'ordre des gestes ; la personne qui arrive dans l'équipe, non. Avant de livrer, refaire tout le parcours comme si l'on arrivait le matin même, sans rien connaître du service. Ce que ce regard a fait ajouter dans le cas réel :
+- **Un encadré « Nouveau dans l'équipe ? Commencez ici »**, replié, en tête du guichet : ce qu'est la base en deux phrases, puis les situations du métier, chacune avec le bouton de l'action à ouvrir (« Je reviens d'une visite sur un site », « J'ai reçu le rapport d'un bureau de contrôle », « Une commission de sécurité approche », « On me demande où en est un site »). On part de ce qui arrive à la personne, pas du nom des tables.
+- **Un lexique court** des mots du service (sigles, noms des documents, niveaux de fiche), dans le même encadré. Le faire relire par quelqu'un du métier : un mot mal défini est pire qu'un mot absent.
+- **Une phrase sous le titre de chaque action** : ce qu'on y fait et ce qui se passe quand on enregistre (« Les échéances se créent toutes seules »).
+- **Des actions rangées par intention** : consulter, saisir, contrôles et fichiers, tâches rares. « Consulter » vient en premier : un nouvel arrivant regarde avant de saisir.
+- **Choisir un site sans connaître son code** : recherche par nom ou commune, et liste par famille de sites à parcourir.
+- **Les mentions techniques en bas de page** (version, date du référentiel) : en tête, elles font écran.
+- **Aucun mot de la base** dans les libellés : ni nom de table, ni nom de colonne, ni « enregistrement ».
+Limite à connaître : un widget ne peut rien retenir d'une visite à l'autre sur le poste (`widgets.md`) ; l'encadré ne sait donc pas qu'il a déjà été lu. Le laisser replié par défaut : il reste à un clic, sans gêner l'habitué.
+Dans les tests, un bouton de l'encadré replié porte le même repère que la tuile visible : viser la tuile (`.action[data-action="…"]`), sinon le test clique un bouton caché.
+
 ## Les droits des utilisateurs
 À proposer dès que d'autres personnes que les auteurs utiliseront la base. Profils types (à adapter, à faire valider par l'organisation) :
 | Profil | Rôle Grist | Peut |
