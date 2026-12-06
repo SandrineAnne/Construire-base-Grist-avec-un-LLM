@@ -50,6 +50,9 @@
 - Le cœur d'analyse de `analyseur-pdf.html` (bloc `AnalyseCoeur`) est générique (rapports de contrôle) : les règles de détection, de gravité et les sections écartées sont des expressions régulières en tête du bloc, à ajuster au type de documents.
 - `carte-etiquettes.html` : colonnes `Nom`, `Latitude`, `Longitude` + compteurs pour la couleur ; fond Plan IGN de la Géoplateforme (France, `data.geopf.fr/wmts`, couche `GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2`) et OpenStreetMap au choix ; hors de France, garder OpenStreetMap seul.
 
+- **Une case vide n'est pas toujours `null`.** Dans un vrai Grist, une ligne ajoutée sans valeur pour une colonne Nombre, Entier ou Référence reçoit `0` (et `''` pour un texte) ; seul un `null` écrit explicitement reste vide. Tester `> 0` plutôt que `!== null` (« un montant est-il saisi ? »), et écrire `null` dans les colonnes numériques qu'on veut laisser vides, sinon l'utilisateur voit « 0,00 € ». Le Grist simulé des tests renvoie `null` : seule la recette en vrai Grist montre l'écart (cas réel : des pénalités calculées à 0 € au lieu de « montant à renseigner »).
+- **Lire un PDF avec pdf.js « consomme » le tampon** (il est transféré, puis inutilisable : « detached ArrayBuffer »). Calculer l'empreinte du fichier ou toute autre lecture **avant**, ou passer une copie (`tampon.slice(0)`).
+
 ## Tester avant de poser
 `python3 scripts/tester_widget.py widget.html donnees.json [--ancien] [--capture sortie.png] [--cliquer SELECTEUR]`
 - `donnees.json` : `{"NomTable": {"id": [...], "Colonne": [...]}, ...}` au format de `fetchTable` (colonnes).
