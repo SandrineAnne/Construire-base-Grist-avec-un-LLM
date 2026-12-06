@@ -26,3 +26,6 @@ Leaflet 1.9.4 (carte) fonctionne sur ces navigateurs.
 
 ## Message pour le service informatique
 Un navigateur qui ignore ces fonctions (ajoutées en 2022-2024) ne reçoit probablement plus de correctifs de sécurité : la mise à jour des navigateurs des postes reste la vraie solution ; les compléments ne font que permettre aux outils de fonctionner en attendant.
+
+## Icônes (emoji) dans les noms de pages et les widgets
+Les postes sous Windows ancien (Windows 8.1, Server 2012 R2 et versions proches, encore fréquents derrière un bureau à distance) n'affichent que les emoji d'Unicode 6.0 (2010) : un symbole plus récent devient un carré vide dans le menu. S'en tenir à cette série (🏠 📋 📊 🏢 📚 ⭐ 🔧 📥 📄 📝 ⚠️ ✅ 📹 🔎 📂…) et éviter les symboles ajoutés ensuite (boussole, bouclier, boîte à outils, pièce de puzzle…). Un nom de page doit rester compréhensible sans son icône.

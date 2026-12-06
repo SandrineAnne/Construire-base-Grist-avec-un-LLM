@@ -1,0 +1,30 @@
+<!-- SPDX-License-Identifier: EUPL-1.2 -->
+<!-- PONT D'UNE PAGE INTÉGRÉE — skill « construire-base-grist »
+     Pour afficher une page (un autre widget de la base) DANS le guichet, sans dupliquer son code : dans la page à intégrer, remplacer
+     la ligne <script src="grist-plugin-api.js"></script> par le contenu de ce fichier, puis l'afficher dans un cadre (voir hote.js).
+     Le cadre n'a pas accès à Grist : ses appels (lire une table, écrire, jeton de pièce jointe) passent par des messages vers la page
+     qui l'héberge, et elle seule. Fonctionne quelle que soit l'origine du cadre (messages), donc aussi dans le bac à sable de Grist. -->
+<script>
+(function () {
+  'use strict';
+  var hote = window.parent, n = 0, attente = {};
+  function appel(m, a) { return new Promise(function (ok, ko) { var id = ++n; attente[id] = [ok, ko]; hote.postMessage({ pont: 'appel', id: id, m: m, a: a }, '*'); }); }
+  window.grist = { ready: function () {}, onRecord: function () {}, setCursorPos: function () {},
+    onRecords: function (cb) { setTimeout(cb, 0); }, // Grist appelle onRecords une première fois : beaucoup de pages s'affichent à ce moment
+    docApi: { fetchTable: function (t) { return appel('fetchTable', [t]); },
+      applyUserActions: function (a) { return appel('applyUserActions', [a]).then(function (r) { hote.postMessage({ pont: 'ecrit' }, '*'); return r; }); },
+      getAccessToken: function (o) { return appel('getAccessToken', [o]); } } };
+  window.addEventListener('message', function (e) {
+    if (e.source !== hote) return; var d = e.data || {};
+    if (d.pont === 'rep' && attente[d.id]) { var p = attente[d.id]; delete attente[d.id]; if (d.err) p[1](new Error(d.err)); else p[0](d.res); }
+    if (d.pont === 'donnee' && typeof window.recevoirDuGuichet === 'function') window.recevoirDuGuichet(d.valeur); // ce que le guichet transmet : fichiers déposés, ligne choisie…
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !(e.target && e.target.tagName === 'SELECT')) hote.postMessage({ pont: 'echap' }, '*'); });
+  function hauteur() { hote.postMessage({ pont: 'hauteur', h: Math.ceil(document.body.offsetHeight) + 8 }, '*'); }
+  window.addEventListener('load', function () {
+    document.body.classList.add('integre'); hote.postMessage({ pont: 'pret' }, '*'); hauteur();
+    if (window.ResizeObserver) new ResizeObserver(hauteur).observe(document.body); else setInterval(hauteur, 600);
+  });
+})();
+</script>
+<style>body.integre { padding: 0 2px !important; }</style>

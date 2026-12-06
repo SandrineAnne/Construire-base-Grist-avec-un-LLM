@@ -8,4 +8,5 @@ Ce dépôt contient une méthode et des scripts pour concevoir et construire une
 - Avant de proposer une modification : `python3 -m pytest tests/ -q` et `python3 tests/verifier.py` doivent passer ; ajouter un test pour tout défaut corrigé.
 - Règle absolue : aucune donnée réelle dans les exemples, les tests ou Grist public ; un assistant en ligne ne lit jamais les fichiers de données d'un utilisateur, seulement les messages des scripts.
 - Widgets qui écrivent : aucune saisie ni relance ne doit créer de doublon (clé métier simplifiée, relecture avant et après l'écriture) ; `tests/test_guichet.py` et `tests/test_relance_sans_doublon.py` doivent passer.
+- Guichet : une action s'y termine toujours (pas de renvoi vers une autre page) ; une page intégrée passe par `assets/pages-integrees/` et `tests/test_pages_integrees.py` doit passer.
 - Widgets : échapper toute valeur venant des données (nombres compris), couleurs en hexadécimal uniquement, bibliothèques vérifiées par empreinte ; `tests/test_securite.py` doit passer.

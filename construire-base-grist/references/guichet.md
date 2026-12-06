@@ -43,6 +43,24 @@ Pour aller plus loin que le modèle :
 - **Un autre outil écrit dans les mêmes tables** (application de saisie sur téléphone, import de relevés) : le guichet doit calculer les clés **exactement** comme lui. Réutiliser son code (le même fichier inséré au moment de construire le widget) plutôt que de le réécrire.
 - **Analyser un rapport dans le guichet** : reprendre le moteur de `analyseur-pdf.html` tel quel (même code pour les deux pages), et ses règles de relance sans doublon (`widgets.md`).
 
+## Tout se termine au guichet
+Règle : **une action commencée au guichet s'y termine**. Un message du type « ce fichier s'importe dans la page X du menu » est une impasse : l'utilisateur croit avoir importé, rien n'est écrit, et il repart vers son tableur. Leçon du cas réel : le guichet reconnaissait un format de fichier, puis renvoyait vers la page d'import d'origine ; l'utilisatrice a demandé « il se passe quoi ? ».
+- Quand une page de la base sait déjà faire le travail (import d'un format, fiche à imprimer), **l'afficher dans le guichet** plutôt que d'y renvoyer ou de recopier son code : `assets/pages-integrees/pont.html` remplace `grist-plugin-api.js` dans la page, et `assets/pages-integrees/hote.js` l'affiche dans un cadre du guichet. Le cadre n'a pas accès à Grist : ses appels passent par des messages que le guichet n'accepte que de ce cadre, pour trois appels seulement (lire une table, écrire, jeton de pièce jointe). Une seule source de code, deux endroits où elle sert. Test : `tests/test_pages_integrees.py`.
+- Le cadre vit **hors de la zone que le guichet réécrit** à chaque affichage (un cadre réécrit se recharge et perd la saisie) ; il est fermé au retour, au changement d'action ou de site.
+- Ce que le guichet doit offrir pour qu'on n'ait pas à en sortir : créer, **mais aussi suivre** (lever une anomalie, noter la date d'un contrôle), importer, imprimer. Relire chaque chiffre affiché à l'accueil : l'action qu'il ouvre doit permettre de le faire baisser.
+- **Consulter aussi** : une action « Voir… » (un site, un équipement) affiche la fiche d'identité de l'objet et tout ce qui s'y rattache, avec dans chaque rubrique le bouton de l'action utile. C'est ce que l'utilisateur faisait en ouvrant « le classeur du site » : s'il ne le retrouve pas au guichet, il rouvre son tableur.
+- Le menu de gauche reste là pour les tableaux complets ; aucune saisie ni consultation courante ne doit l'exiger.
+- À tester, pour **chaque type de fichier** que les utilisateurs possèdent : déposé au guichet, il aboutit à des lignes écrites (ou à « rien à écrire » la seconde fois), jamais à une consigne d'aller ailleurs. Demander tôt un exemplaire de chaque fichier réel (l'assistant ne les lit pas : ce sont les scripts et les widgets, sur le poste, qui les lisent).
+
+## Importer n'importe quel tableur au guichet
+Les collègues n'abandonnent leurs tableurs que si leur contenu entre sans ressaisie. Une action « Importer un fichier » unique, qui trie elle-même :
+| Fichier déposé | Traitement |
+|---|---|
+| format déjà connu (export d'une appli, fiches d'un modèle précis) | l'import dédié, sur place (page intégrée si elle existe) |
+| tout autre tableau | un assistant en cinq temps : ligne des titres trouvée ; nature d'une ligne devinée et modifiable ; correspondance des colonnes proposée d'après des synonymes et corrigeable ; lignes sans site (ou sans objet de rattachement) à choisir ; aperçu, puis une seule écriture |
+Règles de l'assistant : une colonne sans équivalent part **en commentaire** (rien n'est perdu) ; une valeur déjà saisie dans la base n'est **jamais remplacée**, seules les cases vides sont complétées ; même ligne deux fois dans le fichier : réunie ; fichier réimporté : « rien à écrire » ; un libellé rattaché à la main est **appris** ; la correspondance est **retenue** dans une table (titres des colonnes comme repère) et le même modèle de fichier est reconnu la fois suivante, avec un bouton pour l'oublier ; chaque import laisse une ligne d'historique. Une valeur qui ne rentre pas dans le type (« 3 (dont 1 levée) » pour un nombre) : le nombre est lu, le texte gardé en commentaire.
+Pièges rencontrés : un motif trop large qui range une prestation dans une autre (« alarmes intrusion » prise pour l'alarme incendie) : mettre les motifs précis avant les généraux et tester la liste réelle des libellés ; une fiche d'inventaire prise pour un tableau de suivi parce qu'une ligne de données cite un mot connu : exiger au moins deux titres reconnus sur la ligne des titres.
+
 ## Les deux vérifications contre les doublons
 Grist n'a pas de contrainte d'unicité, un widget peut avoir une image un peu ancienne des données, et deux personnes peuvent enregistrer la même chose à la même seconde. D'où deux vérifications :
 | Quand | Ce qui est fait | Résultat |
@@ -55,9 +73,24 @@ Plus : un seul enregistrement à la fois (double clic sans effet), annonce de ce
 À tester (modèle : `tests/test_guichet.py`) : la même chose écrite autrement, le double clic, deux enregistrements simultanés (un « collègue » simulé écrit pendant l'envoi), une date à quelques jours près, un texte très proche, un fichier déjà déposé. Puis, si possible, dans un vrai Grist avec deux onglets qui enregistrent au même moment.
 
 ## Ranger le menu
-- **Guichet** en tête du menu (ou juste après une page d'accueil ou un tableau de bord).
+- **Guichet** en tête du menu (ou juste après une page d'accueil ou un tableau de bord). L'appeler d'un nom qui dit la promesse (« Guichet unique »).
+- **Icônes** : seulement des symboles Unicode 6.0 (2010) ; les plus récents s'affichent comme un carré vide sur les postes sous Windows ancien (`compatibilite-navigateurs.md`).
+- **Retour au guichet toujours visible** quand une action est ouverte : barre collée en haut (gros bouton, titre de l'action), même bouton en bas, touche Échap ; confirmation si une saisie n'est pas enregistrée ; bandeau « C'est enregistré » après chaque écriture.
+- **Accueil du guichet** : une recherche (un site ou une action, par les mots du métier), les chiffres du jour qui ouvrent l'action utile, un encadré « Je faisais ça dans mon tableur : où est-ce ici ? ».
 - Une page **« Pour aller plus loin »**, avec une phrase par sous-page, sous laquelle on range en retrait les pages rarement utiles : tables complètes, référentiels, imports, historique. Dans Grist, faire glisser une page vers la droite sous une autre la range en sous-page (colonne `indentation` de `_grist_Pages` par l'API).
 - Garder les pages métier utiles au quotidien (retards, tableau de bord, carte) au premier niveau.
+
+## Relire le guichet avec les yeux d'un nouvel arrivant
+Les auteurs de la base connaissent les sigles, les tables et l'ordre des gestes ; la personne qui arrive dans l'équipe, non. Avant de livrer, refaire tout le parcours comme si l'on arrivait le matin même, sans rien connaître du service. Ce que ce regard a fait ajouter dans le cas réel :
+- **Un encadré « Nouveau dans l'équipe ? Commencez ici »**, replié, en tête du guichet : ce qu'est la base en deux phrases, puis les situations du métier, chacune avec le bouton de l'action à ouvrir (« Je reviens d'une visite sur un site », « J'ai reçu le rapport d'un bureau de contrôle », « Une commission de sécurité approche », « On me demande où en est un site »). On part de ce qui arrive à la personne, pas du nom des tables.
+- **Un lexique court** des mots du service (sigles, noms des documents, niveaux de fiche), dans le même encadré. Le faire relire par quelqu'un du métier : un mot mal défini est pire qu'un mot absent.
+- **Une phrase sous le titre de chaque action** : ce qu'on y fait et ce qui se passe quand on enregistre (« Les échéances se créent toutes seules »).
+- **Des actions rangées par intention** : consulter, saisir, contrôles et fichiers, tâches rares. « Consulter » vient en premier : un nouvel arrivant regarde avant de saisir.
+- **Choisir un site sans connaître son code** : recherche par nom ou commune, et liste par famille de sites à parcourir.
+- **Les mentions techniques en bas de page** (version, date du référentiel) : en tête, elles font écran.
+- **Aucun mot de la base** dans les libellés : ni nom de table, ni nom de colonne, ni « enregistrement ».
+Limite à connaître : un widget ne peut rien retenir d'une visite à l'autre sur le poste (`widgets.md`) ; l'encadré ne sait donc pas qu'il a déjà été lu. Le laisser replié par défaut : il reste à un clic, sans gêner l'habitué.
+Dans les tests, un bouton de l'encadré replié porte le même repère que la tuile visible : viser la tuile (`.action[data-action="…"]`), sinon le test clique un bouton caché.
 
 ## Les droits des utilisateurs
 À proposer dès que d'autres personnes que les auteurs utiliseront la base. Profils types (à adapter, à faire valider par l'organisation) :
