@@ -1,7 +1,7 @@
 # Journal des versions
 
 ## 1.5.1 — 2026-12-06
-- Deux leçons d'un cas réel (base MIPRES 1.10.0 : contrats des mainteneurs lus au guichet, pénalités de retard calculées), dans `references/widgets.md` : dans un vrai Grist, une case Nombre, Entier ou Référence laissée vide se lit `0`, pas `null` (le Grist simulé des tests ne le montre pas) ; pdf.js rend inutilisable le tampon qu'il lit (calculer l'empreinte avant).
+- Deux leçons d'un cas réel (base de maintenance des bâtiments : contrats des mainteneurs lus au guichet, pénalités de retard calculées), dans `references/widgets.md` : dans un vrai Grist, une case Nombre, Entier ou Référence laissée vide se lit `0`, pas `null` (le Grist simulé des tests ne le montre pas) ; pdf.js rend inutilisable le tampon qu'il lit (calculer l'empreinte avant).
 
 ## 1.5.0 — 2026-12-06
 - **Importer un dossier entier** (modèle de guichet 2.1.0, action de type `dossier`). Pour le cas le plus défavorable : des tableurs rangés partout, sur de nombreux niveaux de sous-dossiers, avec des copies, des anciennes versions, des fichiers protégés. Le navigateur lit le dossier sur le poste (rien n'est envoyé, aucun outil à installer) ; chaque fichier est classé avant toute écriture ; ce qui est sûr est importé d'un coup ; le reste s'ouvre dans l'import habituel puis ramène au bilan. Ce qui est appris sur un fichier (colonnes, nom rattaché) débloque les fichiers de même forme.
