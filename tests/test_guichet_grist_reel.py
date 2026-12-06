@@ -1,0 +1,169 @@
+# SPDX-License-Identifier: EUPL-1.2
+"""Guichet dans un VRAI Grist de test (jamais la production) : ce que le Grist simulé ne peut pas prouver.
+
+- le widget tourne dans le cadre isolé du « Widget Creator » : lecture d'un fichier .xlsx du poste, décompression, écriture ;
+- les écritures groupées de l'import sont acceptées par Grist (références, dates, listes de choix) ;
+- fichier réimporté : rien à écrire ; nom rattaché à la main appris ; modèle de fichier retenu ;
+- saisie d'un doublon écrit autrement refusée ; anomalie levée, datée du jour ; fiche « Voir ».
+
+Sauté sans les variables d'environnement (ne jamais écrire la clé dans un fichier ni la coller dans une conversation) :
+  GRIST_URL=http://localhost:8484 GRIST_CLE=<clé API d'un compte de test> python3 -m pytest tests/test_guichet_grist_reel.py -q
+L'instance doit accepter le Widget Creator (GRIST_ENABLE_WIDGET_CREATOR=true sur une instance auto-hébergée) et ouvrir une
+session sur /login (instance de test sans authentification) ; le document de test est supprimé à la fin.
+"""
+import datetime
+import json
+import os
+import pathlib
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+import pytest
+
+pw = pytest.importorskip('playwright.sync_api')
+BASE, CLE = os.environ.get('GRIST_URL', '').rstrip('/'), os.environ.get('GRIST_CLE')
+pytestmark = pytest.mark.skipif(not (BASE and CLE), reason='GRIST_URL et GRIST_CLE absents : test réservé à un Grist de test')
+ICI = pathlib.Path(__file__).resolve().parent
+RACINE = ICI.parent / 'construire-base-grist'
+sys.path.insert(0, str(ICI))
+
+
+def api(methode, chemin, corps=None):
+    req = urllib.request.Request(BASE + chemin, method=methode, data=json.dumps(corps).encode() if corps is not None else None,
+                                 headers={'Authorization': 'Bearer ' + CLE, 'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            t = r.read().decode()
+    except urllib.error.HTTPError as e:
+        raise AssertionError(f'{methode} {chemin} → {e.code} {e.read().decode()[:300]}')
+    return json.loads(t) if t else None
+
+
+def lignes(doc, table):
+    return [dict(r['fields'], id=r['id']) for r in api('GET', f'/api/docs/{doc}/tables/{table}/records')['records']]
+
+
+def jour(a, m, j):
+    return int(datetime.datetime(a, m, j, tzinfo=datetime.timezone.utc).timestamp())
+
+
+def creer_base(doc):
+    """La base de l'exemple, réduite aux tables du guichet, avec quelques lignes fictives."""
+    col = lambda i, t, **w: {'id': i, 'fields': dict({'type': t, 'label': i}, **w)}
+    choix = lambda *v: json.dumps({'choices': list(v)})
+    api('POST', f'/api/docs/{doc}/tables', {'tables': [
+        {'id': 'Sites', 'columns': [col('Nom', 'Text'), col('Commune', 'Text'), col('Typologie', 'Text'), col('Type_ERP', 'Text'), col('Categorie_ERP', 'Text'),
+                                    col('Prochaine_commission', 'Date'), col('Autres_noms', 'Text')]},
+        {'id': 'Familles', 'columns': [col('Libelle', 'Text')]},
+        {'id': 'Equipements', 'columns': [col('Site', 'Ref:Sites'), col('Famille', 'Ref:Familles'), col('Repere', 'Text'), col('Localisation', 'Text')]},
+        {'id': 'Controles', 'columns': [col('Site', 'Ref:Sites'), col('Famille', 'Ref:Familles'), col('Date_visite', 'Date'),
+                                        col('Type_intervention', 'Choice', widgetOptions=choix('Maintenance préventive', 'Maintenance corrective', 'Vérification réglementaire')),
+                                        col('Rapport', 'Attachments')]},
+        {'id': 'Anomalies', 'columns': [col('Site', 'Ref:Sites'), col('Equipement', 'Ref:Equipements'), col('Famille', 'Ref:Familles'),
+                                        col('Gravite', 'Choice', widgetOptions=choix('Critique', 'Majeure', 'Mineure')), col('Description', 'Text'), col('Date_constat', 'Date'),
+                                        col('Statut', 'Choice', widgetOptions=choix('Ouverte', 'En cours', 'Demandée au mainteneur', 'Levée')), col('Suite', 'Text'), col('Date_levee', 'Date')]},
+        {'id': 'Modeles_import', 'columns': [col('Titres', 'Text'), col('Cible', 'Text'), col('Correspondance', 'Text')]}]})
+    ajouter = lambda table, ls: api('POST', f'/api/docs/{doc}/tables/{table}/records', {'records': [{'fields': l} for l in ls]})
+    ajouter('Sites', [{'Nom': 'Collège Les Tilleuls (démo)', 'Commune': 'Ville-Exemple'}, {'Nom': 'Collège Les Chênes (démo)', 'Commune': 'Bourg-Test'},
+                      {'Nom': 'Atelier technique Test (démo)', 'Commune': 'Bourg-Test'}])
+    ajouter('Familles', [{'Libelle': 'Portes et portails automatiques'}, {'Libelle': 'Ascenseurs'}, {'Libelle': 'Extincteurs'}, {'Libelle': 'Désenfumage'}])
+    ajouter('Equipements', [{'Site': 1, 'Famille': 1, 'Repere': 'PORTAIL-1'}, {'Site': 1, 'Famille': 1, 'Repere': 'PORTAIL-2', 'Localisation': 'Façade avant'}])
+    ajouter('Controles', [{'Site': 2, 'Famille': 4, 'Date_visite': jour(2026, 7, 14), 'Type_intervention': 'Maintenance préventive'}])
+    ajouter('Anomalies', [{'Site': 1, 'Equipement': 1, 'Famille': 1, 'Gravite': 'Majeure', 'Description': 'Bord palpeur inopérant', 'Date_constat': jour(2026, 9, 21), 'Statut': 'Ouverte'}])
+    # la page du guichet : un widget dont le code est enregistré dans le document (« Widget Creator »)
+    table = next(t for t in lignes(doc, '_grist_Tables') if t['tableId'] == 'Sites')['id']
+    r = api('POST', f'/api/docs/{doc}/apply', [['CreateViewSection', table, 0, 'custom', None, None]])['retValues'][0]
+    html = (RACINE / 'assets/widgets-modeles/guichet.html').read_text(encoding='utf-8')
+    api('POST', f'/api/docs/{doc}/apply', [['UpdateRecord', '_grist_Views_section', r['sectionRef'],
+                                           {'parentKey': 'creator', 'title': 'Guichet unique', 'options': json.dumps({'customView': json.dumps({'access': 'full'}), 'html': html})}]])
+    return r['viewRef']
+
+
+def cadre(pg, selecteur, essais=60):
+    for _ in range(essais):
+        for f in pg.frames:
+            if f is pg.main_frame:
+                continue
+            try:
+                if f.query_selector(selecteur):
+                    return f
+            except Exception:
+                pass
+        pg.wait_for_timeout(500)
+    raise AssertionError('le guichet ne s\'est pas affiché dans Grist (' + selecteur + ')')
+
+
+def test_guichet_dans_un_vrai_grist(tmp_path):
+    import test_guichet as tg
+    fichier = tg.classeur_fictif(tmp_path / 'inventaire-fictif.xlsx')
+    ws = api('GET', '/api/orgs/current/workspaces')[0]['id']
+    doc = api('POST', f'/api/workspaces/{ws}/docs', {'name': 'Essai guichet (à supprimer)'})
+    try:
+        vue = creer_base(doc)
+        with pw.sync_playwright() as p:
+            nav = p.chromium.launch()
+            pg = nav.new_context(locale='fr-FR').new_page()
+            erreurs = []
+            pg.on('pageerror', lambda e: erreurs.append(str(e)))
+            pg.goto(BASE + '/login', wait_until='networkidle')
+            pg.goto(f'{BASE}/o/docs/doc/{doc}/p/{vue}', wait_until='networkidle')
+            g = cadre(pg, '.action[data-action="importer"]')
+            assert g.inner_text('#pied').strip().endswith('Ctrl+Z'), g.inner_text('#pied')            # aucune table ni colonne absente
+            assert g.inner_text('.chiffre[data-aller="suivre"] b') == '1'
+
+            # --- importer un classeur Excel : lu dans le cadre isolé, écrit en une fois
+            g.click('.action[data-action="importer"]')
+            g.set_input_files('#f-import', str(fichier)); g.wait_for_selector('#imp-ecrire', timeout=20000)
+            assert g.input_value('#imp-titres') == '2' and g.input_value('#imp-cible') == 'equipement'
+            assert [g.input_value(f'#imp-c{j}') for j in range(5)] == ['Site', 'Repere', 'Famille', 'Localisation', '']
+            g.select_option('[data-imp-rat]', '3'); g.wait_for_timeout(300)
+            assert '4 ligne(s) à créer' in ' '.join(g.inner_text('#corps').split())
+            g.click('#imp-ecrire'); g.wait_for_selector('#statut .msg.ok:has-text("4 ligne(s) créée(s), 1 complétée(s)")', timeout=20000)
+            e = lignes(doc, 'Equipements')
+            assert len(e) == 6
+            ext = [x for x in e if x['Repere'] == 'EXT 10']
+            assert len(ext) == 1 and ext[0]['Site'] == 1 and ext[0]['Famille'] == 3 and ext[0]['Localisation'] == 'Hall'
+            assert next(x for x in e if x['id'] == 1)['Localisation'] == 'Entrée' and next(x for x in e if x['id'] == 2)['Localisation'] == 'Façade avant'
+            assert any(x['Site'] == 3 and x['Repere'] == 'EXT 1' for x in e) and any(x['Site'] == 2 and x['Repere'] == '12' for x in e)
+            assert 'Collège du Lac' in lignes(doc, 'Sites')[2]['Autres_noms']
+            assert [m['Cible'] for m in lignes(doc, 'Modeles_import')] == ['equipement']
+
+            # --- le même fichier une seconde fois : reconnu, rien à écrire
+            g.set_input_files('#f-import', str(fichier)); g.wait_for_selector('#imp-ecrire', timeout=20000)
+            texte = ' '.join(g.inner_text('#corps').split())
+            assert 'modèle de fichier est reconnu' in texte and 'Rien à écrire' in texte and g.is_disabled('#imp-ecrire')
+            # --- seconde feuille : des contrôles datés
+            g.select_option('#imp-feuille', '1'); g.wait_for_timeout(300)
+            assert g.input_value('#imp-cible') == 'controle'
+            g.click('#imp-ecrire'); g.wait_for_selector('#statut .msg.ok:has-text("1 ligne(s) créée(s)")', timeout=20000)
+            c = lignes(doc, 'Controles')
+            assert len(c) == 2 and c[-1]['Date_visite'] == jour(2026, 11, 20) and c[-1]['Type_intervention'] == 'Maintenance préventive' and c[-1]['Site'] == 1 and c[-1]['Famille'] == 3
+            assert len(lignes(doc, 'Equipements')) == 6
+
+            # --- saisie : le même équipement écrit autrement est refusé ; un nouveau est créé
+            g.click('#retour'); g.click('.action[data-action="equipement"]')
+            g.select_option('#c0', '1'); g.select_option('#c1', '3'); g.fill('#c2', 'ext-10'); g.wait_for_timeout(300)
+            assert 'Déjà enregistré' in g.inner_text('#verif') and g.is_disabled('#enregistrer')
+            g.fill('#c2', 'EXT 11'); g.wait_for_timeout(300)
+            g.click('#enregistrer'); g.wait_for_selector('#statut .msg.ok:has-text("ligne")', timeout=20000)
+            assert len([x for x in lignes(doc, 'Equipements') if x['Repere'] == 'EXT 11']) == 1
+
+            # --- suivre : lever l'anomalie, datée du jour
+            g.click('#retour'); g.click('.chiffre[data-aller="suivre"]'); g.wait_for_selector('#st-1')
+            g.select_option('#s-par', ''); g.wait_for_selector('#st-1')
+            g.select_option('#st-1', 'Levée'); g.fill('#su-1', 'Bord palpeur remplacé')
+            g.click('#en-1'); g.wait_for_selector('#statut .msg.ok:has-text("ligne 1")', timeout=20000)
+            a = lignes(doc, 'Anomalies')[0]
+            assert a['Statut'] == 'Levée' and a['Suite'] == 'Bord palpeur remplacé' and a['Date_levee']
+
+            # --- voir : la fiche et ses rubriques
+            g.click('#retour'); g.wait_for_selector('.action[data-action="voir"]')
+            g.fill('#q', 'tilleul'); g.click('#resultats [data-objet="1"]'); g.wait_for_selector('dl.fiche')
+            texte = ' '.join(g.inner_text('#corps').split())
+            assert 'Équipements (4)' in texte and 'Contrôles (1)' in texte and 'Anomalies (1)' in texte and 'ouverte(s)' not in texte
+            nav.close()
+        assert not erreurs, erreurs
+    finally:
+        api('DELETE', f'/api/docs/{doc["id"] if isinstance(doc, dict) else doc}')

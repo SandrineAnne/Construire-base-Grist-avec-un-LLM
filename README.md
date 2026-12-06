@@ -7,13 +7,19 @@ Une **méthode pour assistant IA**, compatible avec tout assistant (Claude, Chat
 Née d'un cas réel dans une collectivité : une trentaine de fichiers Excel de suivi de maintenance remplacés par une base unique, avec tableau de bord, carte, formulaire de saisie, analyseur de rapports PDF intégré et un guichet qui sert de porte d'entrée unique aux utilisateurs.
 
 ## À quoi ressemble un guichet
-Exemple tiré du cas réel, avec des **données inventées** : une seule page, des actions dans les mots du métier, les chiffres du jour, un encadré pour le nouvel arrivant.
+Le modèle fourni (`construire-base-grist/assets/widgets-modeles/guichet.html`), ici sur les **données fictives** de l'exemple. On l'adapte à sa base en ne modifiant que son bloc `CONFIG`.
 
-![Guichet unique : recherche, chiffres du jour et actions rangées par intention (consulter, saisir, contrôles et fichiers, commissions)](docs/images/guichet-accueil.png)
+Une seule page d'entrée : un encadré pour le nouvel arrivant, une recherche, les chiffres du jour, des actions dans les mots du métier.
 
-« Voir un site ou un équipement » : la fiche d'identité et tout ce qui s'y rattache, avec dans chaque rubrique le bouton de l'action utile.
+![Accueil du guichet : encadré « Nouveau dans l'équipe », recherche, chiffres du jour, actions rangées par intention (consulter, saisir, suivre, reprendre vos fichiers Excel)](docs/images/guichet-accueil.png)
 
-![Voir un site : fiche d'identité, équipements, prestations de maintenance, anomalies, commission de sécurité](docs/images/guichet-voir.png)
+« Importer un fichier Excel » : le fichier est lu sur le poste, tel qu'il est. Le guichet retrouve la ligne des titres, propose où va chaque colonne, puis montre ce qui sera écrit avant d'écrire. Un fichier importé deux fois n'écrit rien la seconde fois.
+
+![Import d'un classeur Excel : feuille, ligne des titres, correspondance des colonnes, noms à rattacher, aperçu de ce qui sera écrit](docs/images/guichet-importer.png)
+
+« Voir un site » : la fiche d'identité et tout ce qui s'y rattache, avec dans chaque rubrique le bouton de l'action utile.
+
+![Voir un site : fiche d'identité, équipements, contrôles, anomalies](docs/images/guichet-voir.png)
 
 La méthode pour en construire un : [`construire-base-grist/references/guichet.md`](construire-base-grist/references/guichet.md).
 
@@ -22,7 +28,7 @@ La méthode pour en construire un : [`construire-base-grist/references/guichet.m
 1. **Questionne selon le point de départ** (transcription, **captures d'écran**, tableurs ou leur ligne d'en-têtes, fiches et formulaires vides, mails, dossiers de documents, exports, base existante, simple idée), une question à la fois, avec une proposition par défaut.
 2. **Modélise** et fait valider une fiche de cadrage d'une page.
 3. **Construit** le prototype avec des données fictives (connecteur Grist, API ou à la main).
-4. **Ajoute des widgets** testés : tableau de bord, formulaire, fiche, carte, analyseur PDF, et un **guichet** : une seule page d'entrée qui propose les actions du métier, écrit dans les vraies tables et refuse les doublons (deux vérifications, même quand deux personnes enregistrent la même chose au même instant).
+4. **Ajoute des widgets** testés : tableau de bord, formulaire, fiche, carte, analyseur PDF, et un **guichet** : une seule page d'entrée où l'on consulte, saisit, suit et **importe ses fichiers Excel** (lus sur le poste, sans bibliothèque), qui écrit dans les vraies tables et refuse les doublons (deux vérifications, même quand deux personnes enregistrent la même chose au même instant).
 5. **Fait tester** par l'utilisateur.
 6. **Installe** le modèle dans l'instance cible : téléchargement sans historique, inspection, notice, fiche pour le service informatique.
 7. **Reprend les données réelles** sur le poste : modèles d'import, conversion des grilles calendrier, import par l'interface de Grist ou par l'API, contrôles. L'assistant ne voit jamais ces données.
@@ -57,15 +63,16 @@ La méthode pour en construire un : [`construire-base-grist/references/guichet.m
 Python 3.9 ou plus ; `openpyxl` (tableurs), `python-docx` et `pypdf` (documents), `playwright` (test des widgets) : `pip install -r requirements.txt`.
 
 ## Tests
-- `python3 -m pytest tests/ -q` : cas normaux, cas limites, confidentialité, non-régression, sécurité des widgets, relance d'une analyse sans doublon, guichet sans doublon (même chose écrite autrement, double clic, deux enregistrements simultanés), pages intégrées au guichet, reprise des données (conversion de grilles, modèles d'import, import par l'API contre un serveur simulé).
+- `python3 -m pytest tests/ -q` : cas normaux, cas limites, confidentialité, non-régression, sécurité des widgets, relance d'une analyse sans doublon, guichet sans doublon (même chose écrite autrement, double clic, deux enregistrements simultanés), guichet complet (nouvel arrivant, « Voir », retour, suivi, import d'un classeur Excel, d'un CSV et de cellules collées), pages intégrées au guichet, reprise des données (conversion de grilles, modèles d'import, import par l'API contre un serveur simulé).
 - `python3 tests/verifier.py` : parcours complet, dont les 6 widgets sur Chromium, Firefox et WebKit.
+- `tests/test_guichet_grist_reel.py` : le guichet dans un vrai Grist de test (import d'un classeur Excel, saisie, suivi, fiche) ; sauté sans les variables `GRIST_URL` et `GRIST_CLE`. Passé par l'auteur le 06/12/2026 sur un Grist auto-hébergé, avec Chromium.
 - Non testé contre un vrai serveur : `creer_base_grist.py` et `importer_grist.py` (serveur simulé). Lanceur Windows non éprouvé en intégration continue.
 
 ## Sécurité
 - Les widgets échappent toutes les valeurs affichées, y compris les nombres (Grist accepte du texte dans une colonne numérique) ; une couleur venant des données n'est acceptée qu'en code hexadécimal.
 - Les bibliothèques chargées depuis un CDN sont vérifiées par empreinte SHA-384 et refusées si elles ont été modifiées.
 - Ce qui sort du navigateur : le téléchargement des bibliothèques (sans données) et, pour la carte, les tuiles du fond de plan (elles révèlent la zone affichée). Aucune donnée de la base ni aucun document n'est envoyé ailleurs qu'au serveur Grist. Pour supprimer ces sorties : héberger les bibliothèques et un serveur de tuiles en interne.
-- Le guichet dépose les fichiers joints sur le serveur Grist lui-même (jeton d'écriture), jamais ailleurs.
+- Le guichet dépose les fichiers joints sur le serveur Grist lui-même (jeton d'écriture), jamais ailleurs. Un tableur importé est lu dans le navigateur, par du code inclus dans le widget ; seules les lignes validées dans l'aperçu sont écrites, dans Grist.
 - Les widgets ne créent aucun service à l'écoute ; ils tournent dans le navigateur de l'utilisateur. Ceux qui ont un accès complet doivent être relus avant usage avec des données réelles.
 - Les scripts de reprise ne communiquent qu'avec l'instance Grist indiquée (`importer_grist.py`) ; les autres n'ouvrent aucune connexion.
 

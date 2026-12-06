@@ -86,16 +86,39 @@ def test_aucune_injection_par_les_donnees(tmp_path, widget):
                 pg.locator('path.leaflet-interactive').nth(k).click(force=True); pg.wait_for_timeout(100)
         if widget == 'analyseur-pdf.html':
             pg.click('[data-pj]'); pg.wait_for_selector('#enregistrer, .msg.ko', timeout=30000); pg.wait_for_timeout(300)
-        if widget == 'guichet.html':                              # ouvrir chaque action : listes, doublons annoncés
-            for action in pg.eval_on_selector_all('[data-action]', 'bs => bs.map((b) => b.dataset.action)'):
-                pg.click(f'[data-action="{action}"]'); pg.wait_for_timeout(150)
+        if widget == 'guichet.html':                              # accueil, puis chaque action : listes, fiches, doublons annoncés, import
+            def revenir():
+                pg.click('#retour'); pg.wait_for_timeout(80)
+                if pg.locator('[data-quitter="oui"]').count():
+                    pg.click('[data-quitter="oui"]')
+                pg.wait_for_selector('.action[data-action]')
+            pg.click('#debut summary')
+            pg.fill('#q', PIEGE + 'zzz'); pg.wait_for_selector('#resultats:has-text("Rien ne correspond")')   # la recherche réaffiche ce qu'on a tapé…
+            pg.fill('#q', 'P1'); pg.wait_for_timeout(100)                  # … et les noms des sites trouvés
+            actions = pg.eval_on_selector_all('.action[data-action]', 'bs => bs.map((b) => b.dataset.action)')
+            assert {'voir', 'suivre', 'importer', 'anomalie'} <= set(actions)
+            for action in actions:
+                pg.click(f'.action[data-action="{action}"]'); pg.wait_for_timeout(150)
+                if action == 'voir':                                       # la fiche d'un site piégé et ses rubriques
+                    pg.fill('#q-voir', PIEGE); pg.wait_for_timeout(80); pg.fill('#q-voir', ''); pg.wait_for_timeout(80)
+                    pg.locator('[data-objet]').first.click(); pg.wait_for_selector('dl.fiche')
+                    for k in range(pg.locator('details.rubrique:not([open]) > summary').count()):
+                        pg.locator('details.rubrique:not([open]) > summary').first.click()
+                if action == 'importer':                                   # un tableur piégé : titres, cellules, noms à rattacher
+                    pg.fill('#coller', f'Site\tRepère\t{PIEGE}\n{PIEGE}\t{PIEGE}\t{PIEGE}\nCollège\t{PIEGE}\tx\n')
+                    pg.click('#imp-coller'); pg.wait_for_selector('#imp-ecrire')
+                    assert 'À rattacher' in pg.inner_text('#corps')
+                    pg.click('[data-imp="autre"]')                      # second tableur : des lignes à créer, montrées dans l'aperçu
+                    pg.fill('#coller', f'Nom\tCommune\n{PIEGE}nouveau\t{PIEGE}\n')
+                    pg.click('#imp-coller'); pg.wait_for_selector('#imp-ecrire:not([disabled])')
+                    assert '1 ligne(s) à créer' in ' '.join(pg.inner_text('#corps').split())
                 for sel in pg.eval_on_selector_all('select', 'ss => ss.map((s) => s.id)'):
                     vals = pg.eval_on_selector_all(f'#{sel} option', 'os => os.map((o) => o.value).filter(Boolean)')
                     if vals:
                         pg.select_option(f'#{sel}', vals[0]); pg.wait_for_timeout(80)
                 for champ in pg.eval_on_selector_all('input[type=text], textarea', 'cs => cs.map((c) => c.id)'):
                     pg.fill(f'#{champ}', PIEGE + 'P1'); pg.wait_for_timeout(80)
-                pg.click('#retour'); pg.wait_for_timeout(100)
+                revenir()
         executions = pg.evaluate('window.PIEGE || 0')
         nav.close()
     assert executions == 0, f'{widget} : {executions} exécution(s) de code injecté'

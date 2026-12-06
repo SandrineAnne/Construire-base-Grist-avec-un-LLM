@@ -1,48 +1,85 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- MODÈLE DE WIDGET GRIST (Widget Creator) — skill « construire-base-grist »
-     Rôle : « Guichet », la page d'entrée unique de la base. L'utilisateur choisit une action
-     (ajouter un site, un équipement, enregistrer un contrôle, signaler une anomalie…) ; le guichet
-     écrit directement dans les vraies tables, sans table « surcouche ».
+     Rôle : « Guichet unique », la page d'entrée de la base. Tout s'y fait et tout s'y termine :
+       - consulter : « Voir… » affiche la fiche d'un objet (un site) et tout ce qui s'y rattache ;
+       - saisir : un court formulaire par action, qui écrit directement dans les vraies tables ;
+       - suivre : changer un statut, noter la suite donnée (lever une anomalie) ;
+       - importer un tableur : Excel (.xlsx), CSV ou cellules copiées-collées, lus sur le poste, avec
+         correspondance des colonnes proposée, aperçu, puis une seule écriture.
+     Accueil pensé pour un nouvel arrivant : encadré « Nouveau dans l'équipe ? », lexique, recherche,
+     chiffres du jour, « Je faisais ça dans mon tableur : où est-ce ici ? ».
      Protection contre les doublons, en deux vérifications :
        1. avant d'écrire : relecture de la base, comparaison sur une clé simplifiée (sans accents,
           majuscules, espaces ni tirets : « P 12 » = « p12 ») ; doublon exact refusé, cas proche à confirmer ;
        2. après avoir écrit : nouvelle relecture ; si un collègue a enregistré la même chose au même
           moment, les deux lignes sont réunies et la plus ancienne reste (chacun ne retire que la sienne).
+     Un fichier importé deux fois n'écrit rien la seconde fois ; une valeur déjà saisie n'est jamais remplacée.
      Table du widget : n'importe laquelle (Sites par exemple) · Accès : complet (lecture de plusieurs tables, écriture, pièces jointes)
      Exemple complet sur le cas « suivi de maintenance d'équipements » (données fictives).
-     Pour l'adapter : modifier seulement le bloc CONFIG (tables, colonnes, clés, règles) ; les colonnes
-     absentes de la base sont ignorées et signalées en bas de page. Couleurs dans les variables CSS en tête. -->
+     Pour l'adapter : modifier seulement le bloc CONFIG (tables, colonnes, clés, règles, textes) ; les colonnes
+     absentes de la base sont ignorées et signalées en bas de page. Couleurs dans les variables CSS en tête.
+     Aucune bibliothèque extérieure : le lecteur de fichiers .xlsx est dans ce fichier. -->
 <script src="grist-plugin-api.js"></script>
 <style>
-  :root { --turq: #44BDD0; --navy: #283583; --rose: #ED6E6C; --jaune: #FAB40A; }
+  :root { --turq: #44BDD0; --navy: #283583; --rose: #ED6E6C; --jaune: #FAB40A; --rouge: #B8403E; }
   * { box-sizing: border-box; }
   body { margin: 0; padding: 16px; font: 14px Arial, Helvetica, sans-serif; color: var(--grist-theme-text, #262633); background: var(--grist-theme-widget-bg, #ffffff); }
-  .wrap { max-width: 820px; margin: 0 auto; }
+  .wrap { max-width: 1000px; margin: 0 auto; }
   header { border-bottom: 2px solid var(--turq); padding-bottom: 12px; margin-bottom: 16px; }
-  h1 { font-size: 20px; margin: 0; color: var(--navy); }
-  h2 { font-size: 16px; margin: 0 0 12px 0; color: var(--navy); }
-  [data-grist-appearance="dark"] h1, [data-grist-appearance="dark"] h2 { color: var(--turq); }
+  h1 { font-size: 22px; margin: 0; color: var(--navy); }
+  h2 { font-size: 17px; margin: 0; color: var(--navy); }
+  h3 { font-size: 15px; margin: 0 0 10px 0; color: var(--navy); }
+  h2.groupe { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--grist-theme-text-light, #6b6b76); margin: 20px 0 8px 0; }
+  [data-grist-appearance="dark"] h1, [data-grist-appearance="dark"] h2, [data-grist-appearance="dark"] h3 { color: var(--turq); }
   header p, .aide { margin: 4px 0 0 0; font-size: 12px; color: var(--grist-theme-text-light, #6b6b76); }
-  .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
   .action { font: inherit; text-align: left; display: flex; gap: 12px; align-items: flex-start; padding: 14px; min-height: 72px; cursor: pointer;
-            border: 1px solid var(--grist-theme-widget-border, #d9d9d9); border-radius: 8px; background: transparent; color: inherit; }
-  .action:hover { border-color: var(--navy); }
+            border: 1px solid var(--grist-theme-widget-border, #d9d9d9); border-left: 5px solid var(--turq); border-radius: 8px; background: transparent; color: inherit; }
+  .action:hover, .chiffre:hover, .choix:hover { border-color: var(--navy); }
   .action .ic { font-size: 24px; line-height: 1; }
-  .action b { display: block; color: var(--navy); margin-bottom: 2px; }
+  .action b { display: block; color: var(--navy); margin-bottom: 2px; font-size: 15px; }
   [data-grist-appearance="dark"] .action b { color: var(--turq); }
   .action span.d { font-size: 12px; color: var(--grist-theme-text-light, #6b6b76); }
+  details.debut, details.tableur { border: 2px solid var(--turq); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; }
+  details.tableur { border: 1px dashed var(--turq); margin-top: 20px; }
+  details > summary { cursor: pointer; font-weight: bold; color: var(--navy); min-height: 28px; }
+  [data-grist-appearance="dark"] details > summary { color: var(--turq); }
+  details.debut > summary { font-size: 16px; }
+  .situations, .avant { list-style: none; margin: 8px 0 12px 0; padding: 0; }
+  .situations li, .avant li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--grist-theme-widget-border, #e4e4e8); }
+  .situations li span, .avant li span { flex: 1 1 260px; }
+  dl.lexique { display: grid; grid-template-columns: minmax(110px, max-content) 1fr; gap: 6px 14px; margin: 8px 0 4px 0; }
+  dl.lexique dt { font-weight: bold; } dl.lexique dd { margin: 0; }
+  .chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0 4px 0; }
+  .chiffre { font: inherit; text-align: left; padding: 12px 14px; border: 1px solid var(--grist-theme-widget-border, #d9d9d9); border-radius: 8px; background: transparent; color: inherit; }
+  button.chiffre { cursor: pointer; }
+  .chiffre b { display: block; font-size: 26px; color: var(--navy); }
+  .chiffre b.alerte { color: var(--rouge); }
+  [data-grist-appearance="dark"] .chiffre b { color: var(--turq); }
+  .chiffre span { font-size: 12px; color: var(--grist-theme-text-light, #6b6b76); }
   .champ { margin-bottom: 14px; }
   label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; }
-  .req { color: #B8403E; }
-  input[type="text"], input[type="date"], select, textarea { width: 100%; font: inherit; color: var(--grist-theme-text, #262633); background: var(--grist-theme-widget-bg, #ffffff);
+  .req { color: var(--rouge); }
+  input[type="text"], input[type="date"], input[type="file"], select, textarea { width: 100%; font: inherit; color: var(--grist-theme-text, #262633); background: var(--grist-theme-widget-bg, #ffffff);
     border: 1px solid var(--grist-theme-input-border, #b9b9c2); border-radius: 6px; padding: 8px 10px; min-height: 40px; }
+  #q { font-size: 16px; min-height: 48px; border-width: 2px; }
   textarea { min-height: 80px; resize: vertical; }
-  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px solid rgba(68,189,208,.6); outline-offset: 1px; border-color: var(--turq); }
+  input:focus, select:focus, textarea:focus, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid rgba(68,189,208,.6); outline-offset: 1px; border-color: var(--turq); }
   .btn { font: inherit; border-radius: 6px; min-height: 44px; padding: 8px 20px; cursor: pointer; border: 1px solid var(--navy); }
   .btn.main { background: var(--navy); color: #ffffff; font-weight: bold; }
   .btn.sec { background: transparent; color: var(--grist-theme-text, #262633); border-color: var(--grist-theme-input-border, #b9b9c2); }
+  .btn.lien { background: transparent; color: var(--navy); min-height: 36px; padding: 4px 12px; }
+  [data-grist-appearance="dark"] .btn.lien { color: var(--turq); border-color: var(--turq); }
+  .btn.retour { font-size: 15px; padding: 10px 22px; }
   .btn:disabled { opacity: .5; cursor: default; }
   .barre { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .barre-haut { position: sticky; top: 0; z-index: 5; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 8px 0 10px 0; margin-bottom: 4px;
+                background: var(--grist-theme-widget-bg, #ffffff); border-bottom: 2px solid var(--turq); }
+  .barre-haut .fil { margin: 0; font-size: 12px; color: var(--grist-theme-text-light, #6b6b76); }
+  .barre-haut .echap { margin-left: auto; font-size: 12px; color: var(--grist-theme-text-light, #6b6b76); }
+  kbd { border: 1px solid var(--grist-theme-input-border, #b9b9c2); border-radius: 4px; padding: 1px 5px; font: inherit; }
+  .intro { margin: 8px 0 14px 0; }
   .msg { padding: 10px 14px; border-radius: 6px; margin: 10px 0; }
   .msg.ok { background: rgba(68,189,208,.18); border-left: 4px solid var(--turq); }
   .msg.ko { background: rgba(237,110,108,.18); border-left: 4px solid var(--rose); }
@@ -51,12 +88,32 @@
   .check { display: flex; gap: 10px; align-items: center; min-height: 40px; }
   .check input { width: 20px; height: 20px; margin: 0; }
   .check label { margin: 0; font-weight: normal; font-size: 14px; }
+  .carte { border: 1px solid var(--grist-theme-widget-border, #d9d9d9); border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+  .travail { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 14px; border-radius: 8px; background: rgba(68,189,208,.14); margin-bottom: 14px; }
+  .travail .btn { margin-left: auto; } .travail .btn + .btn { margin-left: 0; }
+  .puces { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px 0; }
+  .puce { border: 1px solid var(--grist-theme-widget-border, #d9d9d9); border-radius: 999px; padding: 4px 12px; }
+  .puce.alerte { border-color: var(--rose); background: rgba(237,110,108,.12); }
+  .etq { display: inline-block; border-radius: 4px; padding: 1px 8px; background: rgba(250,180,10,.3); font-size: 12px; }
+  dl.fiche { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 20px; margin: 0; }
+  dl.fiche div { border-bottom: 1px solid var(--grist-theme-widget-border, #e4e4e8); padding-bottom: 6px; }
+  dl.fiche dt { font-size: 12px; color: var(--grist-theme-text-light, #6b6b76); } dl.fiche dd { margin: 2px 0 0 0; }
+  details.rubrique { border: 1px solid var(--grist-theme-widget-border, #d9d9d9); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+  details.rubrique > summary { font-size: 15px; }
+  .defile { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  th { text-align: left; font-size: 12px; font-weight: normal; color: var(--grist-theme-text-light, #6b6b76); }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--grist-theme-widget-border, #e4e4e8); vertical-align: top; }
+  .choix { font: inherit; text-align: left; display: block; width: 100%; padding: 10px 12px; margin-bottom: 6px; cursor: pointer; min-height: 44px;
+           border: 1px solid var(--grist-theme-widget-border, #d9d9d9); border-radius: 6px; background: transparent; color: inherit; }
+  .grille2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px; }
   footer { margin-top: 24px; font-size: 11px; color: var(--grist-theme-text-light, #6b6b76); border-top: 1px solid var(--grist-theme-widget-border, #d9d9d9); padding-top: 8px; }
+  @media print { .barre-haut .btn, .barre-haut .echap, .bas, .btn, #statut, footer, .travail .btn { display: none !important; } .barre-haut { position: static; } body { padding: 0; } }
 </style>
 
 <div class="wrap">
   <header>
-    <h1 id="titre">Guichet</h1>
+    <h1 id="titre">Guichet unique</h1>
     <p id="sous-titre"></p>
   </header>
   <div id="statut" role="status" aria-live="polite"></div>
@@ -66,59 +123,144 @@
 
 <script>
 'use strict';
-const VERSION = '1.0.0';
+const VERSION = '2.0.0';
 
 /* ====================================================================================
    CONFIG : la seule partie à adapter.
-   Pour chaque action :
+
+   actions    liste des actions du guichet. Chaque action a : id, icone (symbole Unicode 6.0), libelle, aide
+              (une ligne sur la tuile), intro (une phrase sous le titre, une fois l'action ouverte), mots (pour la recherche).
+              Son « type » décide de ce qu'elle fait :
+
+   type absent : AJOUTER une ligne
      table      table où la ligne est créée
+     unite      ce qu'est une ligne, pour l'import (« un équipement »)
      champs     colonnes saisies. type : texte, long, date, choix, ref (liste tirée d'une table), fichier (pièce jointe)
                 oblig : obligatoire · def : 'aujourdhui' pour une date · filtre : { col, par } limite une liste
                 (ex. les équipements du site choisi) · garder : la valeur reste après l'enregistrement
+                syn : autres titres que cette colonne porte dans les tableurs des utilisateurs (pour l'import)
      fixes      valeurs écrites d'office (ex. Statut « Ouverte »)
      deduire    colonne recopiée d'une ligne choisie (ex. la famille de l'équipement)
      cle        colonnes qui, ensemble, désignent la même chose : doublon exact refusé
      proche     même chose à quelques jours près (dates) : demande de confirmation
      semblable  texte qui ressemble beaucoup à un texte existant : demande de confirmation
+     reste      colonne de commentaire qui reçoit, à l'import, les colonnes du tableur sans équivalent
+
+   type 'voir' : CONSULTER un objet et tout ce qui s'y rattache
+     table, chercher (colonnes où l'on cherche), parcourir (colonne qui sert à ranger la liste),
+     fiche (colonnes de la fiche d'identité), rubriques : { titre, table, lien (colonne qui pointe vers l'objet),
+     colonnes, tri, compter (ce qui mérite une alerte), actions (boutons proposés dans la rubrique) }
+
+   type 'suivre' : FAIRE AVANCER des lignes existantes
+     table, statut { col, choix, clos (valeurs qui terminent le suivi) }, suite { col, libelle }, dateClos (colonne
+     datée du jour quand la ligne est close), par { col, table } (pour filtrer), texte, etiquette, date
+
+   type 'importer' : REPRENDRE un tableur
+     cibles     identifiants des actions « ajouter » qu'un fichier peut alimenter
+     memoire    table où la correspondance des colonnes est retenue (facultative)
+
+   groupes    rangement des tuiles par intention · debut : encadré du nouvel arrivant (situations → action, lexique)
+   chiffres   les chiffres du jour ; chacun ouvre l'action qui permet de le faire baisser
+              si : { col, egal } · { col, hors: [...] } · { col, depuisJours } · { col, dansJours } · { col, passe: true }
+   tableur    « Je faisais ça dans mon tableur : où est-ce ici ? »
+   alias      colonne où sont retenus les autres noms d'un objet (un libellé rattaché à la main à l'import est appris)
    ==================================================================================== */
 const CONFIG = {
-  titre: 'Guichet',
-  sousTitre: 'Que voulez-vous faire ? Tout se fait ici ; les tableaux complets sont dans « Pour aller plus loin », dans le menu de gauche.',
+  titre: 'Guichet unique',
+  sousTitre: 'Tout ce que vous faisiez dans vos tableurs se fait ici, au même endroit. Choisissez ce que vous voulez faire.',
+  recherche: 'Que cherchez-vous ? Un site, une commune, ou une action (« anomalie », « contrôle », « importer »)…',
   affichage: { Sites: 'Nom', Familles: 'Libelle', Equipements: 'Repere', Controles: 'Date_visite', Anomalies: 'Description' },
+  alias: { Sites: 'Autres_noms' },
+  groupes: [['Consulter', ['voir']], ['Saisir', ['site', 'equipement', 'controle', 'anomalie']], ['Suivre', ['suivre']], ['Reprendre vos fichiers Excel', ['importer']]],
+  debut: {
+    intro: 'Cette base remplace les tableurs de suivi. Vous n\'avez pas besoin de connaître ses tableaux : partez de ce qui vous arrive, le guichet ouvre la bonne page.',
+    situations: [
+      { quand: 'On me demande où en est un site', action: 'voir' },
+      { quand: 'Je reviens d\'une visite et j\'ai relevé un équipement', action: 'equipement' },
+      { quand: 'Un prestataire est passé ou m\'a envoyé son rapport', action: 'controle' },
+      { quand: 'J\'ai constaté un défaut, ou un site m\'en signale un', action: 'anomalie' },
+      { quand: 'Un défaut a été réparé', action: 'suivre' },
+      { quand: 'J\'ai déjà tout cela dans un fichier Excel', action: 'importer' }],
+    lexique: [
+      { mot: 'Site', sens: 'Un bâtiment ou un lieu suivi (un collège, un bâtiment administratif).' },
+      { mot: 'Équipement', sens: 'Un matériel du site, repéré par son étiquette (une porte, un extincteur, un ascenseur).' },
+      { mot: 'Contrôle', sens: 'Le passage d\'un prestataire, avec son rapport.' },
+      { mot: 'Anomalie', sens: 'Un défaut à faire réparer ; elle est « levée » quand la réparation est faite.' }]
+  },
+  chiffres: [
+    { libelle: 'anomalie(s) pas encore levée(s)', table: 'Anomalies', si: { col: 'Statut', hors: ['Levée'] }, action: 'suivre', alerte: true },
+    { libelle: 'contrôle(s) enregistré(s) depuis 30 jours', table: 'Controles', si: { col: 'Date_visite', depuisJours: 30 }, action: 'controle' },
+    { libelle: 'site(s) suivi(s)', table: 'Sites', action: 'voir' }],
+  tableur: [
+    { avant: 'J\'ouvrais le classeur du site pour voir où il en était', action: 'voir' },
+    { avant: 'J\'ajoutais une ligne dans l\'onglet des équipements', action: 'equipement' },
+    { avant: 'Je notais la date de passage du prestataire', action: 'controle' },
+    { avant: 'Je coloriais une ligne en rouge pour signaler un défaut', action: 'anomalie' },
+    { avant: 'Je passais la ligne en vert quand c\'était réparé', action: 'suivre' },
+    { avant: 'J\'ai des années de suivi dans mes fichiers', action: 'importer' }],
   actions: [
-    { id: 'site', icone: '🏢', libelle: 'Ajouter un site', aide: 'Un bâtiment ou un lieu suivi.', table: 'Sites',
+    { id: 'voir', type: 'voir', icone: '🔎', libelle: 'Voir un site', aide: 'Sa fiche d\'identité et tout ce qui s\'y rattache : équipements, contrôles, anomalies.',
+      intro: 'Tout ce que la base sait d\'un site, sur une seule page. Chaque rubrique propose l\'action utile.', mots: 'consulter fiche classeur',
+      table: 'Sites', chercher: ['Nom', 'Commune'], parcourir: 'Commune',
+      fiche: [
+        { col: 'Nom', libelle: 'Nom' }, { col: 'Typologie', libelle: 'Typologie' }, { col: 'Commune', libelle: 'Commune' },
+        { col: 'Type_ERP', libelle: 'Type ERP' }, { col: 'Categorie_ERP', libelle: 'Catégorie ERP' },
+        { col: 'Prochaine_commission', libelle: 'Prochaine commission', type: 'date' }],
+      rubriques: [
+        { titre: 'Équipements', table: 'Equipements', lien: 'Site', tri: { col: 'Repere' }, actions: ['equipement'],
+          colonnes: [{ col: 'Repere', libelle: 'Repère' }, { col: 'Famille', libelle: 'Famille', table: 'Familles' }, { col: 'Localisation', libelle: 'Où' }] },
+        { titre: 'Contrôles', table: 'Controles', lien: 'Site', tri: { col: 'Date_visite', sens: 'desc' }, actions: ['controle'],
+          colonnes: [{ col: 'Date_visite', libelle: 'Date', type: 'date' }, { col: 'Famille', libelle: 'Famille', table: 'Familles' }, { col: 'Type_intervention', libelle: 'Type' }] },
+        { titre: 'Anomalies', table: 'Anomalies', lien: 'Site', tri: { col: 'Date_constat', sens: 'desc' }, actions: ['suivre', 'anomalie'],
+          compter: { si: { col: 'Statut', hors: ['Levée'] }, libelle: 'anomalie(s) ouverte(s)' },
+          colonnes: [{ col: 'Gravite', libelle: 'Gravité' }, { col: 'Description', libelle: 'Description' }, { col: 'Statut', libelle: 'Statut' }, { col: 'Date_constat', libelle: 'Constat', type: 'date' }] }] },
+    { id: 'site', icone: '🏢', libelle: 'Ajouter un site', aide: 'Un bâtiment ou un lieu suivi.', unite: 'un site', table: 'Sites',
+      intro: 'Créez la fiche du site. S\'il existe déjà, même écrit autrement, le guichet vous le dit.',
       champs: [
-        { col: 'Nom', libelle: 'Nom du site', type: 'texte', oblig: true },
-        { col: 'Commune', libelle: 'Commune', type: 'texte' }],
+        { col: 'Nom', libelle: 'Nom du site', type: 'texte', oblig: true, syn: ['site', 'établissement', 'bâtiment', 'désignation'] },
+        { col: 'Commune', libelle: 'Commune', type: 'texte', syn: ['ville', 'localité'] }],
       cle: ['Nom', 'Commune'],
       semblable: { col: 'Nom', avec: [] } },
-    { id: 'equipement', icone: '🚪', libelle: 'Ajouter un équipement', aide: 'Une porte, un extincteur, un ascenseur…', table: 'Equipements',
+    { id: 'equipement', icone: '🚪', libelle: 'Ajouter un équipement', aide: 'Une porte, un extincteur, un ascenseur…', unite: 'un équipement', table: 'Equipements',
+      intro: 'Un équipement se reconnaît à son site et à son repère : le même repère écrit autrement (« P 12 », « p-12 ») est refusé.',
       champs: [
-        { col: 'Site', libelle: 'Site', type: 'ref', table: 'Sites', oblig: true, garder: true },
-        { col: 'Famille', libelle: 'Famille', type: 'ref', table: 'Familles', oblig: true, garder: true },
-        { col: 'Repere', libelle: 'Repère', type: 'texte', oblig: true, aide: 'Tel qu\'il est écrit sur l\'étiquette ou le plan.' },
-        { col: 'Localisation', libelle: 'Localisation', type: 'texte' }],
+        { col: 'Site', libelle: 'Site', type: 'ref', table: 'Sites', oblig: true, garder: true, syn: ['établissement', 'bâtiment', 'collège'] },
+        { col: 'Famille', libelle: 'Famille', type: 'ref', table: 'Familles', oblig: true, garder: true, syn: ['type', 'catégorie', 'nature'] },
+        { col: 'Repere', libelle: 'Repère', type: 'texte', oblig: true, aide: 'Tel qu\'il est écrit sur l\'étiquette ou le plan.', syn: ['n°', 'numéro', 'référence', 'étiquette', 'identifiant'] },
+        { col: 'Localisation', libelle: 'Localisation', type: 'texte', syn: ['emplacement', 'lieu', 'local', 'où'] }],
       cle: ['Site', 'Repere'] },
-    { id: 'controle', icone: '📄', libelle: 'Enregistrer un contrôle', aide: 'La visite d\'un prestataire, avec son rapport.', table: 'Controles',
+    { id: 'controle', icone: '📄', libelle: 'Enregistrer un contrôle', aide: 'La visite d\'un prestataire, avec son rapport.', unite: 'un contrôle', table: 'Controles',
+      intro: 'Notez le passage du prestataire et joignez son rapport. Un contrôle déjà noté à cette date, ou à quelques jours près, est signalé.', mots: 'visite passage rapport prestataire',
       champs: [
-        { col: 'Site', libelle: 'Site', type: 'ref', table: 'Sites', oblig: true, garder: true },
-        { col: 'Famille', libelle: 'Famille', type: 'ref', table: 'Familles', oblig: true },
-        { col: 'Date_visite', libelle: 'Date du contrôle', type: 'date', oblig: true, def: 'aujourdhui' },
-        { col: 'Type_intervention', libelle: 'Type d\'intervention', type: 'choix', choix: ['Maintenance préventive', 'Maintenance corrective', 'Vérification réglementaire'] },
+        { col: 'Site', libelle: 'Site', type: 'ref', table: 'Sites', oblig: true, garder: true, syn: ['établissement', 'bâtiment', 'collège'] },
+        { col: 'Famille', libelle: 'Famille', type: 'ref', table: 'Familles', oblig: true, syn: ['prestation', 'catégorie', 'lot'] },
+        { col: 'Date_visite', libelle: 'Date du contrôle', type: 'date', oblig: true, def: 'aujourdhui', syn: ['date', 'date de passage', 'date visite', 'dernière visite', 'passage'] },
+        { col: 'Type_intervention', libelle: 'Type d\'intervention', type: 'choix', choix: ['Maintenance préventive', 'Maintenance corrective', 'Vérification réglementaire'], syn: ['type', 'nature', 'intervention'] },
         { col: 'Rapport', libelle: 'Rapport (PDF)', type: 'fichier', accepte: 'application/pdf' }],
       cle: ['Site', 'Famille', 'Date_visite'],
       proche: { col: 'Date_visite', jours: 15, avec: ['Site', 'Famille'] } },
-    { id: 'anomalie', icone: '⚠️', libelle: 'Signaler une anomalie', aide: 'Un défaut constaté sur un équipement.', table: 'Anomalies',
+    { id: 'anomalie', icone: '⚠️', libelle: 'Signaler une anomalie', aide: 'Un défaut constaté sur un équipement.', unite: 'une anomalie', table: 'Anomalies',
+      intro: 'Décrivez le défaut en une phrase. Il apparaîtra dans « Suivre et lever les anomalies » jusqu\'à sa réparation.', mots: 'défaut panne problème',
       champs: [
-        { col: 'Site', libelle: 'Site', type: 'ref', table: 'Sites', oblig: true, garder: true },
-        { col: 'Equipement', libelle: 'Équipement', type: 'ref', table: 'Equipements', filtre: { col: 'Site', par: 'Site' } },
-        { col: 'Gravite', libelle: 'Gravité', type: 'choix', choix: ['Critique', 'Majeure', 'Mineure'], oblig: true },
-        { col: 'Description', libelle: 'Description', type: 'long', oblig: true },
-        { col: 'Date_constat', libelle: 'Date du constat', type: 'date', def: 'aujourdhui' }],
+        { col: 'Site', libelle: 'Site', type: 'ref', table: 'Sites', oblig: true, garder: true, syn: ['établissement', 'bâtiment', 'collège'] },
+        { col: 'Equipement', libelle: 'Équipement', type: 'ref', table: 'Equipements', filtre: { col: 'Site', par: 'Site' }, syn: ['repère', 'n°', 'matériel'] },
+        { col: 'Gravite', libelle: 'Gravité', type: 'choix', choix: ['Critique', 'Majeure', 'Mineure'], oblig: true, syn: ['priorité', 'criticité', 'niveau'] },
+        { col: 'Description', libelle: 'Description', type: 'long', oblig: true, syn: ['anomalie', 'défaut', 'observation', 'constat', 'remarque', 'problème'] },
+        { col: 'Date_constat', libelle: 'Date du constat', type: 'date', def: 'aujourdhui', syn: ['date', 'constaté le', 'signalé le'] }],
       fixes: { Statut: 'Ouverte' },
       deduire: { Famille: { depuis: 'Equipement', col: 'Famille' } },
       cle: ['Site', 'Equipement', 'Description'],
-      semblable: { col: 'Description', avec: ['Site', 'Equipement'] } }
+      semblable: { col: 'Description', avec: ['Site', 'Equipement'] },
+      reste: 'Suite' },
+    { id: 'suivre', type: 'suivre', icone: '✅', libelle: 'Suivre et lever les anomalies', aide: 'Changer le statut, noter la suite donnée, lever une anomalie réparée.',
+      intro: 'Les anomalies qui ne sont pas encore levées. Changez le statut ou notez la suite donnée, puis enregistrez la ligne.', mots: 'lever réparé statut suite',
+      table: 'Anomalies', texte: 'Description', etiquette: 'Gravite', date: 'Date_constat', par: { col: 'Site', table: 'Sites', libelle: 'Site' },
+      statut: { col: 'Statut', libelle: 'Statut', choix: ['Ouverte', 'En cours', 'Demandée au mainteneur', 'Levée'], clos: ['Levée'] },
+      suite: { col: 'Suite', libelle: 'Suite donnée' }, dateClos: 'Date_levee' },
+    { id: 'importer', type: 'importer', icone: '📥', libelle: 'Importer un fichier Excel', aide: 'Votre fichier tel qu\'il est (.xlsx, CSV) ou des cellules copiées-collées : rien à ressaisir.',
+      intro: 'Donnez votre fichier tel qu\'il est. Le guichet retrouve la ligne des titres, propose où va chaque colonne, puis vous montre ce qui sera écrit avant d\'écrire.', mots: 'excel fichier csv reprendre coller',
+      cibles: ['equipement', 'controle', 'anomalie', 'site'],
+      memoire: { table: 'Modeles_import', titres: 'Titres', cible: 'Cible', correspondance: 'Correspondance' } }
   ]
 };
 
@@ -127,10 +269,14 @@ const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const JOUR = 86400;
 let D = null, COLS = {}, ABSENTES = [], ACTIONS = [], courante = null, valeurs = {}, confirme = false, occupe = false;
+let modifie = false;     // une saisie n'est pas enregistrée : le retour demande confirmation
+let memo = null;         // l'objet (le site) sur lequel on travaille : proposé d'office dans l'action suivante
+let SUIVI = { par: null, brouillon: {}, vu: {} };
+let IMP = null;          // l'import en cours
 
 /** Clé simplifiée : sans accents, majuscules, espaces ni ponctuation (« P 12 », « p-12 » et « P12 » sont égaux). */
 function cleTexte(v) {
-  return String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return String(v == null ? '' : v).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 function valeurCle(action, col, v) {
   const ch = action.champs.find((c) => c.col === col);
@@ -140,7 +286,7 @@ function valeurCle(action, col, v) {
   return cleTexte(v);
 }
 function cle(action, ligne) { return action.cle.map((c) => valeurCle(action, c, ligne[c])).join('|'); }
-function mots(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter((m) => m.length >= 3); }
+function mots(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter((m) => m.length >= 3); }
 function ressemble(a, b) {
   const ka = cleTexte(a), kb = cleTexte(b);
   if (!ka || !kb) return false;
@@ -155,6 +301,7 @@ function dateTexte(s) { if (!s) return ''; const d = new Date(Number(s) * 1000);
 function aujourdhui() { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 1000; }
 function versInputDate(s) { if (!s) return ''; const d = new Date(Number(s) * 1000); return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
 function depuisInputDate(t) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 1000 : null; }
+function vide(x) { return x == null || x === '' || x === 0 || (Array.isArray(x) && x.length <= 1); }
 function libelle(table, ligne) {
   if (!ligne) return '';
   const col = CONFIG.affichage[table];
@@ -162,12 +309,41 @@ function libelle(table, ligne) {
   if (col && /date/i.test(col)) return dateTexte(v);
   return v == null || v === '' ? 'ligne ' + ligne.id : String(v);
 }
+/** Valeur d'une cellule de la base, en clair, d'après la description de la colonne. */
+function montrer(v, c) {
+  if (Array.isArray(v)) return v.length > 1 ? (v.length - 1) + ' fichier(s)' : '';
+  if (v == null || v === '') return '';
+  if (c && c.type === 'date') return dateTexte(v);
+  if (c && c.table) { const l = (D[c.table] || []).find((x) => x.id === v); return v ? libelle(c.table, l) || '' : ''; }
+  if (v === true) return 'Oui'; if (v === false) return 'Non';
+  return String(v);
+}
+function remplit(l, si) {
+  if (!si) return true;
+  const v = l[si.col], j = aujourdhui();
+  if (si.egal !== undefined) return v === si.egal;
+  if (si.hors) return si.hors.indexOf(v) < 0;
+  if (si.depuisJours != null) return !!v && v >= j - si.depuisJours * JOUR && v <= j + JOUR;
+  if (si.dansJours != null) return !!v && v >= j && v <= j + si.dansJours * JOUR;
+  if (si.passe) return !!v && v < j;
+  return true;
+}
 function annonce(classe, html) { $('#statut').innerHTML = html ? '<div class="msg ' + classe + '">' + html + '</div>' : ''; }
+function action(id) { return ACTIONS.find((a) => a.id === id); }
+function lien(id, pour) { const a = action(id); return a ? '<button class="btn lien" data-aller="' + esc(a.id) + '"' + (pour != null ? ' data-pour="' + esc(pour) + '"' : '') + '>' + esc(a.icone || '') + ' ' + esc(a.libelle) + ' →</button>' : ''; }
+function voirA() { return ACTIONS.find((a) => a.type === 'voir'); }
 
 /** Relit toutes les tables utiles : appelé à l'ouverture, avant chaque vérification et juste avant d'écrire. */
 async function charger() {
   const tables = new Set(['_grist_Attachments']);
-  CONFIG.actions.forEach((a) => { tables.add(a.table); a.champs.forEach((c) => { if (c.table) tables.add(c.table); }); });
+  CONFIG.actions.forEach((a) => {
+    if (a.table) tables.add(a.table);
+    (a.champs || []).forEach((c) => { if (c.table) tables.add(c.table); });
+    (a.rubriques || []).forEach((r) => { tables.add(r.table); r.colonnes.forEach((c) => { if (c.table) tables.add(c.table); }); });
+    if (a.par) tables.add(a.par.table);
+    if (a.memoire) tables.add(a.memoire.table);
+  });
+  (CONFIG.chiffres || []).forEach((c) => tables.add(c.table));
   const res = {}; COLS = {};
   for (const t of tables) {
     try { const brut = await grist.docApi.fetchTable(t); res[t] = enLignes(brut); COLS[t] = Object.keys(brut); }
@@ -179,11 +355,25 @@ async function charger() {
 /** Garde les actions et colonnes présentes dans la base ; le reste est signalé en bas de page. */
 function preparerActions() {
   ABSENTES = [];
-  ACTIONS = CONFIG.actions.filter((a) => {
-    if (!D[a.table]) { ABSENTES.push('table ' + a.table + ' (action « ' + a.libelle + ' » masquée)'); return false; }
-    return true;
-  }).map((a) => {
-    const ok = (col) => COLS[a.table].indexOf(col) >= 0;
+  const a_col = (t, col) => !!COLS[t] && COLS[t].indexOf(col) >= 0;
+  const prete = (a) => {
+    if (a.type === 'importer') return a;
+    if (!D[a.table]) { ABSENTES.push('table ' + a.table + ' (action « ' + a.libelle + ' » masquée)'); return null; }
+    const ok = (col) => a_col(a.table, col);
+    if (a.type === 'voir') {
+      const colonnes = (cs) => cs.filter((c) => ok2(c));
+      let tb = a.table; const ok2 = (c) => { if (!a_col(tb, c.col)) { ABSENTES.push(tb + '.' + c.col); return false; } return !c.table || !!D[c.table]; };
+      const fiche = colonnes(a.fiche || []);
+      const rubriques = (a.rubriques || []).filter((r) => { if (!D[r.table] || !a_col(r.table, r.lien)) { ABSENTES.push('table ' + r.table + ' (rubrique « ' + r.titre + ' »)'); return false; } return true; })
+        .map((r) => { tb = r.table; return Object.assign({}, r, { colonnes: colonnes(r.colonnes) }); });
+      return Object.assign({}, a, { fiche, rubriques, chercher: (a.chercher || []).filter(ok), parcourir: a.parcourir && ok(a.parcourir) ? a.parcourir : null });
+    }
+    if (a.type === 'suivre') {
+      if (!ok(a.statut.col)) { ABSENTES.push(a.table + '.' + a.statut.col + ' (action « ' + a.libelle + ' » masquée)'); return null; }
+      const garde = (col) => { if (col && !ok(col)) { ABSENTES.push(a.table + '.' + col); return null; } return col || null; };
+      return Object.assign({}, a, { suite: a.suite && garde(a.suite.col) ? a.suite : null, dateClos: garde(a.dateClos), texte: garde(a.texte), etiquette: garde(a.etiquette), date: garde(a.date),
+        par: a.par && ok(a.par.col) && D[a.par.table] ? a.par : null });
+    }
     const champs = a.champs.filter((c) => {
       if (!ok(c.col)) { ABSENTES.push(a.table + '.' + c.col); return false; }
       if (c.type === 'ref' && !D[c.table]) { ABSENTES.push('table ' + c.table); return false; }
@@ -191,47 +381,133 @@ function preparerActions() {
     });
     const fixes = {}; Object.keys(a.fixes || {}).forEach((c) => { if (ok(c)) fixes[c] = a.fixes[c]; else ABSENTES.push(a.table + '.' + c); });
     const deduire = {}; Object.keys(a.deduire || {}).forEach((c) => { if (ok(c)) deduire[c] = a.deduire[c]; });
-    return Object.assign({}, a, { champs, fixes, deduire, cle: a.cle.filter(ok) });
-  });
-  $('#pied').innerHTML = 'Guichet v' + esc(VERSION) + (ABSENTES.length ? ' · Colonnes ou tables absentes de cette base, ignorées : ' + esc(ABSENTES.join(', ')) : '');
+    return Object.assign({}, a, { champs, fixes, deduire, cle: a.cle.filter(ok), reste: a.reste && ok(a.reste) ? a.reste : null });
+  };
+  ACTIONS = CONFIG.actions.map(prete).filter(Boolean);
+  ACTIONS = ACTIONS.map((a) => {
+    if (a.type !== 'importer') return a;
+    const cibles = (a.cibles || []).filter((id) => { const c = action(id); return c && !c.type; });
+    let memoire = a.memoire || null;
+    if (memoire && !(D[memoire.table] && [memoire.titres, memoire.cible, memoire.correspondance].every((c) => a_col(memoire.table, c)))) {
+      ABSENTES.push('table ' + memoire.table + ' (les correspondances d\'import ne seront pas retenues)'); memoire = null;
+    }
+    return cibles.length ? Object.assign({}, a, { cibles, memoire }) : null;
+  }).filter(Boolean);
+  $('#pied').innerHTML = 'Guichet v' + esc(VERSION) + ' · Toute écriture s\'annule par Ctrl+Z' + (ABSENTES.length ? ' · Colonnes ou tables absentes de cette base, ignorées : ' + esc(ABSENTES.join(', ')) : '');
 }
 
+/* ------------------------------------ Accueil ------------------------------------ */
 function accueil() {
-  courante = null; valeurs = {}; confirme = false;
-  $('#vue').innerHTML = '<div class="actions">' + ACTIONS.map((a) =>
-    '<button class="action" data-action="' + esc(a.id) + '"><span class="ic" aria-hidden="true">' + esc(a.icone || '') + '</span><span><b>' + esc(a.libelle) + '</b><span class="d">' + esc(a.aide || '') + '</span></span></button>').join('') + '</div>';
-  document.querySelectorAll('[data-action]').forEach((b) => b.addEventListener('click', () => ouvrir(b.getAttribute('data-action'))));
+  courante = null; valeurs = {}; confirme = false; modifie = false; IMP = null; SUIVI = { par: null, brouillon: {}, vu: {} };
+  const tuile = (a) => '<button class="action" data-action="' + esc(a.id) + '"><span class="ic" aria-hidden="true">' + esc(a.icone || '') + '</span><span><b>' + esc(a.libelle) + '</b><span class="d">' + esc(a.aide || '') + '</span></span></button>';
+  const vues = {}; let tuiles = '';
+  (CONFIG.groupes || []).forEach((g) => {
+    const as = g[1].map(action).filter(Boolean); as.forEach((a) => { vues[a.id] = 1; });
+    if (as.length) tuiles += '<h2 class="groupe">' + esc(g[0]) + '</h2><div class="actions">' + as.map(tuile).join('') + '</div>';
+  });
+  const autres = ACTIONS.filter((a) => !vues[a.id]);
+  if (autres.length) tuiles += (tuiles ? '<h2 class="groupe">Autres actions</h2>' : '') + '<div class="actions">' + autres.map(tuile).join('') + '</div>';
+  const deb = CONFIG.debut; let debut = '';
+  if (deb) {
+    const sit = (deb.situations || []).filter((s) => action(s.action)).map((s) => '<li><span>' + esc(s.quand) + '</span>' + lien(s.action) + '</li>').join('');
+    const lex = (deb.lexique || []).map((x) => '<dt>' + esc(x.mot) + '</dt><dd>' + esc(x.sens) + '</dd>').join('');
+    debut = '<details class="debut" id="debut"><summary><span aria-hidden="true">👋</span> Nouveau dans l\'équipe ? Commencez ici</summary><p>' + esc(deb.intro || '') + '</p>' +
+      (sit ? '<h3>Que vous arrive-t-il ?</h3><ul class="situations">' + sit + '</ul>' : '') + (lex ? '<h3>Les mots du service</h3><dl class="lexique">' + lex + '</dl>' : '') + '</details>';
+  }
+  const chiffres = (CONFIG.chiffres || []).filter((c) => D[c.table]).map((c) => {
+    const n = D[c.table].filter((l) => remplit(l, c.si)).length, a = c.action && action(c.action);
+    const dedans = '<b' + (c.alerte && n ? ' class="alerte"' : '') + '>' + n + '</b><span>' + esc(c.libelle) + '</span>';
+    return a ? '<button class="chiffre" data-aller="' + esc(a.id) + '">' + dedans + '</button>' : '<div class="chiffre">' + dedans + '</div>';
+  }).join('');
+  const avant = (CONFIG.tableur || []).filter((t) => action(t.action)).map((t) => '<li><span>' + esc(t.avant) + '</span>' + lien(t.action) + '</li>').join('');
+  $('#vue').innerHTML = debut +
+    '<div class="champ"><label for="q" class="sr">Rechercher un site ou une action</label><input type="text" id="q" autocomplete="off" placeholder="' + esc(CONFIG.recherche || 'Que cherchez-vous ?') + '"></div><div id="resultats"></div>' +
+    (chiffres ? '<div class="chiffres">' + chiffres + '</div>' : '') + tuiles +
+    (avant ? '<details class="tableur"><summary><span aria-hidden="true">📗</span> Je faisais ça dans mon tableur : où est-ce ici ?</summary><ul class="avant">' + avant + '</ul></details>' : '');
 }
 
+function trouverObjets(a, q, max) {
+  const k = cleTexte(q), col = CONFIG.alias && CONFIG.alias[a.table];
+  return (D[a.table] || []).filter((l) => cleTexte(a.chercher.map((c) => l[c]).concat(col && COLS[a.table].indexOf(col) >= 0 ? [l[col]] : []).join(' ')).indexOf(k) >= 0)
+    .sort((x, y) => libelle(a.table, x).localeCompare(libelle(a.table, y), 'fr', { numeric: true })).slice(0, max);
+}
+function boutonObjet(a, l) {
+  const autres = a.chercher.map((c) => l[c]).filter((v) => v != null && v !== '' && String(v) !== libelle(a.table, l));
+  return '<button class="choix" data-objet="' + esc(l.id) + '"><b>' + esc(libelle(a.table, l)) + '</b>' + (autres.length ? ' · ' + esc(autres.join(' · ')) : '') + '</button>';
+}
+function rechercher() {
+  const q = $('#q').value, k = cleTexte(q), v = voirA();
+  if (k.length < 2) { $('#resultats').innerHTML = ''; return; }
+  const objets = v ? trouverObjets(v, q, 8) : [];
+  const actions = ACTIONS.filter((a) => cleTexte([a.libelle, a.aide, a.mots].join(' ')).indexOf(k) >= 0);
+  $('#resultats').innerHTML = '<div class="carte">' + (objets.length || actions.length ? '' : '<p>Rien ne correspond à « ' + esc(q) + ' ». Essayez un autre mot, ou choisissez une action plus bas.</p>') +
+    objets.map((l) => boutonObjet(v, l)).join('') + (actions.length ? '<div class="barre">' + actions.map((a) => lien(a.id)).join('') + '</div>' : '') + '</div>';
+}
+
+/* --------------------------- Ouvrir une action, en revenir --------------------------- */
+function ouvrir(id, opt) {
+  opt = opt || {};
+  const a = action(id); if (!a) return;
+  courante = a; confirme = false; modifie = false;
+  if (!opt.garder) { valeurs = {}; IMP = null; SUIVI = { par: null, brouillon: {}, vu: {} }; }
+  if (opt.objet != null) memo = opt.objet;
+  if (!opt.garderMessage) annonce();
+  $('#vue').innerHTML = '<div class="barre-haut"><button class="btn main retour" id="retour">← Retour au guichet</button><div><p class="fil">' + esc(CONFIG.titre) + ' ›</p>' +
+    '<h2 id="titre-action" tabindex="-1"><span aria-hidden="true">' + esc(a.icone || '') + '</span> ' + esc(a.libelle) + '</h2></div><span class="echap"><kbd>Échap</kbd> revenir au guichet</span></div>' +
+    '<p class="intro">' + esc(a.intro || a.aide || '') + '</p><div id="quitter"></div><div id="corps"></div>' +
+    '<p class="bas"><button class="btn sec retour" data-retour>← Retour au guichet</button></p>';
+  majCorps();
+  if (!opt.garder) { const t = $('#titre-action'); if (t) t.focus(); }
+}
+function majCorps() {
+  const a = courante; if (!a) return;
+  const actif = document.activeElement && document.activeElement.id;
+  if (a.type === 'voir') $('#corps').innerHTML = vueVoir(a);
+  else if (a.type === 'suivre') $('#corps').innerHTML = vueSuivre(a);
+  else if (a.type === 'importer') $('#corps').innerHTML = vueImporter(a);
+  else { $('#corps').innerHTML = vueAjouter(a); brancherAjouter(); }
+  if (actif && actif !== 'titre-action') { const e = document.getElementById(actif); if (e) e.focus(); }
+}
+function demanderRetour() {
+  if (!courante) return;
+  if (modifie) {
+    $('#quitter').innerHTML = '<div class="msg att"><b>Votre saisie n\'est pas enregistrée.</b> Si vous revenez au guichet maintenant, elle sera perdue.' +
+      '<div class="barre"><button class="btn main" data-quitter="non" id="continuer">Continuer ma saisie</button><button class="btn sec" data-quitter="oui">Quitter sans enregistrer</button></div></div>';
+    $('#continuer').focus(); return;
+  }
+  annonce(); accueil();
+}
+
+/* ------------------------------------ Ajouter ------------------------------------ */
 function options(ch) {
   let lignes = D[ch.table] || [];
   if (ch.filtre && valeurs[ch.filtre.par]) lignes = lignes.filter((l) => l[ch.filtre.col] === valeurs[ch.filtre.par]);
   lignes = lignes.slice().sort((x, y) => libelle(ch.table, x).localeCompare(libelle(ch.table, y), 'fr', { numeric: true }));
   return '<option value="">— choisir —</option>' + lignes.map((l) => '<option value="' + esc(l.id) + '"' + (valeurs[ch.col] === l.id ? ' selected' : '') + '>' + esc(libelle(ch.table, l)) + '</option>').join('');
 }
-
-function ouvrir(id, garderValeurs) {
-  courante = ACTIONS.find((a) => a.id === id); confirme = false;
-  if (!garderValeurs) valeurs = {};
-  courante.champs.forEach((c) => { if (valeurs[c.col] == null && c.def === 'aujourdhui') valeurs[c.col] = aujourdhui(); });
-  const a = courante;
-  $('#vue').innerHTML = '<button class="btn sec" id="retour">← Retour au guichet</button><h2 style="margin-top:14px">' + esc(a.icone || '') + ' ' + esc(a.libelle) + '</h2>' +
-    a.champs.map((c, i) => {
-      const idc = 'c' + i, lab = '<label for="' + idc + '">' + esc(c.libelle) + (c.oblig ? ' <span class="req" aria-hidden="true">*</span>' : '') + '</label>';
-      const req = c.oblig ? ' aria-required="true"' : '';
-      let ctl;
-      if (c.type === 'ref') ctl = '<select id="' + idc + '" data-col="' + esc(c.col) + '"' + req + '>' + options(c) + '</select>';
-      else if (c.type === 'choix') ctl = '<select id="' + idc + '" data-col="' + esc(c.col) + '"' + req + '><option value="">— choisir —</option>' + c.choix.map((v) => '<option' + (valeurs[c.col] === v ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select>';
-      else if (c.type === 'date') ctl = '<input type="date" id="' + idc + '" data-col="' + esc(c.col) + '" value="' + esc(versInputDate(valeurs[c.col])) + '"' + req + '>';
-      else if (c.type === 'long') ctl = '<textarea id="' + idc + '" data-col="' + esc(c.col) + '"' + req + '>' + esc(valeurs[c.col] || '') + '</textarea>';
-      else if (c.type === 'fichier') ctl = '<input type="file" id="' + idc + '" data-col="' + esc(c.col) + '"' + (c.accepte ? ' accept="' + esc(c.accepte) + '"' : '') + '>';
-      else ctl = '<input type="text" id="' + idc + '" data-col="' + esc(c.col) + '" value="' + esc(valeurs[c.col] || '') + '"' + req + '>';
-      return '<div class="champ">' + lab + ctl + (c.aide ? '<p class="aide">' + esc(c.aide) + '</p>' : '') + '</div>';
-    }).join('') +
+function vueAjouter(a) {
+  const v = voirA();
+  a.champs.forEach((c) => {
+    if (valeurs[c.col] == null && c.def === 'aujourdhui') valeurs[c.col] = aujourdhui();
+    if (valeurs[c.col] == null && c.type === 'ref' && v && c.table === v.table && memo != null && (D[c.table] || []).some((l) => l.id === memo)) valeurs[c.col] = memo;
+  });
+  return a.champs.map((c, i) => {
+    const idc = 'c' + i, lab = '<label for="' + idc + '">' + esc(c.libelle) + (c.oblig ? ' <span class="req" aria-hidden="true">*</span>' : '') + '</label>';
+    const req = c.oblig ? ' aria-required="true"' : '';
+    let ctl;
+    if (c.type === 'ref') ctl = '<select id="' + idc + '" data-col="' + esc(c.col) + '"' + req + '>' + options(c) + '</select>';
+    else if (c.type === 'choix') ctl = '<select id="' + idc + '" data-col="' + esc(c.col) + '"' + req + '><option value="">— choisir —</option>' + c.choix.map((x) => '<option' + (valeurs[c.col] === x ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>';
+    else if (c.type === 'date') ctl = '<input type="date" id="' + idc + '" data-col="' + esc(c.col) + '" value="' + esc(versInputDate(valeurs[c.col])) + '"' + req + '>';
+    else if (c.type === 'long') ctl = '<textarea id="' + idc + '" data-col="' + esc(c.col) + '"' + req + '>' + esc(valeurs[c.col] || '') + '</textarea>';
+    else if (c.type === 'fichier') ctl = '<input type="file" id="' + idc + '" data-col="' + esc(c.col) + '"' + (c.accepte ? ' accept="' + esc(c.accepte) + '"' : '') + '>';
+    else ctl = '<input type="text" id="' + idc + '" data-col="' + esc(c.col) + '" value="' + esc(valeurs[c.col] || '') + '"' + req + '>';
+    return '<div class="champ">' + lab + ctl + (c.aide ? '<p class="aide">' + esc(c.aide) + '</p>' : '') + '</div>';
+  }).join('') +
     '<div id="verif"></div><div class="barre"><button class="btn main" id="enregistrer">Enregistrer</button><span class="aide">Un enregistrement s\'annule par Ctrl+Z.</span></div>';
-  $('#retour').addEventListener('click', () => { annonce(); accueil(); });
-  document.querySelectorAll('[data-col]').forEach((el) => {
-    const maj = () => { lire(el); confirme = false; verifier(); };
+}
+function brancherAjouter() {
+  document.querySelectorAll('#corps [data-col]').forEach((el) => {
+    const maj = () => { lire(el); confirme = false; modifie = true; verifier(); };
     el.addEventListener('change', maj);
     if (el.tagName !== 'SELECT' && el.type !== 'file') el.addEventListener('input', maj);
   });
@@ -240,9 +516,10 @@ function ouvrir(id, garderValeurs) {
 }
 
 function lire(el) {
-  const c = courante.champs.find((x) => x.col === el.getAttribute('data-col'));
+  const c = courante.champs.find((x) => x.col === el.getAttribute('data-col')), v = voirA();
   if (c.type === 'ref') {
     valeurs[c.col] = el.value ? Number(el.value) : null;
+    if (v && c.table === v.table && valeurs[c.col]) memo = valeurs[c.col];
     courante.champs.forEach((f, i) => {           // une liste filtrée par ce champ est recalculée
       if (f.filtre && f.filtre.par === c.col) {
         const l = (D[f.table] || []).find((x) => x.id === valeurs[f.col]);
@@ -255,21 +532,26 @@ function lire(el) {
   else valeurs[c.col] = el.value;
 }
 
-/** Prépare la ligne à écrire et repère erreurs et doublons, à partir de D (relu juste avant). */
-function plan(a, v) {
-  const erreurs = [], confirmer = [], champs = {};
-  a.champs.forEach((c) => {
-    const x = v[c.col];
-    const vide = x == null || x === '' || (typeof x === 'string' && !x.trim());
-    if (vide) { if (c.oblig) erreurs.push('« ' + c.libelle + ' » est obligatoire.'); return; }
-    if (c.type !== 'fichier') champs[c.col] = typeof x === 'string' ? x.trim() : x;
-  });
+/** Complète une ligne par les valeurs d'office et les valeurs déduites. */
+function completer(a, champs) {
   Object.keys(a.fixes).forEach((c) => { champs[c] = a.fixes[c]; });
   Object.keys(a.deduire).forEach((c) => {
     const r = a.deduire[c], ch = a.champs.find((f) => f.col === r.depuis);
     const l = ch && (D[ch.table] || []).find((x) => x.id === champs[r.depuis]);
     if (l && l[r.col] != null) champs[c] = l[r.col];
   });
+}
+
+/** Prépare la ligne à écrire et repère erreurs et doublons, à partir de D (relu juste avant). */
+function plan(a, v) {
+  const erreurs = [], confirmer = [], champs = {};
+  a.champs.forEach((c) => {
+    const x = v[c.col];
+    const rien = x == null || x === '' || (typeof x === 'string' && !x.trim());
+    if (rien) { if (c.oblig) erreurs.push('« ' + c.libelle + ' » est obligatoire.'); return; }
+    if (c.type !== 'fichier') champs[c.col] = typeof x === 'string' ? x.trim() : x;
+  });
+  completer(a, champs);
   const lignes = D[a.table] || [];
   if (!erreurs.length && a.cle.length) {
     const k = cle(a, champs);
@@ -294,7 +576,7 @@ function plan(a, v) {
 }
 
 function verifier() {
-  if (!courante) return;
+  if (!courante || courante.type) return;
   const p = plan(courante, valeurs), zone = $('#verif'), bouton = $('#enregistrer');
   let html = '';
   if (p.erreurs.length) html = '<div class="msg ko"><b>À corriger avant d\'enregistrer</b><ul>' + p.erreurs.map((e) => '<li>' + esc(e) + '</li>').join('') + '</ul></div>';
@@ -331,35 +613,511 @@ async function enregistrer() {
     const fusion = await verifierApres(a, nouvel);  // 2e vérification : un collègue a-t-il écrit la même chose en même temps ?
     annonce('ok', fusion
       ? 'Un collègue venait d\'enregistrer la même chose : les deux fiches ont été réunies en une seule (la plus ancienne reste, ligne ' + esc(fusion) + ').'
-      : '« ' + esc(a.libelle) + ' » : enregistré (ligne ' + esc(nouvel) + '). Ctrl+Z pour annuler.');
+      : '<b>C\'est enregistré.</b> « ' + esc(a.libelle) + ' » (ligne ' + esc(nouvel) + '). Ctrl+Z pour annuler.');
     const garde = {}; a.champs.forEach((c) => { if (c.garder && valeurs[c.col] != null) garde[c.col] = valeurs[c.col]; });
-    await charger(); valeurs = garde; occupe = false; ouvrir(a.id, true);
+    await charger(); valeurs = garde; occupe = false; ouvrir(a.id, { garder: true, garderMessage: true });
   } catch (e) {
     occupe = false; annonce('ko', 'Rien n\'a été enregistré : ' + esc(e && e.message ? e.message : e)); verifier();
   }
 }
 
-/** Relit la table : si une ligne plus ancienne porte la même clé, on y verse nos valeurs manquantes et on retire la nôtre. */
-async function verifierApres(a, nouvel) {
-  if (!nouvel || !a.cle.length) return null;
-  const lignes = enLignes(await grist.docApi.fetchTable(a.table));
-  const notre = lignes.find((l) => l.id === nouvel);
-  if (!notre) return null;
-  const k = cle(a, notre);
-  const ainee = lignes.filter((l) => l.id < nouvel && cle(a, l) === k).sort((x, y) => x.id - y.id)[0];
-  if (!ainee) return null;
-  const complement = {}, ecrites = a.champs.map((f) => f.col).concat(Object.keys(a.fixes), Object.keys(a.deduire));
-  Object.keys(notre).forEach((c) => {
-    if (c === 'id' || c === 'manualSort' || c.indexOf('gristHelper') === 0) return;
-    const vide = (x) => x == null || x === '' || (Array.isArray(x) && x.length <= 1);
-    if (vide(ainee[c]) && !vide(notre[c]) && ecrites.indexOf(c) >= 0) complement[c] = notre[c];
+/** Relit la table : pour chacune de nos lignes, si une ligne plus ancienne (qui n'est pas à nous) porte la même clé,
+    on y verse nos valeurs manquantes et on retire la nôtre. Renvoie les paires [notre ligne, ligne qui reste]. */
+async function reunirApres(a, ids) {
+  ids = (ids || []).filter(Boolean);
+  if (!ids.length || !a.cle.length) return [];
+  const lignes = enLignes(await grist.docApi.fetchTable(a.table)), nous = new Set(ids), actes = [], paires = [];
+  const ecrites = a.champs.map((f) => f.col).concat(Object.keys(a.fixes), Object.keys(a.deduire), a.reste ? [a.reste] : []);
+  lignes.filter((l) => nous.has(l.id)).forEach((notre) => {
+    const k = cle(a, notre);
+    const ainee = lignes.filter((l) => !nous.has(l.id) && l.id < notre.id && cle(a, l) === k).sort((x, y) => x.id - y.id)[0];
+    if (!ainee) return;
+    const complement = {};
+    Object.keys(notre).forEach((c) => {
+      if (c === 'id' || c === 'manualSort' || c.indexOf('gristHelper') === 0) return;
+      if (vide(ainee[c]) && !vide(notre[c]) && ecrites.indexOf(c) >= 0) complement[c] = notre[c];
+    });
+    if (Object.keys(complement).length) actes.push(['UpdateRecord', a.table, ainee.id, complement]);
+    actes.push(['RemoveRecord', a.table, notre.id]); paires.push([notre.id, ainee.id]);
   });
-  const actes = [];
-  if (Object.keys(complement).length) actes.push(['UpdateRecord', a.table, ainee.id, complement]);
-  actes.push(['RemoveRecord', a.table, nouvel]);
-  await grist.docApi.applyUserActions(actes);
-  return ainee.id;
+  if (actes.length) await grist.docApi.applyUserActions(actes);
+  return paires;
 }
+async function verifierApres(a, nouvel) { const p = await reunirApres(a, [nouvel]); return p.length ? p[0][1] : null; }
+
+/* -------------------------------------- Voir -------------------------------------- */
+function vueVoir(a) {
+  const o = memo != null ? (D[a.table] || []).find((l) => l.id === memo) : null;
+  if (!o) return '<div class="champ"><label for="q-voir">Lequel ? Tapez quelques lettres de son nom' + (a.chercher.length > 1 ? ' (ou : ' + esc(a.chercher.slice(1).join(', ').toLowerCase()) + ')' : '') + '</label><input type="text" id="q-voir" autocomplete="off"></div><div id="liste-voir">' + listeVoir(a, '') + '</div>';
+  const puces = a.rubriques.map((r) => {
+    const ls = D[r.table].filter((l) => l[r.lien] === o.id); let h = '<span class="puce"><b>' + ls.length + '</b> ' + esc(r.titre.toLowerCase()) + '</span>';
+    if (r.compter) { const n = ls.filter((l) => remplit(l, r.compter.si)).length; if (n) h += '<span class="puce alerte"><b>' + n + '</b> ' + esc(r.compter.libelle) + '</span>'; }
+    return h;
+  }).join('');
+  const fiche = a.fiche.map((c) => '<div><dt>' + esc(c.libelle || c.col) + '</dt><dd>' + (esc(montrer(o[c.col], c)) || '—') + '</dd></div>').join('');
+  const rubriques = a.rubriques.map((r) => {
+    let ls = D[r.table].filter((l) => l[r.lien] === o.id);
+    if (r.tri) ls.sort((x, y) => { const u = x[r.tri.col], w = y[r.tri.col]; const d = typeof u === 'number' && typeof w === 'number' ? u - w : String(u == null ? '' : u).localeCompare(String(w == null ? '' : w), 'fr', { numeric: true }); return r.tri.sens === 'desc' ? -d : d; });
+    const total = ls.length; ls = ls.slice(0, 50);
+    const tableau = total ? '<div class="defile"><table><thead><tr>' + r.colonnes.map((c) => '<th scope="col">' + esc(c.libelle || c.col) + '</th>').join('') + '</tr></thead><tbody>' +
+      ls.map((l) => '<tr>' + r.colonnes.map((c) => '<td>' + esc(montrer(l[c.col], c)) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+      (total > 50 ? '<p class="aide">Les 50 premières lignes sur ' + total + ' ; le tableau complet est dans le menu de gauche.</p>' : '') : '<p class="aide">Rien pour l\'instant.</p>';
+    const boutons = (r.actions || []).map((id) => lien(id, o.id)).join('');
+    return '<details class="rubrique"' + (total && total <= 12 ? ' open' : '') + '><summary>' + esc(r.titre) + ' (' + total + ')</summary>' + tableau + (boutons ? '<div class="barre">' + boutons + '</div>' : '') + '</details>';
+  }).join('');
+  return '<div class="travail"><span><b>' + esc(libelle(a.table, o)) + '</b></span><button class="btn lien" data-changer>Changer</button><button class="btn lien" data-imprimer>Imprimer</button></div>' +
+    '<div class="carte"><h3>Fiche d\'identité</h3><div class="puces">' + puces + '</div><dl class="fiche">' + fiche + '</dl></div>' + rubriques;
+}
+function listeVoir(a, q) {
+  const tous = D[a.table] || [];
+  if (cleTexte(q)) { const t = trouverObjets(a, q, 30); return t.length ? t.map((l) => boutonObjet(a, l)).join('') : '<p>Rien ne correspond à « ' + esc(q) + ' ».</p>'; }
+  const tri = (ls) => ls.slice().sort((x, y) => libelle(a.table, x).localeCompare(libelle(a.table, y), 'fr', { numeric: true }));
+  if (tous.length <= 15 || !a.parcourir) return tri(tous).slice(0, 200).map((l) => boutonObjet(a, l)).join('');
+  const groupes = {}; tous.forEach((l) => { const g = l[a.parcourir] == null || l[a.parcourir] === '' ? '(non renseigné)' : String(l[a.parcourir]); (groupes[g] = groupes[g] || []).push(l); });
+  return '<p class="aide">Vous ne connaissez pas son nom ? Parcourez la liste :</p>' + Object.keys(groupes).sort((x, y) => x.localeCompare(y, 'fr')).map((g) =>
+    '<details class="rubrique"><summary>' + esc(g) + ' (' + groupes[g].length + ')</summary>' + tri(groupes[g]).map((l) => boutonObjet(a, l)).join('') + '</details>').join('');
+}
+
+/* ------------------------------------- Suivre ------------------------------------- */
+function vueSuivre(a) {
+  const st = a.statut, v = voirA();
+  const ouvertes = (D[a.table] || []).filter((l) => st.clos.indexOf(l[st.col]) < 0);
+  let filtre = '';
+  if (a.par) {
+    if (SUIVI.par == null) SUIVI.par = v && a.par.table === v.table && memo != null && ouvertes.some((l) => l[a.par.col] === memo) ? memo : '';   // d'abord le site sur lequel on travaille
+    const comptes = {}; ouvertes.forEach((l) => { comptes[l[a.par.col]] = (comptes[l[a.par.col]] || 0) + 1; });
+    const ids = Object.keys(comptes).map(Number).filter(Boolean).sort((x, y) => montrer(x, a.par).localeCompare(montrer(y, a.par), 'fr', { numeric: true }));
+    filtre = '<div class="champ"><label for="s-par">' + esc(a.par.libelle || a.par.col) + '</label><select id="s-par"><option value="">Tous (' + ouvertes.length + ')</option>' +
+      ids.map((id) => '<option value="' + id + '"' + (SUIVI.par === id ? ' selected' : '') + '>' + esc(montrer(id, a.par)) + ' (' + comptes[id] + ')</option>').join('') + '</select></div>';
+  }
+  const visibles = ouvertes.filter((l) => !a.par || !SUIVI.par || l[a.par.col] === SUIVI.par).sort((x, y) => y.id - x.id);
+  SUIVI.vu = {};
+  const cartes = visibles.slice(0, 50).map((l) => {
+    const suite = a.suite ? (l[a.suite.col] == null ? '' : String(l[a.suite.col])) : null;
+    SUIVI.vu[l.id] = { statut: l[st.col], suite };
+    const b = SUIVI.brouillon[l.id], sv = b ? b.statut : l[st.col], su = b && a.suite ? b.suite : suite;
+    const choix = st.choix.indexOf(l[st.col]) >= 0 || l[st.col] == null || l[st.col] === '' ? st.choix : [l[st.col]].concat(st.choix);
+    const sous = [a.par ? montrer(l[a.par.col], a.par) : '', a.date && l[a.date] ? 'le ' + dateTexte(l[a.date]) : ''].filter(Boolean).join(' · ');
+    return '<div class="carte">' + '<p style="margin:0 0 10px 0">' + (a.etiquette && l[a.etiquette] ? '<span class="etq">' + esc(l[a.etiquette]) + '</span> ' : '') + '<b>' + esc(a.texte ? l[a.texte] : 'ligne ' + l.id) + '</b>' + (sous ? '<br><span class="aide">' + esc(sous) + '</span>' : '') + '</p>' +
+      '<div class="grille2"><div class="champ"><label for="st-' + l.id + '">' + esc(st.libelle || st.col) + '</label><select id="st-' + l.id + '" data-suivi="' + l.id + '">' + choix.map((c) => '<option' + (c === sv ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></div>' +
+      (a.suite ? '<div class="champ"><label for="su-' + l.id + '">' + esc(a.suite.libelle || a.suite.col) + '</label><input type="text" id="su-' + l.id + '" data-suivi="' + l.id + '" value="' + esc(su) + '"></div>' : '') + '</div>' +
+      '<button class="btn main" data-suivre="' + l.id + '" id="en-' + l.id + '"' + (b ? '' : ' disabled') + '>Enregistrer cette ligne</button></div>';
+  }).join('');
+  return filtre + (visibles.length ? cartes + (visibles.length > 50 ? '<p class="aide">Les 50 plus récentes sur ' + visibles.length + ' : filtrez pour voir les autres.</p>' : '')
+    : '<div class="msg ok">Rien à suivre ici : tout est clos.</div>');
+}
+function majBrouillon(id) {
+  const a = courante, vu = SUIVI.vu[id]; if (!vu) return;
+  const nv = { statut: $('#st-' + id).value, suite: a.suite ? $('#su-' + id).value : null };
+  const change = nv.statut !== (vu.statut == null ? '' : vu.statut) || (a.suite && nv.suite.trim() !== vu.suite.trim());
+  if (change) SUIVI.brouillon[id] = nv; else delete SUIVI.brouillon[id];
+  $('#en-' + id).disabled = !change; modifie = Object.keys(SUIVI.brouillon).length > 0;
+}
+async function suivre(id) {
+  if (occupe || !courante || !SUIVI.brouillon[id]) return;
+  occupe = true; const a = courante, st = a.statut, nv = SUIVI.brouillon[id], vu = SUIVI.vu[id];
+  try {
+    await charger();                               // relecture : un collègue a-t-il touché cette ligne entre-temps ?
+    const l = (D[a.table] || []).find((x) => x.id === id);
+    if (!l) annonce('att', 'Cette ligne n\'existe plus dans la base. Rien n\'a été écrit.');
+    else if (l[st.col] !== vu.statut || (a.suite && (l[a.suite.col] == null ? '' : String(l[a.suite.col])) !== vu.suite)) annonce('att', 'Un collègue vient de modifier cette ligne : la voici à jour. Rien n\'a été écrit, vérifiez puis recommencez si besoin.');
+    else {
+      const f = {};
+      if (nv.statut !== vu.statut) f[st.col] = nv.statut;
+      if (a.suite && nv.suite.trim() !== vu.suite.trim()) f[a.suite.col] = nv.suite.trim();
+      if (a.dateClos && st.clos.indexOf(nv.statut) >= 0 && !l[a.dateClos]) f[a.dateClos] = aujourdhui();
+      if (Object.keys(f).length) await grist.docApi.applyUserActions([['UpdateRecord', a.table, id, f]]);
+      await charger();
+      annonce('ok', '<b>C\'est enregistré.</b> « ' + esc(String(a.texte ? l[a.texte] : '').slice(0, 80)) + ' » : ' + esc(nv.statut) + ' (ligne ' + id + '). Ctrl+Z pour annuler.');
+    }
+    delete SUIVI.brouillon[id];
+  } catch (e) { annonce('ko', 'Rien n\'a été enregistré : ' + esc(e && e.message ? e.message : e)); }
+  occupe = false; modifie = Object.keys(SUIVI.brouillon).length > 0; majCorps();
+}
+
+/* ------------------------------ Lire un tableur sur le poste ------------------------------ */
+/** Texte séparé par des tabulations (cellules copiées), des points-virgules ou des virgules (CSV). */
+function lireTableauTexte(t) {
+  t = String(t || '').replace(/^﻿/, '');
+  const tete = t.split(/\r?\n/).slice(0, 8).join('\n');
+  const sep = ['\t', ';', ','].map((s) => [s, tete.split(s).length - 1]).sort((x, y) => y[1] - x[1])[0];
+  const d = sep[1] > 0 ? sep[0] : '\t', L = []; let l = [], c = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const k = t[i];
+    if (q) { if (k === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += k; }
+    else if (k === '"' && c === '') q = true;
+    else if (k === d) { l.push(c); c = ''; }
+    else if (k === '\n') { l.push(c); L.push(l); l = []; c = ''; }
+    else if (k !== '\r') c += k;
+  }
+  if (c !== '' || l.length) { l.push(c); L.push(l); }
+  return L;
+}
+/** Classeur .xlsx : une archive ZIP de fichiers XML, lue ici sans bibliothèque (décompression du navigateur). */
+async function lireXlsx(tampon) {
+  if (typeof DecompressionStream !== 'function') throw new Error('ce navigateur est trop ancien pour lire un fichier .xlsx : copiez les cellules dans votre tableur et collez-les ci-dessous');
+  const u8 = new Uint8Array(tampon), dv = new DataView(tampon), dec = new TextDecoder();
+  let p = u8.length - 22; while (p >= 0 && dv.getUint32(p, true) !== 0x06054b50) p--;
+  if (p < 0) throw new Error('ce fichier n\'est pas un classeur lisible');
+  const n = dv.getUint16(p + 10, true), F = {}; let o = dv.getUint32(p + 16, true);
+  for (let i = 0; i < n && dv.getUint32(o, true) === 0x02014b50; i++) {
+    const nl = dv.getUint16(o + 28, true), el = dv.getUint16(o + 30, true), cl = dv.getUint16(o + 32, true);
+    F[dec.decode(u8.subarray(o + 46, o + 46 + nl))] = { meth: dv.getUint16(o + 10, true), taille: dv.getUint32(o + 20, true), pos: dv.getUint32(o + 42, true) };
+    o += 46 + nl + el + cl;
+  }
+  const texte = async (nom) => {
+    const f = F[nom]; if (!f) return null;
+    const debut = f.pos + 30 + dv.getUint16(f.pos + 26, true) + dv.getUint16(f.pos + 28, true), d = u8.subarray(debut, debut + f.taille);
+    if (f.meth === 0) return dec.decode(d);
+    if (f.meth !== 8) throw new Error('compression inconnue dans ce classeur');
+    return await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  };
+  const xml = async (nom) => { const t = await texte(nom); return t == null ? null : new DOMParser().parseFromString(t, 'application/xml'); };
+  const els = (doc, nom) => (doc ? Array.prototype.slice.call(doc.getElementsByTagNameNS('*', nom)) : []);
+  const classeur = await xml('xl/workbook.xml');
+  if (!classeur) throw new Error(F['content.xml'] ? 'ce format (.ods) ne se lit pas ici : enregistrez le fichier en .xlsx, ou copiez-collez les cellules' : 'ce fichier n\'est pas un classeur Excel (.xlsx)');
+  const date1904 = els(classeur, 'workbookPr').some((e) => e.getAttribute('date1904') === '1' || e.getAttribute('date1904') === 'true');
+  const liens = {}; els(await xml('xl/_rels/workbook.xml.rels'), 'Relationship').forEach((r) => { liens[r.getAttribute('Id')] = r.getAttribute('Target'); });
+  const chaines = els(await xml('xl/sharedStrings.xml'), 'si').map((si) => els(si, 't').filter((t) => t.parentNode.localName !== 'rPh').map((t) => t.textContent).join(''));
+  const styles = await xml('xl/styles.xml'), formats = {};
+  els(styles, 'numFmt').forEach((f) => { formats[f.getAttribute('numFmtId')] = f.getAttribute('formatCode') || ''; });
+  const estDate = (id) => { id = Number(id); if ((id >= 14 && id <= 22) || (id >= 27 && id <= 36) || (id >= 45 && id <= 47) || (id >= 50 && id <= 58)) return true;
+    const f = formats[id]; return !!f && /[dmyhs]/i.test(f.replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '').replace(/\\./g, '')); };
+  const xfs = els(styles, 'cellXfs')[0], dates = xfs ? els(xfs, 'xf').map((x) => estDate(x.getAttribute('numFmtId'))) : [];
+  const feuilles = [];
+  for (const s of els(classeur, 'sheet')) {
+    let cible = liens[s.getAttribute('r:id')] || ''; cible = cible.charAt(0) === '/' ? cible.slice(1) : 'xl/' + cible;
+    const doc = await xml(cible); if (!doc) continue;
+    const lignes = [];
+    els(doc, 'row').slice(0, MAX_LIGNES + 1).forEach((row, i) => {
+      const r = Number(row.getAttribute('r')) || i + 1, L = []; let col = -1;
+      els(row, 'c').forEach((c) => {
+        const ref = /^([A-Z]+)/.exec(c.getAttribute('r') || '');
+        if (ref) { col = 0; for (let k = 0; k < ref[1].length; k++) col = col * 26 + ref[1].charCodeAt(k) - 64; col--; } else col++;
+        const t = c.getAttribute('t'), ve = els(c, 'v')[0], brut = ve ? ve.textContent : null; let val = null;
+        if (t === 'inlineStr') val = els(c, 't').map((x) => x.textContent).join('');
+        else if (brut == null || brut === '') val = null;
+        else if (t === 's') val = chaines[Number(brut)];
+        else if (t === 'str') val = brut;
+        else if (t === 'b') val = brut === '1';
+        else if (t === 'e') val = null;
+        else { val = Number(brut); if (dates[Number(c.getAttribute('s'))] && isFinite(val)) val = new Date(Math.round((val - 25569 + (date1904 ? 1462 : 0)) * 86400000)); }
+        if (typeof val === 'string' && !val.trim()) val = null;
+        L[col] = val;
+      });
+      lignes[r - 1] = L;
+    });
+    for (let i = 0; i < lignes.length; i++) if (!lignes[i]) lignes[i] = [];
+    if (lignes.some((L) => L.some((v) => v != null))) feuilles.push({ nom: s.getAttribute('name') || 'Feuille', lignes, cachee: !!s.getAttribute('state') && s.getAttribute('state') !== 'visible' });
+  }
+  feuilles.sort((x, y) => (x.cachee ? 1 : 0) - (y.cachee ? 1 : 0));
+  return feuilles;
+}
+async function lireFichier(f) {
+  const tampon = await f.arrayBuffer(), u = new Uint8Array(tampon.slice(0, 4));
+  if (u[0] === 0x50 && u[1] === 0x4b) return await lireXlsx(tampon);
+  if (u[0] === 0xd0 && u[1] === 0xcf) throw new Error('ce format ancien (.xls) ne se lit pas ici : ouvrez le fichier, enregistrez-le en .xlsx, ou copiez-collez ses cellules ci-dessous');
+  let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(tampon); } catch (e) { t = new TextDecoder('windows-1252').decode(tampon); }
+  return [{ nom: f.name, lignes: lireTableauTexte(t) }];
+}
+
+/* ------------------------------------- Importer ------------------------------------- */
+const MAX_LIGNES = 50000;   // au-delà, le guichet le dit : rien n'est coupé en silence
+const MOIS = ['janv', 'fevr', 'mars', 'avri', 'mai', 'juin', 'juil', 'aout', 'sept', 'octo', 'nove', 'dece'];
+function jourUTC(y, m, d) { const s = Date.UTC(y, m - 1, d), t = new Date(s); return t.getUTCMonth() === m - 1 && t.getUTCDate() === d && y > 1900 && y < 2200 ? s / 1000 : null; }
+/** Date d'un tableur : cellule datée, « 12/03/2026 », « 2026-03-12 », « 12 mars 2026 », ou numéro de série d'Excel. */
+function versDate(v) {
+  if (v == null || v === '') return null;
+  if (v instanceof Date) return isNaN(v) ? null : Date.UTC(v.getUTCFullYear(), v.getUTCMonth(), v.getUTCDate()) / 1000;
+  if (typeof v === 'number') return v > 20000 && v < 80000 ? Math.floor(v - 25569) * JOUR : null;
+  const t = String(v).trim(); let m;
+  if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t))) return jourUTC(+m[1], +m[2], +m[3]);
+  if ((m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})$/.exec(t))) return jourUTC(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2], +m[1]);
+  if ((m = /^(\d{1,2})(?:er)?\s+(\S+?)\.?\s+(\d{4})$/.exec(t))) { const k = cleTexte(m[2]).toLowerCase(), i = MOIS.findIndex((x) => k.indexOf(x) === 0); return i >= 0 ? jourUTC(+m[3], i + 1, +m[1]) : null; }
+  if (/^\d{5}$/.test(t)) return versDate(Number(t));
+  return null;
+}
+function texteCellule(v) {
+  if (v == null) return '';
+  if (v instanceof Date) return dateTexte(versDate(v));
+  if (typeof v === 'number') return String(Math.round(v * 1e6) / 1e6);
+  if (v === true) return 'Oui'; if (v === false) return 'Non';
+  return String(v).trim();
+}
+function nomsChamp(c) { return [c.col, c.libelle].concat(c.syn || []).map(cleTexte).filter(Boolean); }
+function scoreTitre(titre, c) {
+  const k = cleTexte(titre); let s = 0; if (!k) return 0;
+  nomsChamp(c).forEach((n) => { if (k === n) s = Math.max(s, 3); else if (n.length >= 4 && k.length >= 4 && (k.indexOf(n) >= 0 || n.indexOf(k) >= 0)) s = Math.max(s, 2); });
+  return s;
+}
+/** Propose, pour chaque colonne du fichier, le champ où elle va (au plus une colonne par champ). */
+function proposer(titres, a) {
+  const paires = [];
+  titres.forEach((t, j) => a.champs.forEach((c) => { if (c.type === 'fichier') return; const s = scoreTitre(t, c); if (s) paires.push([s + (c.oblig ? 0.5 : 0), j, c.col]); }));
+  paires.sort((x, y) => y[0] - x[0]);
+  const corr = titres.map(() => (a.reste ? '*' : '')), pris = {}; let score = 0;
+  paires.forEach((p) => { if ((corr[p[1]] && corr[p[1]] !== '*') || pris[p[2]]) return; corr[p[1]] = p[2]; pris[p[2]] = 1; score += p[0]; });
+  titres.forEach((t, j) => { if (!cleTexte(t)) corr[j] = ''; });
+  return { corr, score };
+}
+function titresDe(L) { return (L || []).map((v, j) => { const t = texteCellule(v); return t || 'Colonne ' + (j + 1); }); }
+function empreinte(L) { return (L || []).map((v) => cleTexte(texteCellule(v))).filter(Boolean).join('|'); }
+function cibleImp() { return action(IMP.cible); }
+function memoireDe(L) { const m = courante.memoire, e = empreinte(L); return m && e ? (D[m.table] || []).find((x) => x[m.titres] === e && courante.cibles.indexOf(x[m.cible]) >= 0) || null : null; }
+
+/** Après lecture d'une feuille : ligne des titres, nature des lignes et correspondance, retrouvées ou devinées. */
+function preparerFeuille(garderTitres) {
+  const F = IMP.feuilles[IMP.f], cibles = courante.cibles.map(action);
+  if (!garderTitres) {
+    let meilleur = -1, score = 0; IMP.titres = -1;
+    for (let i = 0; i < Math.min(15, F.lignes.length); i++) {
+      if (memoireDe(F.lignes[i])) { IMP.titres = i; break; }
+      const s = Math.max.apply(null, cibles.map((a) => proposer(titresDe(F.lignes[i]), a).score));
+      if (s > score) { score = s; meilleur = i; }
+    }
+    if (IMP.titres < 0) IMP.titres = score >= 3 ? meilleur : Math.max(0, F.lignes.findIndex((L) => L.filter((v) => v != null && String(v).trim() !== '').length >= 2));
+  }
+  const L = F.lignes[IMP.titres] || [], titres = titresDe(L), m = memoireDe(L);
+  IMP.reconnu = null; IMP.fixe = {}; IMP.rattach = IMP.rattach || {};
+  if (m) {
+    try { const c = JSON.parse(m[courante.memoire.correspondance] || '{}'), a = action(m[courante.memoire.cible]);
+      IMP.cible = a.id; IMP.corr = titres.map((t) => { const d = (c.c || {})[cleTexte(t)]; return d === '*' ? (a.reste ? '*' : '') : (d && a.champs.some((x) => x.col === d) ? d : ''); });
+      IMP.reconnu = m.id; return;
+    } catch (e) { /* correspondance illisible : on devine */ }
+  }
+  let mieux = cibles[0], ms = -1;
+  cibles.forEach((a) => { const s = proposer(titres, a).score; if (s > ms) { ms = s; mieux = a; } });
+  IMP.cible = mieux.id; IMP.corr = proposer(titres, mieux).corr;
+}
+
+/** Feuilles que l'import va lire : la feuille choisie, ou toutes celles qui portent les mêmes titres (un onglet par site, par famille…). */
+function feuillesVisees() {
+  const F = IMP.feuilles[IMP.f], e = empreinte(F.lignes[IMP.titres]), V = [{ F, t: IMP.titres }];
+  if (!e) { IMP.pareilles = 1; return V; }
+  IMP.feuilles.forEach((G, i) => { if (i === IMP.f) return; const t = G.lignes.slice(0, 15).findIndex((L) => empreinte(L) === e); if (t >= 0) V.push({ F: G, t }); });
+  IMP.pareilles = V.length;
+  return IMP.toutes === false ? [V[0]] : V;
+}
+
+/** Noms sous lesquels une ligne d'une table de référence peut être citée dans un tableur. */
+function clesLigne(table, l) {
+  const col = CONFIG.alias && CONFIG.alias[table], k = [cleTexte(libelle(table, l))];
+  if (col && COLS[table].indexOf(col) >= 0 && l[col]) String(l[col]).split(/[\n;]+/).forEach((x) => { if (cleTexte(x)) k.push(cleTexte(x)); });
+  return k;
+}
+
+/** Ce que l'import écrirait, à partir de la base relue : lignes à créer, à compléter, déjà là, écartées. */
+function planImport() {
+  const a = cibleImp(), F0 = IMP.feuilles[IMP.f], titres = titresDe(F0.lignes[IMP.titres]), visees = feuillesVisees();
+  const P = { a, creer: [], completer: [], deja: 0, reunies: 0, ecartees: [], nonReprises: [], horsListe: 0, dates: 0, arattacher: [], appris: {}, lues: 0, feuilles: visees.length };
+  titres.forEach((t, j) => { if (!IMP.corr[j] && (F0.lignes[IMP.titres] || [])[j] != null) P.nonReprises.push(t); });
+  const existants = new Map(); (D[a.table] || []).forEach((l) => { const k = cle(a, l); if (!existants.has(k)) existants.set(k, l); });
+  const parCle = new Map(), vus = {}, noms = new Map(), index = new Map();
+  const nomsDe = (table, l) => { const k = table + '|' + l.id; if (!noms.has(k)) noms.set(k, clesLigne(table, l)); return noms.get(k); };
+  const parNom = (table) => { if (!index.has(table)) { const m = new Map(); (D[table] || []).forEach((l) => nomsDe(table, l).forEach((k) => { if (!m.has(k)) m.set(k, l); })); index.set(table, m); } return index.get(table); };
+  const ordre = a.champs.filter((c) => !c.filtre).concat(a.champs.filter((c) => c.filtre));
+  let rang = 0;
+  visees.forEach((vis) => vis.F.lignes.slice(vis.t + 1).forEach((L, n) => {
+    if (!L || !L.some((v) => v != null && String(v).trim() !== '')) return;
+    P.lues++; rang++;
+    const brut = {}, restes = [], champs = {};
+    IMP.corr.forEach((dest, j) => { const v = L[j]; if (v == null || String(v).trim() === '') return; if (dest === '*') restes.push(titres[j] + ' : ' + texteCellule(v)); else if (dest) brut[dest] = { v, titre: titres[j] }; });
+    ordre.forEach((c) => {
+      let b = brut[c.col];
+      if (c.type === 'fichier') return;
+      if (!b && IMP.fixe[c.col] === '@') b = { v: vis.F.nom, titre: 'Feuille' };      // le nom de la feuille porte l'information
+      if (!b) { if (IMP.fixe[c.col] != null && IMP.fixe[c.col] !== '') champs[c.col] = IMP.fixe[c.col]; return; }
+      if (c.type === 'ref') {
+        const lab = texteCellule(b.v), kl = cleTexte(lab), cleR = c.col + '|' + kl;
+        let l = c.filtre && champs[c.filtre.par]
+          ? (D[c.table] || []).find((x) => x[c.filtre.col] === champs[c.filtre.par] && nomsDe(c.table, x).indexOf(kl) >= 0)
+          : parNom(c.table).get(kl);
+        if (!l && IMP.rattach[cleR]) { l = (D[c.table] || []).find((x) => x.id === IMP.rattach[cleR]); if (l) P.appris[cleR] = { table: c.table, id: l.id, lab }; }
+        if (l) champs[c.col] = l.id;
+        else { if (!vus[cleR]) { vus[cleR] = 1; P.arattacher.push({ cle: cleR, col: c.col, lab, champ: c }); } if (!c.oblig) restes.push(b.titre + ' : ' + lab); }
+      } else if (c.type === 'choix') {
+        const k = cleTexte(texteCellule(b.v)), bon = c.choix.find((x) => cleTexte(x) === k);
+        if (bon) champs[c.col] = bon; else { P.horsListe++; restes.push(b.titre + ' : ' + texteCellule(b.v)); }
+      } else if (c.type === 'date') {
+        const s = versDate(b.v);
+        if (s != null) champs[c.col] = s; else { P.dates++; restes.push(b.titre + ' : ' + texteCellule(b.v)); }
+      } else champs[c.col] = texteCellule(b.v);
+    });
+    completer(a, champs);
+    const manque = a.champs.filter((c) => c.oblig && c.type !== 'fichier' && vide(champs[c.col])).map((c) => c.libelle);
+    if (manque.length) { P.ecartees.push((visees.length > 1 ? '« ' + vis.F.nom + ' », ' : '') + 'ligne ' + (vis.t + n + 2) + ' : ' + manque.join(', ') + (manque.length > 1 ? ' manquent' : ' manque')); return; }
+    if (restes.length && a.reste) champs[a.reste] = (champs[a.reste] ? champs[a.reste] + ' ; ' : '') + restes.join(' ; ');
+    const k = a.cle.length ? cle(a, champs) : 'ligne' + rang, vu = parCle.get(k);
+    if (vu) { P.reunies++; Object.keys(champs).forEach((c) => { if (vide(vu.champs[c])) vu.champs[c] = champs[c]; }); return; }
+    parCle.set(k, { champs, existant: a.cle.length ? existants.get(k) || null : null });
+  }));
+  parCle.forEach((e) => {
+    if (!e.existant) { P.creer.push(e.champs); return; }
+    const comp = {}; Object.keys(e.champs).forEach((c) => { if (vide(e.existant[c]) && !vide(e.champs[c])) comp[c] = e.champs[c]; });
+    if (Object.keys(comp).length) P.completer.push({ id: e.existant.id, champs: comp }); else P.deja++;
+  });
+  return P;
+}
+
+function vueImporter(a) {
+  if (!IMP) return '<div class="carte"><h3>Donnez votre tableur</h3>' +
+    '<div class="champ"><label for="f-import">Un fichier Excel (.xlsx) ou CSV</label><input type="file" id="f-import" accept=".xlsx,.xlsm,.csv,.txt,.tsv"></div>' +
+    '<div class="champ"><label for="coller">… ou collez ici des cellules copiées dans votre tableur (Excel, LibreOffice, Google Sheets)</label>' +
+    '<textarea id="coller" placeholder="Sélectionnez les cellules avec leur ligne de titres, Ctrl+C, puis Ctrl+V ici"></textarea></div>' +
+    '<button class="btn sec" data-imp="coller" id="imp-coller">Lire ce que j\'ai collé</button>' +
+    '<p class="aide">Le fichier est lu sur votre poste. Rien n\'est écrit dans la base avant que vous ayez vu l\'aperçu.</p></div>';
+  const F = IMP.feuilles[IMP.f], c = cibleImp(), L = F.lignes[IMP.titres] || [], titres = titresDe(L), P = planImport();
+  const apercu = (i) => titresDe(F.lignes[i]).slice(0, 4).join(' · ').slice(0, 70);
+  let h = '<div class="carte"><p style="margin-top:0"><b>' + esc(IMP.nom) + '</b> · ' + P.lues + ' ligne(s) lue(s)' + (P.feuilles > 1 ? ' dans ' + P.feuilles + ' feuilles' : '') + ' <button class="btn lien" data-imp="autre">Choisir un autre fichier</button></p>' +
+    (feuillesVisees().some((x) => x.F.coupee) ? '<div class="msg att"><b>Tableur très long :</b> seules les ' + MAX_LIGNES + ' premières lignes de chaque feuille sont lues. Importez la suite depuis un second fichier.</div>' : '') +
+    (IMP.reconnu ? '<div class="msg ok">Ce modèle de fichier est reconnu : la correspondance retenue la dernière fois a été reprise. <button class="btn lien" data-imp="oublier">Oublier ce modèle</button></div>' : '') +
+    '<div class="grille2">' +
+    (IMP.feuilles.length > 1 ? '<div class="champ"><label for="imp-feuille">Feuille du classeur</label><select id="imp-feuille">' + IMP.feuilles.map((f, i) => '<option value="' + i + '"' + (i === IMP.f ? ' selected' : '') + '>' + esc(f.nom) + '</option>').join('') + '</select></div>' : '') +
+    '<div class="champ"><label for="imp-titres">Ligne des titres</label><select id="imp-titres">' + F.lignes.slice(0, 15).map((x, i) => '<option value="' + i + '"' + (i === IMP.titres ? ' selected' : '') + '>ligne ' + (i + 1) + ' : ' + esc(apercu(i)) + '</option>').join('') + '</select></div>' +
+    '<div class="champ"><label for="imp-cible">Chaque ligne du fichier est…</label><select id="imp-cible">' + a.cibles.map(action).map((x) => '<option value="' + esc(x.id) + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.unite || x.libelle) + '</option>').join('') + '</select></div></div>' +
+    (IMP.pareilles > 1 ? '<div class="check"><input type="checkbox" id="imp-toutes"' + (IMP.toutes === false ? '' : ' checked') + '><label for="imp-toutes">Importer d\'un coup les ' + IMP.pareilles + ' feuilles qui ont les mêmes titres</label></div>' : '') + '</div>';
+  const exemple = (j) => { const l = F.lignes.slice(IMP.titres + 1).find((x) => x && x[j] != null && String(x[j]).trim() !== ''); return l ? texteCellule(l[j]).slice(0, 40) : ''; };
+  const dest = (j) => '<select id="imp-c' + j + '" data-imp-col="' + j + '" aria-label="Destination de la colonne ' + esc(titres[j]) + '"><option value="">— ne pas reprendre —</option>' +
+    (c.reste ? '<option value="*"' + (IMP.corr[j] === '*' ? ' selected' : '') + '>garder en commentaire</option>' : '') +
+    c.champs.filter((x) => x.type !== 'fichier').map((x) => '<option value="' + esc(x.col) + '"' + (IMP.corr[j] === x.col ? ' selected' : '') + '>' + esc(x.libelle) + (x.oblig ? ' *' : '') + '</option>').join('') + '</select>';
+  h += '<div class="carte"><h3>Où va chaque colonne ?</h3><div class="defile"><table><thead><tr><th scope="col">Colonne du fichier</th><th scope="col">Exemple</th><th scope="col">Va dans</th></tr></thead><tbody>' +
+    titres.map((t, j) => (L[j] == null && !exemple(j) ? '' : '<tr><td><b>' + esc(t) + '</b></td><td>' + esc(exemple(j)) + '</td><td>' + dest(j) + '</td></tr>')).join('') + '</tbody></table></div>';
+  const libres = c.champs.filter((x) => (x.type === 'ref' || x.type === 'choix') && !x.filtre && IMP.corr.indexOf(x.col) < 0);
+  if (libres.length) h += '<p class="aide">Une information vaut pour tout le fichier (un fichier par site, par exemple) ? Indiquez-la ici :</p><div class="grille2">' + libres.map((x, i) => {
+    const opts = x.type === 'choix' ? x.choix.map((v) => '<option' + (IMP.fixe[x.col] === v ? ' selected' : '') + '>' + esc(v) + '</option>')
+      : (D[x.table] || []).slice().sort((u, w) => libelle(x.table, u).localeCompare(libelle(x.table, w), 'fr', { numeric: true })).map((l) => '<option value="' + l.id + '"' + (IMP.fixe[x.col] === l.id ? ' selected' : '') + '>' + esc(libelle(x.table, l)) + '</option>');
+    return '<div class="champ"><label for="imp-x' + i + '">' + esc(x.libelle) + (x.oblig ? ' <span class="req" aria-hidden="true">*</span>' : '') + ' : la même pour toutes les lignes</label><select id="imp-x' + i + '" data-imp-fixe="' + esc(x.col) + '"><option value="">— non —</option>' + (IMP.feuilles.length > 1 ? '<option value="@"' + (IMP.fixe[x.col] === '@' ? ' selected' : '') + '>le nom de la feuille</option>' : '') + opts.join('') + '</select></div>';
+  }).join('') + '</div>';
+  h += '</div>';
+  if (P.arattacher.length) h += '<div class="carte"><h3>À rattacher</h3><p class="aide">Ces noms du fichier n\'existent pas tels quels dans la base. Dites à quoi ils correspondent ; sinon, la ligne est écartée (information obligatoire) ou le nom est gardé en commentaire.</p>' +
+    P.arattacher.slice(0, 12).map((r, i) => '<div class="champ"><label for="imp-r' + i + '">' + esc(r.champ.libelle) + ' « ' + esc(r.lab) + ' »</label><select id="imp-r' + i + '" data-imp-rat="' + esc(r.cle) + '"><option value="">— je ne sais pas —</option>' +
+      (D[r.champ.table] || []).slice().sort((u, w) => libelle(r.champ.table, u).localeCompare(libelle(r.champ.table, w), 'fr', { numeric: true })).slice(0, 500).map((l) => '<option value="' + l.id + '">' + esc(libelle(r.champ.table, l)) + '</option>').join('') + '</select></div>').join('') +
+    (P.arattacher.length > 12 ? '<p class="aide">… et ' + (P.arattacher.length - 12) + ' autre(s) : rattachez d\'abord ceux-ci, la liste se mettra à jour.</p>' : '') + '</div>';
+  const n = P.creer.length + P.completer.length, li = [];
+  if (P.creer.length) li.push('<b>' + P.creer.length + '</b> ligne(s) à créer');
+  if (P.completer.length) li.push('<b>' + P.completer.length + '</b> ligne(s) déjà dans la base, à compléter (cases vides seulement : aucune valeur saisie n\'est remplacée)');
+  if (P.deja) li.push('<b>' + P.deja + '</b> ligne(s) déjà dans la base : rien à écrire');
+  if (P.reunies) li.push('<b>' + P.reunies + '</b> ligne(s) en double dans le fichier, réunie(s)');
+  if (P.ecartees.length) li.push('<b>' + P.ecartees.length + '</b> ligne(s) écartée(s) : ' + esc(P.ecartees.slice(0, 5).join(' ; ')) + (P.ecartees.length > 5 ? '…' : ''));
+  if (P.horsListe) li.push(P.horsListe + ' valeur(s) hors des listes de choix : ' + (c.reste ? 'gardée(s) en commentaire' : 'non reprise(s)'));
+  if (P.dates) li.push(P.dates + ' date(s) illisible(s) : ' + (c.reste ? 'gardée(s) en commentaire' : 'non reprise(s)'));
+  if (P.nonReprises.length) li.push('Colonne(s) du fichier non reprise(s) : ' + esc(P.nonReprises.join(', ')));
+  if (!c.cle.length) li.push('Cette action n\'a pas de clé : un fichier importé deux fois serait écrit deux fois.');
+  const cols = c.champs.filter((x) => x.type !== 'fichier');
+  h += '<div class="carte"><h3>Ce qui sera écrit</h3>' + (P.lues ? '<ul>' + li.map((x) => '<li>' + x + '</li>').join('') + '</ul>' : '<p>Aucune ligne sous la ligne des titres.</p>') +
+    (P.creer.length ? '<div class="defile"><table><thead><tr>' + cols.map((x) => '<th scope="col">' + esc(x.libelle) + '</th>').join('') + '</tr></thead><tbody>' +
+      P.creer.slice(0, 5).map((ch) => '<tr>' + cols.map((x) => '<td>' + esc(montrer(ch[x.col], x)) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+      (P.creer.length > 5 ? '<p class="aide">Les 5 premières lignes sur ' + P.creer.length + '.</p>' : '') : '') +
+    (n ? '' : '<div class="msg ok"><b>Rien à écrire</b>' + (P.deja ? ' : tout est déjà dans la base.' : '.') + '</div>') +
+    '<div class="barre"><button class="btn main" id="imp-ecrire" data-imp="ecrire"' + (n ? '' : ' disabled') + '>Importer ' + (n ? n + ' ligne(s)' : '') + '</button><span class="aide">Une seule écriture, qui s\'annule par Ctrl+Z.</span></div></div>';
+  return h;
+}
+
+/** Toutes les lignes à la même largeur ; une cellule vide vaut null. */
+function normaliser(f) {
+  const brut = f.lignes.slice(0, MAX_LIGNES), w = Math.min(300, Math.max.apply(null, [0].concat(brut.map((L) => (L ? L.length : 0)))));
+  const lignes = brut.map((L) => { const R = []; for (let j = 0; j < w; j++) { const v = L ? L[j] : null; R.push(v == null || (typeof v === 'string' && !v.trim()) ? null : v); } return R; });
+  return { nom: f.nom, lignes, coupee: f.lignes.length > MAX_LIGNES };
+}
+
+async function ouvrirTableur(nom, lecture) {
+  annonce('ok', 'Lecture du tableur…');
+  try {
+    const feuilles = (await lecture()).map(normaliser).filter((f) => f.lignes.some((L) => L.some((v) => v != null)));
+    if (!feuilles.length) { annonce('att', 'Ce tableur est vide : rien à importer.'); return; }
+    await charger();
+    IMP = { nom, feuilles, f: 0, titres: 0, cible: null, corr: [], fixe: {}, rattach: {}, reconnu: null, toutes: true, pareilles: 1 };
+    preparerFeuille(false); annonce(); modifie = true; majCorps();
+  } catch (e) { annonce('ko', 'Lecture impossible : ' + esc(e && e.message ? e.message : e) + '.'); }
+}
+
+async function ecrireImport() {
+  if (occupe || !IMP) return;                      // un double clic n'écrit qu'une fois
+  occupe = true; $('#imp-ecrire').disabled = true; annonce('ok', 'Vérification dans la base…');
+  const imp = courante;
+  try {
+    await charger();                               // 1re vérification : le plan est refait sur la base relue à l'instant
+    const P = planImport(), a = P.a, actes = [];
+    if (!P.creer.length && !P.completer.length) { occupe = false; annonce(); majCorps(); return; }
+    if (P.creer.length) {
+      const cols = {}; P.creer.forEach((ch) => Object.keys(ch).forEach((c) => { cols[c] = 1; }));
+      const defaut = (c) => { const ch = a.champs.find((x) => x.col === c); if (ch) return ch.type === 'ref' ? 0 : ch.type === 'date' ? null : ''; const ex = P.creer.find((x) => c in x)[c]; return typeof ex === 'number' ? 0 : ''; };
+      const data = {}; Object.keys(cols).forEach((c) => { const d = defaut(c); data[c] = P.creer.map((ch) => (c in ch ? ch[c] : d)); });
+      actes.push(['BulkAddRecord', a.table, P.creer.map(() => null), data]);
+    }
+    P.completer.forEach((x) => actes.push(['UpdateRecord', a.table, x.id, x.champs]));
+    Object.keys(P.appris).forEach((k) => {         // un nom rattaché à la main est retenu parmi les autres noms de l'objet
+      const ap = P.appris[k], col = CONFIG.alias && CONFIG.alias[ap.table];
+      if (!col || COLS[ap.table].indexOf(col) < 0) return;
+      const l = D[ap.table].find((x) => x.id === ap.id), deja = l[col] ? String(l[col]) : '';
+      if (clesLigne(ap.table, l).indexOf(cleTexte(ap.lab)) < 0) actes.push(['UpdateRecord', ap.table, ap.id, { [col]: (deja ? deja + '\n' : '') + ap.lab }]);
+    });
+    if (imp.memoire) {                             // la correspondance est retenue : le même modèle de fichier sera reconnu
+      const m = imp.memoire, L = IMP.feuilles[IMP.f].lignes[IMP.titres] || [], c = {};
+      titresDe(L).forEach((t, j) => { if (IMP.corr[j] && cleTexte(t)) c[cleTexte(t)] = IMP.corr[j]; });
+      const f = { [m.titres]: empreinte(L), [m.cible]: a.id, [m.correspondance]: JSON.stringify({ c }) };
+      const ancien = D[m.table].find((x) => x[m.titres] === f[m.titres]);
+      if (f[m.titres]) actes.push(ancien ? ['UpdateRecord', m.table, ancien.id, f] : ['AddRecord', m.table, null, f]);
+    }
+    const r = await grist.docApi.applyUserActions(actes);
+    const ids = P.creer.length && r && r.retValues ? r.retValues[0] || [] : [];
+    const reunies = await reunirApres(a, ids);      // 2e vérification : un collègue a-t-il écrit les mêmes lignes en même temps ?
+    const crees = P.creer.length - reunies.length;
+    annonce('ok', '<b>C\'est enregistré.</b> « ' + esc(IMP.nom) + ' » : ' + crees + ' ligne(s) créée(s)' + (P.completer.length ? ', ' + P.completer.length + ' complétée(s)' : '') + (P.deja ? ', ' + P.deja + ' déjà présente(s)' : '') +
+      (reunies.length ? ', ' + reunies.length + ' réunie(s) avec celles qu\'un collègue venait d\'enregistrer' : '') + (P.ecartees.length ? ', ' + P.ecartees.length + ' écartée(s)' : '') + '. Ctrl+Z pour annuler.');
+    await charger(); IMP = null; modifie = false; occupe = false; majCorps();
+  } catch (e) {
+    occupe = false; annonce('ko', 'Rien n\'a été enregistré : ' + esc(e && e.message ? e.message : e)); majCorps();
+  }
+}
+
+async function oublierModele() {
+  if (occupe || !IMP || !IMP.reconnu || !courante.memoire) return;
+  occupe = true;
+  try { await grist.docApi.applyUserActions([['RemoveRecord', courante.memoire.table, IMP.reconnu]]); await charger(); preparerFeuille(true); annonce('ok', 'Modèle oublié : la correspondance est de nouveau proposée d\'après les titres.'); }
+  catch (e) { annonce('ko', 'Le modèle n\'a pas pu être oublié : ' + esc(e && e.message ? e.message : e)); }
+  occupe = false; majCorps();
+}
+
+/* ------------------------------- Clics, saisies, clavier ------------------------------- */
+$('#vue').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.action) ouvrir(d.action);
+  else if (d.aller) ouvrir(d.aller, d.pour ? { objet: Number(d.pour) } : null);
+  else if (d.objet) { const v = voirA(); if (v) ouvrir(v.id, { objet: Number(d.objet) }); }
+  else if (b.id === 'retour' || 'retour' in d) demanderRetour();
+  else if (d.quitter === 'oui') { modifie = false; demanderRetour(); }
+  else if (d.quitter === 'non') $('#quitter').innerHTML = '';
+  else if ('changer' in d) { memo = null; majCorps(); const q = $('#q-voir'); if (q) q.focus(); }
+  else if ('imprimer' in d) { try { window.print(); } catch (e) { annonce('att', 'L\'impression n\'est pas disponible ici : utilisez le menu du navigateur.'); } }
+  else if (d.suivre) suivre(Number(d.suivre));
+  else if (d.imp === 'coller') { const t = $('#coller').value; if (t.trim()) ouvrirTableur('Cellules collées', async () => [{ nom: 'Cellules collées', lignes: lireTableauTexte(t) }]); else annonce('att', 'Collez d\'abord des cellules dans la zone ci-dessus.'); }
+  else if (d.imp === 'autre') { IMP = null; modifie = false; annonce(); majCorps(); }
+  else if (d.imp === 'ecrire') ecrireImport();
+  else if (d.imp === 'oublier') oublierModele();
+});
+$('#vue').addEventListener('input', (ev) => {
+  const e = ev.target;
+  if (e.id === 'q') rechercher();
+  else if (e.id === 'q-voir') $('#liste-voir').innerHTML = listeVoir(courante, e.value);
+  else if (e.dataset.suivi) majBrouillon(Number(e.dataset.suivi));
+});
+$('#vue').addEventListener('change', (ev) => {
+  const e = ev.target, d = e.dataset;
+  if (d.suivi) majBrouillon(Number(d.suivi));
+  else if (e.id === 's-par') { SUIVI.par = e.value ? Number(e.value) : ''; majCorps(); }
+  else if (e.id === 'f-import') { const f = e.files && e.files[0]; if (f) ouvrirTableur(f.name, () => lireFichier(f)); }
+  else if (!IMP) return;
+  else if (e.id === 'imp-toutes') { IMP.toutes = e.checked; majCorps(); }
+  else if (e.id === 'imp-feuille') { IMP.f = Number(e.value); preparerFeuille(false); majCorps(); }
+  else if (e.id === 'imp-titres') { IMP.titres = Number(e.value); preparerFeuille(true); majCorps(); }
+  else if (e.id === 'imp-cible') { IMP.cible = e.value; IMP.corr = proposer(titresDe(IMP.feuilles[IMP.f].lignes[IMP.titres]), cibleImp()).corr; IMP.fixe = {}; IMP.reconnu = null; majCorps(); }
+  else if (d.impCol) { const j = Number(d.impCol); if (e.value && e.value !== '*') IMP.corr = IMP.corr.map((x, i) => (x === e.value && i !== j ? '' : x)); IMP.corr[j] = e.value; delete IMP.fixe[e.value]; majCorps(); }
+  else if (d.impFixe) { const c = cibleImp().champs.find((x) => x.col === d.impFixe); IMP.fixe[d.impFixe] = e.value === '@' ? '@' : c.type === 'ref' ? (e.value ? Number(e.value) : '') : e.value; majCorps(); }
+  else if (d.impRat) { if (e.value) IMP.rattach[d.impRat] = Number(e.value); else delete IMP.rattach[d.impRat]; majCorps(); }
+});
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && courante) { ev.preventDefault(); demanderRetour(); } });
 
 grist.ready({ requiredAccess: 'full' });
 $('#titre').textContent = CONFIG.titre;
