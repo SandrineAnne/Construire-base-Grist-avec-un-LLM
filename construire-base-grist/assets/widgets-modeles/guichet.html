@@ -108,7 +108,7 @@
            border: 1px solid var(--grist-theme-widget-border, #d9d9d9); border-radius: 6px; background: transparent; color: inherit; }
   .grille2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px; }
   footer { margin-top: 24px; font-size: 11px; color: var(--grist-theme-text-light, #6b6b76); border-top: 1px solid var(--grist-theme-widget-border, #d9d9d9); padding-top: 8px; }
-  @media print { .barre-haut .btn, .barre-haut .echap, .bas, .btn, #statut, footer, .travail .btn { display: none !important; } .barre-haut { position: static; } body { padding: 0; } }
+  @media print { * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .barre-haut .btn, .barre-haut .echap, .bas, .btn, #statut, footer, .travail .btn { display: none !important; } .barre-haut { position: static; } body { padding: 0; } }
 </style>
 
 <div class="wrap">
@@ -123,7 +123,7 @@
 
 <script>
 'use strict';
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 
 /* ====================================================================================
    CONFIG : la seule partie à adapter.
@@ -159,6 +159,11 @@ const VERSION = '2.0.0';
      cibles     identifiants des actions « ajouter » qu'un fichier peut alimenter
      memoire    table où la correspondance des colonnes est retenue (facultative)
 
+   type 'dossier' : REPRENDRE TOUT UN DOSSIER de tableurs, sous-dossiers compris
+     importer   identifiant de l'action « importer » dont il reprend les cibles et la mémoire
+     journal    table où chaque fichier importé ou vérifié est noté (facultative) : { table, empreinte, verifie } obligatoires
+                (un fichier vérifié à la main n'est plus proposé), { date, fichier, chemin, bilan } facultatives
+
    groupes    rangement des tuiles par intention · debut : encadré du nouvel arrivant (situations → action, lexique)
    chiffres   les chiffres du jour ; chacun ouvre l'action qui permet de le faire baisser
               si : { col, egal } · { col, hors: [...] } · { col, depuisJours } · { col, dansJours } · { col, passe: true }
@@ -171,7 +176,7 @@ const CONFIG = {
   recherche: 'Que cherchez-vous ? Un site, une commune, ou une action (« anomalie », « contrôle », « importer »)…',
   affichage: { Sites: 'Nom', Familles: 'Libelle', Equipements: 'Repere', Controles: 'Date_visite', Anomalies: 'Description' },
   alias: { Sites: 'Autres_noms' },
-  groupes: [['Consulter', ['voir']], ['Saisir', ['site', 'equipement', 'controle', 'anomalie']], ['Suivre', ['suivre']], ['Reprendre vos fichiers Excel', ['importer']]],
+  groupes: [['Consulter', ['voir']], ['Saisir', ['site', 'equipement', 'controle', 'anomalie']], ['Suivre', ['suivre']], ['Reprendre vos fichiers Excel', ['importer', 'dossier']]],
   debut: {
     intro: 'Cette base remplace les tableurs de suivi. Vous n\'avez pas besoin de connaître ses tableaux : partez de ce qui vous arrive, le guichet ouvre la bonne page.',
     situations: [
@@ -180,7 +185,8 @@ const CONFIG = {
       { quand: 'Un prestataire est passé ou m\'a envoyé son rapport', action: 'controle' },
       { quand: 'J\'ai constaté un défaut, ou un site m\'en signale un', action: 'anomalie' },
       { quand: 'Un défaut a été réparé', action: 'suivre' },
-      { quand: 'J\'ai déjà tout cela dans un fichier Excel', action: 'importer' }],
+      { quand: 'J\'ai déjà tout cela dans un fichier Excel', action: 'importer' },
+      { quand: 'J\'ai des fichiers Excel partout, dans des dossiers et des sous-dossiers', action: 'dossier' }],
     lexique: [
       { mot: 'Site', sens: 'Un bâtiment ou un lieu suivi (un collège, un bâtiment administratif).' },
       { mot: 'Équipement', sens: 'Un matériel du site, repéré par son étiquette (une porte, un extincteur, un ascenseur).' },
@@ -260,7 +266,11 @@ const CONFIG = {
     { id: 'importer', type: 'importer', icone: '📥', libelle: 'Importer un fichier Excel', aide: 'Votre fichier tel qu\'il est (.xlsx, CSV) ou des cellules copiées-collées : rien à ressaisir.',
       intro: 'Donnez votre fichier tel qu\'il est. Le guichet retrouve la ligne des titres, propose où va chaque colonne, puis vous montre ce qui sera écrit avant d\'écrire.', mots: 'excel fichier csv reprendre coller',
       cibles: ['equipement', 'controle', 'anomalie', 'site'],
-      memoire: { table: 'Modeles_import', titres: 'Titres', cible: 'Cible', correspondance: 'Correspondance' } }
+      memoire: { table: 'Modeles_import', titres: 'Titres', cible: 'Cible', correspondance: 'Correspondance' } },
+    { id: 'dossier', type: 'dossier', icone: '📁', libelle: 'Importer un dossier entier', aide: 'Tous les tableurs d\'un dossier et de ses sous-dossiers : ce qui est sûr est importé d\'un coup, le reste vous est proposé.',
+      intro: 'Pour reprendre d\'un coup ce que le service a déjà dans ses fichiers, où qu\'ils soient rangés. Vous gardez la main : vous voyez le bilan avant d\'importer.', mots: 'dossier répertoire sous-dossiers tous fichiers excel reprise',
+      importer: 'importer',
+      journal: { table: 'Imports', date: 'Date_import', fichier: 'Fichier', chemin: 'Dossier', empreinte: 'Empreinte', bilan: 'Bilan', verifie: 'Verifie' } }
   ]
 };
 
@@ -342,6 +352,7 @@ async function charger() {
     (a.rubriques || []).forEach((r) => { tables.add(r.table); r.colonnes.forEach((c) => { if (c.table) tables.add(c.table); }); });
     if (a.par) tables.add(a.par.table);
     if (a.memoire) tables.add(a.memoire.table);
+    if (a.journal) tables.add(a.journal.table);
   });
   (CONFIG.chiffres || []).forEach((c) => tables.add(c.table));
   const res = {}; COLS = {};
@@ -357,7 +368,7 @@ function preparerActions() {
   ABSENTES = [];
   const a_col = (t, col) => !!COLS[t] && COLS[t].indexOf(col) >= 0;
   const prete = (a) => {
-    if (a.type === 'importer') return a;
+    if (a.type === 'importer' || a.type === 'dossier') return a;
     if (!D[a.table]) { ABSENTES.push('table ' + a.table + ' (action « ' + a.libelle + ' » masquée)'); return null; }
     const ok = (col) => a_col(a.table, col);
     if (a.type === 'voir') {
@@ -393,12 +404,20 @@ function preparerActions() {
     }
     return cibles.length ? Object.assign({}, a, { cibles, memoire }) : null;
   }).filter(Boolean);
+  ACTIONS = ACTIONS.map((a) => {
+    if (a.type !== 'dossier') return a;
+    const imp = action(a.importer); if (!imp || imp.type !== 'importer') return null;
+    let j = a.journal || null;
+    if (j && !(D[j.table] && a_col(j.table, j.empreinte) && a_col(j.table, j.verifie))) { ABSENTES.push('table ' + j.table + ' (les fichiers vérifiés à la main ne seront pas retenus)'); j = null; }
+    if (j) { j = Object.assign({}, j); ['date', 'fichier', 'chemin', 'bilan'].forEach((k) => { if (j[k] && !a_col(j.table, j[k])) { ABSENTES.push(j.table + '.' + j[k]); delete j[k]; } }); }
+    return Object.assign({}, a, { journal: j });
+  }).filter(Boolean);
   $('#pied').innerHTML = 'Guichet v' + esc(VERSION) + ' · Toute écriture s\'annule par Ctrl+Z' + (ABSENTES.length ? ' · Colonnes ou tables absentes de cette base, ignorées : ' + esc(ABSENTES.join(', ')) : '');
 }
 
 /* ------------------------------------ Accueil ------------------------------------ */
 function accueil() {
-  courante = null; valeurs = {}; confirme = false; modifie = false; IMP = null; SUIVI = { par: null, brouillon: {}, vu: {} };
+  courante = null; valeurs = {}; confirme = false; modifie = false; IMP = null; DOS = null; SUIVI = { par: null, brouillon: {}, vu: {} };
   const tuile = (a) => '<button class="action" data-action="' + esc(a.id) + '"><span class="ic" aria-hidden="true">' + esc(a.icone || '') + '</span><span><b>' + esc(a.libelle) + '</b><span class="d">' + esc(a.aide || '') + '</span></span></button>';
   const vues = {}; let tuiles = '';
   (CONFIG.groupes || []).forEach((g) => {
@@ -465,11 +484,13 @@ function majCorps() {
   if (a.type === 'voir') $('#corps').innerHTML = vueVoir(a);
   else if (a.type === 'suivre') $('#corps').innerHTML = vueSuivre(a);
   else if (a.type === 'importer') $('#corps').innerHTML = vueImporter(a);
+  else if (a.type === 'dossier') $('#corps').innerHTML = vueDossier(a);
   else { $('#corps').innerHTML = vueAjouter(a); brancherAjouter(); }
   if (actif && actif !== 'titre-action') { const e = document.getElementById(actif); if (e) e.focus(); }
 }
 function demanderRetour() {
   if (!courante) return;
+  if (DOS && DOS.etat !== 'bilan') { annonce('att', 'Une lecture ou un import est en cours : arrêtez-le d\'abord (bouton « Arrêter »).'); return; }
   if (modifie) {
     $('#quitter').innerHTML = '<div class="msg att"><b>Votre saisie n\'est pas enregistrée.</b> Si vous revenez au guichet maintenant, elle sera perdue.' +
       '<div class="barre"><button class="btn main" data-quitter="non" id="continuer">Continuer ma saisie</button><button class="btn sec" data-quitter="oui">Quitter sans enregistrer</button></div></div>';
@@ -813,12 +834,13 @@ async function lireXlsx(tampon) {
   feuilles.sort((x, y) => (x.cachee ? 1 : 0) - (y.cachee ? 1 : 0));
   return feuilles;
 }
-async function lireFichier(f) {
-  const tampon = await f.arrayBuffer(), u = new Uint8Array(tampon.slice(0, 4));
+async function lireFichier(f) { return lireTampon(await f.arrayBuffer(), f.name); }
+async function lireTampon(tampon, nom) {
+  const u = new Uint8Array(tampon.slice(0, 4));
   if (u[0] === 0x50 && u[1] === 0x4b) return await lireXlsx(tampon);
   if (u[0] === 0xd0 && u[1] === 0xcf) throw new Error('ce format ancien (.xls) ne se lit pas ici : ouvrez le fichier, enregistrez-le en .xlsx, ou copiez-collez ses cellules ci-dessous');
   let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(tampon); } catch (e) { t = new TextDecoder('windows-1252').decode(tampon); }
-  return [{ nom: f.name, lignes: lireTableauTexte(t) }];
+  return [{ nom, lignes: lireTableauTexte(t) }];
 }
 
 /* ------------------------------------- Importer ------------------------------------- */
@@ -863,11 +885,14 @@ function proposer(titres, a) {
 function titresDe(L) { return (L || []).map((v, j) => { const t = texteCellule(v); return t || 'Colonne ' + (j + 1); }); }
 function empreinte(L) { return (L || []).map((v) => cleTexte(texteCellule(v))).filter(Boolean).join('|'); }
 function cibleImp() { return action(IMP.cible); }
-function memoireDe(L) { const m = courante.memoire, e = empreinte(L); return m && e ? (D[m.table] || []).find((x) => x[m.titres] === e && courante.cibles.indexOf(x[m.cible]) >= 0) || null : null; }
+function impA() { return courante && courante.type === 'dossier' ? action(courante.importer) : courante; }
+function sansExtension(n) { return String(n || '').replace(/\.[^./\\]+$/, ''); }
+function memoireDe(L) { const m = impA().memoire, e = empreinte(L); return m && e ? (D[m.table] || []).find((x) => x[m.titres] === e && impA().cibles.indexOf(x[m.cible]) >= 0) || null : null; }
 
 /** Après lecture d'une feuille : ligne des titres, nature des lignes et correspondance, retrouvées ou devinées. */
 function preparerFeuille(garderTitres) {
-  const F = IMP.feuilles[IMP.f], cibles = courante.cibles.map(action);
+  const F = IMP.feuilles[IMP.f], cibles = impA().cibles.map(action);
+  IMP.trouve = true;                               // une ligne de titres a-t-elle été reconnue (modèle retenu, ou titres attendus) ?
   if (!garderTitres) {
     let meilleur = -1, score = 0; IMP.titres = -1;
     for (let i = 0; i < Math.min(15, F.lignes.length); i++) {
@@ -875,13 +900,14 @@ function preparerFeuille(garderTitres) {
       const s = Math.max.apply(null, cibles.map((a) => proposer(titresDe(F.lignes[i]), a).score));
       if (s > score) { score = s; meilleur = i; }
     }
-    if (IMP.titres < 0) IMP.titres = score >= 3 ? meilleur : Math.max(0, F.lignes.findIndex((L) => L.filter((v) => v != null && String(v).trim() !== '').length >= 2));
+    if (IMP.titres < 0) { IMP.trouve = score >= 3; IMP.titres = score >= 3 ? meilleur : Math.max(0, F.lignes.findIndex((L) => L.filter((v) => v != null && String(v).trim() !== '').length >= 2)); }
   }
   const L = F.lignes[IMP.titres] || [], titres = titresDe(L), m = memoireDe(L);
   IMP.reconnu = null; IMP.fixe = {}; IMP.rattach = IMP.rattach || {};
   if (m) {
-    try { const c = JSON.parse(m[courante.memoire.correspondance] || '{}'), a = action(m[courante.memoire.cible]);
+    try { const c = JSON.parse(m[impA().memoire.correspondance] || '{}'), a = action(m[impA().memoire.cible]);
       IMP.cible = a.id; IMP.corr = titres.map((t) => { const d = (c.c || {})[cleTexte(t)]; return d === '*' ? (a.reste ? '*' : '') : (d && a.champs.some((x) => x.col === d) ? d : ''); });
+      Object.keys(c.f || {}).forEach((col) => { if ((c.f[col] === '@' || c.f[col] === '#') && a.champs.some((x) => x.col === col) && IMP.corr.indexOf(col) < 0) IMP.fixe[col] = c.f[col]; });
       IMP.reconnu = m.id; return;
     } catch (e) { /* correspondance illisible : on devine */ }
   }
@@ -926,6 +952,7 @@ function planImport() {
       let b = brut[c.col];
       if (c.type === 'fichier') return;
       if (!b && IMP.fixe[c.col] === '@') b = { v: vis.F.nom, titre: 'Feuille' };      // le nom de la feuille porte l'information
+      if (!b && IMP.fixe[c.col] === '#') b = { v: sansExtension(IMP.nom), titre: 'Fichier' };   // ou le nom du fichier (un fichier par site)
       if (!b) { if (IMP.fixe[c.col] != null && IMP.fixe[c.col] !== '') champs[c.col] = IMP.fixe[c.col]; return; }
       if (c.type === 'ref') {
         const lab = texteCellule(b.v), kl = cleTexte(lab), cleR = c.col + '|' + kl;
@@ -960,7 +987,9 @@ function planImport() {
 }
 
 function vueImporter(a) {
-  if (!IMP) return '<div class="carte"><h3>Donnez votre tableur</h3>' +
+  const duDossier = DOS && DOS.retour ? '<div class="travail"><span>' + (IMP && IMP.dos ? 'Fichier du dossier « ' + esc(DOS.racine) + ' » : <b>' + esc(IMP.dos.chemin) + '</b>' : 'Dossier « ' + esc(DOS.racine) + ' »') + '</span>' +
+    '<button class="btn sec" data-dos="retour">← Revenir au bilan du dossier</button>' + (IMP && IMP.dos && journalA() ? '<button class="btn sec" data-dos="verifie">C\'est vérifié : ne plus proposer ce fichier</button>' : '') + '</div>' : '';
+  if (!IMP) return duDossier + '<div class="carte"><h3>Donnez votre tableur</h3>' +
     '<div class="champ"><label for="f-import">Un fichier Excel (.xlsx) ou CSV</label><input type="file" id="f-import" accept=".xlsx,.xlsm,.csv,.txt,.tsv"></div>' +
     '<div class="champ"><label for="coller">… ou collez ici des cellules copiées dans votre tableur (Excel, LibreOffice, Google Sheets)</label>' +
     '<textarea id="coller" placeholder="Sélectionnez les cellules avec leur ligne de titres, Ctrl+C, puis Ctrl+V ici"></textarea></div>' +
@@ -968,7 +997,7 @@ function vueImporter(a) {
     '<p class="aide">Le fichier est lu sur votre poste. Rien n\'est écrit dans la base avant que vous ayez vu l\'aperçu.</p></div>';
   const F = IMP.feuilles[IMP.f], c = cibleImp(), L = F.lignes[IMP.titres] || [], titres = titresDe(L), P = planImport();
   const apercu = (i) => titresDe(F.lignes[i]).slice(0, 4).join(' · ').slice(0, 70);
-  let h = '<div class="carte"><p style="margin-top:0"><b>' + esc(IMP.nom) + '</b> · ' + P.lues + ' ligne(s) lue(s)' + (P.feuilles > 1 ? ' dans ' + P.feuilles + ' feuilles' : '') + ' <button class="btn lien" data-imp="autre">Choisir un autre fichier</button></p>' +
+  let h = duDossier + '<div class="carte"><p style="margin-top:0"><b>' + esc(IMP.nom) + '</b> · ' + P.lues + ' ligne(s) lue(s)' + (P.feuilles > 1 ? ' dans ' + P.feuilles + ' feuilles' : '') + ' <button class="btn lien" data-imp="autre">Choisir un autre fichier</button></p>' +
     (feuillesVisees().some((x) => x.F.coupee) ? '<div class="msg att"><b>Tableur très long :</b> seules les ' + MAX_LIGNES + ' premières lignes de chaque feuille sont lues. Importez la suite depuis un second fichier.</div>' : '') +
     (IMP.reconnu ? '<div class="msg ok">Ce modèle de fichier est reconnu : la correspondance retenue la dernière fois a été reprise. <button class="btn lien" data-imp="oublier">Oublier ce modèle</button></div>' : '') +
     '<div class="grille2">' +
@@ -986,7 +1015,7 @@ function vueImporter(a) {
   if (libres.length) h += '<p class="aide">Une information vaut pour tout le fichier (un fichier par site, par exemple) ? Indiquez-la ici :</p><div class="grille2">' + libres.map((x, i) => {
     const opts = x.type === 'choix' ? x.choix.map((v) => '<option' + (IMP.fixe[x.col] === v ? ' selected' : '') + '>' + esc(v) + '</option>')
       : (D[x.table] || []).slice().sort((u, w) => libelle(x.table, u).localeCompare(libelle(x.table, w), 'fr', { numeric: true })).map((l) => '<option value="' + l.id + '"' + (IMP.fixe[x.col] === l.id ? ' selected' : '') + '>' + esc(libelle(x.table, l)) + '</option>');
-    return '<div class="champ"><label for="imp-x' + i + '">' + esc(x.libelle) + (x.oblig ? ' <span class="req" aria-hidden="true">*</span>' : '') + ' : la même pour toutes les lignes</label><select id="imp-x' + i + '" data-imp-fixe="' + esc(x.col) + '"><option value="">— non —</option>' + (IMP.feuilles.length > 1 ? '<option value="@"' + (IMP.fixe[x.col] === '@' ? ' selected' : '') + '>le nom de la feuille</option>' : '') + opts.join('') + '</select></div>';
+    return '<div class="champ"><label for="imp-x' + i + '">' + esc(x.libelle) + (x.oblig ? ' <span class="req" aria-hidden="true">*</span>' : '') + ' : la même pour toutes les lignes</label><select id="imp-x' + i + '" data-imp-fixe="' + esc(x.col) + '"><option value="">— non —</option>' + (IMP.feuilles.length > 1 ? '<option value="@"' + (IMP.fixe[x.col] === '@' ? ' selected' : '') + '>le nom de la feuille</option>' : '') + (IMP.fichier ? '<option value="#"' + (IMP.fixe[x.col] === '#' ? ' selected' : '') + '>le nom du fichier</option>' : '') + opts.join('') + '</select></div>';
   }).join('') + '</div>';
   h += '</div>';
   if (P.arattacher.length) h += '<div class="carte"><h3>À rattacher</h3><p class="aide">Ces noms du fichier n\'existent pas tels quels dans la base. Dites à quoi ils correspondent ; sinon, la ligne est écartée (information obligatoire) ou le nom est gardé en commentaire.</p>' +
@@ -1020,15 +1049,42 @@ function normaliser(f) {
   return { nom: f.nom, lignes, coupee: f.lignes.length > MAX_LIGNES };
 }
 
-async function ouvrirTableur(nom, lecture) {
+async function ouvrirTableur(nom, lecture, fichier) {
   annonce('ok', 'Lecture du tableur…');
   try {
     const feuilles = (await lecture()).map(normaliser).filter((f) => f.lignes.some((L) => L.some((v) => v != null)));
     if (!feuilles.length) { annonce('att', 'Ce tableur est vide : rien à importer.'); return; }
     await charger();
-    IMP = { nom, feuilles, f: 0, titres: 0, cible: null, corr: [], fixe: {}, rattach: {}, reconnu: null, toutes: true, pareilles: 1 };
+    IMP = { nom, feuilles, f: 0, titres: 0, cible: null, corr: [], fixe: {}, rattach: {}, reconnu: null, toutes: true, pareilles: 1, fichier: !!fichier };
     preparerFeuille(false); annonce(); modifie = true; majCorps();
   } catch (e) { annonce('ko', 'Lecture impossible : ' + esc(e && e.message ? e.message : e) + '.'); }
+}
+
+/** Les écritures d'un plan d'import : lignes créées (une seule écriture groupée), lignes complétées, noms appris, modèle retenu. */
+function actesImport(P, imp) {
+  const a = P.a, actes = [];
+  if (P.creer.length) {
+    const cols = {}; P.creer.forEach((ch) => Object.keys(ch).forEach((c) => { cols[c] = 1; }));
+    const defaut = (c) => { const ch = a.champs.find((x) => x.col === c); if (ch) return ch.type === 'ref' ? 0 : ch.type === 'date' ? null : ''; const ex = P.creer.find((x) => c in x)[c]; return typeof ex === 'number' ? 0 : ''; };
+    const data = {}; Object.keys(cols).forEach((c) => { const d = defaut(c); data[c] = P.creer.map((ch) => (c in ch ? ch[c] : d)); });
+    actes.push(['BulkAddRecord', a.table, P.creer.map(() => null), data]);
+  }
+  P.completer.forEach((x) => actes.push(['UpdateRecord', a.table, x.id, x.champs]));
+  Object.keys(P.appris).forEach((k) => {         // un nom rattaché à la main est retenu parmi les autres noms de l'objet
+    const ap = P.appris[k], col = CONFIG.alias && CONFIG.alias[ap.table];
+    if (!col || COLS[ap.table].indexOf(col) < 0) return;
+    const l = D[ap.table].find((x) => x.id === ap.id), deja = l[col] ? String(l[col]) : '';
+    if (clesLigne(ap.table, l).indexOf(cleTexte(ap.lab)) < 0) actes.push(['UpdateRecord', ap.table, ap.id, { [col]: (deja ? deja + '\n' : '') + ap.lab }]);
+  });
+  if (imp && imp.memoire) {                             // la correspondance est retenue : le même modèle de fichier sera reconnu
+    const m = imp.memoire, L = IMP.feuilles[IMP.f].lignes[IMP.titres] || [], c = {};
+    titresDe(L).forEach((t, j) => { if (IMP.corr[j] && cleTexte(t)) c[cleTexte(t)] = IMP.corr[j]; });
+    const fx = {}; Object.keys(IMP.fixe).forEach((k) => { if (IMP.fixe[k] === '@' || IMP.fixe[k] === '#') fx[k] = IMP.fixe[k]; });
+    const f = { [m.titres]: empreinte(L), [m.cible]: a.id, [m.correspondance]: JSON.stringify(Object.keys(fx).length ? { c, f: fx } : { c }) };
+    const ancien = D[m.table].find((x) => x[m.titres] === f[m.titres]);
+    if (f[m.titres]) actes.push(ancien ? ['UpdateRecord', m.table, ancien.id, f] : ['AddRecord', m.table, null, f]);
+  }
+  return actes;
 }
 
 async function ecrireImport() {
@@ -1037,35 +1093,18 @@ async function ecrireImport() {
   const imp = courante;
   try {
     await charger();                               // 1re vérification : le plan est refait sur la base relue à l'instant
-    const P = planImport(), a = P.a, actes = [];
+    const P = planImport(), a = P.a;
     if (!P.creer.length && !P.completer.length) { occupe = false; annonce(); majCorps(); return; }
-    if (P.creer.length) {
-      const cols = {}; P.creer.forEach((ch) => Object.keys(ch).forEach((c) => { cols[c] = 1; }));
-      const defaut = (c) => { const ch = a.champs.find((x) => x.col === c); if (ch) return ch.type === 'ref' ? 0 : ch.type === 'date' ? null : ''; const ex = P.creer.find((x) => c in x)[c]; return typeof ex === 'number' ? 0 : ''; };
-      const data = {}; Object.keys(cols).forEach((c) => { const d = defaut(c); data[c] = P.creer.map((ch) => (c in ch ? ch[c] : d)); });
-      actes.push(['BulkAddRecord', a.table, P.creer.map(() => null), data]);
-    }
-    P.completer.forEach((x) => actes.push(['UpdateRecord', a.table, x.id, x.champs]));
-    Object.keys(P.appris).forEach((k) => {         // un nom rattaché à la main est retenu parmi les autres noms de l'objet
-      const ap = P.appris[k], col = CONFIG.alias && CONFIG.alias[ap.table];
-      if (!col || COLS[ap.table].indexOf(col) < 0) return;
-      const l = D[ap.table].find((x) => x.id === ap.id), deja = l[col] ? String(l[col]) : '';
-      if (clesLigne(ap.table, l).indexOf(cleTexte(ap.lab)) < 0) actes.push(['UpdateRecord', ap.table, ap.id, { [col]: (deja ? deja + '\n' : '') + ap.lab }]);
-    });
-    if (imp.memoire) {                             // la correspondance est retenue : le même modèle de fichier sera reconnu
-      const m = imp.memoire, L = IMP.feuilles[IMP.f].lignes[IMP.titres] || [], c = {};
-      titresDe(L).forEach((t, j) => { if (IMP.corr[j] && cleTexte(t)) c[cleTexte(t)] = IMP.corr[j]; });
-      const f = { [m.titres]: empreinte(L), [m.cible]: a.id, [m.correspondance]: JSON.stringify({ c }) };
-      const ancien = D[m.table].find((x) => x[m.titres] === f[m.titres]);
-      if (f[m.titres]) actes.push(ancien ? ['UpdateRecord', m.table, ancien.id, f] : ['AddRecord', m.table, null, f]);
-    }
+    const actes = actesImport(P, imp), jl = journalA();
+    if (IMP.dos && jl && !dejaVerifie(IMP.dos.empreinte)) actes.push(['AddRecord', jl.table, null, ligneJournal(jl, IMP.dos, 'importé à la main : ' + P.creer.length + ' ligne(s) créée(s), ' + P.completer.length + ' complétée(s)', true)]);
     const r = await grist.docApi.applyUserActions(actes);
     const ids = P.creer.length && r && r.retValues ? r.retValues[0] || [] : [];
     const reunies = await reunirApres(a, ids);      // 2e vérification : un collègue a-t-il écrit les mêmes lignes en même temps ?
     const crees = P.creer.length - reunies.length;
     annonce('ok', '<b>C\'est enregistré.</b> « ' + esc(IMP.nom) + ' » : ' + crees + ' ligne(s) créée(s)' + (P.completer.length ? ', ' + P.completer.length + ' complétée(s)' : '') + (P.deja ? ', ' + P.deja + ' déjà présente(s)' : '') +
       (reunies.length ? ', ' + reunies.length + ' réunie(s) avec celles qu\'un collègue venait d\'enregistrer' : '') + (P.ecartees.length ? ', ' + P.ecartees.length + ' écartée(s)' : '') + '. Ctrl+Z pour annuler.');
-    await charger(); IMP = null; modifie = false; occupe = false; majCorps();
+    await charger(); IMP = null; modifie = false; occupe = false;
+    if (DOS && DOS.retour) retourAuDossier(true); else majCorps();
   } catch (e) {
     occupe = false; annonce('ko', 'Rien n\'a été enregistré : ' + esc(e && e.message ? e.message : e)); majCorps();
   }
@@ -1079,6 +1118,258 @@ async function oublierModele() {
   occupe = false; majCorps();
 }
 
+/* ------------------------------ Importer un dossier entier ------------------------------ */
+/* Des tableurs rangés partout, sur plusieurs niveaux de sous-dossiers : le dossier est lu sur le poste (rien n'est envoyé), chaque
+   fichier est classé sans rien écrire, ce qui est sûr est importé d'un coup, le reste est proposé fichier par fichier.
+   « Sûr » veut dire : le modèle du fichier a déjà été validé à la main (mémoire des correspondances) ou tous ses titres sont exactement
+   ceux attendus ; tous les noms cités existent dans la base ; l'action a une clé (un fichier repassé n'écrit rien).
+   Les fichiers sont traités du plus récent au plus ancien : une valeur écrite n'étant jamais remplacée, la version la plus récente
+   d'un fichier a le dernier mot. */
+const DOS_MAX = 40 * 1024 * 1024;
+const DOS_ETATS = [['pret', 'Prêts à importer'], ['verifier', 'À vérifier avec vous'], ['inconnu', 'Format à faire reconnaître'], ['attente', 'Pas encore lus'],
+  ['ancien', 'Ancien format, à enregistrer en .xlsx'], ['illisible', 'Illisibles'], ['deja', 'Déjà dans la base'], ['copie', 'Copies identiques d\'un autre fichier'], ['vide', 'Vides']];
+let DOS = null;          // le dossier en cours : ses fichiers, leur classement, ce qui a été importé
+const pause = () => new Promise((r) => setTimeout(r, 0));
+function journalA() { const d = ACTIONS.find((a) => a.type === 'dossier'); return d ? d.journal : null; }
+function sousDossier(x) { const s = x.chemin.split('/'); return s.length <= 2 ? '(à la racine du dossier)' : s.slice(1, Math.min(3, s.length - 1)).join(' / '); }
+function horsDossier(x) { return !!DOS.exclus[sousDossier(x)]; }
+/** Empreinte du contenu : deux fichiers identiques, où qu'ils soient rangés, ont la même. */
+function empreinteDe(tampon) {
+  const u = new Uint8Array(tampon); let h1 = 0xdeadbeef ^ u.length, h2 = 0x41c6ce57 ^ u.length;
+  for (let i = 0; i < u.length; i++) { h1 = Math.imul(h1 ^ u[i], 2654435761); h2 = Math.imul(h2 ^ u[i], 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return u.length + '-' + ('0000000' + (h2 >>> 0).toString(16)).slice(-8) + ('0000000' + (h1 >>> 0).toString(16)).slice(-8);
+}
+function progresDossier(texte, fait, total) {
+  const z = $('#dos-progres'); if (!z) return;
+  z.querySelector('span').textContent = texte; const p = z.querySelector('progress'); p.max = Math.max(1, total); p.value = fait;
+}
+async function feuillesDe(tampon, nom) { return (await lireTampon(tampon, nom)).map(normaliser).filter((f) => f.lignes.some((L) => L.some((v) => v != null))); }
+function ligneJournal(j, x, bilan, verifie) {
+  const l = { [j.empreinte]: x.empreinte, [j.verifie]: !!verifie };
+  if (j.date) l[j.date] = aujourdhui();
+  if (j.fichier) l[j.fichier] = x.nom;
+  if (j.chemin) l[j.chemin] = x.chemin.split('/').slice(0, -1).join('/');
+  if (j.bilan) l[j.bilan] = bilan;
+  return l;
+}
+/** La ligne du journal qui dit qu'une personne a déjà vérifié ce fichier (même contenu) : il n'est plus proposé. */
+function dejaVerifie(empreinteFichier) { const j = journalA(); return j && empreinteFichier ? (D[j.table] || []).find((l) => l[j.empreinte] === empreinteFichier && l[j.verifie]) || null : null; }
+
+/** Classe les feuilles d'un classeur, sans rien écrire. Un groupe = une feuille et celles qui portent les mêmes titres. */
+function analyserClasseur(nom, feuilles) {
+  const garde = IMP, G = [], vues = {};
+  try {
+    feuilles.forEach((F, i) => {
+      if (vues[i]) return;
+      IMP = { nom, feuilles, f: i, titres: 0, cible: null, corr: [], fixe: {}, rattach: {}, reconnu: null, toutes: true, pareilles: 1, fichier: true };
+      preparerFeuille(false);
+      const L = F.lignes[IMP.titres] || [];
+      if (!IMP.trouve) { vues[i] = 1; G.push({ feuille: F.nom, inconnu: true, forme: empreinte(L) }); return; }
+      feuillesVisees().forEach((v) => { vues[feuilles.indexOf(v.F)] = 1; });
+      const a = cibleImp(), titres = titresDe(L), P = planImport(), raisons = [], n = P.creer.length + P.completer.length;
+      const exact = !!IMP.reconnu || IMP.corr.every((d, j) => !d || d === '*' || scoreTitre(titres[j], a.champs.find((c) => c.col === d)) === 3);
+      if (!a.cle.length) raisons.push('« ' + (a.unite || a.libelle) + ' » n\'a pas de clé : à importer une seule fois, à la main');
+      if (!exact) raisons.push('colonnes devinées d\'après des titres approchants : à confirmer');
+      if (P.arattacher.length) raisons.push(P.arattacher.length + ' nom(s) absent(s) de la base (« ' + P.arattacher[0].lab + ' »' + (P.arattacher.length > 1 ? '…' : '') + ')');
+      if (!raisons.length && !n && P.ecartees.length) raisons.push(P.ecartees.length + ' ligne(s) incomplète(s) (' + P.ecartees[0] + ')');
+      G.push({ feuille: F.nom, unite: a.unite || a.libelle, sur: !raisons.length, raisons, n, creer: P.creer.length, completer: P.completer.length, ecartees: P.ecartees.length, imp: IMP });
+    });
+  } finally { IMP = garde; }
+  return G;
+}
+/** L'état d'un fichier d'après ses groupes de feuilles. Les feuilles lues ne sont pas gardées en mémoire. */
+function resumer(x, G) {
+  const prets = G.filter((g) => g.sur && g.n), averif = G.filter((g) => !g.inconnu && !g.sur), inc = G.filter((g) => g.inconnu), faits = G.filter((g) => g.sur && !g.n);
+  const feuille = (g) => (G.length > 1 ? 'feuille « ' + g.feuille + ' » : ' : '');
+  x.notes = []; x.aEcrire = prets.reduce((s, g) => s + g.n, 0); x.ouvrable = G.some((g) => !g.inconnu) || inc.length > 0; x.forme = '';
+  if (prets.length) { x.etat = 'pret'; x.detail = prets.map((g) => feuille(g) + g.creer + ' ligne(s) à créer' + (g.completer ? ', ' + g.completer + ' à compléter' : '') + ' (' + g.unite + ')').join(' ; '); }
+  else if (averif.length) { x.etat = 'verifier'; x.detail = averif.map((g) => feuille(g) + g.raisons.join(' ; ')).join(' · '); }
+  else if (faits.length) { x.etat = 'deja'; x.detail = 'tout est déjà dans la base'; }
+  else { x.etat = 'inconnu'; x.detail = 'aucune ligne de titres reconnue'; x.forme = inc.length ? inc[0].forme : ''; }
+  if (x.etat === 'pret' && averif.length) x.notes.push('restera à vérifier : ' + averif.map((g) => 'feuille « ' + g.feuille + ' » (' + g.raisons.join(' ; ') + ')').join(', '));
+  if (x.etat !== 'inconnu' && inc.length) x.notes.push('feuille(s) non reconnue(s), laissée(s) de côté : ' + inc.map((g) => '« ' + g.feuille + ' »').join(', '));
+  const ecartees = G.filter((g) => g.sur).reduce((s, g) => s + g.ecartees, 0);
+  if (ecartees) x.notes.push(ecartees + ' ligne(s) incomplète(s) laissée(s) de côté : ouvrez le fichier dans l\'import pour les voir');
+}
+async function classerFichier(x) {
+  x.notes = []; x.detail = ''; x.aEcrire = 0; x.ouvrable = false; x.forme = '';
+  if (!x.taille) { x.etat = 'vide'; return; }
+  if (x.taille > DOS_MAX) { x.etat = 'illisible'; x.detail = 'plus de 40 Mo : non lu'; return; }
+  const tampon = await x.f.arrayBuffer(); x.empreinte = empreinteDe(tampon);
+  const jumeau = DOS.vus[x.empreinte];
+  if (jumeau && jumeau !== x) { x.etat = 'copie'; x.detail = 'même contenu que « ' + jumeau.chemin + ' »'; return; }
+  DOS.vus[x.empreinte] = x;
+  const vu = dejaVerifie(x.empreinte), j = journalA();
+  if (vu) { x.etat = 'deja'; x.detail = 'vérifié à la main' + (j.date && vu[j.date] ? ' le ' + dateTexte(vu[j.date]) : ''); return; }
+  const u = new Uint8Array(tampon.slice(0, 2));
+  if (u[0] === 0xd0 && u[1] === 0xcf) { x.etat = 'illisible'; x.detail = 'protégé par un mot de passe, ou ancien fichier .xls renommé en .xlsx'; return; }
+  const feuilles = await feuillesDe(tampon, x.nom);
+  if (!feuilles.length) { x.etat = 'vide'; x.detail = 'aucune ligne'; return; }
+  resumer(x, analyserClasseur(x.nom, feuilles));
+}
+/** Lit le dossier choisi : les fichiers de travail du tableur et du système sont ignorés, les autres formats sont comptés. */
+async function lireDossier(files) {
+  if (occupe) return;
+  const tous = Array.from(files || []), chemin = (f) => f.webkitRelativePath || f.name;
+  DOS = { action: courante.id, etat: 'lecture', racine: tous.length ? chemin(tous[0]).split('/')[0] : '', fichiers: [], autres: {}, temporaires: 0, exclus: {}, cles: [], vus: {}, arret: false, lus: 0, total: 0, fait: null, retour: false };
+  tous.forEach((f) => {
+    const ext = (/\.([^./\\]+)$/.exec(f.name) || [0, ''])[1].toLowerCase();
+    if (/^~\$|^\.|^thumbs\.db$|^desktop\.ini$/i.test(f.name)) { DOS.temporaires++; return; }
+    const x = { f, chemin: chemin(f), nom: f.name, taille: f.size, date: f.lastModified, etat: 'attente', detail: '', notes: [], empreinte: '', aEcrire: 0, tableur: false, ouvrable: false, forme: '' };
+    if (['xlsx', 'xlsm', 'csv', 'tsv'].indexOf(ext) >= 0) { x.tableur = true; DOS.fichiers.push(x); }
+    else if (['xls', 'xlsb', 'ods'].indexOf(ext) >= 0) { x.etat = 'ancien'; x.detail = 'fichier .' + ext + ' : ouvrez-le dans votre tableur, puis Fichier › Enregistrer sous › Classeur Excel (.xlsx)'; DOS.fichiers.push(x); }
+    else DOS.autres[ext || 'sans extension'] = (DOS.autres[ext || 'sans extension'] || 0) + 1;
+  });
+  DOS.fichiers.sort((a, b) => b.date - a.date || a.chemin.localeCompare(b.chemin));
+  await trierDossier(() => true);
+}
+async function trierDossier(lesquels) {
+  if (occupe || !DOS) return;
+  occupe = true; DOS.etat = 'lecture'; DOS.arret = false;
+  const T = DOS.fichiers.filter((x) => x.tableur && lesquels(x)); DOS.lus = 0; DOS.total = T.length;
+  T.forEach((x) => { if (DOS.vus[x.empreinte] === x) delete DOS.vus[x.empreinte]; x.etat = 'attente'; x.detail = ''; x.notes = []; });
+  majCorps();
+  try {
+    await charger();
+    for (const x of T) {
+      if (DOS.arret) break;
+      try { await classerFichier(x); } catch (e) { x.etat = 'illisible'; x.detail = String(e && e.message ? e.message : e).slice(0, 200); }
+      DOS.lus++; progresDossier('Lecture des tableurs : ' + DOS.lus + ' sur ' + DOS.total, DOS.lus, DOS.total);
+      await pause();
+    }
+  } finally { occupe = false; DOS.etat = 'bilan'; if (courante && courante.type === 'dossier') majCorps(); }
+}
+/** Importe un fichier prêt : il est relu et reclassé sur la base relue à l'instant, groupe de feuilles par groupe de feuilles. */
+async function importerFichier(x) {
+  const tampon = await x.f.arrayBuffer(), feuilles = await feuillesDe(tampon, x.nom), r = { crees: 0, completees: 0 };
+  await charger();
+  for (const g of analyserClasseur(x.nom, feuilles).filter((k) => k.sur && k.n)) {
+    IMP = g.imp; await charger();                    // 1re vérification : le plan est refait sur la base relue
+    const P = planImport();
+    if (P.arattacher.length || (!P.creer.length && !P.completer.length)) continue;
+    const rep = await grist.docApi.applyUserActions(actesImport(P, null));
+    const ids = P.creer.length && rep && rep.retValues ? rep.retValues[0] || [] : [];
+    const reunies = await reunirApres(P.a, ids);      // 2e vérification : un collègue a-t-il écrit les mêmes lignes au même instant ?
+    r.crees += P.creer.length - reunies.length; r.completees += P.completer.length;
+  }
+  IMP = null;
+  const j = journalA();
+  if (j && (r.crees || r.completees)) await grist.docApi.applyUserActions([['AddRecord', j.table, null, ligneJournal(j, x, r.crees + ' ligne(s) créée(s), ' + r.completees + ' complétée(s)', false)]]);
+  await charger(); resumer(x, analyserClasseur(x.nom, feuilles));
+  x.notes.unshift('importé à l\'instant : ' + r.crees + ' ligne(s) créée(s), ' + r.completees + ' complétée(s)');
+  return r;
+}
+async function importerDossier() {
+  if (occupe || !DOS) return;                        // un double clic ne lance qu'un import
+  occupe = true; DOS.etat = 'import'; DOS.arret = false;
+  const file = DOS.fichiers.filter((x) => x.etat === 'pret' && !horsDossier(x)), bilan = { fichiers: 0, crees: 0, completees: 0, echecs: 0 };
+  DOS.lus = 0; DOS.total = file.length; majCorps();
+  try {
+    for (const x of file) {
+      if (DOS.arret) break;
+      try { const r = await importerFichier(x); bilan.fichiers++; bilan.crees += r.crees; bilan.completees += r.completees; }
+      catch (e) { IMP = null; bilan.echecs++; x.etat = 'illisible'; x.detail = 'import interrompu : ' + String(e && e.message ? e.message : e).slice(0, 200); }
+      DOS.lus++; progresDossier('Import : ' + DOS.lus + ' fichier(s) sur ' + DOS.total, DOS.lus, DOS.total);
+      await pause();
+    }
+    await charger();
+  } finally { IMP = null; occupe = false; DOS.etat = 'bilan'; DOS.fait = bilan; if (courante && courante.type === 'dossier') majCorps(); }
+}
+/** Ouvre un fichier du dossier dans l'import habituel : on y confirme les colonnes, on rattache les noms, puis on revient au bilan. */
+async function ouvrirDuDossier(i) {
+  if (occupe || !DOS) return;
+  const x = DOS.fichiers[i], d = action(DOS.action), imp = d && action(d.importer); if (!x || !imp) return;
+  DOS.retour = true; DOS.fait = null;
+  ouvrir(imp.id);
+  await ouvrirTableur(x.nom, async () => lireTampon(await x.f.arrayBuffer(), x.nom), true);
+  if (IMP) { IMP.dos = { nom: x.nom, chemin: x.chemin, empreinte: x.empreinte }; majCorps(); }
+}
+function retourAuDossier(garderMessage) {
+  if (!DOS) return;
+  IMP = null; modifie = false; DOS.retour = false;
+  ouvrir(DOS.action, { garder: true, garderMessage: !!garderMessage });
+  trierDossier((x) => ['pret', 'verifier', 'inconnu', 'attente'].indexOf(x.etat) >= 0);   // ce qui vient d'être appris peut débloquer d'autres fichiers
+}
+/** « J'ai vérifié ce fichier » : noté au journal avec son empreinte, il ne sera plus proposé (même rangé ailleurs). */
+async function marquerVerifie() {
+  const j = journalA(); if (occupe || !j || !IMP || !IMP.dos) return;
+  occupe = true;
+  try {
+    await charger();
+    if (!dejaVerifie(IMP.dos.empreinte)) await grist.docApi.applyUserActions([['AddRecord', j.table, null, ligneJournal(j, IMP.dos, 'vérifié à la main, sans import', true)]]);
+    occupe = false; retourAuDossier();
+  } catch (e) { occupe = false; annonce('ko', 'Rien n\'a été noté : ' + esc(e && e.message ? e.message : e)); }
+}
+function vueDossier(a) {
+  const imp = action(a.importer);
+  if (!DOS) return '<div class="carte"><h3>Choisissez le dossier</h3>' +
+    '<div class="champ"><label for="f-dossier">Le dossier où sont rangés vos tableurs (ses sous-dossiers sont lus aussi)</label><input type="file" id="f-dossier" webkitdirectory multiple></div>' +
+    '<ul class="aide"><li>Les fichiers sont lus sur votre poste : rien n\'est envoyé ailleurs. Le navigateur demande de confirmer (« importer N fichiers ») : c\'est cette lecture.</li>' +
+    '<li>Rien n\'est écrit dans la base avant que vous ayez vu le bilan.</li><li>Avant un premier import, téléchargez une sauvegarde de la base, et commencez par un seul sous-dossier.</li></ul></div>';
+  if (DOS.etat !== 'bilan') return '<div class="carte"><h3>' + (DOS.etat === 'import' ? 'Import en cours…' : 'Lecture du dossier « ' + esc(DOS.racine) + ' »…') + '</h3>' +
+    '<div id="dos-progres"><span>' + DOS.lus + ' sur ' + DOS.total + '</span><progress max="' + Math.max(1, DOS.total) + '" value="' + DOS.lus + '" style="display:block;width:100%"></progress></div>' +
+    '<div class="barre"><button class="btn sec" data-dos="arreter">Arrêter</button><span class="aide">Ce qui est déjà fait est gardé.</span></div></div>';
+  const F = DOS.fichiers, dedans = F.filter((x) => !horsDossier(x)), par = (e) => dedans.filter((x) => x.etat === e), prets = par('pret');
+  const autres = Object.keys(DOS.autres).sort((x, y) => DOS.autres[y] - DOS.autres[x]).slice(0, 8).map((e) => DOS.autres[e] + ' .' + e).join(', ');
+  let h = '';
+  if (DOS.fait) h += '<div class="msg ok" id="dos-fait"><b>Import terminé.</b> ' + DOS.fait.fichiers + ' fichier(s) importé(s) : ' + DOS.fait.crees + ' ligne(s) créée(s), ' + DOS.fait.completees + ' complétée(s)' +
+    (DOS.fait.echecs ? ' ; ' + DOS.fait.echecs + ' fichier(s) en échec, listé(s) plus bas' : '') + '.</div>';
+  h += '<div class="carte" id="dos-bilan"><h3>Dossier « ' + esc(DOS.racine) + ' » : ' + F.length + ' tableur(s)</h3>' +
+    '<div class="chiffres">' + DOS_ETATS.map((e) => { const n = par(e[0]).length; return n ? '<div class="chiffre" data-etat="' + e[0] + '"><b>' + n + '</b><span>' + esc(e[1]) + '</span></div>' : ''; }).join('') + '</div>' +
+    '<p class="aide">' + (autres ? 'Non lus, car ce ne sont pas des tableurs : ' + esc(autres) + '. ' : '') + (DOS.temporaires ? DOS.temporaires + ' fichier(s) de travail ignoré(s). ' : '') +
+    'Les fichiers sont traités du plus récent au plus ancien : une valeur écrite n\'est jamais remplacée, la version la plus récente d\'un fichier a donc le dernier mot.</p>' +
+    '<div class="barre"><button class="btn main" id="dos-importer" data-dos="importer"' + (prets.length ? '' : ' disabled') + '>Importer les ' + prets.length + ' fichier(s) prêt(s)</button>' +
+    (par('attente').length ? '<button class="btn sec" data-dos="reprendre">Reprendre la lecture</button>' : '') + '<button class="btn lien" data-dos="autre">Choisir un autre dossier</button></div></div>';
+  DOS.cles = Array.from(new Set(F.map(sousDossier))).sort((x, y) => x.localeCompare(y, 'fr', { numeric: true }));
+  if (DOS.cles.length > 1) h += '<div class="carte"><h3>Sous-dossiers</h3><p class="aide">Décochez un sous-dossier pour le laisser de côté (anciennes années, brouillons, copies de travail).</p>' +
+    DOS.cles.map((k, i) => '<div class="check"><input type="checkbox" id="dos-k' + i + '" data-dos-cle="' + i + '"' + (DOS.exclus[k] ? '' : ' checked') + '><label for="dos-k' + i + '">' + esc(k) + ' <span class="aide">(' + F.filter((x) => sousDossier(x) === k).length + ' tableur(s))</span></label></div>').join('') + '</div>';
+  const aides = {
+    verifier: 'Le guichet a reconnu ces fichiers, mais un point demande votre accord. Ouvrez-les un par un : vous revenez ici après chaque fichier.',
+    inconnu: 'Le guichet n\'a pas trouvé de ligne de titres qu\'il connaisse. Ouvrez un fichier et dites où va chaque colonne' + (imp && imp.memoire ? ' : le modèle est retenu, et les autres fichiers de même forme seront reconnus à votre retour.' : '.'),
+    ancien: 'Ces formats ne se lisent pas ici. Une fois enregistrés en .xlsx, repassez le dossier.' };
+  DOS_ETATS.forEach((e) => {
+    const L = par(e[0]); if (!L.length) return;
+    const formes = e[0] === 'inconnu' ? new Set(L.map((x) => x.forme)).size : 0;
+    h += '<details class="carte" data-liste="' + e[0] + '"' + (['pret', 'verifier', 'inconnu', 'attente'].indexOf(e[0]) >= 0 ? ' open' : '') + '><summary><b>' + esc(e[1]) + '</b> (' + L.length + (formes ? ', ' + formes + ' forme(s) de tableau' : '') + ')</summary>' +
+      (aides[e[0]] ? '<p class="aide">' + esc(aides[e[0]]) + '</p>' : '') + '<div class="defile"><table><thead><tr><th scope="col">Fichier</th><th scope="col">Ce que le guichet en a lu</th><th scope="col">Action</th></tr></thead><tbody>' +
+      L.slice(0, 200).map((x) => '<tr><td><b>' + esc(x.nom) + '</b><br><span class="aide">' + esc(x.chemin.split('/').slice(0, -1).join(' / ')) + '</span></td><td>' + esc(x.detail) +
+        x.notes.map((n) => '<br><span class="aide">' + esc(n) + '</span>').join('') + '</td><td>' +
+        (x.tableur && x.ouvrable ? '<button class="btn sec" data-dos-ouvrir="' + F.indexOf(x) + '">' + (e[0] === 'verifier' || e[0] === 'inconnu' ? 'Vérifier et importer' : 'Ouvrir dans l\'import') + '</button>' : '') + '</td></tr>').join('') +
+      '</tbody></table></div>' + (L.length > 200 ? '<p class="aide">… et ' + (L.length - 200) + ' autre(s).</p>' : '') + '</details>';
+  });
+  return h;
+}
+
+/* ------------------------------------ Imprimer ------------------------------------ */
+/* Tout ce qui est replié est déplié le temps d'imprimer. Certaines instances isolent le widget sans autoriser la fenêtre d'impression
+   (cadre « sandbox » sans « allow-modals ») : l'appel est alors ignoré, sans erreur. On le voit (aucun « beforeprint ») et la fiche
+   est proposée en téléchargement : un fichier autonome, sans bouton ni lien avec Grist, qui lance l'impression à l'ouverture.
+   Le menu du navigateur ou Ctrl+P ne conviennent pas : ils impriment toute la page Grist, pas la fiche. */
+let repliesImpression = [];
+window.addEventListener('beforeprint', () => { repliesImpression = Array.from(document.querySelectorAll('details:not([open])')); repliesImpression.forEach((d) => { d.open = true; }); });
+window.addEventListener('afterprint', () => { repliesImpression.forEach((d) => { d.open = false; }); repliesImpression = []; });
+function imprimerOuProposer(proposer) {
+  let ouverte = false; const vu = () => { ouverte = true; };
+  window.addEventListener('beforeprint', vu);
+  try { window.print(); } catch (e) { /* impression refusée */ }
+  setTimeout(() => { window.removeEventListener('beforeprint', vu); if (!ouverte) proposer(); }, 1500);
+}
+function pageAImprimer() {
+  const d = document.documentElement.cloneNode(true);
+  d.querySelectorAll('script, iframe, button, select, input, textarea, #statut, footer, .bas, .echap').forEach((x) => x.remove());
+  d.querySelectorAll('details').forEach((x) => x.setAttribute('open', ''));
+  const s = document.createElement('script');
+  s.textContent = 'window.addEventListener("load", function () { setTimeout(function () { try { window.print(); } catch (e) {} }, 400); });';
+  d.querySelector('body').appendChild(s);
+  return '<!DOCTYPE html>\n' + d.outerHTML;
+}
+function telechargerPage(nom) {
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([pageAImprimer()], { type: 'text/html;charset=utf-8' }));
+  a.href = url; a.download = String(nom).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '-'); a.style.display = 'none';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 /* ------------------------------- Clics, saisies, clavier ------------------------------- */
 $('#vue').addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b || b.disabled) return;
@@ -1090,12 +1381,24 @@ $('#vue').addEventListener('click', (ev) => {
   else if (d.quitter === 'oui') { modifie = false; demanderRetour(); }
   else if (d.quitter === 'non') $('#quitter').innerHTML = '';
   else if ('changer' in d) { memo = null; majCorps(); const q = $('#q-voir'); if (q) q.focus(); }
-  else if ('imprimer' in d) { try { window.print(); } catch (e) { annonce('att', 'L\'impression n\'est pas disponible ici : utilisez le menu du navigateur.'); } }
+  else if ('imprimer' in d) { annonce(); imprimerOuProposer(() => annonce('att', '<b>La fenêtre d\'impression ne s\'est pas ouverte ?</b> Ce Grist bloque peut-être l\'impression depuis cette page. <button class="btn sec" data-telecharger>Télécharger la fiche à imprimer</button><br>Ouvrez le fichier téléchargé : l\'impression se lance toute seule. Autre moyen : clic droit dans la fiche, puis « Imprimer ».')); }
   else if (d.suivre) suivre(Number(d.suivre));
   else if (d.imp === 'coller') { const t = $('#coller').value; if (t.trim()) ouvrirTableur('Cellules collées', async () => [{ nom: 'Cellules collées', lignes: lireTableauTexte(t) }]); else annonce('att', 'Collez d\'abord des cellules dans la zone ci-dessus.'); }
   else if (d.imp === 'autre') { IMP = null; modifie = false; annonce(); majCorps(); }
   else if (d.imp === 'ecrire') ecrireImport();
   else if (d.imp === 'oublier') oublierModele();
+  else if (d.dos === 'arreter') { if (DOS) DOS.arret = true; }
+  else if (d.dos === 'importer') importerDossier();
+  else if (d.dos === 'reprendre') trierDossier((x) => x.etat === 'attente');
+  else if (d.dos === 'autre') { if (!occupe) { DOS = null; annonce(); majCorps(); } }
+  else if (d.dos === 'retour') retourAuDossier();
+  else if (d.dos === 'verifie') marquerVerifie();
+  else if (d.dosOuvrir) ouvrirDuDossier(Number(d.dosOuvrir));
+});
+$('#statut').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button[data-telecharger]'); if (!b) return;
+  const v = voirA(), o = v && memo != null ? (D[v.table] || []).find((l) => l.id === memo) : null;
+  telechargerPage('fiche-' + (o ? libelle(v.table, o) : 'guichet') + '.html');
 });
 $('#vue').addEventListener('input', (ev) => {
   const e = ev.target;
@@ -1107,14 +1410,16 @@ $('#vue').addEventListener('change', (ev) => {
   const e = ev.target, d = e.dataset;
   if (d.suivi) majBrouillon(Number(d.suivi));
   else if (e.id === 's-par') { SUIVI.par = e.value ? Number(e.value) : ''; majCorps(); }
-  else if (e.id === 'f-import') { const f = e.files && e.files[0]; if (f) ouvrirTableur(f.name, () => lireFichier(f)); }
+  else if (e.id === 'f-dossier') lireDossier(e.files);
+  else if (d.dosCle && DOS) { const k = DOS.cles[Number(d.dosCle)]; if (e.checked) delete DOS.exclus[k]; else DOS.exclus[k] = 1; majCorps(); }
+  else if (e.id === 'f-import') { const f = e.files && e.files[0]; if (f) ouvrirTableur(f.name, () => lireFichier(f), true); }
   else if (!IMP) return;
   else if (e.id === 'imp-toutes') { IMP.toutes = e.checked; majCorps(); }
   else if (e.id === 'imp-feuille') { IMP.f = Number(e.value); preparerFeuille(false); majCorps(); }
   else if (e.id === 'imp-titres') { IMP.titres = Number(e.value); preparerFeuille(true); majCorps(); }
   else if (e.id === 'imp-cible') { IMP.cible = e.value; IMP.corr = proposer(titresDe(IMP.feuilles[IMP.f].lignes[IMP.titres]), cibleImp()).corr; IMP.fixe = {}; IMP.reconnu = null; majCorps(); }
   else if (d.impCol) { const j = Number(d.impCol); if (e.value && e.value !== '*') IMP.corr = IMP.corr.map((x, i) => (x === e.value && i !== j ? '' : x)); IMP.corr[j] = e.value; delete IMP.fixe[e.value]; majCorps(); }
-  else if (d.impFixe) { const c = cibleImp().champs.find((x) => x.col === d.impFixe); IMP.fixe[d.impFixe] = e.value === '@' ? '@' : c.type === 'ref' ? (e.value ? Number(e.value) : '') : e.value; majCorps(); }
+  else if (d.impFixe) { const c = cibleImp().champs.find((x) => x.col === d.impFixe); IMP.fixe[d.impFixe] = e.value === '@' || e.value === '#' ? e.value : c.type === 'ref' ? (e.value ? Number(e.value) : '') : e.value; majCorps(); }
   else if (d.impRat) { if (e.value) IMP.rattach[d.impRat] = Number(e.value); else delete IMP.rattach[d.impRat]; majCorps(); }
 });
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && courante) { ev.preventDefault(); demanderRetour(); } });

@@ -96,7 +96,7 @@ def test_aucune_injection_par_les_donnees(tmp_path, widget):
             pg.fill('#q', PIEGE + 'zzz'); pg.wait_for_selector('#resultats:has-text("Rien ne correspond")')   # la recherche réaffiche ce qu'on a tapé…
             pg.fill('#q', 'P1'); pg.wait_for_timeout(100)                  # … et les noms des sites trouvés
             actions = pg.eval_on_selector_all('.action[data-action]', 'bs => bs.map((b) => b.dataset.action)')
-            assert {'voir', 'suivre', 'importer', 'anomalie'} <= set(actions)
+            assert {'voir', 'suivre', 'importer', 'dossier', 'anomalie'} <= set(actions)
             for action in actions:
                 pg.click(f'.action[data-action="{action}"]'); pg.wait_for_timeout(150)
                 if action == 'voir':                                       # la fiche d'un site piégé et ses rubriques
@@ -112,6 +112,21 @@ def test_aucune_injection_par_les_donnees(tmp_path, widget):
                     pg.fill('#coller', f'Nom\tCommune\n{PIEGE}nouveau\t{PIEGE}\n')
                     pg.click('#imp-coller'); pg.wait_for_selector('#imp-ecrire:not([disabled])')
                     assert '1 ligne(s) à créer' in ' '.join(pg.inner_text('#corps').split())
+                if action == 'dossier':                                    # un dossier piégé : noms de dossiers, de fichiers, de feuilles, titres, cellules
+                    d = tmp_path / 'dossier' / PIEGE / ('sous ' + PIEGE); d.mkdir(parents=True)
+                    (d / (PIEGE + '.csv')).write_text(f'{PIEGE};Truc\n{PIEGE};1\n', encoding='utf-8')                       # forme inconnue
+                    (d / ('rattacher ' + PIEGE + '.csv')).write_text(f'Site;Repère;Famille\n{PIEGE}x;{PIEGE};{PIEGE}\n', encoding='utf-8')   # reconnu, noms absents de la base
+                    (d / ('copie ' + PIEGE + '.csv')).write_text(f'Site;Repère;Famille\n{PIEGE}x;{PIEGE};{PIEGE}\n', encoding='utf-8')       # copie identique
+                    (d / (PIEGE + '.xls')).write_bytes(bytes([0xd0, 0xcf, 0x11, 0xe0]))
+                    (d / (PIEGE + '.xlsx')).write_bytes(b'PK abime ' + PIEGE.encode())
+                    pg.set_input_files('#f-dossier', str(tmp_path / 'dossier')); pg.wait_for_selector('#dos-bilan', timeout=30000)
+                    etats = pg.evaluate('DOS.fichiers.map((x) => x.etat).sort()')
+                    assert etats == ['ancien', 'copie', 'illisible', 'inconnu', 'verifier'], etats
+                    for k in range(pg.locator('#corps details:not([open]) > summary').count()):
+                        pg.locator('#corps details:not([open]) > summary').first.click()
+                    pg.locator('[data-dos-ouvrir]').first.click(); pg.wait_for_selector('#imp-ecrire')
+                    assert 'Revenir au bilan du dossier' in pg.inner_text('#corps')
+                    pg.click('[data-dos="retour"]'); pg.wait_for_selector('#dos-bilan', timeout=30000)
                 for sel in pg.eval_on_selector_all('select', 'ss => ss.map((s) => s.id)'):
                     vals = pg.eval_on_selector_all(f'#{sel} option', 'os => os.map((o) => o.value).filter(Boolean)')
                     if vals:

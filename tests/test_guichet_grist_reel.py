@@ -4,7 +4,9 @@
 - le widget tourne dans le cadre isolé du « Widget Creator » : lecture d'un fichier .xlsx du poste, décompression, écriture ;
 - les écritures groupées de l'import sont acceptées par Grist (références, dates, listes de choix) ;
 - fichier réimporté : rien à écrire ; nom rattaché à la main appris ; modèle de fichier retenu ;
-- saisie d'un doublon écrit autrement refusée ; anomalie levée, datée du jour ; fiche « Voir ».
+- saisie d'un doublon écrit autrement refusée ; anomalie levée, datée du jour ; fiche « Voir » ;
+- « Imprimer » ouvre la fenêtre d'impression dans le cadre isolé, et la fiche se télécharge si l'instance l'ignore ;
+- un dossier entier (sous-dossiers et noms accentués) est lu dans le cadre isolé, classé, importé sans doublon, journalisé.
 
 Sauté sans les variables d'environnement (ne jamais écrire la clé dans un fichier ni la coller dans une conversation) :
   GRIST_URL=http://localhost:8484 GRIST_CLE=<clé API d'un compte de test> python3 -m pytest tests/test_guichet_grist_reel.py -q
@@ -64,7 +66,8 @@ def creer_base(doc):
         {'id': 'Anomalies', 'columns': [col('Site', 'Ref:Sites'), col('Equipement', 'Ref:Equipements'), col('Famille', 'Ref:Familles'),
                                         col('Gravite', 'Choice', widgetOptions=choix('Critique', 'Majeure', 'Mineure')), col('Description', 'Text'), col('Date_constat', 'Date'),
                                         col('Statut', 'Choice', widgetOptions=choix('Ouverte', 'En cours', 'Demandée au mainteneur', 'Levée')), col('Suite', 'Text'), col('Date_levee', 'Date')]},
-        {'id': 'Modeles_import', 'columns': [col('Titres', 'Text'), col('Cible', 'Text'), col('Correspondance', 'Text')]}]})
+        {'id': 'Modeles_import', 'columns': [col('Titres', 'Text'), col('Cible', 'Text'), col('Correspondance', 'Text')]},
+        {'id': 'Imports', 'columns': [col('Date_import', 'Date'), col('Fichier', 'Text'), col('Dossier', 'Text'), col('Empreinte', 'Text'), col('Bilan', 'Text'), col('Verifie', 'Bool')]}]})
     ajouter = lambda table, ls: api('POST', f'/api/docs/{doc}/tables/{table}/records', {'records': [{'fields': l} for l in ls]})
     ajouter('Sites', [{'Nom': 'Collège Les Tilleuls (démo)', 'Commune': 'Ville-Exemple'}, {'Nom': 'Collège Les Chênes (démo)', 'Commune': 'Bourg-Test'},
                       {'Nom': 'Atelier technique Test (démo)', 'Commune': 'Bourg-Test'}])
@@ -103,7 +106,7 @@ def test_guichet_dans_un_vrai_grist(tmp_path):
     try:
         vue = creer_base(doc)
         with pw.sync_playwright() as p:
-            nav = p.chromium.launch()
+            nav = p.chromium.launch(env=dict(os.environ, LANG='C.UTF-8', LC_ALL='C.UTF-8'))   # noms de fichiers accentués
             pg = nav.new_context(locale='fr-FR').new_page()
             erreurs = []
             pg.on('pageerror', lambda e: erreurs.append(str(e)))
@@ -163,6 +166,41 @@ def test_guichet_dans_un_vrai_grist(tmp_path):
             g.fill('#q', 'tilleul'); g.click('#resultats [data-objet="1"]'); g.wait_for_selector('dl.fiche')
             texte = ' '.join(g.inner_text('#corps').split())
             assert 'Équipements (4)' in texte and 'Contrôles (1)' in texte and 'Anomalies (1)' in texte and 'ouverte(s)' not in texte
+
+            # --- imprimer : la fenêtre d'impression s'ouvre dans le cadre isolé ; si l'instance l'ignorait, la fiche serait téléchargée
+            g.evaluate("window.__avant = 0; window.addEventListener('beforeprint', () => { window.__avant++; }); null")
+            g.click('[data-imprimer]'); g.wait_for_timeout(2500)
+            assert g.evaluate('window.__avant') == 1 and g.locator('[data-telecharger]').count() == 0, 'la fenêtre d\'impression ne s\'est pas ouverte dans ce Grist'
+            g.evaluate("window.print = () => {}; null")
+            g.click('[data-imprimer]'); g.wait_for_selector('[data-telecharger]', timeout=8000)
+            with pg.expect_download(timeout=20000) as d: g.click('[data-telecharger]')
+            fiche = tmp_path / 'fiche.html'; d.value.save_as(str(fiche)); html = fiche.read_text(encoding='utf-8')
+            assert 'Collège Les Tilleuls (démo)' in html and '<button' not in html and 'window.print' in html
+
+            # --- importer un dossier entier : lu dans le cadre isolé (sous-dossiers et noms accentués compris), classé, importé sans doublon
+            import datetime, shutil
+            openpyxl = pytest.importorskip('openpyxl')
+            racine = tmp_path / 'Service fictif'; (racine / 'Suivi' / '2026').mkdir(parents=True); (racine / 'Archives' / 'élèves (copie)' / 'été').mkdir(parents=True); (racine / 'Divers').mkdir()
+            wb = openpyxl.Workbook(); f = wb.active; f.title = 'Passages'
+            f.append(['Site', 'Famille', 'Date du contrôle', "Type d'intervention"])
+            f.append(['Collège Les Tilleuls (démo)', 'Ascenseurs', datetime.date(2026, 10, 5), 'Maintenance préventive'])
+            f.append(['Collège Les Chênes (démo)', 'Extincteurs', datetime.date(2026, 11, 21), 'Vérification réglementaire'])
+            wb.save(racine / 'Suivi' / '2026' / 'Contrôles fictifs.xlsx')
+            shutil.copyfile(racine / 'Suivi' / '2026' / 'Contrôles fictifs.xlsx', racine / 'Archives' / 'élèves (copie)' / 'été' / 'Contrôles (élèves).xlsx')
+            wb = openpyxl.Workbook(); wb.active.append(['Bâtiment concerné', 'Code', 'Genre']); wb.active.append(['Atelier', 'X1', 'Divers']); wb.save(racine / 'Divers' / 'forme inconnue.xlsx')
+            (racine / 'Divers' / 'ancien.xls').write_bytes(bytes([0xd0, 0xcf, 0x11, 0xe0])); (racine / 'Divers' / 'rapport.pdf').write_bytes(b'%PDF fictif')
+            g.click('#retour'); g.click('.action[data-action="dossier"]')
+            g.set_input_files('#f-dossier', str(racine)); g.wait_for_selector('#dos-bilan', timeout=30000)
+            etats = sorted(g.evaluate('DOS.fichiers.map((x) => x.etat)'))
+            assert etats == ['ancien', 'copie', 'inconnu', 'pret'], etats
+            assert g.evaluate("DOS.fichiers.filter((x) => x.nom.indexOf('élèves') >= 0 && x.taille > 0 && x.chemin.indexOf('été') > 0).length") == 1
+            g.dblclick('#dos-importer'); g.wait_for_selector('#dos-fait', timeout=30000)
+            c = lignes(doc, 'Controles')
+            assert len(c) == 4 and any(x['Site'] == 1 and x['Famille'] == 2 and x['Date_visite'] == jour(2026, 10, 5) for x in c) and any(x['Site'] == 2 and x['Famille'] == 3 and x['Type_intervention'] == 'Vérification réglementaire' for x in c)
+            j = lignes(doc, 'Imports')
+            assert len(j) == 1 and j[0]['Fichier'] in ('Contrôles fictifs.xlsx', 'Contrôles (élèves).xlsx') and j[0]['Empreinte'] and j[0]['Dossier'].startswith('Service fictif/') and not j[0]['Verifie']   # deux fichiers identiques : un seul importé
+            g.click('[data-dos="autre"]'); g.set_input_files('#f-dossier', str(racine)); g.wait_for_selector('#dos-bilan', timeout=30000)
+            assert sorted(g.evaluate('DOS.fichiers.map((x) => x.etat)')) == ['ancien', 'copie', 'deja', 'inconnu'] and len(lignes(doc, 'Controles')) == 4
             nav.close()
         assert not erreurs, erreurs
     finally:

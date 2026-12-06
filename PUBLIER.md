@@ -35,7 +35,7 @@ Avant de commencer : dézipper `construire-base-grist-depot-github.zip` sur le p
 
 ### 1.5 La version téléchargeable (Release)
 1. Colonne de droite → **Releases** → **Create a new release**.
-2. **Choose a tag** : taper `v2.5.0` → **Create new tag**.
+2. **Choose a tag** : taper `v2.6.0` → **Create new tag**.
 3. Titre : « 2.0.0 » ; texte : recopier la section 2.0.0 de `CHANGELOG.md`.
 4. Glisser le fichier `construire-base-grist.skill` dans la zone des fichiers joints → **Publish release**.
 
@@ -45,7 +45,7 @@ cd construire-base-grist            # dossier dézippé
 git init -b main && git add . && git commit -m "Version 2.0.0"
 git remote add origin https://github.com/<organisation>/construire-base-grist.git
 git push -u origin main
-git tag v2.5.0 && git push origin v2.5.0
+git tag v2.6.0 && git push origin v2.6.0
 ```
 
 ---
@@ -62,10 +62,10 @@ git tag v2.5.0 && git push origin v2.5.0
 3. Déposer les fichiers : dans le projet vide, **Envoyer un fichier**, ou (plus simple pour un dossier entier) utiliser la variante en ligne de commande ci-dessous.
 ```bash
 git remote add forge https://<adresse-de-la-forge>/<groupe>/construire-base-grist.git
-git push -u forge main && git push forge v2.5.0
+git push -u forge main && git push forge v2.6.0
 ```
 4. Le fichier `.gitlab-ci.yml` lance la vérification à chaque dépôt : **Compilation** (ou CI/CD) → **Pipelines**, attendre le statut « réussi ». Si la forge n'a pas d'exécuteur de pipelines disponible, le pipeline restera « en attente » : ce n'est pas une erreur du dépôt.
-5. **Déploiement** → **Versions** → **Nouvelle version** : étiquette `v2.5.0`, notes reprises du `CHANGELOG.md`, et joindre `construire-base-grist.skill` (dans la description, glisser le fichier, ou l'ajouter comme lien vers le fichier).
+5. **Déploiement** → **Versions** → **Nouvelle version** : étiquette `v2.6.0`, notes reprises du `CHANGELOG.md`, et joindre `construire-base-grist.skill` (dans la description, glisser le fichier, ou l'ajouter comme lien vers le fichier).
 
 ### 2.3 Le miroir vers GitHub
 Dans le projet de la forge : **Paramètres** → **Dépôt** → **Mise en miroir des dépôts** :
@@ -86,5 +86,5 @@ Dans le projet de la forge : **Paramètres** → **Dépôt** → **Mise en miroi
 
 ## 4. Après la publication
 - **Répondre aux tickets** selon l'engagement affiché dans le README (même « sans support garanti », un mot de réponse est apprécié).
-- **Nouvelle version** : modifier, `python3 tests/verifier.py`, mettre à jour `CHANGELOG.md`, nouvelle étiquette (`v2.5.0`), nouvelle version publiée avec le fichier `.skill` régénéré.
+- **Nouvelle version** : modifier, `python3 tests/verifier.py`, mettre à jour `CHANGELOG.md`, nouvelle étiquette (`v2.6.0`), nouvelle version publiée avec le fichier `.skill` régénéré.
 - **Jamais de données réelles** dans les exemples, les tests ou les tickets.
