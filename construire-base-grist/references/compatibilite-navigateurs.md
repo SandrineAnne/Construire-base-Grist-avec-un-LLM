@@ -23,6 +23,8 @@ Leaflet 1.9.4 (carte) fonctionne sur ces navigateurs.
 - Ne pas utiliser d'expressions régulières à « lookbehind » (`(?<=…)`, `(?<!…)`) : refusées par les Safari antérieurs à 16.4. Les modèles n'en contiennent plus (recherche en avant uniquement).
 - Tester chaque widget sur les trois moteurs : `scripts/tester_widget.py widget.html donnees.json --navigateur chromium` (Edge, Chrome), `--navigateur firefox`, `--navigateur webkit` (Safari) ; plus `--ancien` pour un Chromium non à jour. Installer les moteurs une fois : `python3 -m playwright install chromium firefox webkit`.
 - Lire un fichier `.xlsx` dans un widget sans bibliothèque demande la décompression intégrée au navigateur (`DecompressionStream`) : Edge et Chrome 103, Firefox 113, Safari 16.4 ou plus récents. Sur un navigateur plus ancien, le guichet le dit et propose de copier-coller les cellules, ce qui marche partout.
+- Choisir un dossier entier (`<input type="file" webkitdirectory>`) : Edge, Chrome, Firefox et Safari récents ; le navigateur demande de confirmer la lecture. Vérifié dans un vrai Grist avec Chromium ; à vérifier dans l'instance cible avec le navigateur des utilisateurs.
+- Imprimer depuis un widget : selon la version de Grist, le cadre isolé n'autorise pas la fenêtre d'impression et l'appel est ignoré sans erreur. Le guichet le détecte (pas d'événement `beforeprint`) et propose la fiche en téléchargement (`guichet.md`).
 - Les 6 widgets modèles passent sur les trois moteurs et en navigateur ancien simulé (vérifié par l'auteur le 30/11/2026, le guichet le 06/12/2026 ; à refaire à chaque version, les trois moteurs devant être installés sur la machine de test).
 
 ## Message pour le service informatique

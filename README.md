@@ -21,6 +21,10 @@ Une seule page d'entrée : un encadré pour le nouvel arrivant, une recherche, l
 
 ![Voir un site : fiche d'identité, équipements, contrôles, anomalies](docs/images/guichet-voir.png)
 
+« Importer un dossier entier » : tous les tableurs d'un dossier et de ses sous-dossiers sont lus sur le poste et classés ; ce qui est sûr est importé d'un coup, le reste est proposé fichier par fichier.
+
+![Importer un dossier entier : bilan par état et par sous-dossier](docs/images/guichet-dossier.png)
+
 La méthode pour en construire un : [`construire-base-grist/references/guichet.md`](construire-base-grist/references/guichet.md).
 
 ## Ce que fait la skill
@@ -28,7 +32,7 @@ La méthode pour en construire un : [`construire-base-grist/references/guichet.m
 1. **Questionne selon le point de départ** (transcription, **captures d'écran**, tableurs ou leur ligne d'en-têtes, fiches et formulaires vides, mails, dossiers de documents, exports, base existante, simple idée), une question à la fois, avec une proposition par défaut.
 2. **Modélise** et fait valider une fiche de cadrage d'une page.
 3. **Construit** le prototype avec des données fictives (connecteur Grist, API ou à la main).
-4. **Ajoute des widgets** testés : tableau de bord, formulaire, fiche, carte, analyseur PDF, et un **guichet** : une seule page d'entrée où l'on consulte, saisit, suit et **importe ses fichiers Excel** (lus sur le poste, sans bibliothèque), qui écrit dans les vraies tables et refuse les doublons (deux vérifications, même quand deux personnes enregistrent la même chose au même instant).
+4. **Ajoute des widgets** testés : tableau de bord, formulaire, fiche, carte, analyseur PDF, et un **guichet** : une seule page d'entrée où l'on consulte, saisit, suit et **importe ses fichiers Excel, un par un ou par dossier entier (sous-dossiers compris)** (lus sur le poste, sans bibliothèque), qui écrit dans les vraies tables et refuse les doublons (deux vérifications, même quand deux personnes enregistrent la même chose au même instant).
 5. **Fait tester** par l'utilisateur.
 6. **Installe** le modèle dans l'instance cible : téléchargement sans historique, inspection, notice, fiche pour le service informatique.
 7. **Reprend les données réelles** sur le poste : modèles d'import, conversion des grilles calendrier, import par l'interface de Grist ou par l'API, contrôles. L'assistant ne voit jamais ces données.

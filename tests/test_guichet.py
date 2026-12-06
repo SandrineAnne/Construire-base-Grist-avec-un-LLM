@@ -448,3 +448,164 @@ def test_tableur_tres_long_jamais_coupe_en_silence(tmp_path):
         assert pg.evaluate('(() => { const t = performance.now(); planImport(); return performance.now() - t; })()') < 3000
         nav.close()
     assert not erreurs, erreurs
+
+
+# ---------------------------------------------------------------------------------------------------
+# Importer un dossier entier : des tableurs rangés partout, sur plusieurs niveaux (le cas le plus défavorable)
+# ---------------------------------------------------------------------------------------------------
+def donnees_dossier():
+    T = donnees_completes()
+    T['Imports'] = {'id': [], 'Date_import': [], 'Fichier': [], 'Dossier': [], 'Empreinte': [], 'Bilan': [], 'Verifie': []}
+    return T
+
+
+def dossier_fictif(racine):
+    """Un dossier de service comme on en trouve : deux versions du même suivi, une copie rangée ailleurs, un classeur à deux feuilles
+    dont une seule est sûre, des tableaux d'une forme inconnue, un fichier par site (le nom du fichier porte le site), un export CSV,
+    un ancien .xls, un classeur protégé, un fichier abîmé, un fichier vide, des fichiers de travail, des PDF et des images."""
+    import datetime, os, shutil, time
+    openpyxl = pytest.importorskip('openpyxl')
+    jour = 86400; t0 = time.time() - 3600
+
+    def classeur(rel, feuilles, age):
+        f = racine / rel; f.parent.mkdir(parents=True, exist_ok=True)
+        wb = openpyxl.Workbook(); wb.remove(wb.active)
+        for nom, lignes_ in feuilles:
+            ws = wb.create_sheet(nom)
+            for l in lignes_: ws.append(l)
+        wb.save(f); os.utime(f, (t0 - age * jour, t0 - age * jour)); return f
+
+    def brut(rel, octets, age=5):
+        f = racine / rel; f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(octets); os.utime(f, (t0 - age * jour, t0 - age * jour)); return f
+
+    titres = ['Site', 'Famille', 'Date du contrôle', "Type d'intervention"]
+    recent = classeur('01 Suivi/2026/Contrôles 2026.xlsx', [('Passages', [titres,
+        ['Collège Les Tilleuls (démo)', 'Extincteurs', datetime.date(2026, 11, 20), 'Maintenance préventive'],
+        ['Collège Les Chênes (démo)', 'Désenfumage', datetime.date(2026, 11, 21), 'Vérification réglementaire']])], 0)
+    copie = racine / '99 Archives/Copie de Contrôles 2026.xlsx'; copie.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(recent, copie); os.utime(copie, (t0 - 10 * jour, t0 - 10 * jour))
+    classeur('99 Archives/2025/vieux/Contrôles 2026 (ancienne version).xlsx', [('Passages', [titres,
+        ['Collège Les Tilleuls (démo)', 'Extincteurs', datetime.date(2026, 11, 20), 'Maintenance corrective'],     # même contrôle, autre valeur : la version récente garde le dernier mot
+        ['Collège Les Tilleuls (démo)', 'Ascenseurs', datetime.date(2026, 10, 5), 'Maintenance préventive']])], 30)
+    inv = classeur_fictif(racine / '02 Inventaires' / 'Lot 1' / 'niveau' / 'inventaire-fictif.xlsx') if (racine / '02 Inventaires' / 'Lot 1' / 'niveau').mkdir(parents=True, exist_ok=True) is None else None
+    os.utime(inv, (t0 - jour, t0 - jour))
+    forme = ['Bâtiment concerné', 'Code', 'Genre', 'Zone']
+    classeur('03 Divers/tableau A.xlsx', [('Feuil1', [forme, ['Collège Les Chênes (démo)', 'RIA 1', 'Extincteurs', 'Cour']])], 3)
+    classeur('03 Divers/sous/plus bas/tableau B.xlsx', [('Feuil1', [forme, ['Atelier technique Test (démo)', 'RIA 2', 'Extincteurs', 'Atelier']])], 4)
+    par_site = ['Repère', 'Famille', 'Localisation']
+    classeur('04 Par site/Collège Les Chênes (démo).xlsx', [('Feuil1', [par_site, ['BAES 7', 'Éclairage de sécurité (BAES)', 'Couloir']])], 2)
+    classeur('04 Par site/Atelier technique Test (démo).xlsx', [('Feuil1', [par_site, ['BAES 8', 'Éclairage de sécurité (BAES)', 'Entrée']])], 2)
+    classeur('04 Par site/Bâtiment inconnu.xlsx', [('Feuil1', [par_site, ['BAES 9', 'Éclairage de sécurité (BAES)', 'Hall']])], 2)
+    brut('05 Exports/équipements.csv', 'Site;Repère;Famille;Localisation\nCollège Les Tilleuls (démo);EXT 77;Extincteurs;Préau\n'.encode('utf-8'))
+    brut('05 Exports/<img src=x onerror=window.pirate=1>.csv', 'Truc;<img src=x onerror=window.pirate=2>\n1;2\n'.encode('utf-8'))
+    brut('06 Anciens/ancien tableau.xls', bytes([0xd0, 0xcf, 0x11, 0xe0, 0, 0, 0, 0]))
+    brut('06 Anciens/protégé.xlsx', bytes([0xd0, 0xcf, 0x11, 0xe0, 1, 2, 3, 4]))
+    brut('06 Anciens/abîmé.xlsx', b'PK\x03\x04 ceci n est pas un classeur')
+    brut('06 Anciens/vide.xlsx', b'')
+    brut('01 Suivi/2026/~$Contrôles 2026.xlsx', b'verrou'); brut('01 Suivi/Thumbs.db', b'x')
+    for i in range(3): brut(f'07 Rapports/2026/rapport {i}.pdf', b'%PDF fictif')
+    for i in range(2): brut(f'07 Rapports/photos/photo {i}.png', b'fictif')
+    brut('07 Rapports/note.docx', b'fictif')
+    return racine
+
+
+@pytest.mark.parametrize('moteur', moteurs())
+def test_importer_un_dossier_entier(tmp_path, moteur):
+    racine = dossier_fictif(tmp_path / 'Service fictif')
+    etats = "Object.fromEntries(DOS.fichiers.map((x) => [x.nom, x.etat]))"
+    with pw.sync_playwright() as p:
+        nav, pg, erreurs = ouvrir_page(p, moteur, tmp_path, donnees_dossier())
+
+        def lire():
+            pg.set_input_files('#f-dossier', str(racine)); pg.wait_for_selector('#dos-bilan', timeout=60000)
+
+        def ouvrir_fichier(nom):
+            i = pg.evaluate(f"DOS.fichiers.findIndex((x) => x.nom === {json.dumps(nom)})"); pg.click(f'[data-dos-ouvrir="{i}"]'); pg.wait_for_selector('#imp-ecrire')
+
+        n_c, n_e = len(lignes(pg, 'Controles', 'true')), len(lignes(pg, 'Equipements', 'true'))
+        pg.click('.action[data-action="dossier"]'); lire()
+        # --- tout le dossier est lu, sous-dossiers compris, et chaque fichier est classé sans rien écrire
+        e = pg.evaluate(etats)
+        assert e == {'Contrôles 2026.xlsx': 'pret', 'Copie de Contrôles 2026.xlsx': 'copie', 'Contrôles 2026 (ancienne version).xlsx': 'pret', 'inventaire-fictif.xlsx': 'pret',
+                     'tableau A.xlsx': 'inconnu', 'tableau B.xlsx': 'inconnu', 'Collège Les Chênes (démo).xlsx': 'verifier', 'Atelier technique Test (démo).xlsx': 'verifier',
+                     'Bâtiment inconnu.xlsx': 'verifier', 'équipements.csv': 'pret', '<img src=x onerror=window.pirate=1>.csv': 'inconnu', 'ancien tableau.xls': 'ancien',
+                     'protégé.xlsx': 'illisible', 'abîmé.xlsx': 'illisible', 'vide.xlsx': 'vide'}, e
+        assert pg.evaluate('[DOS.temporaires, DOS.autres.pdf, DOS.autres.png, DOS.autres.docx]') == [2, 3, 2, 1]
+        assert pg.evaluate("DOS.fichiers[0].nom") == 'Contrôles 2026.xlsx'                     # du plus récent au plus ancien
+        assert len(lignes(pg, 'Controles', 'true')) == n_c and pg.evaluate('APPELS') == 0     # rien n'est écrit par la lecture
+        bilan = ' '.join(pg.inner_text('#corps').split())
+        for attendu in ('15 tableur(s)', '3 .pdf', '2 fichier(s) de travail ignoré(s)', 'restera à vérifier : feuille « Équipements »', '2 forme(s) de tableau'):
+            assert attendu in bilan, attendu
+        assert 'même contenu que « Service fictif/01 Suivi/2026/Contrôles 2026.xlsx »' in pg.text_content('#corps')
+        # --- un sous-dossier décoché est laissé de côté
+        k = pg.evaluate("DOS.cles.findIndex((c) => c.indexOf('99 Archives') === 0 && c.indexOf('2025') > 0)")
+        pg.uncheck(f'#dos-k{k}'); assert 'Importer les 3 fichier(s) prêt(s)' in pg.inner_text('#dos-importer')
+        pg.check(f'#dos-k{k}'); assert 'Importer les 4 fichier(s) prêt(s)' in pg.inner_text('#dos-importer')
+        # --- import des fichiers prêts : un double clic ne lance qu'un import ; les fichiers se recoupent sans doublon
+        pg.dblclick('#dos-importer'); pg.wait_for_selector('#dos-fait', timeout=60000)
+        c = lignes(pg, 'Controles', 'true')
+        assert len(c) == n_c + 3, len(c) - n_c                                                 # 2 (récent) + 1 (ancienne version) + 0 (classeur d'inventaire : déjà là)
+        meme = [x for x in c if x['Site'] == 1 and x['Famille'] == 3 and x['Date_visite'] == secondes(2026, 11, 20)]
+        assert len(meme) == 1 and meme[0]['Type_intervention'] == 'Maintenance préventive'      # la version la plus récente a le dernier mot
+        assert len(lignes(pg, 'Equipements', 'true')) == n_e + 1 and len(lignes(pg, 'Equipements', "x.Repere === 'EXT 77' && x.Site === 1")) == 1
+        j = lignes(pg, 'Imports', 'true')
+        assert sorted(x['Fichier'] for x in j) == ['Contrôles 2026 (ancienne version).xlsx', 'Contrôles 2026.xlsx', 'équipements.csv'] and not any(x['Verifie'] for x in j)
+        assert all(x['Empreinte'] and x['Dossier'].startswith('Service fictif') for x in j)
+        e = pg.evaluate(etats)
+        assert [e[n] for n in ('Contrôles 2026.xlsx', 'Contrôles 2026 (ancienne version).xlsx', 'équipements.csv', 'inventaire-fictif.xlsx')] == ['deja', 'deja', 'deja', 'verifier'], e
+        assert pg.is_disabled('#dos-importer')
+        # --- le même dossier une seconde fois : rien à refaire
+        pg.click('[data-dos="autre"]'); lire()
+        assert 'pret' not in pg.evaluate(etats).values() and len(lignes(pg, 'Controles', 'true')) == n_c + 3 and len(lignes(pg, 'Imports', 'true')) == 3
+        # --- une forme inconnue : on traite un fichier dans l'import habituel, le modèle est retenu, l'autre fichier est reconnu
+        ouvrir_fichier('tableau A.xlsx')
+        assert 'Revenir au bilan du dossier' in pg.inner_text('#corps')
+        pg.select_option('#imp-cible', 'equipement')
+        for jcol, dest in enumerate(['Site', 'Repere', 'Famille', 'Localisation']): pg.select_option(f'#imp-c{jcol}', dest)
+        pg.click('#imp-ecrire'); pg.wait_for_selector('#dos-bilan', timeout=60000)
+        e = pg.evaluate(etats); assert e['tableau A.xlsx'] == 'deja' and e['tableau B.xlsx'] == 'pret', e
+        assert len(lignes(pg, 'Equipements', "x.Repere === 'RIA 1' && x.Site === 2")) == 1
+        # --- un fichier par site : le nom du fichier porte le site ; la consigne est retenue avec le modèle
+        ouvrir_fichier('Collège Les Chênes (démo).xlsx')
+        assert 'Rien à écrire' in pg.inner_text('#corps') or pg.is_disabled('#imp-ecrire')
+        pg.select_option('[data-imp-fixe="Site"]', '#'); pg.wait_for_timeout(150)
+        assert '1 ligne(s) à créer' in ' '.join(pg.inner_text('#corps').split())
+        pg.click('#imp-ecrire'); pg.wait_for_selector('#dos-bilan', timeout=60000)
+        e = pg.evaluate(etats)
+        assert e['Atelier technique Test (démo).xlsx'] == 'pret' and e['Bâtiment inconnu.xlsx'] == 'verifier' and e['Collège Les Chênes (démo).xlsx'] == 'deja', e
+        assert len(lignes(pg, 'Equipements', "x.Repere === 'BAES 7' && x.Site === 2")) == 1
+        pg.click('#dos-importer'); pg.wait_for_selector('#dos-fait', timeout=60000)
+        assert len(lignes(pg, 'Equipements', "x.Repere === 'RIA 2' && x.Site === 6")) == 1 and len(lignes(pg, 'Equipements', "x.Repere === 'BAES 8' && x.Site === 6")) == 1
+        assert len(lignes(pg, 'Equipements', "x.Repere === 'BAES 9'")) == 0                    # nom de fichier inconnu : rien n'est écrit sans vous
+        # --- « C'est vérifié » : le fichier n'est plus proposé, même après un double clic ou une nouvelle lecture
+        ouvrir_fichier('Bâtiment inconnu.xlsx'); pg.dblclick('[data-dos="verifie"]'); pg.wait_for_selector('#dos-bilan', timeout=60000)
+        assert pg.evaluate(etats)['Bâtiment inconnu.xlsx'] == 'deja'
+        assert len([x for x in lignes(pg, 'Imports', 'true') if x['Fichier'] == 'Bâtiment inconnu.xlsx' and x['Verifie']]) == 1
+        pg.click('[data-dos="autre"]'); lire()
+        e = pg.evaluate(etats); assert e['Bâtiment inconnu.xlsx'] == 'deja' and 'pret' not in e.values(), e
+        # --- les noms de fichiers et de feuilles ne sont jamais exécutés ; retour au guichet
+        assert pg.evaluate('window.pirate') is None
+        retour(pg)
+        nav.close()
+    assert not erreurs, erreurs
+
+
+@pytest.mark.parametrize('moteur', moteurs())
+def test_imprimer_ou_telecharger(tmp_path, moteur):
+    """« Imprimer » ne reste jamais sans effet : si l'instance ignore la fenêtre d'impression (cadre isolé sans « allow-modals »),
+    la fiche est proposée en téléchargement, prête à imprimer ; sinon tout ce qui est replié est déplié le temps d'imprimer."""
+    import re
+    marche = "window.__n = 0; window.print = () => { window.__n++; window.dispatchEvent(new Event('beforeprint')); window.__replies = document.querySelectorAll('details:not([open])').length; window.dispatchEvent(new Event('afterprint')); }; null"
+    with pw.sync_playwright() as p:
+        nav, pg, erreurs = ouvrir_page(p, moteur, tmp_path, donnees_completes())
+        pg.click('.action[data-action="voir"]'); pg.fill('#q-voir', 'Tilleuls'); pg.click('#liste-voir button.choix'); pg.wait_for_selector('[data-imprimer]')
+        pg.evaluate(marche); pg.click('[data-imprimer]'); pg.wait_for_timeout(2200)
+        assert pg.evaluate('window.__n') == 1 and pg.evaluate('window.__replies') == 0 and pg.locator('[data-telecharger]').count() == 0
+        pg.evaluate("window.__n = 0; window.print = () => { window.__n++; }; null")           # ce que fait un cadre isolé sans « allow-modals »
+        pg.click('[data-imprimer]'); pg.wait_for_selector('[data-telecharger]', timeout=6000)
+        with pg.expect_download(timeout=15000) as d: pg.click('[data-telecharger]')
+        f = tmp_path / 'fiche.html'; d.value.save_as(str(f)); html = f.read_text(encoding='utf-8')
+        assert d.value.suggested_filename == 'fiche-College-Les-Tilleuls-demo-.html', d.value.suggested_filename
+        assert 'Collège Les Tilleuls (démo)' in html and '<button' not in html and 'grist-plugin-api' not in html and 'applyUserActions' not in html
+        assert not re.findall(r'<details(?![^>]*\bopen)', html) and 'window.print' in html
+        nav.close()
+    assert not erreurs, erreurs
