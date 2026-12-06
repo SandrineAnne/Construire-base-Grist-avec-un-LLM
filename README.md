@@ -6,6 +6,17 @@ Une **méthode pour assistant IA**, compatible avec tout assistant (Claude, Chat
 
 Née d'un cas réel dans une collectivité : une trentaine de fichiers Excel de suivi de maintenance remplacés par une base unique, avec tableau de bord, carte, formulaire de saisie, analyseur de rapports PDF intégré et un guichet qui sert de porte d'entrée unique aux utilisateurs.
 
+## À quoi ressemble un guichet
+Exemple tiré du cas réel, avec des **données inventées** : une seule page, des actions dans les mots du métier, les chiffres du jour, un encadré pour le nouvel arrivant.
+
+![Guichet unique : recherche, chiffres du jour et actions rangées par intention (consulter, saisir, contrôles et fichiers, commissions)](docs/images/guichet-accueil.png)
+
+« Voir un site ou un équipement » : la fiche d'identité et tout ce qui s'y rattache, avec dans chaque rubrique le bouton de l'action utile.
+
+![Voir un site : fiche d'identité, équipements, prestations de maintenance, anomalies, commission de sécurité](docs/images/guichet-voir.png)
+
+La méthode pour en construire un : [`construire-base-grist/references/guichet.md`](construire-base-grist/references/guichet.md).
+
 ## Ce que fait la skill
 0. **Repère le parcours** par une seule question : où vivra la base (Grist en ligne, auto-hébergé, instance mutualisée), avec quel assistant (en ligne, local, aucun).
 1. **Questionne selon le point de départ** (transcription, **captures d'écran**, tableurs ou leur ligne d'en-têtes, fiches et formulaires vides, mails, dossiers de documents, exports, base existante, simple idée), une question à la fois, avec une proposition par défaut.
