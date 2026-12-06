@@ -67,6 +67,9 @@ Sur le poste de l'utilisateur, jamais dans la conversation : `references/reprise
 4. Contrôles avec l'utilisateur, puis suppression des fichiers intermédiaires.
 L'assistant en ligne ne lit que les messages des scripts (sans noms) ; il ne demande jamais les fichiers de données.
 
+### 8. Faire évoluer la base en service
+Jamais de réinstallation : un script de mise à jour qui ajoute sans rien effacer, télécharge une sauvegarde avant de commencer, fait l'inventaire de chaque table avant et après et s'arrête en le disant si une ligne ou une valeur saisie manque ; recette sur un Grist de test avec la dernière sauvegarde réelle ; fiche d'une page pour le propriétaire, retour arrière compris : `references/evolution-sans-perte.md`.
+
 ## Adapter à votre organisation
 - **Règles sur les données** : si l'organisation impose une confirmation (« aucune donnée personnelle »), la demander au démarrage.
 - **Couleurs** : variables CSS en tête de chaque widget.
@@ -76,7 +79,7 @@ L'assistant en ligne ne lit que les messages des scripts (sans noms) ; il ne dem
 ## Contenu
 | Dossier | Contenu |
 |---|---|
-| `references/` | parcours, questionnaire, modélisation, fiche de cadrage, connecteur Grist, widgets, guichet (page d'entrée, doublons, menu, droits), compatibilité navigateurs, installation dans l'instance, reprise des données, fiche pour le service informatique |
+| `references/` | parcours, questionnaire, modélisation, fiche de cadrage, connecteur Grist, widgets, guichet (page d'entrée, doublons, menu, droits), compatibilité navigateurs, installation dans l'instance, reprise des données, évolution sans perte de données, fiche pour le service informatique |
 | `scripts/` | analyse (`analyser_*`), schéma (`valider_schema`), construction (`creer_base_grist`), widgets (`tester_widget`), inspection (`inspecter_grist`), données réelles (`modeles_import`, `convertir_grille`, `importer_grist`) |
 | `lanceurs/` | menus à double-cliquer (Mac et Linux, Windows) pour lancer les scripts sans taper de commande |
 | `assets/` | 6 widgets modèles (dont le guichet), pont et hôte des pages intégrées au guichet, exemples (schéma, données fictives, rapport PDF fictif), compléments pour navigateurs anciens |
