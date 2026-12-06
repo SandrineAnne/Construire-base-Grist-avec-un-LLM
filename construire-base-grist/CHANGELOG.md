@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.3.0 — 2026-12-06
+- **Tout se termine au guichet.** Nouvelle règle dans `references/guichet.md`, tirée d'une impasse rencontrée en service : le guichet reconnaissait un fichier puis renvoyait vers une autre page, sans rien importer. Une page existante s'affiche désormais dans le guichet : `assets/pages-integrees/pont.html` (remplace l'accès direct à Grist dans la page) et `hote.js` (cadre côté guichet, messages limités à trois appels et acceptés du seul cadre ouvert). Test `tests/test_pages_integrees.py` sur Chromium, Firefox et WebKit.
+- **Importer n'importe quel tableur au guichet** : méthode de l'assistant (ligne des titres, nature des lignes, correspondance des colonnes par synonymes, colonnes sans équivalent gardées en commentaire, valeurs saisies jamais remplacées, modèle de fichier retenu) et pièges rencontrés (motifs trop larges, fiche prise pour un tableau de suivi).
+- Guichet : suivre autant que créer (lever une anomalie, noter un contrôle), retour toujours visible, recherche et chiffres du jour à l'accueil, encadré « Je faisais ça dans mon tableur ».
+- Icônes : symboles Unicode 6.0 seulement (carrés vides sur les postes sous Windows ancien), dans `compatibilite-navigateurs.md`.
+
 ## 1.2.0 — 2026-12-05
 - **Guichet : une seule page d'entrée pour faire adopter la base.** Nouveau modèle `assets/widgets-modeles/guichet.html` : des actions dans les mots du métier (ajouter un site, un équipement, enregistrer un contrôle avec son rapport, signaler une anomalie) qui écrivent directement dans les vraies tables, sans table « surcouche ». On n'adapte que le bloc `CONFIG` (tables, champs, clé métier, cas proches) ; les colonnes absentes de la base sont ignorées et signalées.
 - **Aucun doublon, en deux vérifications** : avant d'écrire, relecture de la base et comparaison sur une clé simplifiée (« P 12 », « p-12 » et « P12 » sont égaux) : doublon exact refusé, date à quelques jours près, texte très proche ou fichier du même nom à confirmer ; après avoir écrit, nouvelle relecture : si un collègue a enregistré la même chose au même instant, les deux lignes sont réunies (la plus ancienne reste, chacun ne retire que la sienne). Double clic sans effet, écriture en une seule action (Ctrl+Z).
