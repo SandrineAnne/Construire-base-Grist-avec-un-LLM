@@ -2,7 +2,7 @@
 
 Une base bien construite compte vite quinze ou vingt pages. Pour un utilisateur occasionnel, c'est un labyrinthe : il ne sait pas dans quelle table saisir, il recrée ce qui existe déjà, il abandonne. Le **guichet** est une page unique qui propose des actions dans les mots du métier (« ajouter un équipement », « enregistrer un contrôle », « signaler une anomalie »). Chaque action ouvre un court formulaire qui **écrit directement dans les vraies tables**. Les autres pages restent là, rangées sous « Pour aller plus loin ».
 
-Modèle prêt à adapter : `assets/widgets-modeles/guichet.html` (on ne modifie que son bloc `CONFIG`). Test : `tests/test_guichet.py`.
+Modèle prêt à adapter : `assets/widgets-modeles/guichet.html` (on ne modifie que son bloc `CONFIG`). Il fait tout ce que décrit cette fiche : consulter, saisir, suivre, importer un tableur, accueillir un nouvel arrivant. Tests : `tests/test_guichet.py` (Grist simulé, trois navigateurs) et `tests/test_guichet_grist_reel.py` (vrai Grist de test).
 
 ## Pourquoi pas une table « surcouche »
 L'idée revient souvent : « une seule table où l'on saisit tout ». Elle ne tient pas :
@@ -30,11 +30,21 @@ Inutile pour une base de deux ou trois tables utilisée par une seule personne.
 Consigner les réponses dans une fiche de besoin, avec deux dessins : le parcours (action → tables écrites) et le schéma de la base (tables et liens). Ces dessins servent ensuite à celui qui maintiendra la base.
 
 ## Construire à partir du modèle
-Dans `CONFIG`, chaque action déclare :
+`CONFIG` contient la liste des `actions` et les textes de l'accueil. Le `type` d'une action dit ce qu'elle fait :
+| `type` | Ce que fait l'action | À déclarer |
+|---|---|---|
+| absent | **ajouter** une ligne par un court formulaire | `table`, `champs`, `cle` (ci-dessous) |
+| `voir` | **consulter** un objet et tout ce qui s'y rattache | `table`, `chercher`, `parcourir`, `fiche` (colonnes de la fiche d'identité), `rubriques` (table liée, colonne de lien, colonnes montrées, ce qui mérite une alerte, actions proposées) |
+| `suivre` | **faire avancer** des lignes existantes | `table`, `statut` (colonne, valeurs, valeurs qui terminent le suivi), `suite`, `dateClos`, `par` (filtre) |
+| `importer` | **reprendre un tableur** | `cibles` (les actions « ajouter » qu'un fichier peut alimenter), `memoire` (table où la correspondance est retenue) |
+Chaque action a aussi : `icone`, `libelle`, `aide` (une ligne sur la tuile), `intro` (une phrase une fois l'action ouverte), `mots` (pour la recherche). Les textes de l'accueil : `groupes` (tuiles rangées par intention), `debut` (situations du métier → action, lexique), `chiffres` (chacun ouvre l'action qui le fait baisser), `tableur` (« Je faisais ça dans mon tableur »).
+
+Une action qui **ajoute** déclare :
 - `table` et `champs` (texte, texte long, date, choix, liste tirée d'une table, fichier) ; `oblig`, `def: 'aujourdhui'`, `filtre` (ex. les équipements du site choisi), `garder` (la valeur reste pour la saisie suivante) ;
 - `fixes` (ex. Statut « Ouverte ») et `deduire` (ex. la famille recopiée depuis l'équipement choisi) ;
 - `cle` : les colonnes qui, ensemble, désignent **la même chose** pour le métier. Exemples : équipement = site + repère ; contrôle = site + famille + date ; anomalie = site + équipement + texte ; commission = site + date. C'est le choix le plus important : le valider avec l'utilisateur ;
-- `proche` (même chose à quelques jours près) et `semblable` (texte très ressemblant) : une **confirmation** est demandée, jamais un refus.
+- `proche` (même chose à quelques jours près) et `semblable` (texte très ressemblant) : une **confirmation** est demandée, jamais un refus ;
+- pour l'import : `unite` (ce qu'est une ligne : « un équipement »), `syn` sur chaque champ (les autres titres que cette colonne porte dans les tableurs du service) et `reste` (colonne de commentaire qui reçoit les colonnes du tableur sans équivalent).
 Les colonnes absentes de la base sont ignorées et signalées en bas de page : le modèle fonctionne sur une base qui n'a pas toutes les colonnes de l'exemple.
 
 Pour aller plus loin que le modèle :
@@ -45,7 +55,8 @@ Pour aller plus loin que le modèle :
 
 ## Tout se termine au guichet
 Règle : **une action commencée au guichet s'y termine**. Un message du type « ce fichier s'importe dans la page X du menu » est une impasse : l'utilisateur croit avoir importé, rien n'est écrit, et il repart vers son tableur. Leçon du cas réel : le guichet reconnaissait un format de fichier, puis renvoyait vers la page d'import d'origine ; l'utilisatrice a demandé « il se passe quoi ? ».
-- Quand une page de la base sait déjà faire le travail (import d'un format, fiche à imprimer), **l'afficher dans le guichet** plutôt que d'y renvoyer ou de recopier son code : `assets/pages-integrees/pont.html` remplace `grist-plugin-api.js` dans la page, et `assets/pages-integrees/hote.js` l'affiche dans un cadre du guichet. Le cadre n'a pas accès à Grist : ses appels passent par des messages que le guichet n'accepte que de ce cadre, pour trois appels seulement (lire une table, écrire, jeton de pièce jointe). Une seule source de code, deux endroits où elle sert. Test : `tests/test_pages_integrees.py`.
+- Le modèle offre lui-même : consulter (`voir`), saisir, suivre (`suivre`), importer (`importer`), imprimer une fiche. Le site sur lequel on travaille est gardé d'une action à l'autre.
+- Quand une page de la base sait déjà faire le travail (import d'un format très particulier, fiche à imprimer), **l'afficher dans le guichet** plutôt que d'y renvoyer ou de recopier son code : `assets/pages-integrees/pont.html` remplace `grist-plugin-api.js` dans la page, et `assets/pages-integrees/hote.js` l'affiche dans un cadre du guichet. Le cadre n'a pas accès à Grist : ses appels passent par des messages que le guichet n'accepte que de ce cadre, pour trois appels seulement (lire une table, écrire, jeton de pièce jointe). Une seule source de code, deux endroits où elle sert. Test : `tests/test_pages_integrees.py`.
 - Le cadre vit **hors de la zone que le guichet réécrit** à chaque affichage (un cadre réécrit se recharge et perd la saisie) ; il est fermé au retour, au changement d'action ou de site.
 - Ce que le guichet doit offrir pour qu'on n'ait pas à en sortir : créer, **mais aussi suivre** (lever une anomalie, noter la date d'un contrôle), importer, imprimer. Relire chaque chiffre affiché à l'accueil : l'action qu'il ouvre doit permettre de le faire baisser.
 - **Consulter aussi** : une action « Voir… » (un site, un équipement) affiche la fiche d'identité de l'objet et tout ce qui s'y rattache, avec dans chaque rubrique le bouton de l'action utile. C'est ce que l'utilisateur faisait en ouvrant « le classeur du site » : s'il ne le retrouve pas au guichet, il rouvre son tableur.
@@ -53,7 +64,17 @@ Règle : **une action commencée au guichet s'y termine**. Un message du type «
 - À tester, pour **chaque type de fichier** que les utilisateurs possèdent : déposé au guichet, il aboutit à des lignes écrites (ou à « rien à écrire » la seconde fois), jamais à une consigne d'aller ailleurs. Demander tôt un exemplaire de chaque fichier réel (l'assistant ne les lit pas : ce sont les scripts et les widgets, sur le poste, qui les lisent).
 
 ## Importer n'importe quel tableur au guichet
-Les collègues n'abandonnent leurs tableurs que si leur contenu entre sans ressaisie. Une action « Importer un fichier » unique, qui trie elle-même :
+Les collègues n'abandonnent leurs tableurs que si leur contenu entre sans ressaisie : c'est la promesse à tenir en premier. L'action `importer` du modèle la tient sans rien installer :
+- **Ce qu'elle lit**, sur le poste : un fichier Excel `.xlsx` (lecteur inclus dans le widget, aucune bibliothèque extérieure), un fichier CSV (y compris enregistré par Excel en français), ou des **cellules copiées-collées** depuis n'importe quel tableur. Un ancien `.xls` ou un `.ods` est refusé avec la marche à suivre (enregistrer en `.xlsx`, ou copier-coller).
+- **Ce qu'elle retrouve seule** : la ligne des titres (même sous un titre de tableau), la nature des lignes (un équipement, un contrôle…) et la destination de chaque colonne, d'après `syn`. Tout reste modifiable.
+- **Un classeur à plusieurs onglets** (un par site, par famille…) : les feuilles qui portent les mêmes titres s'importent d'un coup ; le nom de l'onglet peut donner une information (« le nom de la feuille » pour la famille ou le site).
+- **Un fichier par site** : « la même valeur pour toutes les lignes » remplace la colonne absente.
+- **Un nom écrit autrement** est reconnu (casse, accents, ponctuation) ; un nom inconnu se rattache à la main, et ce rattachement est **appris** si la table a une colonne d'autres noms (`CONFIG.alias`).
+- **Aperçu avant d'écrire**, puis une seule écriture (un seul Ctrl+Z), revérifiée après coup comme une saisie.
+Pour qu'elle reconnaisse les fichiers du service : relever leurs **vrais titres de colonnes** (`scripts/analyser_tableurs.py`, sur le poste, sans que l'assistant lise les données) et les porter dans `syn`. Pour retenir les correspondances, ajouter au schéma une table `Modeles_import` (colonnes texte `Titres`, `Cible`, `Correspondance`) ; pour apprendre les rattachements, une colonne texte `Autres_noms` dans la table des objets. Sans elles, l'import fonctionne, sans mémoire.
+Limite : l'assistant importe des **tableaux** (une ligne par chose). Un classeur en forme de fiche (cases dispersées, blocs) demande un import dédié, à afficher dans le guichet (page intégrée).
+
+Les règles qu'elle applique, à reprendre pour tout import écrit à la main. Une action « Importer un fichier » unique, qui trie elle-même :
 | Fichier déposé | Traitement |
 |---|---|
 | format déjà connu (export d'une appli, fiches d'un modèle précis) | l'import dédié, sur place (page intégrée si elle existe) |
@@ -70,7 +91,7 @@ Grist n'a pas de contrainte d'unicité, un widget peut avoir une image un peu an
 Règles qui rendent la seconde vérification sûre : **la plus ancienne reste** ; chacun ne retire **que la ligne qu'il vient de créer** (deux pages ne peuvent pas se supprimer mutuellement) ; on ne remplace jamais une valeur existante, on complète seulement ; si des lignes liées ont été créées dans le même envoi, on les rattache à la ligne qui reste avant de retirer la nôtre.
 Plus : un seul enregistrement à la fois (double clic sans effet), annonce de ce qui sera écrit, puis de ce qui l'a été.
 
-À tester (modèle : `tests/test_guichet.py`) : la même chose écrite autrement, le double clic, deux enregistrements simultanés (un « collègue » simulé écrit pendant l'envoi), une date à quelques jours près, un texte très proche, un fichier déjà déposé. Puis, si possible, dans un vrai Grist avec deux onglets qui enregistrent au même moment.
+À tester (modèle : `tests/test_guichet.py`) : la même chose écrite autrement, le double clic, deux enregistrements simultanés (un « collègue » simulé écrit pendant l'envoi), une date à quelques jours près, un texte très proche, un fichier déjà déposé ; pour l'import : fichier réimporté, doublon dans le fichier, valeur saisie jamais remplacée, import simultané d'un collègue. Puis dans un vrai Grist de test : `tests/test_guichet_grist_reel.py` (le cadre isolé du widget, les écritures groupées, la lecture d'un fichier du poste ne se prouvent que là).
 
 ## Ranger le menu
 - **Guichet** en tête du menu (ou juste après une page d'accueil ou un tableau de bord). L'appeler d'un nom qui dit la promesse (« Guichet unique »).
@@ -81,7 +102,7 @@ Plus : un seul enregistrement à la fois (double clic sans effet), annonce de ce
 - Garder les pages métier utiles au quotidien (retards, tableau de bord, carte) au premier niveau.
 
 ## Relire le guichet avec les yeux d'un nouvel arrivant
-Les auteurs de la base connaissent les sigles, les tables et l'ordre des gestes ; la personne qui arrive dans l'équipe, non. Avant de livrer, refaire tout le parcours comme si l'on arrivait le matin même, sans rien connaître du service. Ce que ce regard a fait ajouter dans le cas réel :
+Les auteurs de la base connaissent les sigles, les tables et l'ordre des gestes ; la personne qui arrive dans l'équipe, non. Avant de livrer, refaire tout le parcours comme si l'on arrivait le matin même, sans rien connaître du service. Ce que ce regard a fait ajouter dans le cas réel, et que le modèle contient (les textes sont dans `CONFIG.debut`, `tableur`, `intro` : les écrire avec les mots du service) :
 - **Un encadré « Nouveau dans l'équipe ? Commencez ici »**, replié, en tête du guichet : ce qu'est la base en deux phrases, puis les situations du métier, chacune avec le bouton de l'action à ouvrir (« Je reviens d'une visite sur un site », « J'ai reçu le rapport d'un bureau de contrôle », « Une commission de sécurité approche », « On me demande où en est un site »). On part de ce qui arrive à la personne, pas du nom des tables.
 - **Un lexique court** des mots du service (sigles, noms des documents, niveaux de fiche), dans le même encadré. Le faire relire par quelqu'un du métier : un mot mal défini est pire qu'un mot absent.
 - **Une phrase sous le titre de chaque action** : ce qu'on y fait et ce qui se passe quand on enregistre (« Les échéances se créent toutes seules »).
