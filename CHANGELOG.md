@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 2.7.3 — 2026-12-07
+- **Analyseur de rapports PDF** (`assets/widgets-modeles/analyseur-pdf.html`), après une campagne sur 25 rapports fictifs aux mises en page variées : grilles C / NC / SO à croix et « Satisfaisant : Non », légende de couleurs ou de codes lue dans le rapport, parties de constats (« Anomalies relevées », « Réserves », « Points à corriger »…) dont chaque élément compte, priorités 1 / 2 / 3, recommandations en observation, constats corrigés sur place écartés, repère d'appareil après son nom (« chaudière CH2 »), garde-fou « aucune anomalie reconnue mais le rapport en mentionne peut-être ». Méthode de mesure en trois lots (variés, contrôle, aveugle) dans `references/connecteur-grist.md`.
+
 ## 2.7.2 — 2026-12-07
 - **Analyseur de rapports PDF** (`assets/widgets-modeles/analyseur-pdf.html`) : lecture des rapports de bureau de contrôle au format « liste récapitulative » (point vérifié / action à entreprendre / code d'observation), même sans mot d'alerte ; appareil repris du « N° interne » de la fiche (gardé même quand il est en tête de chaque page) ; points répétés dans les fiches détaillées et la grille des avis regroupés ; gravité selon le danger signalé (usagers : critique, intervenants : majeure) ; phrases d'explication écartées ; organisme, site et date d'intervention lus dans l'en-tête. Leçon d'un essai sur des rapports réels, à la demande de l'utilisatrice (`references/connecteur-grist.md`).
 
