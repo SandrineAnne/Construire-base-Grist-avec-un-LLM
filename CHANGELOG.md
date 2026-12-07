@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 2.7.1 — 2026-12-07
+- **Reprendre des objets décrits en texte libre** (`references/reprise-donnees.md`, § 3) : quand les fichiers décrivent déjà les équipements dans une colonne de texte, les reprendre plutôt que laisser la table vide en attendant le relevé. Lecture prudente (une fiche quand l'objet est identifiable, un comptage sinon, rien quand le texte est flou), origine de chaque ligne donnée par une formule, relevé sur place qui remplace la reprise sans rien effacer, comparaisons faites sur la seule donnée vérifiée. Leçon d'un cas réel, à la demande de l'utilisatrice.
+
 ## 2.7.0 — 2026-12-06
 - **Faire évoluer une base en service sans perdre aucune donnée** (nouvelle référence `references/evolution-sans-perte.md`, étape 8 de la méthode) : script de mise à jour qui ajoute sans rien effacer, sauvegarde avant de commencer, **inventaire de chaque table avant et après** (lignes, valeurs saisies et empreinte de leur contenu) avec arrêt en clair au moindre écart, recette avec la dernière sauvegarde réelle qui prouve aussi que le contrôle voit une perte, fiche d'une page pour le propriétaire avec le retour arrière. Leçon d'un cas réel, à la demande de l'utilisatrice.
 - **Guichet : tout ce qui s'affiche s'ouvre** (`references/guichet.md`) : chaque objet ouvre sa fiche et ses objets liés, chaque chiffre de l'accueil se déplie jusqu'à la ligne et à l'action qui la règle, pile de retour (« ← Revenir à … », Échap), petites décisions prises dans la fiche. Lecture des images d'un classeur (flottantes et « dans la cellule »), dépôt de photos réduites en une seule écriture.
