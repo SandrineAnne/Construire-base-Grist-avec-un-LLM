@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 2.7.2 — 2026-12-07
+- **Analyseur de rapports PDF** (`assets/widgets-modeles/analyseur-pdf.html`) : lecture des rapports de bureau de contrôle au format « liste récapitulative » (point vérifié / action à entreprendre / code d'observation), même sans mot d'alerte ; appareil repris du « N° interne » de la fiche (gardé même quand il est en tête de chaque page) ; points répétés dans les fiches détaillées et la grille des avis regroupés ; gravité selon le danger signalé (usagers : critique, intervenants : majeure) ; phrases d'explication écartées ; organisme, site et date d'intervention lus dans l'en-tête. Leçon d'un essai sur des rapports réels, à la demande de l'utilisatrice (`references/connecteur-grist.md`).
+
 ## 2.7.1 — 2026-12-07
 - **Reprendre des objets décrits en texte libre** (`references/reprise-donnees.md`, § 3) : quand les fichiers décrivent déjà les équipements dans une colonne de texte, les reprendre plutôt que laisser la table vide en attendant le relevé. Lecture prudente (une fiche quand l'objet est identifiable, un comptage sinon, rien quand le texte est flou), origine de chaque ligne donnée par une formule, relevé sur place qui remplace la reprise sans rien effacer, comparaisons faites sur la seule donnée vérifiée. Leçon d'un cas réel, à la demande de l'utilisatrice.
 
