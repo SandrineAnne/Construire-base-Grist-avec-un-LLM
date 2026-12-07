@@ -163,7 +163,7 @@
       const garde = [];
       p.lignes.forEach(function (l) {
         const bord = l.y > 0.88 * p.hauteur || l.y < 0.08 * p.hauteur;
-        if (bord && pages.length > 1 && (compte.get(signature(l.texte)) || 0) >= seuil) retires.push(l.texte);
+        if (bord && pages.length > 1 && (compte.get(signature(l.texte)) || 0) >= seuil && !RE_N_INTERNE.test(l.texte) && !/^fiche n/.test(norm(l.texte))) retires.push(l.texte); // l'en-tête d'une fiche dit de quel appareil parle la page : gardé
         else garde.push(l);
       });
       return { numero: p.numero, hauteur: p.hauteur, lignes: garde };
@@ -173,6 +173,10 @@
   const RE_REPERE = /\b(?:[A-Z]{1,8}-[A-Z0-9]{1,6}|[A-Z]{1,3}\d{2,3})\b/;
   const RE_REPERE_G = /\b(?:[A-Z]{1,8}-[A-Z0-9]{1,6}|[A-Z]{1,3}\d{2,3})\b/g;
   const CODES_CRITIQUES = new Set(['DS']);
+  const RE_N_INTERNE = /N°\s*interne\s*:\s*([A-Z0-9][A-Z0-9\-\/]{2,})/i;
+  const RE_POINT = /^(?:point verifie\s+)?(\d{1,2}(?:\.\d{1,2}){1,3})\s*[-–]\s*(.+)$/;
+  const ORGANISMES = ['BUREAU VERITAS', 'APAVE', 'SOCOTEC', 'DEKRA', 'QUALICONSULT', 'ALPES CONTROLES', 'EUROFEU', 'EES CENTRE NORMANDIE', 'SICLI', 'DESAUTEL', 'CHRONOFEU', 'OTIS', 'KONE', 'SCHINDLER',
+    'THYSSENKRUPP', 'TK ELEVATOR', 'ORONA', 'SPIE', 'ENGIE', 'DALKIA', 'VINCI', 'IDEX', 'FINSECUR', 'IGIENAIR', 'EIFFAGE', 'CITEOS'];
   const CODES_MAJEURS = new Set(['NC', 'NOK', 'DF', 'AR', 'MQ', 'INA', 'HS', 'DEFAUT', 'DEFECTUEUX', 'NON CONFORME', 'HORS SERVICE']);
   const CODES_MINEURS = new Set(['O', 'R', 'REC', 'OBS', 'OBSERVATION', 'A REPRENDRE']);
   const RESULTATS_CONFORMES = new Set(['OK', 'C', 'CONFORME', 'SATISFAISANT', 'BON', 'SO', 'RAS']);
@@ -180,7 +184,7 @@
   const MOTS_MAJEURS = /non[- ]conform|defaut|defectueu|hors service|\bhs\b|a remplacer|remplacement du|remplacement de la|manquant|\babsente?s?\b|inaccessible|insuffisant|corrod|\bcasse(e|s)?\b|arrache|fuite|encombre|grippe|\bbloquee?s?\b|ne s'allume pas|jeu excessif|zone rouge|au-dela de la valeur|danger|inoperant/;
   const MOTS_MINEURS = /usure|a surveiller|efface|illisible|incorrect|a reprendre|recommande|preconis|conseille|fissure/;
   const RE_NEGATION = /\b(aucun|aucune|pas de|pas d'|sans|ni)\b[^.;]{0,40}\b(anomalie|defaut|non-conformite|non conformite|observation|reserve|dysfonctionnement)/;
-  const RE_GENERAL = /\ben cas de\b|\btoute?s?\b.{0,40}\bpresentant\b|\brappel\b|\ba pour objet\b|\bil appartient\b|\bdoi(t|vent) etre\b|\best a adresser\b|\bn'ont pas de caractere\b|\best reputee?\b/;
+  const RE_GENERAL = /\ben cas de\b|\btoute?s?\b.{0,40}\bpresentant\b|\brappel\b|\ba pour objet\b|\bil appartient\b|\bdoi(t|vent) etre\b|\best a adresser\b|\bn'ont pas de caractere\b|\best reputee?\b|\bpeu(?:t|vent) donc apparaitre\b|\brubriques manquantes\b|\bles avis sont libelles\b|\bla definition de cette symbolique\b/;
   const RE_BILAN = /\b\d+\s+(?:[a-z]+\s+){0,2}(defauts?|non-conformites?|anomalies?|defectueux|concernes?|a remplacer|a reprendre)\b/;
   const RE_LEVE = /\blevee?s? le\b|\bsoldee?s?\b|\btraitee?s? le\b|remplace sur place|^leve\b|\bleve\b/;
   const RE_RENVOI = /\bvoir (le )?defaut\b|\bcf\.? defaut\b/;
@@ -272,17 +276,20 @@
     const corps = mediane(tailles) || 9;
     const unites = [];
     let section = { titre: '', type: 'garde', equipement: '' };
+    let eqFiche = '';
     pages.forEach(function (p) {
       let paragraphe = null;
       let titreSurPage = false;
       function clore() {
         if (!paragraphe) return;
         decouperPhrases(paragraphe.texte).forEach(function (ph) {
-          unites.push({ page: p.numero, texte: ph, cellules: null, section: section });
+          unites.push({ page: p.numero, texte: ph, cellules: null, section: section, eqFiche: eqFiche });
         });
         paragraphe = null;
       }
       p.lignes.forEach(function (l, i) {
+        const mi = RE_N_INTERNE.exec(l.texte); if (mi) eqFiche = mi[1];
+        if (/^fiche n/i.test(norm(l.texte)) && !mi) eqFiche = '';
         const titre = l.cellules.length === 1 && l.taille >= corps * 1.18 && l.texte.length <= 110;
         if (titre) {
           clore();
@@ -298,7 +305,7 @@
             section = { titre: 'Tableau page ' + p.numero, type: 'garde', equipement: '' };
             titreSurPage = true;
           }
-          unites.push({ page: p.numero, texte: l.texte, cellules: l.cellules, section: section });
+          unites.push({ page: p.numero, texte: l.texte, cellules: l.cellules, section: section, eqFiche: eqFiche });
           return;
         }
         const prec = i > 0 ? p.lignes[i - 1] : null;
@@ -328,6 +335,16 @@
         if (r.length >= 1) meta.equipementParDefaut = r[0];
       }
     });
+    const p1 = pages.slice(0, 2).map(function (p) { return p.lignes.map(function (l) { return l.texte; }).join('\n'); }).join('\n');
+    const P1 = sansAccents(p1).toUpperCase();
+    const org = ORGANISMES.map(function (o) { const m = new RegExp('(^|[^A-Z])' + o + '([^A-Z]|$)').exec(P1); return [o, m ? m.index : -1]; }).filter(function (x) { return x[1] >= 0; }).sort(function (a, b) { return a[1] - b[1]; })[0];
+    if (org) meta.mainteneur = org[0].replace(/\b([A-Z])([A-Z]+)\b/g, function (m, a, b) { return m.length <= 4 ? m : a + b.toLowerCase(); });
+    const ms = /nom du site\s*:\s*([^|\n]+)/i.exec(p1) || /p[ée]rim[èe]tre v[ée]rifi[ée] dans le rapport\s*\|\s*([^|\n]+)/i.exec(p1) || /adresse d'intervention[^\n]*\n\s*([^|\n]+)/i.exec(p1)
+      || /(?:^|[\s\/:-])((?:[Cc]oll[èe]ge|COLL[EÈ]GE|[Ll]yc[ée]e|LYC[EÉ]E|CIS|CSP|[Cc]h[âa]teau|CH[AÂ]TEAU)\s+[A-ZÉÈÀÂÎÔÛÇ][A-Za-zÀ-ÿ' -]{2,40})/.exec(p1);
+    if (!meta.site && ms) meta.site = ms[1].replace(/\s+(bon de commande|contact|latitude).*$/i, '').trim();
+    const md = /intervention\s*(?:du|:)\s*(\d{2}\/\d{2}\/\d{4})/i.exec(p1) || /date d'intervention\s*:\s*(\d{2}\/\d{2}\/\d{4})/i.exec(p1) || /de d[ée]but\s*\|?\s*[a-z.]*\s*(\d{2}\/\d{2}\/\d{4})/i.exec(p1)
+      || /\(\s*(\d{2}\/\d{2}\/\d{4})\s*\)/.exec(p1);
+    if (md) meta.date = md[1];
     if (!meta.date) {
       const tout = pages.slice(0, 2).map(function (p) { return p.lignes.map(function (l) { return l.texte; }).join(' '); }).join(' ');
       const d = tout.match(/\b\d{2}\/\d{2}\/\d{4}\b/);
@@ -339,6 +356,41 @@
     meta.famille = meilleur[0];
     return meta;
   }
+
+  /* Liste récapitulative d'un bureau de contrôle (Bureau Veritas, Apave, Socotec…) : « Point vérifié 2.1- État général | Actions à entreprendre … », puis « Code Obs. ».
+     Chaque bloc est une observation, même sans mot d'alerte ; elle est rattachée à l'appareil de sa fiche (« N° interne »). Les mêmes points repris
+     dans les fiches détaillées ou dans la grille S / NS / NV / SO sont des répétitions, pas de nouvelles anomalies. */
+  function observationsRecap(pages) {
+    const obs = [];
+    pages.forEach(function (p) {
+      const tout = norm(p.lignes.map(function (l) { return l.texte; }).join(' '));
+      if (!/actions? a entreprendre/.test(tout) || !/code obs/.test(tout)) return;
+      let eq = '', lieu = '', cur = null;
+      const fermer = function () { if (cur) { obs.push(cur); cur = null; } };
+      p.lignes.forEach(function (l) {
+        const t = norm(l.texte);
+        const mi = RE_N_INTERNE.exec(l.texte); if (mi) { fermer(); eq = mi[1]; const ml = /localisation\s*:\s*([^|]+?)(?:\s*\||\s+marque\b|$)/i.exec(l.texte); lieu = ml ? ml[1].trim() : ''; return; }
+        if (/^code obs/.test(t)) { fermer(); return; }
+        const brut = l.texte.replace(/\s*\|\s*/g, ' | ');
+        const m = RE_POINT.exec(norm(brut.split(' | ')[0]));
+        if (m && (l.cellules.length > 1 || /actions? a entreprendre/.test(t) || (eq && !cur))) {
+          fermer();
+          const cells = l.cellules.map(function (c) { return c.texte; });
+          const libelle = cells[0].replace(/^point v[ée]rifi[ée]\s+/i, '').replace(/^\d{1,2}(?:\.\d{1,2}){1,3}\s*[-–]\s*/, '');
+          cur = { point: m[1], libelle: libelle, action: cells.slice(1).join(' ').replace(/^actions? à entreprendre\s*/i, ''), equipement: eq, lieu: lieu, page: p.numero };
+          return;
+        }
+        if (cur) { const cells = l.cellules.map(function (c) { return c.texte; }); cur.action = (cur.action + ' ' + cells.join(' ')).trim(); }
+      });
+      fermer();
+    });
+    obs.forEach(function (o) {
+      if (!o.action.trim()) { o.action = o.libelle; o.libelle = 'Point ' + o.point; } // libellé et action dans une seule cellule : tout le texte est gardé comme action
+      o.action = o.action.replace(/\s+/g, ' ').trim(); o.danger = (/\[?(danger[^\]]*)\]?/i.exec(o.action) || [])[1] || '';
+      o.action = o.action.replace(/\s*\[?danger[^\]]*\]?\s*$/i, '').trim();
+    });
+    return obs.filter(function (o) { return o.action.length >= 8; });
+  }
   function analyserRapport(fichier, pagesBrutes) {
     const r = retirerEntetesPieds(pagesBrutes);
     const pages = r.pages;
@@ -349,11 +401,32 @@
     const meta = metadonnees(pages, r.entetes, unites);
     const anomalies = [], ecartes = [], legendes = [];
     let id = 0;
+    const recap = observationsRecap(pages);
+    const avecGrilleNS = recap.length && pages.some(function (p) { return p.lignes.some(function (l) { return /ns\s*:\s*non satisfaisant/.test(norm(l.texte)); }); });
+    recap.forEach(function (o) {
+      const g = /usagers|public/i.test(o.danger) ? 'Critique' : 'Majeure';
+      anomalies.push({ id: ++id, gravite: g, nature: 'anomalie', equipement: o.equipement, point: o.point,
+        description: o.libelle + (o.lieu ? ' (' + o.lieu.toLowerCase() + ')' : '') + ' : ' + o.action + (o.danger ? ' [' + o.danger + ']' : ''),
+        extrait: 'Point vérifié ' + o.point + '- ' + o.libelle + ' | ' + o.action, pages: [o.page], repetitions: [] });
+    });
+    function dejaDansRecap(u) { // le même point vérifié, sur le même appareil : fiche détaillée, grille des avis ou liste répétée
+      if (!recap.length) return null;
+      const t = norm(u.texte), eq = u.eqFiche || '';
+      const pts = (t.match(/\b\d{1,2}(?:\.\d{1,2}){1,3}\b/g) || []);
+      return anomalies.find(function (a) { return a.point && (!eq || !a.equipement || a.equipement === eq) && (pts.indexOf(a.point) >= 0 || similitude(a.extrait, u.texte) >= 0.35); }) || null;
+    }
     function ecarter(u, raison) { ecartes.push({ page: u.page, raison: raison, extrait: u.texte }); }
     unites.forEach(function (u) {
       const t = norm(u.texte);
       const s = signaux(u);
       if (u.cellules && estEntete(u.cellules)) return;
+      if (recap.length && (u.cellules || []).some(function (c) { return codeDeCellule(c.texte) === 'NS'; })) {
+        const r = dejaDansRecap(u);
+        if (r) { if (r.pages.indexOf(u.page) < 0) r.pages.push(u.page); r.repetitions.push({ page: u.page, extrait: u.texte }); return; }
+        if (avecGrilleNS) { const lib = u.cellules.map(function (c) { return c.texte; }).filter(function (x) { return !/^(n?s|nv|so)$/i.test(x.trim()) && !/^\d/.test(x); }).join(' ');
+          anomalies.push({ id: ++id, gravite: 'Majeure', nature: 'anomalie', equipement: u.eqFiche || meta.equipementParDefaut, description: (lib || u.texte) + ' : point non satisfaisant (sans action détaillée dans le rapport)', extrait: u.texte, pages: [u.page], repetitions: [] });
+          return; }
+      }
       if (u.section.type === 'photos' && /^photo\s*\d+/.test(t)) { legendes.push(u); return; }
       if (!aUnSignal(s)) return;
       if (u.section.type === 'exclue') return ecarter(u, 'Partie sans constat : ' + u.section.titre);
@@ -362,11 +435,14 @@
       if (!u.cellules && RE_LEGENDE.test(u.texte)) return ecarter(u, 'Légende des codes du rapport');
       if (RE_NEGATION.test(t)) return ecarter(u, 'Formulation négative (aucune anomalie)');
       if (RE_GENERAL.test(t)) return ecarter(u, 'Formulation générale ou rappel');
+      if (recap.length && /^\[?danger concernant\b[^.]{0,60}\]?\.?$/.test(t)) return ecarter(u, 'Mention de danger d\'une observation déjà listée');
+      const dejaVu = dejaDansRecap(u);
+      if (dejaVu) { if (dejaVu.pages.indexOf(u.page) < 0) dejaVu.pages.push(u.page); dejaVu.repetitions.push({ page: u.page, extrait: u.texte }); return; }
       if (RE_LEVE.test(t)) return ecarter(u, 'Constat déjà levé');
       if (RE_BILAN.test(t) || (u.cellules && u.cellules.slice(1).every(function (c) { return estNumerique(c.texte); })))
         return ecarter(u, 'Phrase de bilan ou récapitulatif');
       const equipement = (u.cellules ? repereDans(u.cellules.slice(0, 2).map(function (c) { return c.texte; }).join(' ')) : '')
-        || repereDans(u.texte) || u.section.equipement || meta.equipementParDefaut;
+        || repereDans(u.texte) || u.eqFiche || u.section.equipement || meta.equipementParDefaut;
       const g = gravite(s);
       const nouvelle = { id: ++id, gravite: g, nature: g === 'Mineure' ? 'observation' : 'anomalie', equipement: equipement,
         description: description(u), extrait: u.texte, pages: [u.page], repetitions: [] };
