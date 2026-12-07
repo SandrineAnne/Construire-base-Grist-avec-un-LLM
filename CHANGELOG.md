@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 2.7.4 — 2026-12-07
+- **Recherche dans les listes déroulantes** (nouveau `assets/widgets-modeles/recherche-listes.js`, inclus dans les modèles guichet, formulaire de saisie, fiche de sélection et analyseur PDF) : un champ « Rechercher parmi les N choix… » au-dessus de chaque liste de 7 choix ou plus, mots dans le désordre, sans accents ni majuscules, Entrée pour le seul choix restant, Échap pour vider ; la vue reçoit le `change` habituel. Règle ajoutée à `references/widgets.md` et `references/guichet.md` ; `tests/verifier.py` contrôle que chaque modèle à listes en a la copie exacte. Leçon d'un cas réel, à la demande de l'utilisatrice.
+
 ## 2.7.3 — 2026-12-07
 - **Analyseur de rapports PDF** (`assets/widgets-modeles/analyseur-pdf.html`), après une campagne sur 25 rapports fictifs aux mises en page variées : grilles C / NC / SO à croix et « Satisfaisant : Non », légende de couleurs ou de codes lue dans le rapport, parties de constats (« Anomalies relevées », « Réserves », « Points à corriger »…) dont chaque élément compte, priorités 1 / 2 / 3, recommandations en observation, constats corrigés sur place écartés, repère d'appareil après son nom (« chaudière CH2 »), garde-fou « aucune anomalie reconnue mais le rapport en mentionne peut-être ». Méthode de mesure en trois lots (variés, contrôle, aveugle) dans `references/connecteur-grist.md`.
 
