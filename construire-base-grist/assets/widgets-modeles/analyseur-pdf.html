@@ -173,6 +173,21 @@
   const RE_REPERE = /\b(?:[A-Z]{1,8}-[A-Z0-9]{1,6}|[A-Z]{1,3}\d{2,3})\b/;
   const RE_REPERE_G = /\b(?:[A-Z]{1,8}-[A-Z0-9]{1,6}|[A-Z]{1,3}\d{2,3})\b/g;
   const CODES_CRITIQUES = new Set(['DS']);
+  const RE_ALERTE_FORTE = /reserve n|anomalies? relevee|ne s'allument? pas|non[- ]satisfaisant|non[- ]conform|a remplacer|defectueu|hors service|actions? a entreprendre|a reprendre|reserves? (emise|formulee)|ecart(s)? constate|anomalie(s)? constatee|danger/;
+  const COLS_RESULTAT = new Set(['C', 'NC', 'SO', 'NA', 'S', 'NS', 'NV', 'CONFORME', 'NON CONFORME', 'SATISFAISANT', 'OUI', 'NON', 'OK', 'NOK']);
+  const RE_REPERE_CTX = /\b(?:chaudiere|bruleur|porte|portail|bloc|baes|extincteur|ascenseur|centrale|appareil|equipement|exutoire|ria|detecteur|pompe|cta)\s+(?:n°\s*)?([A-Z]{1,4}-?\d{1,3})\b/i;
+  let LEGENDE = {}; // couleurs ou mots définis par la légende du rapport (« rouge = danger immédiat »), relue à chaque analyse
+  function sensLegende(t) { const v = norm(t); return /danger|immediat|urgent|arret/.test(v) ? 'DS' : /non[- ]?conform|a corriger|defaut|anomalie|a reprendre|reserve/.test(v) ? 'NC' : /observation|recommand|a surveiller|amelioration/.test(v) ? 'OBS' : /conforme|satisfaisant|^ok|bon etat|sans objet/.test(v) ? 'C' : ''; }
+  function lireLegende(unites) {
+    const L = {};
+    unites.forEach(function (u) {
+      const t = sansAccents(u.texte).toLowerCase(); if (!/=/.test(t)) return;
+      const paires = []; const re = /(?:^|[;:,.(]\s*|\s)([a-z0-9]{1,12})\s*=\s*([^;=]{3,60})/g; let m;
+      while ((m = re.exec(t))) paires.push([m[1], m[2]]);
+      if (paires.length >= 2) paires.forEach(function (x) { const k = sensLegende(x[1]); if (k) L[x[0].toUpperCase()] = k; });
+    });
+    return L;
+  }
   const RE_N_INTERNE = /N°\s*interne\s*:\s*([A-Z0-9][A-Z0-9\-\/]{2,})/i;
   const RE_POINT = /^(?:point verifie\s+)?(\d{1,2}(?:\.\d{1,2}){1,3})\s*[-–]\s*(.+)$/;
   const ORGANISMES = ['BUREAU VERITAS', 'APAVE', 'SOCOTEC', 'DEKRA', 'QUALICONSULT', 'ALPES CONTROLES', 'EUROFEU', 'EES CENTRE NORMANDIE', 'SICLI', 'DESAUTEL', 'CHRONOFEU', 'OTIS', 'KONE', 'SCHINDLER',
@@ -180,17 +195,20 @@
   const CODES_MAJEURS = new Set(['NC', 'NOK', 'DF', 'AR', 'MQ', 'INA', 'HS', 'DEFAUT', 'DEFECTUEUX', 'NON CONFORME', 'HORS SERVICE']);
   const CODES_MINEURS = new Set(['O', 'R', 'REC', 'OBS', 'OBSERVATION', 'A REPRENDRE']);
   const RESULTATS_CONFORMES = new Set(['OK', 'C', 'CONFORME', 'SATISFAISANT', 'BON', 'SO', 'RAS']);
-  const MOTS_CRITIQUES = /inoperant|danger|mise? en securite|ouverture possible|arrache|cable apparent|sans delai|risque de chute|electrocution/;
-  const MOTS_MAJEURS = /non[- ]conform|defaut|defectueu|hors service|\bhs\b|a remplacer|remplacement du|remplacement de la|manquant|\babsente?s?\b|inaccessible|insuffisant|corrod|\bcasse(e|s)?\b|arrache|fuite|encombre|grippe|\bbloquee?s?\b|ne s'allume pas|jeu excessif|zone rouge|au-dela de la valeur|danger|inoperant/;
-  const MOTS_MINEURS = /usure|a surveiller|efface|illisible|incorrect|a reprendre|recommande|preconis|conseille|fissure/;
-  const RE_NEGATION = /\b(aucun|aucune|pas de|pas d'|sans|ni)\b[^.;]{0,40}\b(anomalie|defaut|non-conformite|non conformite|observation|reserve|dysfonctionnement)/;
-  const RE_GENERAL = /\ben cas de\b|\btoute?s?\b.{0,40}\bpresentant\b|\brappel\b|\ba pour objet\b|\bil appartient\b|\bdoi(t|vent) etre\b|\best a adresser\b|\bn'ont pas de caractere\b|\best reputee?\b|\bpeu(?:t|vent) donc apparaitre\b|\brubriques manquantes\b|\bles avis sont libelles\b|\bla definition de cette symbolique\b/;
-  const RE_BILAN = /\b\d+\s+(?:[a-z]+\s+){0,2}(defauts?|non-conformites?|anomalies?|defectueux|concernes?|a remplacer|a reprendre)\b/;
-  const RE_LEVE = /\blevee?s? le\b|\bsoldee?s?\b|\btraitee?s? le\b|remplace sur place|^leve\b|\bleve\b/;
+  const MOTS_CRITIQUES = /inoperant|danger|mise? en securite|ouverture possible|cable apparent|sans delai|risque de chute|electrocution|fuite de gaz|priorite\s*1\b/;
+  const MOTS_MAJEURS = /non[- ]conform|defaut|defectueu|hors service|\bhs\b|a remplacer|remplacement du|remplacement de la|manquant|\babsente?s?\b|inaccessible|insuffisant|corrod|\bcasse(e|s)?\b|arrache|fuite|encombre|grippe|\bbloquee?s?\b|ne s'allume pas|jeu excessif|zone rouge|au-dela de la valeur|danger|inoperant|travaux a prevoir|\bremplacer\b|ne s'ouvre pas|ne se ferme pas|ne fonctionne pas|inaudible|defaillant|colmate|non realisee?s?|grippee?s?|faible\b|presence d'eau|ne s'allument? pas|n'est pas signale|\bnon signalee?s?\b|\bobstruee?s?\b|\bdepassee?s?\b|\bmanquante?s?\b|\binsuffisante?s?\b/;
+  const MOTS_MINEURS = /usure|a surveiller|efface|illisible|incorrect|a reprendre|recommande|preconis|conseille|fissure|^observation\s*:|ecaill|degrade|a prevoir|nous recommandons|il est recommande|gene par|a degager|\busee?s?\b/;
+  const RE_NEGATION = /\b(aucun|aucune|pas de|pas d'|sans|ni|absence de|absence d')\b[^.;]{0,40}\b(anomalie|defaut|non-conformite|non conformite|observation|reserve|dysfonctionnement)/;
+  const RE_GENERAL = /^en cas de\b|\ben cas de (?:defaut|panne|anomalie|probleme|dysfonctionnement|besoin|doute)\b|\btoute?s?\b.{0,40}\bpresentant\b|\brappel\b|\ba pour objet\b|\bil appartient\b|\bdoi(?:t|vent) etre (?:realise|effectue|tenu|consigne|maintenu|verifie|signale|levee?s?)|\best a adresser\b|\bn'ont pas de caractere\b|\best reputee?\b|\bpeu(?:t|vent) donc apparaitre\b|\brubriques manquantes\b|\bles avis sont libelles\b|\bla definition de cette symbolique\b/;
+  const RE_BILAN = /(?:^|[\s(:;,])\d+\s+(?:[a-z]+\s+){0,2}(defauts?|non-conformites?|anomalies?|defectueux|concernes?|a remplacer|a reprendre)\b/;
+  const RE_LEVE = /^travaux realises|\b(?:remplacee?s?|repare(?:e|es|s)?|corrigee?s?|regle(?:e|es|s)?|nettoyee?s?) (?:ce jour|sur place|lors de (?:la|notre) visite)\b|\b(?:ont|a) ete levee?s?\b|^operations? effectuees?|\blevee?s? le\b|\bsoldee?s?\b|\btraitee?s? le\b|remplace sur place|^leve\b|\bleve\b/;
   const RE_RENVOI = /\bvoir (le )?defaut\b|\bcf\.? defaut\b/;
-  const RE_LEGENDE = /\b[A-Z]{1,4}\s*=\s*\S/;
+  const RE_LEGENDE = { test: function (t) { return /\b[A-Z]{1,4}\s*=\s*\S/.test(t) || /\bl[ée]gende\b.{0,20}\b[a-z]{2,10}\s*=\s*\S/i.test(t); } }; // la casse compte pour les codes (« NC = … »), pas pour le mot « légende »
   const RE_SECTION_EXCLUE = /presentation|engagements? qualite|sommaire|rappel des obligations|responsabilites|portee du rapport|conditions? (generales|de realisation|d'intervention)|glossaire|abreviations|fiche technique|carnet d'entretien|^references?\b|references reglementaires|^cadre$|objet du controle|classement des defauts|legende|codes? de resultat|methodologie|caracteristiques de l'installation|recapitulatif|attestation/;
   const RE_SECTION_HISTO = /historique/;
+  // partie dont chaque élément est un constat, même sans mot d'alerte (« Anomalies relevées », « Réserves », « Écarts », « Travaux à prévoir »…)
+  const RE_SECTION_CONSTATS = /^(liste des |tableau des )?(anomalies?|reserves?|ecarts?|constats?|defauts?|non[- ]conformites?|points? (a corriger|a lever|a reprendre|non conformes?|non satisfaisants?)|travaux a prevoir|actions? a entreprendre|observations?|preconisations?|remarques?)\b/;
+  const RE_RIEN = /\bfonctionnent?(?: correctement| normalement)?\.?$|\b(?:est|sont) conformes?\b|^ras\b|\bras\.?$|rien a signaler|\bneant\b|sans objet|en bon etat|bon etat de fonctionnement|satisfaisants?\.?$|^conforme|prochaine visite|^date|^signature/;
   const RE_SECTION_PHOTOS = /planche photo|photographi|^photos?\b/;
   const ENTETES_TABLEAU = /^(n°|no|n\b|num|equipement|constat|code|preconisation|observations?|remarques?|commentaires?|resultat|localisation|type|annee|etat|emplacement|allumage|autonomie|bloc|point de controle|operation|categorie|cat\.?|description( du defaut)?|date|nature|suite|element|par|signification|nombre|valeur|caracteristique)$/;
   const FAMILLES = [
@@ -218,6 +236,12 @@
     if (unite.cellules && unite.cellules.length >= 2) {
       unite.cellules.forEach(function (c) {
         const k = codeDeCellule(c.texte);
+        if (LEGENDE[k] && !CODES_CRITIQUES.has(k) && !CODES_MAJEURS.has(k)) { if (LEGENDE[k] === 'DS') codes.push('DS'); else if (LEGENDE[k] === 'NC') codes.push('NC'); else if (LEGENDE[k] === 'OBS') codes.push('OBS'); return; }
+        if (unite.cols && unite.cols.length) { // grille « C / NC / SO » ou « Satisfaisant : Oui / Non » : la croix ou la réponse dit le résultat
+          let col = null; unite.cols.forEach(function (h) { if (Math.abs(h.x - c.x) < 22 && (!col || Math.abs(h.x - c.x) < Math.abs(col.x - c.x))) col = h; });
+          if (col && /^(X|✓|✔|V|OUI)$/.test(k) && ['NC', 'NON CONFORME', 'NS', 'NOK'].indexOf(col.k) >= 0) { codes.push('NC'); return; }
+          if (col && k === 'NON' && ['SATISFAISANT', 'CONFORME', 'OK'].indexOf(col.k) >= 0) { codes.push('NC'); return; }
+        }
         if (CODES_CRITIQUES.has(k) || CODES_MAJEURS.has(k)) codes.push(k);
         else if (CODES_MINEURS.has(k) && (k.length > 1 || unite.cellules.length >= 3)) codes.push(k);
       });
@@ -226,13 +250,17 @@
       codes: codes,
       critique: MOTS_CRITIQUES.test(t),
       majeur: MOTS_MAJEURS.test(t),
-      mineur: MOTS_MINEURS.test(t),
-      conformeAvecRemarque: !!(unite.cellules && unite.cellules.some(function (c) { return RESULTATS_CONFORMES.has(codeDeCellule(c.texte)); })),
+      mineur: MOTS_MINEURS.test(t.replace(/mode degrade/g, '')),
+      conformeAvecRemarque: !!(unite.cellules && unite.cellules.some(function (c) { return RESULTATS_CONFORMES.has(codeDeCellule(c.texte)) || LEGENDE[codeDeCellule(c.texte)] === 'C'; })),
+      recommandation: /^(nous )?recommand|^il est (recommande|conseille|preconise)|^nous conseillons|^nous preconisons/.test(t),
+      priorite: (/priorite\s*([123])\b/.exec(t) || [])[1] || '',
     };
   }
   function aUnSignal(s) { return s.codes.length > 0 || s.critique || s.majeur || s.mineur; }
   function gravite(s) {
     if (s.codes.some(function (c) { return CODES_CRITIQUES.has(c); })) return 'Critique';
+    if (s.priorite) return { 1: 'Critique', 2: 'Majeure', 3: 'Mineure' }[s.priorite];
+    if (s.recommandation && !s.critique) return 'Mineure';
     const majeur = s.codes.some(function (c) { return CODES_MAJEURS.has(c); });
     const mineur = s.codes.some(function (c) { return CODES_MINEURS.has(c); });
     if (majeur) return s.critique ? 'Critique' : 'Majeure';
@@ -242,7 +270,7 @@
     if (s.majeur) return 'Majeure';
     return 'Mineure';
   }
-  function repereDans(texte) { const m = String(texte || '').match(RE_REPERE); return m ? m[0] : ''; }
+  function repereDans(texte) { const m = String(texte || '').match(RE_REPERE); if (m) return m[0]; const c = RE_REPERE_CTX.exec(sansAccents(String(texte || ''))); return c && !/^(CO2|N2|PR\d|T\d|R\d)$/i.test(c[1]) ? c[1].toUpperCase() : ''; }
   function description(unite) {
     if (!unite.cellules || unite.cellules.length < 2) return unite.texte;
     const gardees = unite.cellules.map(function (c) { return c.texte; }).filter(function (t) {
@@ -257,7 +285,6 @@
     const principal = gardees.reduce(function (a, b) { return b.length > a.length ? b : a; }, '');
     return libelle === principal ? principal : libelle + ' : ' + principal;
   }
-  // Découpe en phrases sans « lookbehind » (non pris en charge par les anciens Safari) : seules des recherches en avant sont utilisées.
   function decouperPhrases(texte) {
     const morceaux = [];
     const re = /([.;!?])\s+(?=[A-ZÉÈÀÂÎÔÛÇ0-9«])|\s(?=\d{1,2}\.\s+[A-ZÉÈÀÂÎÔÛÇ])/g;
@@ -276,8 +303,9 @@
     const corps = mediane(tailles) || 9;
     const unites = [];
     let section = { titre: '', type: 'garde', equipement: '' };
-    let eqFiche = '';
+    let eqFiche = '', cols = null;
     pages.forEach(function (p) {
+      cols = null;
       let paragraphe = null;
       let titreSurPage = false;
       function clore() {
@@ -294,18 +322,21 @@
         if (titre) {
           clore();
           const t = norm(l.texte);
-          const type = RE_SECTION_HISTO.test(t) ? 'historique' : RE_SECTION_PHOTOS.test(t) ? 'photos' : RE_SECTION_EXCLUE.test(t) ? 'exclue' : 'garde';
+          const type = RE_SECTION_HISTO.test(t) || /precedentes?|anterieures?/.test(t) ? 'historique' : RE_SECTION_PHOTOS.test(t) ? 'photos' : RE_SECTION_EXCLUE.test(t) ? 'exclue' : RE_SECTION_CONSTATS.test(t) ? 'constats' : 'garde';
           section = { titre: l.texte, type: type, equipement: /equipement|appareil/.test(t) ? repereDans(l.texte) : '' };
           titreSurPage = true;
           return;
         }
         if (l.cellules.length >= 2) {
           clore();
+          const enCol = l.cellules.filter(function (c) { return COLS_RESULTAT.has(codeDeCellule(c.texte)); });
+          if (enCol.length >= 1 && l.cellules.every(function (c) { return COLS_RESULTAT.has(codeDeCellule(c.texte)) || estMotEntete(c.texte) || /^(point|element|organe|remarque|observation|commentaire|constat)/i.test(sansAccents(c.texte)); }) && (enCol.length >= 2 || /satisfaisant|conforme/i.test(sansAccents(enCol[0].texte))))
+            cols = enCol.map(function (c) { return { x: c.x, k: codeDeCellule(c.texte) }; });
           if (!titreSurPage && section.type !== 'garde' && estEntete(l.cellules)) {
             section = { titre: 'Tableau page ' + p.numero, type: 'garde', equipement: '' };
             titreSurPage = true;
           }
-          unites.push({ page: p.numero, texte: l.texte, cellules: l.cellules, section: section, eqFiche: eqFiche });
+          unites.push({ page: p.numero, texte: l.texte, cellules: l.cellules, section: section, eqFiche: eqFiche, cols: cols });
           return;
         }
         const prec = i > 0 ? p.lignes[i - 1] : null;
@@ -345,6 +376,8 @@
     const md = /intervention\s*(?:du|:)\s*(\d{2}\/\d{2}\/\d{4})/i.exec(p1) || /date d'intervention\s*:\s*(\d{2}\/\d{2}\/\d{4})/i.exec(p1) || /de d[ée]but\s*\|?\s*[a-z.]*\s*(\d{2}\/\d{2}\/\d{4})/i.exec(p1)
       || /\(\s*(\d{2}\/\d{2}\/\d{4})\s*\)/.exec(p1);
     if (md) meta.date = md[1];
+    const mo = /((?:rapport|compte[- ]rendu|proc[eè]s[- ]verbal|bon) de [^\n|]{3,90})/i.exec(p1); meta.objet = mo ? mo[1].replace(/\s+/g, ' ').trim() : '';
+    const mn = /(?:r[ée]f[ée]rence du rapport|rapport n°|compte[- ]rendu de visite n°|compte[- ]rendu num[ée]ro|bon de pr[ée]ventif num[ée]ro|n° de rapport)\s*:?\s*([A-Z0-9][A-Z0-9\/.\-]{2,})/i.exec(p1); meta.numero = mn ? mn[1] : '';
     if (!meta.date) {
       const tout = pages.slice(0, 2).map(function (p) { return p.lignes.map(function (l) { return l.texte; }).join(' '); }).join(' ');
       const d = tout.match(/\b\d{2}\/\d{2}\/\d{4}\b/);
@@ -401,6 +434,7 @@
     const meta = metadonnees(pages, r.entetes, unites);
     const anomalies = [], ecartes = [], legendes = [];
     let id = 0;
+    LEGENDE = lireLegende(unites);
     const recap = observationsRecap(pages);
     const avecGrilleNS = recap.length && pages.some(function (p) { return p.lignes.some(function (l) { return /ns\s*:\s*non satisfaisant/.test(norm(l.texte)); }); });
     recap.forEach(function (o) {
@@ -420,6 +454,7 @@
       const t = norm(u.texte);
       const s = signaux(u);
       if (u.cellules && estEntete(u.cellules)) return;
+      if (u.cellules && u.cellules.every(function (c) { const k = codeDeCellule(c.texte); return estMotEntete(c.texte) || COLS_RESULTAT.has(k) || LEGENDE[k]; })) return; // ligne d'en-tête d'une grille
       if (recap.length && (u.cellules || []).some(function (c) { return codeDeCellule(c.texte) === 'NS'; })) {
         const r = dejaDansRecap(u);
         if (r) { if (r.pages.indexOf(u.page) < 0) r.pages.push(u.page); r.repetitions.push({ page: u.page, extrait: u.texte }); return; }
@@ -428,6 +463,10 @@
           return; }
       }
       if (u.section.type === 'photos' && /^photo\s*\d+/.test(t)) { legendes.push(u); return; }
+      const lettres = u.texte.replace(/[^A-Za-zÀ-ÿ]/g, ''), capitales = lettres.replace(/[^A-ZÀ-Þ]/g, '').length;
+      if (!aUnSignal(s) && u.section.type === 'constats' && !recap.length && !u.cellules && lettres.length >= 15 && (t.split(' ').length >= 6 || /[.;!:]$/.test(u.texte.trim())) && u.texte.length <= 400 && !(lettres.length > 40 && capitales / lettres.length > 0.7)
+          && !RE_RIEN.test(t) && !RE_NEGATION.test(t) && !RE_GENERAL.test(t) && !RE_LEVE.test(t) && !/\b(le|la|l') ?(proprietaire|client|exploitant)\b|\bdoi(t|vent)\b|^code obs|^les observations sont|^voir\b/.test(t))
+        s[/observation|preconisation|remarque/.test(norm(u.section.titre)) ? 'mineur' : 'majeur'] = true;
       if (!aUnSignal(s)) return;
       if (u.section.type === 'exclue') return ecarter(u, 'Partie sans constat : ' + u.section.titre);
       if (u.section.type === 'historique') return ecarter(u, 'Historique des visites précédentes');
@@ -461,10 +500,21 @@
     anomalies.forEach(function (a) { a.pages.sort(function (x, y) { return x - y; }); });
     const ordre = { Critique: 0, Majeure: 1, Mineure: 2 };
     anomalies.sort(function (a, b) { return (ordre[a.gravite] - ordre[b.gravite]) || (a.pages[0] - b.pages[0]); });
+    // garde-fou (1.12.0) : aucune anomalie reconnue, mais des mots d'alerte dans le texte → le rapport est peut-être d'un format inconnu, à relire
+    let aVerifier = null;
+    if (!anomalies.length) {
+      const vus = unites.filter(function (u) {
+        const t = norm(u.texte);
+        if (RE_BILAN.test(t) || (u.cellules && u.cellules.slice(1).every(function (c) { return estNumerique(c.texte); }))) return false;
+        return u.section.type !== 'exclue' && u.section.type !== 'historique' && RE_ALERTE_FORTE.test(t) && !RE_NEGATION.test(t) && !RE_GENERAL.test(t) && !RE_LEVE.test(t) && !RE_LEGENDE.test(u.texte)
+          && !/:\s*(?:s|ns|nv|so)\b.*:\s*(?:s|ns|nv|so)\b/i.test(t);
+      });
+      if (vus.length) aVerifier = { n: vus.length, pages: Array.from(new Set(vus.map(function (u) { return u.page; }))).slice(0, 8), extraits: vus.slice(0, 3).map(function (u) { return u.texte.slice(0, 160); }) };
+    }
     const pagesAvec = new Set();
     anomalies.forEach(function (a) { a.pages.forEach(function (p) { pagesAvec.add(p); }); });
     return {
-      fichier: fichier, meta: meta, anomalies: anomalies, ecartes: ecartes, pagesNonLisibles: pagesNonLisibles,
+      fichier: fichier, meta: meta, anomalies: anomalies, ecartes: ecartes, pagesNonLisibles: pagesNonLisibles, aVerifier: aVerifier,
       stats: { pages: pages.length, lisibles: pages.length - pagesNonLisibles.length, avecConstat: pagesAvec.size,
                sansConstat: pages.length - pagesNonLisibles.length - pagesAvec.size },
     };
@@ -582,6 +632,7 @@ function resultatHtml(c) {
   if (R.meta.site && AnalyseCoeur.similitude(R.meta.site, nomSite(c.Site)) < 0.5) avert.push(`le rapport semble concerner « ${R.meta.site} » alors que le contrôle est rattaché à « ${nomSite(c.Site)} »`);
   if (R.meta.famille && nomFamille(c.Famille) && R.meta.famille !== nomFamille(c.Famille)) avert.push(`le rapport semble porter sur « ${R.meta.famille} », le contrôle sur « ${nomFamille(c.Famille)} »`);
   if (avert.length) h += `<div class="msg att">Vérifiez : ${esc(avert.join(' ; '))}.</div>`;
+  if (R.aVerifier) h += `<div class="msg att" role="alert"><b>⚠ Aucune anomalie reconnue, mais le rapport en mentionne peut-être</b> (${R.aVerifier.n} passage(s), page(s) ${esc(R.aVerifier.pages.join(', '))}). Sa mise en page n'est peut-être pas encore connue : relisez ces pages. Exemple : « ${esc(R.aVerifier.extraits[0])} »</div>`;
   if (R.pagesNonLisibles.length) h += `<div class="msg att">À lire à la main : page(s) ${esc(R.pagesNonLisibles.join(', '))} (texte non lisible par l'ordinateur).</div>`;
   if (!R.anomalies.length) h += '<div class="msg ok">Aucune anomalie trouvée.</div>';
   R.anomalies.forEach((a, i) => {
