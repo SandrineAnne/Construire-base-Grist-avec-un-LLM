@@ -82,6 +82,15 @@ try:
         print('ÉCHEC fichiers de même structure non détectés')
 except ImportError:
     print('SAUTÉ analyse de tableurs (openpyxl absent)')
+# 2.7.4 : recherche dans les listes déroulantes, recopiée telle quelle dans chaque modèle qui a des listes
+_rl = (A / 'widgets-modeles' / 'recherche-listes.js').read_text(encoding='utf-8').replace('</script', '<\\/script')
+for _w in sorted((A / 'widgets-modeles').glob('*.html')):
+    _h = _w.read_text(encoding='utf-8')
+    if '<select' in _h and _rl not in _h:
+        echecs += 1
+        print(f'ÉCHEC {_w.name} : listes déroulantes sans la recherche (recopier assets/widgets-modeles/recherche-listes.js tel quel)')
+    elif '<select' in _h:
+        print(f'OK   {_w.name} : recherche dans les listes, copie identique à la source')
 if shutil.which('node'):
     try:
         import playwright  # noqa: F401

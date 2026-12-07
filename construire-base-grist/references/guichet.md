@@ -141,6 +141,7 @@ Les auteurs de la base connaissent les sigles, les tables et l'ordre des gestes 
 - **Une phrase sous le titre de chaque action** : ce qu'on y fait et ce qui se passe quand on enregistre (« Les échéances se créent toutes seules »).
 - **Des actions rangées par intention** : consulter, saisir, contrôles et fichiers, tâches rares. « Consulter » vient en premier : un nouvel arrivant regarde avant de saisir.
 - **Choisir un site sans connaître son code** : recherche par nom ou commune, et liste par famille de sites à parcourir.
+- **Aucune longue liste à faire défiler** : chaque liste déroulante de 7 choix ou plus a son champ de recherche (`recherche-listes.js`, déjà inclus dans le modèle ; voir `widgets.md`).
 - **Les mentions techniques en bas de page** (version, date du référentiel) : en tête, elles font écran.
 - **Aucun mot de la base** dans les libellés : ni nom de table, ni nom de colonne, ni « enregistrement ».
 Limite à connaître : un widget ne peut rien retenir d'une visite à l'autre sur le poste (`widgets.md`) ; l'encadré ne sait donc pas qu'il a déjà été lu. Le laisser replié par défaut : il reste à un clic, sans gêner l'habitué.
