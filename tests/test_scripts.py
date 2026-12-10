@@ -328,6 +328,32 @@ class TestConstatsDuTestReel:
         assert r.returncode == 0, r.stdout
         assert '« path.leaflet-interactive » : 6' in r.stdout, r.stdout     # 7 sites, dont un sans coordonnées
 
+    def _banc_carte(self, tmp_path, sans_coord=False, bloquer=()):
+        donnees = json.loads((A / 'exemples/donnees-test-fictives.json').read_text(encoding='utf-8'))
+        sites = donnees['Sites']
+        if sans_coord:
+            sites['Latitude'] = [0] * len(sites['id']); sites['Longitude'] = [0] * len(sites['id'])
+        (tmp_path / 'd.json').write_text(json.dumps({'Sites': sites}, ensure_ascii=False), encoding='utf-8')
+        types = {c: ('Numeric' if c in ('Latitude', 'Longitude') else 'Any') for c in sites if c != 'id'}
+        (tmp_path / 't.json').write_text(json.dumps({'Sites': types}), encoding='utf-8')
+        return lancer('banc_widget.py', A / 'widgets-modeles/carte-etiquettes.html', 'Sites', '--donnees', tmp_path / 'd.json',
+                      '--types', tmp_path / 't.json', '--etapes', 'attendre:1500', '--texte', '600', *(('--bloquer',) + tuple(bloquer) if bloquer else ()))
+
+    def test_carte_vide_dit_pourquoi(self, tmp_path):
+        """Défaut vu en service : après une reprise, la carte restait vide sans un mot."""
+        pytest.importorskip('playwright')
+        r = self._banc_carte(tmp_path, sans_coord=True)
+        assert r.returncode == 0, r.stdout
+        assert 'de coordonnées : renseignez Latitude et Longitude' in r.stdout, r.stdout
+
+    def test_carte_liste_de_secours_si_leaflet_bloque(self, tmp_path):
+        """Réseau filtré : la bibliothèque de carte ne se charge pas, les sites s'affichent en liste."""
+        pytest.importorskip('playwright')
+        r = self._banc_carte(tmp_path, bloquer=('cdnjs.cloudflare.com',))
+        assert r.returncode == 0, r.stdout
+        assert 'La carte ne peut pas s’afficher sur ce poste' in r.stdout, r.stdout
+        assert 'Erreurs JavaScript : aucune' in r.stdout, r.stdout
+
 
 # ---------------------------------------------------------------- inspecter_grist.py
 def faux_grist(chemin):

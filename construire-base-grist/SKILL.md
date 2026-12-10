@@ -1,6 +1,6 @@
 ---
 name: construire-base-grist
-description: "Aide des agents non informaticiens à concevoir, construire puis alimenter une base Grist à partir de leurs besoins. Points de départ : réunion ou transcription, captures d'écran, tableurs ou leurs en-têtes, fiches et formulaires vides, mails, dossiers de documents, exports JSON, XML ou SQL, base existante, simple idée. Construit le modèle avec des données fictives (connecteur, API ou à la main), l'installe dans l'instance cible (en ligne, auto-hébergée ou mutualisée) puis guide la reprise des données réelles sur le poste, sans que l'assistant les voie. Valable avec un assistant en ligne ou un modèle local. Utiliser dès que quelqu'un veut créer, structurer, faire évoluer ou alimenter une base, un suivi, un planning, un tableau de bord, une carte, un formulaire, un widget ou un guichet (page d'entrée unique) dans Grist, simplifier l'usage d'une base, remplacer des tableurs partagés, importer des fichiers existants dans Grist ou rapatrier un document Grist, même sans parler de modèle de données."
+description: "Aide des agents non informaticiens à concevoir, construire puis alimenter une base Grist à partir de leurs besoins. Points de départ : réunion, captures, tableurs ou leurs en-têtes, formulaires, mails, dossiers, exports, base Grist existante à refondre (structure .grist, widgets gardés), simple idée. Construit le modèle avec des données fictives, l'installe dans l'instance cible puis reprend les données réelles sur le poste sans que l'assistant les voie, y compris depuis une ancienne base de structure différente (outil local de conversion en CSV et guide pas à pas). Utiliser dès que quelqu'un veut créer, structurer, refondre, faire évoluer ou alimenter une base, un suivi, un tableau de bord, une carte, un widget ou un guichet dans Grist, remplacer des tableurs, importer des données existantes, migrer une base vers une nouvelle structure ou rapatrier un document Grist."
 ---
 
 # Construire une base Grist : partir du besoin, livrer un outil utilisé
@@ -32,8 +32,15 @@ Lire ce qui est fourni, puis suivre `references/questionnaire.md`. Selon le cas 
 - **tableurs** : `scripts/analyser_tableurs.py --sans-exemples`, lancé sur le poste ; il signale aussi les grilles calendrier ;
 - **documents vides** (formulaire Word, fiche, PDF) ou **dossiers de documents** : `scripts/analyser_documents.py` ;
 - **exports** (JSON, XML, SQL, ODS) : `scripts/analyser_formats.py` ;
-- **base Grist existante** : `scripts/inspecter_grist.py` ;
+- **base Grist existante à refondre** (structure .grist, widgets à garder) : `scripts/cartographier_grist.py` et `scripts/inspecter_grist.py`, puis l'étape 1 bis ;
 - **une idée** : le tronc commun de questions.
+
+### 1 bis. Refondre une base existante (structure fournie par l'utilisateur)
+Quand l'utilisateur donne une base Grist existante et veut une structure logique, des menus et sous-menus, en gardant ses widgets : `references/refonte-base-existante.md`.
+1. Cartographier sans lire les valeurs : `scripts/cartographier_grist.py ancienne.grist` (colonnes répétées, table fourre-tout, choix qui désignent des personnes, valeurs en dur dans les formules, calculs saisis, widgets et colonnes qu'ils citent) ; extraire le code des widgets (`scripts/inspecter_grist.py ancienne.grist widgets/`) et **inventorier chaque fonction** de chaque widget.
+2. Remodéliser (colonnes répétées → table d'événements, fourre-tout → une table par liste, calculs → formules, une seule source par information), prévoir la reprise (`Code_reprise` dans les tables citées par un libellé non unique), ranger les pages en 3 à 5 rubriques avec sous-menus.
+3. Réécrire l'accès aux données des widgets sans toucher à leur apparence ni à leurs fonctions ; tester sur les données fictives avec `scripts/exporter_donnees_test.py` et `scripts/banc_widget.py` ; compacter les gros widgets (`scripts/compacter_widget.js`) et vérifier ce qui est enregistré (`scripts/verifier_widgets.py`).
+4. Enchaîner sur l'installation (étape 6) et la reprise depuis l'ancienne base (étape 7 bis).
 
 ### 2. Modéliser et valider
 - Appliquer `references/modelisation.md` (référentiels, objets, événements, suivi calculé, alertes).
@@ -67,6 +74,13 @@ Sur le poste de l'utilisateur, jamais dans la conversation : `references/reprise
 4. Contrôles avec l'utilisateur, puis suppression des fichiers intermédiaires.
 L'assistant en ligne ne lit que les messages des scripts (sans noms) ; il ne demande jamais les fichiers de données.
 
+### 7 bis. Reprendre les données d'une ancienne base de structure différente (CSV, guide pas à pas)
+Après une refonte, ou quand la personne veut importer elle-même par l'interface (pas de clé d'API) : `references/reprise-ancienne-base.md`.
+1. Écrire le moteur de conversion d'après `assets/reprise/conv-exemple-ateliers.js` : lecture du .grist de l'ancienne base, un CSV par table (en-têtes = libellés de destination, références = libellé affiché ou code de reprise, dates ISO), rapport « À corriger / À vérifier / Info » avec des références sans noms.
+2. Le tester sur une **ancienne base fictive** construite à partir de la structure, avec tous les cas pièges ; l'assembler en un fichier HTML autonome et hors ligne (`scripts/assembler_outil_reprise.py`, sql.js embarqué) ; le tester (`scripts/tester_outil_reprise.py` : aucune requête réseau, CSV identiques).
+3. Livrer trois éléments : l'outil HTML, le modèle .grist à installer, et le **guide pas à pas** rédigé d'après `assets/reprise/guide-reprise-modele.md` comme un document que l'agent garde (installer le modèle, vider la démonstration, télécharger l'ancienne base, essai à blanc et corrections, imports dans l'ordre avec le réglage d'affichage provisoire, contrôles, remise de l'affichage, suppression des fichiers, mise en service, problèmes fréquents, correspondance ancienne → nouvelle).
+4. Dire ce qui n'a pas pu être testé (import par l'interface de l'instance) et recommander une répétition sur une copie.
+
 ### 8. Faire évoluer la base en service
 Jamais de réinstallation : un script de mise à jour qui ajoute sans rien effacer, télécharge une sauvegarde avant de commencer, fait l'inventaire de chaque table avant et après et s'arrête en le disant si une ligne ou une valeur saisie manque ; recette sur un Grist de test avec la dernière sauvegarde réelle ; fiche d'une page pour le propriétaire, retour arrière compris : `references/evolution-sans-perte.md`.
 
@@ -79,7 +93,7 @@ Jamais de réinstallation : un script de mise à jour qui ajoute sans rien effac
 ## Contenu
 | Dossier | Contenu |
 |---|---|
-| `references/` | parcours, questionnaire, modélisation, fiche de cadrage, connecteur Grist, widgets, guichet (page d'entrée, doublons, menu, droits), compatibilité navigateurs, installation dans l'instance, reprise des données, évolution sans perte de données, fiche pour le service informatique |
-| `scripts/` | analyse (`analyser_*`), schéma (`valider_schema`), construction (`creer_base_grist`), widgets (`tester_widget`), inspection (`inspecter_grist`), données réelles (`modeles_import`, `convertir_grille`, `importer_grist`) |
+| `references/` | parcours, questionnaire, modélisation, fiche de cadrage, connecteur Grist, widgets, guichet (page d'entrée, doublons, menu, droits), compatibilité navigateurs, refonte d'une base existante, installation dans l'instance, reprise des données, reprise depuis une ancienne base (outil local et guide), évolution sans perte de données, fiche pour le service informatique |
+| `scripts/` | analyse (`analyser_*`), schéma (`valider_schema`), construction (`creer_base_grist`), refonte (`cartographier_grist`), widgets (`tester_widget`, `exporter_donnees_test`, `banc_widget`, `compacter_widget.js`, `verifier_widgets`), inspection (`inspecter_grist`), données réelles (`modeles_import`, `convertir_grille`, `importer_grist`, `assembler_outil_reprise`, `tester_outil_reprise`) |
 | `lanceurs/` | menus à double-cliquer (Mac et Linux, Windows) pour lancer les scripts sans taper de commande |
-| `assets/` | 6 widgets modèles (dont le guichet), pont et hôte des pages intégrées au guichet, exemples (schéma, données fictives, rapport PDF fictif), compléments pour navigateurs anciens |
+| `assets/` | 6 widgets modèles (dont le guichet), pont et hôte des pages intégrées au guichet, outil de reprise (`reprise/` : coque HTML, moteur d'exemple, modèle de guide pas à pas, coordonnées des mairies du département 45 (exemple)), exemples (schéma, données fictives, rapport PDF fictif), compléments pour navigateurs anciens |

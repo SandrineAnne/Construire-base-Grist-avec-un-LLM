@@ -33,5 +33,6 @@ Si l'utilisateur ne sait pas : parcours B (le plus courant dans les collectivit�
 | Pas de clé d'API, ou pas d'accord du service informatique, ou « je ne sais pas » | **Interface de Grist** (défaut) : Ajouter nouveau > Importer depuis un fichier, table existante |
 | Clé d'API et accord | `scripts/importer_grist.py` : simulation, contrôles, écriture, contrôle des comptes |
 | Connecteur branché sur l'instance cible et données autorisées pour cet assistant | L'assistant importe, avec les mêmes contrôles |
+| Les données viennent d'une **ancienne base de structure différente** (refonte), et la personne importe elle-même | **Outil local de conversion + guide pas à pas** (`reprise-ancienne-base.md`) : un fichier HTML hors ligne produit les CSV dans l'ordre d'import ; import par l'interface |
 
 L'import par l'interface n'est pas un pis-aller : il convient très bien aux imports ponctuels. Le script se justifie pour les gros volumes, les imports répétés ou les nombreuses références à résoudre.
