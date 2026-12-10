@@ -34,6 +34,15 @@ Formules utiles (Python Grist) : `DATEADD($Date, months=$Famille.Periodicite_moi
 - **Téléchargement du .grist** : le document téléchargé garde l'historique (voir `rapatriement-local.md`) ; le lien de `grist_get_doc_download_url` expire vite ; un premier essai peut répondre « Document access denied » → redemander un lien et retélécharger aussitôt.
 - **Carte de Grist Labs** : n'affiche les noms qu'au clic ; pour des noms permanents, utiliser `carte-etiquettes.html`.
 
+## Métadonnées utiles (refonte, menus, reprise)
+Le connecteur peut modifier les tables de métadonnées comme des tables ordinaires (lire, ajouter, modifier, supprimer des lignes) :
+- **menus et sous-menus** : `_grist_Pages` (`indentation` 0 ou 1, `pagePos` pour l'ordre) ;
+- **masquer une colonne d'un affichage** : supprimer sa ligne dans `_grist_Views_section_field` (identifiants lus dans un téléchargement du document ; la colonne reste en « Données brutes ») ; ou `set_widget_fields` avec la liste complète des colonnes à garder ;
+- **colonne ajoutée sans formule** : elle est créée « vide » (formule vide) ; la passer en donnée avec `isFormula = false` dans `_grist_Tables_column` avant tout import (cas de `Code_reprise`) ;
+- **langue et fuseau** : `_grist_DocInfo` ;
+- **code d'un Widget Creator** : `set_creator_html` avec la page entière ; vérifier en téléchargeant le document (`scripts/verifier_widgets.py`). Le lien de téléchargement est signé pour une requête précise : on ne peut pas y ajouter `nohistory=true`.
+- **références en texte** : en ajoutant des lignes par l'API, une référence donnée en texte est reliée à la ligne qui affiche ce texte (moyen de vérifier qu'un import CSV se reliera bien ; supprimer la ligne de test ensuite).
+
 ## Données fictives réalistes
 - Noms marqués « (démo) » / « (fictif) », téléphones « 00 00 00 00 0x », coordonnées plausibles dans le territoire concerné.
 - Couvrir tous les cas : statuts, écarts d'inventaire (absent, inexistant, motorisé noté manuel), rapport manquant, anomalie critique.

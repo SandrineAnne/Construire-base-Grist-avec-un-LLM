@@ -52,6 +52,16 @@ def main() -> int:
                 f = sortie / nom_fichier(titre or '', ident)
                 f.write_text(o['html'], encoding='utf-8')
                 info += f' -> {f}'
+        elif isinstance(vue.get('widgetOptions'), dict) and vue['widgetOptions'].get('_html'):
+            # « Custom widget builder » : le code est rangé dans les options du widget (_html et _js)
+            wo = vue['widgetOptions']
+            code = wo['_html'] + ('\n<!-- partie JavaScript du builder -->\n<script>\n' + wo['_js'] + '\n</script>\n' if wo.get('_js') else '')
+            info = f"Custom widget builder, {len(code) // 1024} Ko de code (à transposer en Widget Creator lors d'une refonte)"
+            if sortie:
+                sortie.mkdir(parents=True, exist_ok=True)
+                f = sortie / nom_fichier(titre or '', ident)
+                f.write_text(code, encoding='utf-8')
+                info += f' -> {f}'
         else:
             info = f"widget externe {vue.get('widgetId') or vue.get('url') or ''}"
         print(f'  [{ident}] {titre} : {info}')

@@ -1,10 +1,39 @@
 # construire-base-grist
 
+![Deux points de départ, partir de zéro ou moderniser une base existante, mènent à un prototype en données fictives, installé dans votre Grist, puis alimenté avec vos données réelles sur votre poste, sans que l'assistant les voie](docs/images/visuel-appel.svg)
+
 Une **méthode pour assistant IA**, compatible avec tout assistant (Claude, ChatGPT, Le Chat, Copilot, modèle local) ou utilisable sans assistant, pour qu'un agent **non informaticien** remplace ses tableurs partagés et ses fichiers éparpillés par une vraie base de données [Grist](https://www.getgrist.com/) : conçue à partir de ses besoins, testée avec des **données fictives**, installée dans l'instance de son organisation, puis alimentée avec ses **données réelles**, traitées sur son poste.
 
 > Règle d'or : ce que l'agent doit faire ou décider est écrit pour lui ; ce qui relève de l'informatique est rassemblé dans une fiche à transmettre au service informatique.
 
 Née d'un cas réel dans une collectivité : une trentaine de fichiers Excel de suivi de maintenance remplacés par une base unique, avec tableau de bord, carte, formulaire de saisie, analyseur de rapports PDF intégré et un guichet qui sert de porte d'entrée unique aux utilisateurs.
+
+## Deux points de départ
+- **Partir de zéro** : une réunion, des tableurs, des captures d'écran, un formulaire vide, des courriels ou une simple idée suffisent.
+- **Moderniser une base Grist existante** : sa structure suffit (le fichier .grist vidé de ses lignes). La skill repère les défauts (colonnes répétées « Atelier 1 … Atelier 30 », table fourre-tout, calculs saisis à la main), propose une structure logique avec des menus et sous-menus, **réécrit les widgets sans perdre une fonction**, puis fournit un outil pour reprendre les données sur le poste et un guide pas à pas pour la personne qui importe.
+
+Dans les deux cas : prototype en données fictives, installation dans l'instance de l'organisation, puis données réelles traitées sur le poste.
+
+## Cartes et tableaux de bord
+Les captures ci-dessous viennent de deux cas réels, rejoués sur des **données fictives**.
+
+**Situer ce qu'on suit.** Toute table qui porte un lieu devient une carte : noms toujours lisibles sans se chevaucher, couleur selon l'état (en retard, à surveiller, à jour), clic pour le détail. Fond Plan IGN ou OpenStreetMap.
+
+![Carte de sites : noms lisibles sans chevauchement, couleur selon l'état des contrôles, légende](docs/images/carte-sites-etiquettes.png)
+
+**Filtrer et comprendre l'activité.** Carte des ateliers : période, statut, médiateur, atelier ; taille du rond selon le nombre de séances ; liste des séances au clic, qui sélectionne la ligne dans Grist. Une simple liste de communes suffit : les coordonnées des mairies viennent de data.gouv.fr (fournies pour un département, méthode donnée pour les autres départements).
+
+![Carte des ateliers : panneau de filtres, ronds proportionnels au nombre de séances, message « Aucune séance à venir : la carte montre les 12 derniers mois »](docs/images/carte-ateliers.png)
+
+**Un tableau de bord qui répond aux questions.** Chiffres clés, évolution mois par mois, répartitions ; chaque titre énonce ce qu'il faut retenir, chaque graphique se lit aussi en tableau, les filtres (année, territoire, atelier) s'appliquent partout.
+
+![Tableau de bord des ateliers : six chiffres clés, séances et présents par mois, statut des séances, présents par séance, premières participations](docs/images/tableau-de-bord-ateliers.png)
+
+**Une carte vide dit pourquoi.** Séances toutes passées, communes sans coordonnées, colonnes masquées, réseau qui bloque la bibliothèque de carte : la carte l'explique, bascule d'elle-même sur une période utile ou affiche les lieux en liste.
+
+![Quatre cas de la carte : séances à venir ; bascule automatique sur les 12 derniers mois ; séances sans position, avec l'endroit où les renseigner ; bibliothèque bloquée, liste de secours](docs/images/carte-vide-dit-pourquoi.png)
+
+Limites : les cartes placent des **points** (pas encore de cartes colorées par commune ou par canton) ; la bibliothèque Leaflet et les tuiles viennent d'Internet, sauf hébergement interne (voir « Sécurité »).
 
 ## À quoi ressemble un guichet
 Le modèle fourni (`construire-base-grist/assets/widgets-modeles/guichet.html`), ici sur les **données fictives** de l'exemple. On l'adapte à sa base en ne modifiant que son bloc `CONFIG`.
@@ -30,12 +59,14 @@ La méthode pour en construire un : [`construire-base-grist/references/guichet.m
 ## Ce que fait la skill
 0. **Repère le parcours** par une seule question : où vivra la base (Grist en ligne, auto-hébergé, instance mutualisée), avec quel assistant (en ligne, local, aucun).
 1. **Questionne selon le point de départ** (transcription, **captures d'écran**, tableurs ou leur ligne d'en-têtes, fiches et formulaires vides, mails, dossiers de documents, exports, base existante, simple idée), une question à la fois, avec une proposition par défaut.
-2. **Modélise** et fait valider une fiche de cadrage d'une page.
+2. **Modélise** et fait valider une fiche de cadrage d'une page. Pour une base existante à moderniser : cartographie de la structure sans lire les valeurs, nouvelle structure, widgets réécrits et testés sur un banc (y compris sur un poste au réseau filtré).
 3. **Construit** le prototype avec des données fictives (connecteur Grist, API ou à la main).
 4. **Ajoute des widgets** testés : tableau de bord, formulaire, fiche, carte, analyseur PDF, et un **guichet** : une seule page d'entrée où l'on consulte, saisit, suit et **importe ses fichiers Excel, un par un ou par dossier entier (sous-dossiers compris)** (lus sur le poste, sans bibliothèque), qui écrit dans les vraies tables et refuse les doublons (deux vérifications, même quand deux personnes enregistrent la même chose au même instant).
 5. **Fait tester** par l'utilisateur.
 6. **Installe** le modèle dans l'instance cible : téléchargement sans historique, inspection, notice, fiche pour le service informatique.
-7. **Reprend les données réelles** sur le poste : modèles d'import, conversion des grilles calendrier, import par l'interface de Grist ou par l'API, contrôles. L'assistant ne voit jamais ces données.
+7. **Reprend les données réelles** sur le poste : modèles d'import, conversion des grilles calendrier, import par l'interface de Grist ou par l'API, contrôles. Depuis une ancienne base de structure différente : outil HTML hors ligne qui fait un essai à blanc, un rapport sans noms et un fichier CSV par table, avec un guide pas à pas. L'assistant ne voit jamais ces données.
+
+![Outil de reprise, essai à blanc sur une ancienne base fictive : chiffres clés, points à corriger et à vérifier avec leurs références, fichiers d'import dans l'ordre](docs/images/reprise-rapport-essai-a-blanc.png)
 
 ## Utiliser avec votre assistant IA
 | Assistant | Comment |
@@ -61,6 +92,10 @@ La méthode pour en construire un : [`construire-base-grist/references/guichet.m
 | `modeles_import.py` | fichiers d'import vides et valeurs acceptées, à partir du modèle |
 | `convertir_grille.py` | grille « personnes × jours » (avec ou sans matin / après-midi) → table d'événements |
 | `importer_grist.py` | import de CSV par l'API, contrôles avant écriture, références résolues, comptes vérifiés |
+| `cartographier_grist.py` | structure d'une base existante et défauts repérés avant une refonte, sans lire les valeurs |
+| `exporter_donnees_test.py`, `banc_widget.py` | banc d'essai d'un widget réécrit sur les données fictives (fiche, `fetchTable`, écritures ; `--bloquer` pour simuler un réseau filtré) |
+| `compacter_widget.js`, `verifier_widgets.py` | réduire un gros widget avant de l'envoyer par le connecteur, puis vérifier le code enregistré |
+| `assembler_outil_reprise.py`, `tester_outil_reprise.py` | fabriquer et tester l'outil local de reprise (HTML hors ligne, aucune requête réseau) |
 
 **Lanceurs à double-cliquer** : `construire-base-grist/lanceurs/assistant-donnees.command` (Mac, Linux ; sinon `bash assistant-donnees.command`) et `assistant-donnees.bat` (Windows).
 

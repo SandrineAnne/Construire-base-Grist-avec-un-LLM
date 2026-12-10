@@ -1,5 +1,7 @@
 # Construire une base Grist, en partant de vos besoins
 
+![Deux points de départ, partir de zéro ou moderniser une base existante, mènent à un prototype en données fictives, installé dans votre Grist, puis alimenté avec vos données réelles sur votre poste, sans que l'assistant les voie](../docs/images/visuel-appel.svg)
+
 Une méthode et des outils pour qu'un agent **non informaticien**, accompagné d'un assistant IA, remplace ses tableurs partagés et ses fichiers éparpillés par une vraie base de données [Grist](https://www.getgrist.com/) : pensée à partir de ce qu'il doit suivre, testée avec des données fictives, installée dans l'instance de son organisation, puis alimentée avec ses données réelles.
 
 > Ce que l'agent doit faire ou décider est écrit pour lui. Ce qui relève de l'informatique est rassemblé dans une fiche à transmettre au service informatique.
@@ -15,6 +17,23 @@ Une méthode et des outils pour qu'un agent **non informaticien**, accompagné d
 3. **L'installation** : le modèle est installé dans l'instance de votre organisation, avec une notice.
 4. **Vos données réelles** : elles sont remises en forme et importées **sur votre poste**, avec des contrôles avant toute écriture. L'assistant ne les voit jamais : il lit seulement les messages des outils, qui ne contiennent aucun nom.
 
+## Refondre une base existante et reprendre ses données
+Vous avez déjà une base Grist, devenue difficile à utiliser (une table de 135 colonnes, des colonnes répétées « Atelier 1 … Atelier 30 », des calculs saisis à la main) ? Donnez-en la **structure** (le fichier .grist vidé de ses lignes suffit) :
+1. **Cartographie** de l'existant sans lire les valeurs (`cartographier_grist.py`) : tables, défauts repérés, widgets à garder.
+2. **Nouvelle structure** proposée et validée sur une fiche d'une page : tables logiques, menus et sous-menus, widgets réécrits sans perdre une fonction, carte ajoutée si les données ont un lieu. Tout est construit avec des données fictives.
+3. **Reprise des données sur le poste** : un outil en un seul fichier HTML, qui fonctionne sans connexion, lit l'ancienne base, fait un **essai à blanc** et prépare un fichier CSV par table, dans l'ordre d'import. Son rapport ne cite que des références (`L-0004`, `S-0003`), jamais de noms : on peut le montrer à l'assistant sans exposer personne.
+4. **Guide pas à pas** pour la personne qui importe : installer le modèle, vider la démonstration, importer dans l'ordre, contrôler, que faire en cas de problème.
+
+![Rapport de l'outil de reprise sur une ancienne base fictive : chiffres clés, points à corriger et à vérifier avec leurs références, fichiers d'import dans l'ordre](../docs/images/reprise-rapport-essai-a-blanc.png)
+*Outil de reprise, essai à blanc sur une ancienne base fictive : rien n'est écrit tant que les points « À corriger » ne sont pas traités.*
+
+**Une page vide doit dire pourquoi.** Après une reprise, une carte peut ne rien afficher alors que tout est importé : séances toutes passées et filtre « À venir », communes sans coordonnées, réseau qui bloque la bibliothèque de carte. Les widgets de la skill l'expliquent et s'adaptent :
+
+![Quatre cas de la carte des ateliers : séances à venir ; aucune séance à venir, bascule automatique sur les 12 derniers mois ; séances sans position, message qui dit où les renseigner ; bibliothèque bloquée, liste de secours](../docs/images/carte-vide-dit-pourquoi.png)
+*Carte des ateliers (données fictives) : à venir · bascule sur les 12 derniers mois · séances sans position · réseau filtré, liste de secours.*
+
+Méthode : [`references/refonte-base-existante.md`](references/refonte-base-existante.md) et [`references/reprise-ancienne-base.md`](references/reprise-ancienne-base.md).
+
 ## Utiliser la skill
 - **Avec Claude** : ajoutez le dossier `construire-base-grist` comme skill (dans les réglages de Claude, rubrique des skills, ou dans le dossier de skills de Claude Code / Cowork). Demandez ensuite simplement : « Je voudrais remplacer notre fichier Excel de suivi par une base Grist ».
 - **Avec un autre assistant** (ChatGPT, Le Chat, Copilot, modèle local via Open WebUI, AnythingLLM, LibreChat…) : collez le contenu de [`PROMPT-SYSTEME.md`](PROMPT-SYSTEME.md) dans ses instructions et joignez les fichiers de `references/`.
@@ -27,7 +46,11 @@ Une méthode et des outils pour qu'un agent **non informaticien**, accompagné d
 | `valider_schema.py` | Contrôler le modèle avant de le construire |
 | `creer_base_grist.py` | Construire la base par l'API de Grist |
 | `tester_widget.py` | Tester un widget dans un Grist simulé, sur plusieurs navigateurs |
-| `inspecter_grist.py` | Vérifier un fichier .grist avant de l'installer ou de le partager (historique, adresses, version) |
+| `inspecter_grist.py` | Vérifier un fichier .grist avant de l'installer ou de le partager (historique, adresses, version) ; extraire le code des widgets |
+| `cartographier_grist.py` | Cartographier une base existante avant une refonte (colonnes répétées, table fourre-tout, calculs saisis, widgets), sans lire les valeurs |
+| `exporter_donnees_test.py`, `banc_widget.py` | Tester un widget réécrit sur les données fictives du prototype, avec un Grist simulé complet |
+| `compacter_widget.js`, `verifier_widgets.py` | Réduire un gros widget avant de l'envoyer par le connecteur, puis vérifier que le code enregistré est bien celui testé |
+| `assembler_outil_reprise.py`, `tester_outil_reprise.py` | Fabriquer et tester l'outil local de reprise (fichier HTML hors ligne qui convertit une ancienne base en fichiers d'import) |
 | `modeles_import.py` | Préparer les fichiers d'import vides et la liste des valeurs acceptées |
 | `convertir_grille.py` | Convertir une grille calendrier (personnes × jours) en table d'événements |
 | `importer_grist.py` | Importer des CSV dans la base par l'API, avec contrôles (clé d'API nécessaire ; sinon import par l'interface de Grist) |
@@ -37,6 +60,7 @@ Une méthode et des outils pour qu'un agent **non informaticien**, accompagné d
 ## Prérequis
 - Python 3.9 ou plus sur le poste ; `openpyxl` pour lire Excel (`python3 -m pip install -r requirements.txt`, ou installé automatiquement par le lanceur).
 - Pour tester les widgets : `playwright` et ses navigateurs (`python3 -m playwright install chromium firefox webkit`).
+- Pour compacter un widget ou fabriquer l'outil de reprise (assistant seulement) : `node` et `npm install terser@5 clean-css@5 sql.js@1.12.0`. L'outil de reprise remis à l'agent n'a besoin que d'un navigateur.
 - Pour l'import par l'API : une clé d'API Grist et l'accord du service informatique (facultatif).
 
 ## Données personnelles

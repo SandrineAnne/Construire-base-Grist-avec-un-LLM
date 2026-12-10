@@ -1,3 +1,4 @@
 openpyxl>=3.1
 # Facultatif, pour tester les widgets :
 # playwright>=1.40
+# Facultatif, côté assistant (Node.js) : npm install terser@5 clean-css@5 sql.js@1.12.0

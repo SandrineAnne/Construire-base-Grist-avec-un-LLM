@@ -9,6 +9,8 @@
 - **Après l'import** : supprimer les fichiers intermédiaires (CSV, rapports détaillés, anomalies).
 - **Corriger à la source** (fichier d'origine, table de référence) puis relancer, plutôt que de retoucher dans Grist ligne par ligne.
 
+> **Les données sont dans une ancienne base (Grist) dont la structure est différente du nouveau modèle**, par exemple après une refonte : suivre `reprise-ancienne-base.md` (outil local de conversion qui lit l'ancien .grist et produit les CSV dans l'ordre d'import, rapport d'anomalies, guide pas à pas pour la personne qui importe). Les règles ci-dessus restent valables.
+
 ## 1. Préparer les modèles d'import (le trait d'union)
 Sur le modèle installé, téléchargé en .grist :
 `python3 scripts/modeles_import.py modele.grist` (ou lanceur, option 4)

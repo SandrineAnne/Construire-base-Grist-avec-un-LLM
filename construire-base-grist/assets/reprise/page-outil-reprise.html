@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!-- SPDX-License-Identifier: EUPL-1.2 -->
+<!-- Coque de l'outil local de reprise (construire-base-grist). Assemblée par scripts/assembler_outil_reprise.py :
+     les __MARQUES__ sont remplacées ; le moteur de conversion (conv.js) expose Reprise.convert(db, opts). -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'">
+<title>__TITRE__</title>
+<style>
+  :root { --navy:#283583; --teal:#3CBAA2; --teal-l:#e6f6f2; --yellow:#FAB40A; --coral:#D4552B; --ink:#1E2433; --mute:#5B6275; --line:#E3E6EF; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 Arial, Helvetica, sans-serif; color:var(--ink); background:#f6f7fb; }
+  header { background:#fff; border-bottom:4px solid var(--yellow); padding:12px 24px; display:flex; align-items:center; gap:18px; }
+  header img { height:54px; }
+  header h1 { margin:0; font-size:20px; color:var(--navy); }
+  header p { margin:2px 0 0; color:var(--mute); font-size:13px; }
+  main { max-width:1100px; margin:0 auto; padding:20px 24px 60px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:18px 20px; margin-bottom:16px; }
+  h2 { margin:0 0 10px; font-size:17px; color:var(--navy); }
+  h2 .n { display:inline-block; width:28px; height:28px; line-height:28px; text-align:center; border-radius:50%; background:var(--navy); color:#fff; font-size:14px; margin-right:8px; }
+  .note { color:var(--mute); font-size:13px; }
+  .secu { background:var(--teal-l); border-left:4px solid var(--teal); padding:10px 14px; border-radius:4px; font-size:14px; }
+  button, .btn { font:inherit; font-weight:700; border:2px solid var(--navy); background:var(--navy); color:#fff; padding:8px 16px; border-radius:6px; cursor:pointer; }
+  button.sec { background:#fff; color:var(--navy); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px solid var(--yellow); outline-offset:2px; }
+  .drop { border:2px dashed var(--navy); border-radius:8px; padding:22px; text-align:center; background:#fafbff; }
+  .drop.over { background:var(--teal-l); }
+  #etat { margin-top:10px; font-weight:700; }
+  .err { color:#a3260b; background:#fdecea; border-left:4px solid #c0392b; padding:10px 14px; border-radius:4px; }
+  .ok { color:#14532d; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mute); font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .pill { display:inline-block; white-space:nowrap; padding:1px 9px; border-radius:10px; font-size:12px; font-weight:700; color:#fff; }
+  .p0 { background:#c0392b; } .p1 { background:#b26a00; } .p2 { background:var(--mute); }
+  .kpis { display:flex; gap:12px; flex-wrap:wrap; margin:6px 0 12px; }
+  .kpi { flex:1 1 150px; border:1px solid var(--line); border-top:3px solid var(--navy); border-radius:6px; padding:8px 12px; }
+  .kpi b { display:block; font-size:24px; color:var(--navy); }
+  .kpi.k0 { border-top-color:#c0392b; } .kpi.k1 { border-top-color:#b26a00; }
+  .row-actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  details { margin-top:10px; } summary { cursor:pointer; font-weight:700; color:var(--navy); }
+  .tw { max-height:420px; overflow:auto; border:1px solid var(--line); border-radius:6px; }
+  .switch { font-size:12px; color:var(--coral); font-weight:700; }
+  .hidden { display:none; }
+  footer { text-align:center; color:var(--mute); font-size:12px; margin-top:24px; }
+</style>
+</head>
+<body>
+<header>
+__LOGO_BLOC__  <div>
+    <h1>__TITRE__</h1>
+    <p>__SOUS_TITRE__</p>
+  </div>
+</header>
+<main>
+  <div class="card secu" role="note">
+    <strong>Vos données restent sur ce poste.</strong> Cet outil fonctionne sans connexion : il lit le fichier dans votre navigateur et n'envoie rien, à personne.
+    Les fichiers produits contiennent des données personnelles : enregistrez-les dans votre dossier personnel et supprimez-les à la fin de la reprise.
+  </div>
+
+  <section class="card" aria-labelledby="t1">
+    <h2 id="t1"><span class="n">1</span>Choisir le fichier de l'ancienne base</h2>
+    <p class="note">Le fichier <code>.grist</code> téléchargé depuis l'ancienne base « __NOM_BASE__ » (étape 3 du guide). L'ancienne base n'est pas modifiée.</p>
+    <div class="drop" id="drop">
+      <label for="fichier"><strong>Glisser le fichier ici</strong> ou </label>
+      <input type="file" id="fichier" accept=".grist">
+    </div>
+    <div id="etat" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="card hidden" id="bloc-rapport" aria-labelledby="t2">
+    <h2 id="t2"><span class="n">2</span>Lire le rapport (essai à blanc)</h2>
+    <p class="note">Rien n'est encore écrit. Corrigez si besoin dans l'ancienne base les points <strong>« À corriger »</strong>, téléchargez-la à nouveau, puis rechoisissez le fichier. Les points « À vérifier » peuvent aussi être corrigés après l'import, dans la nouvelle base.</p>
+    <div class="kpis" id="kpis"></div>
+    <div id="anomalies"></div>
+    <div class="row-actions">
+      <button type="button" class="sec" id="dl-anom">Télécharger le rapport détaillé (anomalies.csv)</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="bloc-fichiers" aria-labelledby="t3">
+    <h2 id="t3"><span class="n">3</span>Enregistrer les fichiers d'import</h2>
+    <p class="note">Importez-les dans Grist <strong>dans cet ordre</strong> (étape 4 du guide). Notez les nombres de lignes : ils servent au contrôle après chaque import.</p>
+    <div><table>
+      <thead><tr><th>Ordre</th><th>Fichier</th><th>Table Grist de destination</th><th style="text-align:right">Lignes</th><th>Avant d'importer</th><th></th></tr></thead>
+      <tbody id="liste-fichiers"></tbody>
+    </table></div>
+    <div class="row-actions">
+      <button type="button" id="dl-zip">Tout enregistrer en une fois (.zip)</button>
+      <span class="note">Le fichier .zip se décompresse par clic droit, « Extraire tout ».</span>
+    </div>
+  </section>
+  <footer>__PIED__ · outil local de reprise · aucune donnée transmise</footer>
+</main>
+
+<script>__SQLJS__</script>
+<script>__DONNEES_FIXES__</script>
+<script>__CONV__</script>
+<script>
+(function () {
+  'use strict';
+  var WASM_B64 = '__WASM__';
+  var res = null, SQL = null;
+  function $(id) { return document.getElementById(id); }
+  function el(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt !== undefined) e.textContent = txt; return e; }
+  function etat(msg, cls) { var e = $('etat'); e.textContent = msg; e.className = cls || ''; }
+  function b64ToBytes(b) { var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  function download(name, content, type) {
+    var blob = content instanceof Blob ? content : new Blob([content], { type: type || 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  /* --- ZIP sans compression (format « stocké »), lisible par l'explorateur Windows --- */
+  var CRC = (function () { var t = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u) { var c = 0xFFFFFFFF; for (var i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files) {
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+    var d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF,
+        dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+    files.forEach(function (f) {
+      var name = enc.encode(f.name), data = enc.encode(f.content), crc = crc32(data);
+      var h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true);
+      h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), name, data);
+      var c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint16(10, 0, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true);
+      c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true);
+      c.setUint32(42, offset, true);
+      central.push(new Uint8Array(c.buffer), name);
+      offset += 30 + name.length + data.length;
+    });
+    var size = central.reduce(function (s, p) { return s + p.length; }, 0);
+    var e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, size, true); e.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [new Uint8Array(e.buffer)]), { type: 'application/zip' });
+  }
+
+  function niveauClass(n) { return n === 'À corriger' ? 'p0' : n === 'À vérifier' ? 'p1' : 'p2'; }
+
+  function afficher() {
+    var A = res.anomalies, cnt = { 'À corriger': 0, 'À vérifier': 0, 'Info': 0 };
+    A.forEach(function (a) { cnt[a.niveau]++; });
+    var k = $('kpis'); k.innerHTML = '';
+    (res.stats.kpis || []).map(function (k) { return [k[0], k[1], '']; }).concat([
+     ['À corriger', cnt['À corriger'], 'k0'], ['À vérifier', cnt['À vérifier'], 'k1'], ['Pour information', cnt['Info'], '']]).forEach(function (x) {
+      var d = el('div', 'kpi ' + x[2]); d.appendChild(el('b', '', String(x[1]))); d.appendChild(document.createTextNode(x[0])); k.appendChild(d);
+    });
+    /* regroupement par catégorie */
+    var box = $('anomalies'); box.innerHTML = '';
+    if (!A.length) { box.appendChild(el('p', 'ok', '✓ Aucun point à signaler.')); }
+    else {
+      var groupes = {}, ordre = [];
+      A.forEach(function (a) { var g = a.niveau + '|' + a.categorie; if (!groupes[g]) { groupes[g] = []; ordre.push(g); } groupes[g].push(a); });
+      var t = el('table'), th = el('thead'), tr = el('tr');
+      ['Niveau', 'Point', 'Nombre', 'Exemple (référence)'].forEach(function (h) { tr.appendChild(el('th', '', h)); });
+      th.appendChild(tr); t.appendChild(th);
+      var tb = el('tbody');
+      ordre.forEach(function (g) {
+        var L = groupes[g], r = el('tr'), td = el('td'), p = el('span', 'pill ' + niveauClass(L[0].niveau), L[0].niveau);
+        td.appendChild(p); r.appendChild(td);
+        r.appendChild(el('td', '', L[0].categorie));
+        r.appendChild(el('td', 'n', String(L.length)));
+        r.appendChild(el('td', '', L[0].ref + (L.length > 1 ? ' …' : '')));
+        tb.appendChild(r);
+      });
+      t.appendChild(tb);
+      var w = el('div', 'tw'); w.appendChild(t); box.appendChild(w);
+      var det = el('details'), sm = el('summary', '', 'Voir le détail de chaque point (' + A.length + ')');
+      det.appendChild(sm);
+      var t2 = el('table'), h2 = el('tr');
+      ['Niveau', 'Point', 'Référence', 'Détail'].forEach(function (h) { h2.appendChild(el('th', '', h)); });
+      var th2 = el('thead'); th2.appendChild(h2); t2.appendChild(th2);
+      var tb2 = el('tbody');
+      A.forEach(function (a) {
+        var r = el('tr'), td = el('td'); td.appendChild(el('span', 'pill ' + niveauClass(a.niveau), a.niveau)); r.appendChild(td);
+        r.appendChild(el('td', '', a.categorie)); r.appendChild(el('td', '', a.ref)); r.appendChild(el('td', '', a.detail));
+        tb2.appendChild(r);
+      });
+      t2.appendChild(tb2);
+      var w2 = el('div', 'tw'); w2.appendChild(t2); det.appendChild(w2); box.appendChild(det);
+    }
+    /* fichiers */
+    var lf = $('liste-fichiers'); lf.innerHTML = '';
+    res.files.forEach(function (f, i) {
+      var r = el('tr');
+      r.appendChild(el('td', '', String(i + 1)));
+      r.appendChild(el('td', '', f.name));
+      r.appendChild(el('td', '', f.table));
+      r.appendChild(el('td', 'n', String(f.rows)));
+      r.appendChild(el('td', 'switch', f.bascule || ''));
+      var td = el('td'), b = el('button', 'sec', 'Enregistrer');
+      b.type = 'button'; b.setAttribute('aria-label', 'Enregistrer ' + f.name);
+      b.addEventListener('click', function () { download(f.name, f.csv); });
+      td.appendChild(b); r.appendChild(td); lf.appendChild(r);
+    });
+    $('bloc-rapport').classList.remove('hidden'); $('bloc-fichiers').classList.remove('hidden');
+  }
+
+  function lire(file) {
+    res = null; $('bloc-rapport').classList.add('hidden'); $('bloc-fichiers').classList.add('hidden');
+    if (!file) return;
+    if (!/\.grist$/i.test(file.name)) { etat('⚠ Ce fichier ne se termine pas par .grist. Choisissez le fichier téléchargé depuis l\'ancienne base.', 'err'); return; }
+    etat('Lecture de « ' + file.name + ' »…');
+    var fr = new FileReader();
+    fr.onload = function () {
+      var db = null;
+      try {
+        db = new SQL.Database(new Uint8Array(fr.result));
+        db.exec('SELECT count(*) FROM sqlite_master');
+        res = Reprise.convert(db, typeof DONNEES_FIXES !== 'undefined' ? DONNEES_FIXES : {});
+        etat('✓ Fichier lu : ' + file.name + '. Rapport ci-dessous.', 'ok');
+        afficher();
+      } catch (e) {
+        var m = String(e && e.message || e);
+        if (/not a database|malformed|file is encrypted/i.test(m)) m = 'Ce fichier n\'est pas un document Grist lisible. Téléchargez à nouveau l\'ancienne base (menu Partager > Télécharger le document).';
+        etat('⚠ ' + m, 'err');
+      } finally { if (db) db.close(); }
+    };
+    fr.onerror = function () { etat('⚠ Lecture du fichier impossible.', 'err'); };
+    fr.readAsArrayBuffer(file);
+  }
+
+  $('fichier').addEventListener('change', function () { lire(this.files[0]); });
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { if (e.dataTransfer.files.length) lire(e.dataTransfer.files[0]); });
+  $('dl-anom').addEventListener('click', function () { if (res) download('anomalies.csv', Reprise.anomaliesCsv(res.anomalies)); });
+  $('dl-zip').addEventListener('click', function () {
+    if (!res) return;
+    var files = res.files.map(function (f) { return { name: f.name, content: f.csv }; });
+    files.push({ name: 'anomalies.csv', content: Reprise.anomaliesCsv(res.anomalies) });
+    download('__ZIP__', zip(files));
+  });
+
+  $('fichier').disabled = true; etat('Préparation de l\'outil…');
+  initSqlJs({ wasmBinary: b64ToBytes(WASM_B64) }).then(function (s) { SQL = s; $('fichier').disabled = false; etat(''); })
+    .catch(function (e) { etat('⚠ Ce navigateur ne peut pas faire fonctionner l\'outil (' + (e && e.message || e) + '). Utilisez Edge, Chrome ou Firefox à jour.', 'err'); });
+})();
+</script>
+</body>
+</html>

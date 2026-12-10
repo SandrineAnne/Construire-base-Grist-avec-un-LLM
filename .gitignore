@@ -16,3 +16,5 @@ rapport.txt
 *.xlsm
 *.pem
 .env
+# Exception : donnée publique (data.gouv.fr, Licence Ouverte), nécessaire à l'outil de reprise
+!construire-base-grist/assets/reprise/communes-45-coordonnees-mairie.csv

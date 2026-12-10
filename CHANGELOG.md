@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 2.8.0 — 2026-12-10
+- **Moderniser une base Grist existante** (skill 1.7.0, étapes 1 bis et 7 bis) : cartographie de la structure, nouvelle structure avec menus et sous-menus, widgets réécrits sans perte de fonction et testés sur un banc, puis reprise des données d'une ancienne base de structure différente par un outil HTML hors ligne (essai à blanc, rapport sans noms, un CSV par table) et un guide pas à pas. Nouvelles références `refonte-base-existante.md` et `reprise-ancienne-base.md`, dossier `assets/reprise/`, sept nouveaux scripts.
+- **Une carte vide dit pourquoi** : `carte-etiquettes.html` explique l'absence de points (aucune ligne, colonnes masquées, aucune coordonnée, fond bloqué) et affiche une liste si Leaflet ne se charge pas ; règle ajoutée à `references/widgets.md`. Leçon d'un cas réel : carte vide après une reprise dans une instance locale.
+- README : visuel d'appel, parties « Deux points de départ » et « Cartes et tableaux de bord », captures sur données fictives (`docs/images/`).
+
 ## 2.7.4 — 2026-12-07
 - **Recherche dans les listes déroulantes** (nouveau `assets/widgets-modeles/recherche-listes.js`, inclus dans les modèles guichet, formulaire de saisie, fiche de sélection et analyseur PDF) : un champ « Rechercher parmi les N choix… » au-dessus de chaque liste de 7 choix ou plus, mots dans le désordre, sans accents ni majuscules, Entrée pour le seul choix restant, Échap pour vider ; la vue reçoit le `change` habituel. Règle ajoutée à `references/widgets.md` et `references/guichet.md` ; `tests/verifier.py` contrôle que chaque modèle à listes en a la copie exacte. Leçon d'un cas réel, à la demande de l'utilisatrice.
 

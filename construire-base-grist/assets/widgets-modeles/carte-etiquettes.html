@@ -4,7 +4,9 @@
      Exemple complet tiré d’un cas réel « suivi de maintenance d’équipements » (données fictives).
      Table du widget : Sites (Nom, Latitude, Longitude + compteurs) · Accès : lecture de la table
      Tables lues : table du widget uniquement
-     Pour l’adapter : renommer les tables et colonnes lues, garder la structure ; couleurs dans les variables CSS en tête. -->
+     Pour l’adapter : renommer les tables et colonnes lues, garder la structure ; couleurs dans les variables CSS en tête.
+     Une carte vide dit toujours pourquoi (aucune ligne reçue, colonnes masquées, aucune coordonnée, fond bloqué) ;
+     si la bibliothèque de carte ne se charge pas (réseau filtré), les sites s’affichent en liste. -->
 <script src="grist-plugin-api.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous" referrerpolicy="no-referrer">
 <!-- Empreinte (SRI) : le navigateur refuse la bibliothèque si son contenu a été modifié sur le serveur. À garder en cas d'hébergement interne. -->
@@ -20,15 +22,32 @@
   .panneau label { display: flex; gap: 6px; align-items: center; margin-top: 6px; cursor: pointer; }
   .popup b { color: #283583; font-size: 14px; }
   .popup td { padding: 1px 8px 1px 0; }
-  .vide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #6b6b76; font-size: 14px; }
+  .vide { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 1000; background: #fff; color: #6b6b76; padding: 6px 12px; border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,.2); font-size: 13px; display: none; max-width: 80%; }
+  #secours { padding: 14px 18px; font-size: 13px; display: none; }
+  #secours .alerte { background: #FFF4E0; border-left: 4px solid #c26a00; padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; }
+  #secours table { border-collapse: collapse; width: 100%; } #secours td, #secours th { text-align: left; padding: 5px 8px; border-bottom: 1px solid #e4e6ee; }
 </style>
 <div id="carte"></div>
+<div class="vide" id="vide" role="status"></div>
+<div id="secours"></div>
 <script>
   grist.ready({ requiredAccess: 'read table' });
   const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fmt = d => { if (!d) return '–'; const x = d instanceof Date ? d : new Date(typeof d === 'number' ? d * 1000 : d); return isNaN(x) ? '–' : x.toLocaleDateString('fr-FR', { timeZone: 'UTC' }); };
   const couleur = s => (s.Nb_familles_en_retard > 0 ? '#ED6E6C' : (s.Nb_rapports_manquants > 0 || s.Nb_anomalies_ouvertes > 0) ? '#FAB40A' : '#44BDD0');
 
+  /* Bibliothèque de carte bloquée (réseau filtré, cdnjs refusé) : liste de secours au lieu d'une page blanche */
+  const SANS_CARTE = typeof L === 'undefined';
+  const montrerVide = txt => { const v = document.getElementById('vide'); v.textContent = txt || ''; v.style.display = txt ? 'block' : 'none'; };
+  if (SANS_CARTE) {
+    grist.onRecords(lignes => {
+      document.getElementById('carte').style.display = 'none';
+      const d = document.getElementById('secours'); d.style.display = 'block';
+      d.innerHTML = '<div class="alerte"><b>La carte ne peut pas s’afficher sur ce poste</b> : la bibliothèque de carte (cdnjs.cloudflare.com) est bloquée. ' +
+        'Demandez au service informatique de l’autoriser ou de l’héberger sur le serveur Grist. Voici les sites en liste.</div><table><tr><th>Site</th><th>Commune</th><th>Coordonnées</th></tr>' +
+        lignes.map(s => `<tr><td>${esc(s.Nom)}</td><td>${esc(s.Commune)}</td><td>${typeof s.Latitude === 'number' && s.Latitude ? 'oui' : 'non'}</td></tr>`).join('') + '</table>';
+    });
+  } else {
   const carte = L.map('carte', { zoomControl: true });
   const planIGN = L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
     { maxZoom: 19, attribution: '© IGN, Géoplateforme' });
@@ -36,6 +55,10 @@
   planIGN.addTo(carte);
   L.control.layers({ 'Plan IGN': planIGN, 'OpenStreetMap': osm }, null, { position: 'topright' }).addTo(carte);
   carte.setView([46.6, 2.4], 6);   // vue de départ (France), recadrée ensuite sur les points
+  let tuilesKo = 0;   // fond de carte bloqué : les points restent, un message l'explique
+  const FOND_KO = 'Fond de carte indisponible sur ce poste (data.geopf.fr ou openstreetmap.org bloqué) : les sites restent affichés.';
+  let raison = '';
+  [planIGN, osm].forEach(c => c.on('tileerror', () => { if (++tuilesKo === 6 && !raison) montrerVide(FOND_KO); }));
 
   let marqueurs = [], afficherNoms = true, premiereFois = true;
   const legende = L.control({ position: 'bottomleft' });
@@ -92,5 +115,13 @@
     placerEtiquettes();
     const sans = sites.length - avecCoord.length;
     document.title = sans ? `${sans} site(s) sans coordonnées` : 'Carte des sites';
+    // Une carte vide dit pourquoi : sinon l'utilisateur croit que l'import ou la base a échoué
+    const absentes = sites.length ? ['Nom', 'Latitude', 'Longitude'].filter(c => !(c in sites[0])) : [];
+    raison = !sites.length ? 'Aucune ligne reçue : vérifiez la table du widget et ses filtres.'
+      : absentes.length ? 'Colonnes non visibles dans ce widget : ' + absentes.join(', ') + ' (panneau de droite, onglet Widget, « Colonnes visibles »).'
+      : !avecCoord.length ? (sites.length > 1 ? `Les ${sites.length} sites n’ont pas` : 'Le site n’a pas') + ' de coordonnées : renseignez Latitude et Longitude.'
+      : '';
+    montrerVide(raison || (tuilesKo >= 6 ? FOND_KO : ''));
   });
+  }
 </script>
