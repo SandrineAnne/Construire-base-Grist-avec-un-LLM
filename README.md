@@ -82,6 +82,14 @@ La méthode pour en construire un : [`construire-base-grist/references/guichet.m
 | Agents de code (Codex, Aider, Claude Code…) | lire `AGENTS.md` à la racine |
 | Sans assistant | suivre `SKILL.md` ; lancer les outils avec les menus de `lanceurs/` |
 
+## Maintenir une base en service sans que l'assistant lise les données
+Une base adoptée continue d'évoluer : une formule à corriger, une colonne à ajouter, un widget à améliorer. L'assistant fait ce travail **sur une copie sans données** (« Dupliquer le document », case « Comme modèle »), remplie de données fictives ; il n'est jamais branché sur la base en service. La personne habilitée reporte ensuite les changements sur son poste avec `reporter_evolutions.py` :
+1. **Comparer** la copie modifiée et la base, structure contre structure : le plan dit ce que le script reportera, ce qui reste à faire à la main, ce qui est laissé tel quel. Il ne contient aucune valeur des données.
+2. **Simuler** sur la base en service : sauvegarde complète téléchargée, rien n'est écrit.
+3. **Appliquer**, d'abord sur une copie de la base en service : inventaire de chaque table avant et après, colonne de secours quand une colonne saisie devient calculée, « ⚠ ARRÊT » si une ligne ou une valeur manque. Rien n'est supprimé ni renommé, les droits ne sont jamais touchés.
+
+Un défaut qui n'apparaît qu'avec les vraies données se décrit sans les valeurs (le message d'erreur exact, « une date vide ») et se reproduit sur la copie. Détail : [`references/maintenance-base-en-service.md`](construire-base-grist/references/maintenance-base-en-service.md).
+
 ## Les outils
 | Script | Usage |
 |---|---|
@@ -101,6 +109,7 @@ La méthode pour en construire un : [`construire-base-grist/references/guichet.m
 | `exporter_donnees_test.py`, `banc_widget.py` | banc d'essai d'un widget réécrit sur les données fictives (fiche, `fetchTable`, écritures ; `--bloquer` pour simuler un réseau filtré) |
 | `compacter_widget.js`, `verifier_widgets.py` | réduire un gros widget avant de l'envoyer par le connecteur, puis vérifier le code enregistré |
 | `assembler_outil_reprise.py`, `tester_outil_reprise.py` | fabriquer et tester l'outil local de reprise (HTML hors ligne, aucune requête réseau) |
+| `reporter_evolutions.py` | reporter dans la base en service les évolutions faites sur une copie sans données (structure contre structure, sauvegarde, simulation, inventaire avant et après, rien n'est supprimé ni renommé) |
 
 **Lanceurs à double-cliquer** : `construire-base-grist/lanceurs/assistant-donnees.command` (Mac, Linux ; sinon `bash assistant-donnees.command`) et `assistant-donnees.bat` (Windows).
 

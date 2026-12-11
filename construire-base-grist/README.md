@@ -16,6 +16,7 @@ Une méthode et des outils pour qu'un agent **non informaticien**, accompagné d
 2. **Le prototype** : la base est construite avec des **données fictives** (tables, calculs, alertes, pages, formulaires, tableaux de bord), puis vous la testez.
 3. **L'installation** : le modèle est installé dans l'instance de votre organisation, avec une notice.
 4. **Vos données réelles** : elles sont remises en forme et importées **sur votre poste**, avec des contrôles avant toute écriture. L'assistant ne les voit jamais : il lit seulement les messages des outils, qui ne contiennent aucun nom.
+5. **La vie de la base** : pour corriger ou faire évoluer la base en service, l'assistant travaille sur une copie sans données ; vous reportez les changements avec `reporter_evolutions.py` (sauvegarde, simulation, contrôle avant et après). Voir `references/maintenance-base-en-service.md`.
 
 ## Refondre une base existante et reprendre ses données
 Vous avez déjà une base Grist, devenue difficile à utiliser (une table de 135 colonnes, des colonnes répétées « Atelier 1 … Atelier 30 », des calculs saisis à la main) ? Donnez-en la **structure** (le fichier .grist vidé de ses lignes suffit) :
@@ -55,6 +56,7 @@ Méthode : [`references/refonte-base-existante.md`](references/refonte-base-exis
 | `convertir_grille.py` | Convertir une grille calendrier (personnes × jours) en table d'événements |
 | `preparer_import.py` | Contrôler et remettre en forme les CSV avant l'import (dates, nombres, listes, noms écrits autrement, doublons, accents abîmés) : rapport sans données, une décision par valeur douteuse ; sans clé d'API |
 | `importer_grist.py` | Importer des CSV dans la base par l'API, avec contrôles (clé d'API nécessaire ; sinon import par l'interface de Grist) |
+| `reporter_evolutions.py` | Reporter dans la base en service les évolutions faites par l'assistant sur une copie sans données : plan sans données, sauvegarde, simulation, contrôle avant et après ; ne supprime ni ne renomme rien |
 
 **Lanceurs à double-cliquer** : `lanceurs/assistant-donnees.command` (Mac, Linux) et `lanceurs/assistant-donnees.bat` (Windows). Sur Mac, si le double-clic est refusé : clic droit > Ouvrir, ou dans un terminal `bash lanceurs/assistant-donnees.command`.
 

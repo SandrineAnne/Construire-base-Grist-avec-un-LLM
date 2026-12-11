@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 2.10.0 — 2026-12-11
+- **Maintenir et faire évoluer une base en service sans que l'assistant lise les données** (skill 1.9.0, étape 8) : l'assistant travaille sur une copie sans données (« Dupliquer le document », « Comme modèle ») ; nouveau `reporter_evolutions.py` (lanceur, option 8) qui compare la copie modifiée et la base en service structure contre structure, écrit un plan sans données, télécharge une sauvegarde, simule, puis applique avec inventaire avant et après. Ne supprime ni ne renomme rien, ne touche pas aux droits ; colonne de secours contrôlée quand une colonne de saisie devient calculée ; listes de choix fusionnées ; code des widgets existants remplacé, code des nouveaux widgets prêt à coller. Nouvelle référence `references/maintenance-base-en-service.md`, section du README.
+
 ## 2.9.0 — 2026-12-11
 - **Guichet unique : aide intégrée** (skill 1.8.0, modèle 2.2.0) : « ? Prise en main » (visite guidée, guide) et assistant « Une question ? » qui répond avec les mots de l'agent et ouvre la bonne action. Sans IA ni connexion. Captures du guichet refaites avec l'assistant.
 - **Reprise de données de mauvaise qualité** : `preparer_import.py` contrôle et remet en forme les CSV avant l'import (lanceur, option 7) ; une décision par valeur douteuse ; rapport sans données ; guide pas à pas pour l'agent. Testé sur un jeu de données volontairement sale.
