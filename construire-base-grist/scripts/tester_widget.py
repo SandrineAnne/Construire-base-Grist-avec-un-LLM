@@ -100,7 +100,7 @@ def main() -> int:
     simulation = ('<script>window.T=' + json.dumps(tables, ensure_ascii=False) + ';window.CREES=[];window.SUPPRIMES=[];window.__cb=[];'
                   + ACTIONS_SIMULEES +
                   'function __rappel(){__cb.forEach(f=>setTimeout(()=>f([]),10));}'
-                  'window.grist={ready(){},onRecord(cb){setTimeout(()=>cb({id:' + json.dumps(premier) + '}),50)},'
+                  'try{localStorage.setItem("guichet-unique-pem-vu","1")}catch(e){};window.grist={ready(){},onRecord(cb){setTimeout(()=>cb({id:' + json.dumps(premier) + '}),50)},'
                   'onRecords(cb){__cb.push(cb);setTimeout(()=>cb([]),50)},onOptions(){},setOption(){},setCursorPos(){},'
                   'docApi:{fetchTable:async(n)=>{if(!T[n])throw new Error("table inconnue "+n);return JSON.parse(JSON.stringify(T[n]))},'
                   'applyUserActions:appliquerActions,'

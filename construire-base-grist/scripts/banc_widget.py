@@ -37,7 +37,7 @@ window.TABLE=%s; window.LIGNE=%d;
 function rec(t,id,enc){const T0=T[t],i=T0.id.indexOf(id);if(i<0)return null;const r={};Object.keys(T0).forEach(c=>{let v=T0[c][i];const ty=(TY[t]||{})[c]||'';
  if(!enc&&ty==='Date'&&typeof v==='number')v=new Date(v*1000);r[c]=v});return r;}
 function __rappel(){__rs.forEach(([cb,o])=>setTimeout(()=>cb(T[TABLE].id.map(id=>rec(TABLE,id,o&&o.keepEncoded))),10));__r.forEach(cb=>setTimeout(()=>cb(rec(TABLE,LIGNE,false)),10));}
-window.grist={ready(){},onRecord(cb){__r.push(cb);setTimeout(()=>cb(rec(TABLE,LIGNE,false)),50)},
+try{localStorage.setItem('guichet-unique-pem-vu','1')}catch(e){};window.grist={ready(){},onRecord(cb){__r.push(cb);setTimeout(()=>cb(rec(TABLE,LIGNE,false)),50)},
  onRecords(cb,o){__rs.push([cb,o]);setTimeout(()=>cb(T[TABLE].id.map(id=>rec(TABLE,id,o&&o.keepEncoded))),50)},
  onOptions(cb){setTimeout(()=>cb(__opt,{accessLevel:'full'}),20)},setOptions:async()=>{},setOption:async()=>{},
  setCursorPos:async(p)=>{LIGNE=p.rowId;__r.forEach(cb=>setTimeout(()=>cb(rec(TABLE,LIGNE,false)),10))},

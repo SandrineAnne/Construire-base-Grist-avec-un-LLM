@@ -38,9 +38,13 @@ Limites : les cartes placent des **points** (pas encore de cartes colorées par 
 ## À quoi ressemble un guichet
 Le modèle fourni (`construire-base-grist/assets/widgets-modeles/guichet.html`), ici sur les **données fictives** de l'exemple. On l'adapte à sa base en ne modifiant que son bloc `CONFIG`.
 
-Une seule page d'entrée : un encadré pour le nouvel arrivant, une recherche, les chiffres du jour, des actions dans les mots du métier.
+Une seule page d'entrée : un encadré pour le nouvel arrivant, une recherche, les chiffres du jour, des actions dans les mots du métier. Et une **aide intégrée** : l'assistant « Une question ? » répond avec les mots de l'agent et ouvre la bonne action (sans IA ni connexion : la question reste dans le navigateur).
 
-![Accueil du guichet : encadré « Nouveau dans l'équipe », recherche, chiffres du jour, actions rangées par intention (consulter, saisir, suivre, reprendre vos fichiers Excel)](docs/images/guichet-accueil.png)
+![Accueil du guichet avec l'assistant ouvert : à « j'ai vu un défaut sur une porte », il répond « Signaler une anomalie » et propose de l'ouvrir](docs/images/guichet-accueil.png)
+
+Le bouton « ? Prise en main » ouvre une visite guidée de l'accueil et un guide imprimable. L'accueil ne s'ouvre seul qu'à la toute première utilisation. Tout est fabriqué à partir du bloc `CONFIG` (actions, situations, lexique) ; on ajoute seulement les questions propres au service.
+
+![Visite guidée : l'écran s'assombrit, la recherche est éclairée et expliquée en une bulle](docs/images/guichet-visite.png)
 
 « Importer un fichier Excel » : le fichier est lu sur le poste, tel qu'il est. Le guichet retrouve la ligne des titres, propose où va chaque colonne, puis montre ce qui sera écrit avant d'écrire. Un fichier importé deux fois n'écrit rien la seconde fois.
 
@@ -64,7 +68,7 @@ La méthode pour en construire un : [`construire-base-grist/references/guichet.m
 4. **Ajoute des widgets** testés : tableau de bord, formulaire, fiche, carte, analyseur PDF, et un **guichet** : une seule page d'entrée où l'on consulte, saisit, suit et **importe ses fichiers Excel, un par un ou par dossier entier (sous-dossiers compris)** (lus sur le poste, sans bibliothèque), qui écrit dans les vraies tables et refuse les doublons (deux vérifications, même quand deux personnes enregistrent la même chose au même instant).
 5. **Fait tester** par l'utilisateur.
 6. **Installe** le modèle dans l'instance cible : téléchargement sans historique, inspection, notice, fiche pour le service informatique.
-7. **Reprend les données réelles** sur le poste : modèles d'import, conversion des grilles calendrier, import par l'interface de Grist ou par l'API, contrôles. Depuis une ancienne base de structure différente : outil HTML hors ligne qui fait un essai à blanc, un rapport sans noms et un fichier CSV par table, avec un guide pas à pas. L'assistant ne voit jamais ces données.
+7. **Reprend les données réelles** sur le poste, en partant du principe qu'elles sont de mauvaise qualité : modèles d'import, conversion des grilles calendrier, **contrôle et remise en forme avant l'import** (ce qui est sûr est corrigé seul ; une seule question par valeur douteuse, avec une proposition), import par l'interface de Grist ou par l'API, contrôles. Depuis une ancienne base de structure différente : outil HTML hors ligne qui fait un essai à blanc, un rapport sans noms et un fichier CSV par table, avec un guide pas à pas. L'assistant ne voit jamais ces données.
 
 ![Outil de reprise, essai à blanc sur une ancienne base fictive : chiffres clés, points à corriger et à vérifier avec leurs références, fichiers d'import dans l'ordre](docs/images/reprise-rapport-essai-a-blanc.png)
 
@@ -91,6 +95,7 @@ La méthode pour en construire un : [`construire-base-grist/references/guichet.m
 | `inspecter_grist.py` | contenu d'un .grist et, avant partage : historique, adresses de courriel, langue et fuseau |
 | `modeles_import.py` | fichiers d'import vides et valeurs acceptées, à partir du modèle |
 | `convertir_grille.py` | grille « personnes × jours » (avec ou sans matin / après-midi) → table d'événements |
+| `preparer_import.py` | contrôle et remise en forme des CSV avant l'import, sur le poste et sans clé : corrige ce qui est sûr, propose une valeur pour chaque valeur douteuse, rapport sans données |
 | `importer_grist.py` | import de CSV par l'API, contrôles avant écriture, références résolues, comptes vérifiés |
 | `cartographier_grist.py` | structure d'une base existante et défauts repérés avant une refonte, sans lire les valeurs |
 | `exporter_donnees_test.py`, `banc_widget.py` | banc d'essai d'un widget réécrit sur les données fictives (fiche, `fetchTable`, écritures ; `--bloquer` pour simuler un réseau filtré) |

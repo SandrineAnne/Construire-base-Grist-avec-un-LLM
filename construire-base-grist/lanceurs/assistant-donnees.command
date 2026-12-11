@@ -22,6 +22,7 @@ while true; do
   echo "4. Préparer les fichiers d'import vides à partir du modèle Grist (.grist)"
   echo "5. Vérifier un fichier .grist avant de le partager"
   echo "6. Importer des fichiers CSV dans Grist (clé d'API nécessaire)"
+  echo "7. Contrôler et remettre en forme les fichiers CSV avant l'import (sans clé d'API)"
   echo "0. Quitter"
   read -r -p "Votre choix : " c
   case "$c" in
@@ -38,6 +39,11 @@ while true; do
        && $PY importer_grist.py --serveur "$s" --doc "$d" --import "$f=$t" --simulation \
        && read -r -p "Simulation réussie. Écrire pour de bon ? (oui/non) " o && [ "$o" = "oui" ] && $PY importer_grist.py --serveur "$s" --doc "$d" --import "$f=$t"
        unset GRIST_API_KEY ;;
+    7) g=$(chemin "Glissez ici le modèle .grist, puis Entrée :") && d=$(chemin "Glissez ici le dossier des fichiers CSV à importer, puis Entrée :") \
+       && if [ -f "$d/import_pret/correspondances.csv" ]; then cp "$d/import_pret/correspondances.csv" "$d/import_pret/correspondances-precedentes.csv"; \
+            $PY preparer_import.py "$g" "$d" --sortie "$d/import_pret" --correspondances "$d/import_pret/correspondances-precedentes.csv"; \
+          else $PY preparer_import.py "$g" "$d" --sortie "$d/import_pret"; fi
+       echo "Rapport : $d/import_pret/rapport.md (sans données). Décisions à prendre : $d/import_pret/correspondances.csv, puis relancez l'option 7." ;;
     0) exit 0 ;;
     *) echo "Choix inconnu." ;;
   esac

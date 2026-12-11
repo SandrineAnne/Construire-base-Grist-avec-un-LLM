@@ -45,7 +45,7 @@ def donnees_piegees():
 
 def page_widget(tmp_path, widget, T):
     lignes = [dict(zip(T['Sites'].keys(), v)) for v in zip(*T['Sites'].values())]
-    simu = ("<script>window.T=" + json.dumps(T) + ";window.LIGNES=" + json.dumps(lignes) + ";window.grist={ready(){},onRecord(cb){setTimeout(()=>cb({id:2}),50)},"
+    simu = ("<script>window.T=" + json.dumps(T) + ";window.LIGNES=" + json.dumps(lignes) + ";try{localStorage.setItem('guichet-unique-pem-vu','1')}catch(e){};window.grist={ready(){},onRecord(cb){setTimeout(()=>cb({id:2}),50)},"
             "onRecords(cb){setTimeout(()=>cb(window.LIGNES),50)},setCursorPos(){},docApi:{fetchTable:async(n)=>JSON.parse(JSON.stringify(T[n])),"
             "getAccessToken:async()=>({token:'x',baseUrl:'https://grist.simule/api/docs/d'})},getTable:()=>({create:async()=>({id:1}),destroy:async()=>{}})};</script>")
     f = tmp_path / widget
@@ -92,6 +92,9 @@ def test_aucune_injection_par_les_donnees(tmp_path, widget):
                 if pg.locator('[data-quitter="oui"]').count():
                     pg.click('[data-quitter="oui"]')
                 pg.wait_for_selector('.action[data-action]')
+            pg.click('#pem-as-btn'); pg.fill('#pem-as-q', PIEGE); pg.press('#pem-as-q', 'Enter'); pg.wait_for_timeout(150)   # aide : la question tapée
+            pg.fill('#pem-as-q', PIEGE + ' anomalie'); pg.press('#pem-as-q', 'Enter'); pg.wait_for_timeout(150)                  # n'est jamais interprétée
+            pg.click('#pem-as-fermer')
             pg.click('#debut summary')
             pg.fill('#q', PIEGE + 'zzz'); pg.wait_for_selector('#resultats:has-text("Rien ne correspond")')   # la recherche réaffiche ce qu'on a tapé…
             pg.fill('#q', 'P1'); pg.wait_for_timeout(100)                  # … et les noms des sites trouvés
@@ -131,7 +134,7 @@ def test_aucune_injection_par_les_donnees(tmp_path, widget):
                     vals = pg.eval_on_selector_all(f'#{sel} option', 'os => os.map((o) => o.value).filter(Boolean)')
                     if vals:
                         pg.select_option(f'#{sel}', vals[0]); pg.wait_for_timeout(80)
-                for champ in pg.eval_on_selector_all('input[type=text], textarea', 'cs => cs.map((c) => c.id)'):
+                for champ in pg.eval_on_selector_all('#vue input[type=text], #vue textarea', 'cs => cs.map((c) => c.id)'):
                     pg.fill(f'#{champ}', PIEGE + 'P1'); pg.wait_for_timeout(80)
                 revenir()
         executions = pg.evaluate('window.PIEGE || 0')
@@ -180,12 +183,29 @@ def test_liste_fermee_des_adresses_exterieures():
     assert trouvees <= ADRESSES_AUTORISEES, f'adresses non prévues : {trouvees - ADRESSES_AUTORISEES}'
 
 
+MODULE_AIDE = (W.parent / 'prise-en-main' / 'prise-en-main.js').read_text(encoding='utf-8')
+
+
+def test_module_aide_ne_retient_aucune_donnee():
+    """Le module d'aide n'écrit dans le navigateur que ses repères (accueil vu, version, péremption), jamais une donnée ni la question tapée."""
+    ecritures = re.findall(r'(?:lsSet|setItem)\(([^,]+),', MODULE_AIDE)
+    assert ecritures, 'module d\'aide introuvable'
+    for k in ecritures:
+        k = k.strip()
+        assert k in ('k', 'cleVu()', 'cleVersion()') or k.startswith("C.appli + '-pem-"), k
+    assert re.search(r"const k = '__pem_essai'", MODULE_AIDE)
+    assert 'fetch(' not in MODULE_AIDE and 'XMLHttpRequest' not in MODULE_AIDE
+
+
 def test_pas_d_envoi_de_donnees_vers_l_exterieur():
     """Les seuls appels réseau du code sont : la bibliothèque (vérifiée) et la pièce jointe sur le serveur Grist lui-même."""
     for w in W.glob('*.html'):
         code = w.read_text(encoding='utf-8')
         # seule exception : l'en-tête exigé par Grist pour déposer une pièce jointe sur son propre serveur (guichet)
         code = code.replace("'X-Requested-With': 'XMLHttpRequest'", '')
+        # seule autre exception : le module de prise en main du guichet, recopié tel quel, qui ne retient dans le navigateur
+        # que « accueil déjà vu », la version vue et le bandeau de péremption fermé (jamais une donnée : vérifié ci-dessous)
+        code = code.replace(MODULE_AIDE, '')
         for motif in ('sendBeacon', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'new Image(', 'localStorage', 'document.cookie'):
             assert motif not in code, f'{motif} dans {w.name}'
         for appel in re.findall(r'fetch\(([^,)]+)', code):

@@ -4,7 +4,8 @@
 
 ## Règles constantes
 - **Sur le poste ou dans l'instance cible uniquement.** L'assistant en ligne ne demande jamais les fichiers de données ; il lit seulement les messages des scripts, conçus pour ne contenir aucun nom.
-- **Toujours dans cet ordre** : diagnostic (rien n'est écrit) → essai sur quelques lignes → conversion complète → import en simulation → import → contrôles.
+- **Toujours dans cet ordre** : diagnostic (rien n'est écrit) → essai sur quelques lignes → conversion complète → **contrôle et remise en forme (`preparer_import.py`)** → import en simulation → import → contrôles.
+- **Partir du principe que les données sont de mauvaise qualité.** Ce n'est pas à l'agent de tout nettoyer avant de commencer : le contrôle corrige ce qui est sûr et ne lui pose qu'une question par valeur douteuse.
 - **Données sensibles** (santé, social, mineurs, sanctions…) : signaler à l'utilisateur d'en parler au délégué à la protection des données (DPO) avant l'ouverture de la base à tous ; par exemple, des codes d'absence pour raison de santé visibles de tous les collègues.
 - **Après l'import** : supprimer les fichiers intermédiaires (CSV, rapports détaillés, anomalies).
 - **Corriger à la source** (fichier d'origine, table de référence) puis relancer, plutôt que de retoucher dans Grist ligne par ligne.
@@ -30,11 +31,35 @@ Repérer la forme de chaque source (souvent déjà vue à l'étape 1 avec `analy
 
 Les codes et valeurs non reconnus ne sont jamais perdus : ils sont gardés en « précision » et comptés dans le rapport ; les textes longs (notes libres) ne sont pas affichés dans le rapport.
 
+## 2 bis. Contrôler et remettre en forme (indispensable)
+`python3 scripts/preparer_import.py modele.grist dossier_des_csv [--cle Table=Col1+Col2]` (lanceur, option 7). Sur le poste, sans clé d'API, sans rien modifier des fichiers d'origine.
+
+| Ce qu'il trouve | Ce qu'il fait |
+|---|---|
+| Dates en tous formats (12/03/24, 12-03-2024, 12 mars 2024, numéro de série Excel) | Remises en AAAA-MM-JJ ; date impossible (31/02), illisible (« printemps », « ? ») ou improbable (année 1024) : signalée, gardée telle quelle |
+| Nombres avec unité ou séparateurs (« 1 234,50 € », 1.234,50) | Remis au format ; « environ 300 » : signalé |
+| Cases à cocher (Oui, x, O, 1, vrai…) | vrai / faux ; « peut-être » : signalé |
+| Valeur de liste ou nom de référence écrit autrement (casse, accents, espaces) | Réécrit exactement comme dans la base |
+| Valeur inconnue ou proche (« extincteur » pour « Extincteurs ») | Proposition dans `correspondances.csv` ; l'agent décide une fois par valeur, la décision est gardée aux passages suivants |
+| Accents abîmés (CollÃ¨ge), espaces insécables ou invisibles | Réparés |
+| Lignes identiques | Une seule gardée |
+| Même chose deux fois avec des détails différents (`--cle`), deux lignes de même nom dans une table de référence | Signalé : à trancher dans la source (sinon les références seraient ambiguës) |
+| En-tête inconnu, colonne calculée | Signalé, colonne laissée de côté |
+| Référence vers une table qui n'est pas dans le lot | Comparée aux lignes déjà présentes dans le modèle |
+
+Sorties, dans `import_pret/` : un CSV propre par table (dans l'ordre d'import), `rapport.md` **sans aucune valeur des données** (comptes, colonnes, numéros de ligne, quoi faire), `a_corriger.csv` et `correspondances.csv` (avec les valeurs, à garder sur le poste). Code de sortie 0 = prêt à importer.
+
+Accompagner l'agent (guide `assets/reprise/guide-import-tableurs-modele.md`) :
+- lui faire lire le rapport, pas le détail ; l'assistant ne commente que le rapport ;
+- trancher **par valeur** dans `correspondances.csv` (copier la proposition si elle est juste ; laisser vide si on ne sait pas), corriger **à la source** ce qui touche une ligne, relancer jusqu'à « Prêt à importer » ;
+- ne pas viser zéro à tout prix : une valeur laissée sans réponse sera rouge dans Grist, facile à retrouver ; l'important est qu'aucune ne passe par inattention ;
+- faire trancher les vrais cas nouveaux (une catégorie qui manque) par le référent, qui l'ajoute à la base avant de relancer.
+
 ## 3. Importer
 **Par l'interface (défaut, sans clé d'API)**
 1. Travailler dans une copie du document (Dupliquer), pour pouvoir recommencer.
 2. Vider les données de démonstration, tables qui font référence d'abord (ex. événements, puis personnes).
-3. Pour chaque fichier, dans l'ordre du `LISEZMOI-import.md` : Ajouter nouveau > Importer depuis un fichier ; destination = **table existante** ; « mettre à jour les enregistrements existants » décoché ; vérifier la correspondance des colonnes ; Importer.
+3. Pour chaque fichier **du dossier `import_pret/`**, dans l'ordre du rapport (ou du `LISEZMOI-import.md`) : Ajouter nouveau > Importer depuis un fichier ; destination = **table existante** ; « mettre à jour les enregistrements existants » décoché ; vérifier la correspondance des colonnes ; Importer.
 4. Contrôler : nombre de lignes = celui du rapport de conversion ; **aucune valeur en rouge** dans les colonnes de référence (une valeur rouge = texte qui ne correspond à aucune ligne de la table visée).
 5. En cas de rouge ou d'écart : vider la table, corriger la source, réimporter.
 

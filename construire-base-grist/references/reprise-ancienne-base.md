@@ -62,3 +62,5 @@ Partir de `assets/reprise/guide-reprise-modele.md` et le livrer comme un **docum
 ## 6. Accompagner sans voir les données
 - L'assistant ne demande ni le .grist, ni les CSV, ni `anomalies.csv`. Il peut interpréter les **compteurs** du rapport (« 14 participants introuvables, 3 séances sans date ») et dire quoi corriger.
 - Après l'import : contrôle des comptes, aucune cellule rouge, trois fiches comparées, pages de synthèse plausibles ; puis remise de l'affichage, suppression des fichiers intermédiaires, ancienne base en lecture seule.
+
+**Second contrôle, facultatif.** Les CSV produits par l'outil (`01_Table.csv`…) peuvent passer par `scripts/preparer_import.py` (lanceur, option 7) avant l'import : il reconnaît la table d'après le nom du fichier et vérifie dates, listes et références contre le modèle installé. Utile quand le modèle a changé après l'écriture du moteur.

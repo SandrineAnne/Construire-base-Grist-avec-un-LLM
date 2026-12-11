@@ -91,6 +91,14 @@ for _w in sorted((A / 'widgets-modeles').glob('*.html')):
         print(f'ÉCHEC {_w.name} : listes déroulantes sans la recherche (recopier assets/widgets-modeles/recherche-listes.js tel quel)')
     elif '<select' in _h:
         print(f'OK   {_w.name} : recherche dans les listes, copie identique à la source')
+# 2.9.0 : aide intégrée du guichet (tutoriel et assistant), recopiée telle quelle depuis assets/prise-en-main/
+_g = (A / 'widgets-modeles' / 'guichet.html').read_text(encoding='utf-8')
+for _f in ('prise-en-main.js', 'prise-en-main.css'):
+    if (A / 'prise-en-main' / _f).read_text(encoding='utf-8') not in _g:
+        echecs += 1
+        print(f'ÉCHEC guichet.html : {_f} absent ou modifié (recopier assets/prise-en-main/{_f} tel quel)')
+    else:
+        print(f'OK   guichet.html : aide intégrée, {_f} identique à la source')
 if shutil.which('node'):
     try:
         import playwright  # noqa: F401

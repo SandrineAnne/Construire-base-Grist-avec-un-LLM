@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.9.0 — 2026-12-11
+- **Guichet unique : aide intégrée** (skill 1.8.0, modèle 2.2.0) : « ? Prise en main » (visite guidée, guide) et assistant « Une question ? » qui répond avec les mots de l'agent et ouvre la bonne action. Sans IA ni connexion. Captures du guichet refaites avec l'assistant.
+- **Reprise de données de mauvaise qualité** : `preparer_import.py` contrôle et remet en forme les CSV avant l'import (lanceur, option 7) ; une décision par valeur douteuse ; rapport sans données ; guide pas à pas pour l'agent. Testé sur un jeu de données volontairement sale.
+
 ## 2.8.0 — 2026-12-10
 - **Moderniser une base Grist existante** (skill 1.7.0, étapes 1 bis et 7 bis) : cartographie de la structure, nouvelle structure avec menus et sous-menus, widgets réécrits sans perte de fonction et testés sur un banc, puis reprise des données d'une ancienne base de structure différente par un outil HTML hors ligne (essai à blanc, rapport sans noms, un CSV par table) et un guide pas à pas. Nouvelles références `refonte-base-existante.md` et `reprise-ancienne-base.md`, dossier `assets/reprise/`, sept nouveaux scripts.
 - **Une carte vide dit pourquoi** : `carte-etiquettes.html` explique l'absence de points (aucune ligne, colonnes masquées, aucune coordonnée, fond bloqué) et affiche une liste si Leaflet ne se charge pas ; règle ajoutée à `references/widgets.md`. Leçon d'un cas réel : carte vide après une reprise dans une instance locale.
