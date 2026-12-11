@@ -1,6 +1,6 @@
 # Construire une base Grist, en partant de vos besoins
 
-![Deux points de départ, partir de zéro ou moderniser une base existante, mènent à un prototype en données fictives, installé dans votre Grist, puis alimenté avec vos données réelles sur votre poste, sans que l'assistant les voie](../docs/images/visuel-appel.svg)
+![Deux points de départ, partir de zéro ou moderniser une base existante, mènent à un prototype en données fictives, installé dans votre Grist, alimenté avec vos données sur votre poste, puis qui évolue : l'assistant travaille sur une copie sans données et les changements sont reportés avec sauvegarde et contrôle](../docs/images/visuel-appel.svg)
 
 Une méthode et des outils pour qu'un agent **non informaticien**, accompagné d'un assistant IA, remplace ses tableurs partagés et ses fichiers éparpillés par une vraie base de données [Grist](https://www.getgrist.com/) : pensée à partir de ce qu'il doit suivre, testée avec des données fictives, installée dans l'instance de son organisation, puis alimentée avec ses données réelles.
 

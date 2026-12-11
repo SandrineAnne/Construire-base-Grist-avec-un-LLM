@@ -1,6 +1,6 @@
 # construire-base-grist
 
-![Deux points de départ, partir de zéro ou moderniser une base existante, mènent à un prototype en données fictives, installé dans votre Grist, puis alimenté avec vos données réelles sur votre poste, sans que l'assistant les voie](docs/images/visuel-appel.svg)
+![Deux points de départ, partir de zéro ou moderniser une base existante, mènent à un prototype en données fictives, installé dans votre Grist, alimenté avec vos données sur votre poste, puis qui évolue : l'assistant travaille sur une copie sans données et les changements sont reportés avec sauvegarde et contrôle](docs/images/visuel-appel.svg)
 
 Une **méthode pour assistant IA**, compatible avec tout assistant (Claude, ChatGPT, Le Chat, Copilot, modèle local) ou utilisable sans assistant, pour qu'un agent **non informaticien** remplace ses tableurs partagés et ses fichiers éparpillés par une vraie base de données [Grist](https://www.getgrist.com/) : conçue à partir de ses besoins, testée avec des **données fictives**, installée dans l'instance de son organisation, puis alimentée avec ses **données réelles**, traitées sur son poste.
 

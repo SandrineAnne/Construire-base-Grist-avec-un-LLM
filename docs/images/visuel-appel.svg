@@ -1,22 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="t d">
-  <title id="t">Construire une base Grist, en partant de vos besoins</title>
-  <desc id="d">Deux points de départ, partir de zéro ou moderniser une base existante, mènent à un prototype en données fictives, installé ensuite dans votre Grist, puis alimenté avec vos données réelles sur votre poste, sans que l'assistant les voie.</desc>
+  <title id="t">Construire une base Grist, puis la faire vivre</title>
+  <desc id="d">Deux points de départ, partir de zéro ou moderniser une base existante, mènent à un prototype en données fictives, installé ensuite dans votre Grist, puis alimenté avec vos données réelles sur votre poste. Ensuite la base évolue : l'assistant travaille sur une copie sans données et les changements sont reportés avec sauvegarde et contrôle. L'assistant ne voit jamais vos données.</desc>
   <defs>
     <marker id="fl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#283583"/></marker>
-    <marker id="flg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a8fa8"/></marker>
+    <marker id="flr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ED6E6C"/></marker>
     <filter id="om" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#283583" flood-opacity=".10"/></filter>
   </defs>
   <rect width="1280" height="640" fill="#ffffff"/>
 
   <!-- En-tête -->
-  <text x="40" y="66" font-size="38" font-weight="bold" fill="#283583">Construire une base Grist, en partant de vos besoins</text>
-  <text x="40" y="102" font-size="19" fill="#4a4f66">Une méthode et des outils pour les agents non informaticiens, accompagnés d'un assistant IA</text>
+  <text x="40" y="66" font-size="38" font-weight="bold" fill="#283583">Construire une base Grist, puis la faire vivre</text>
+  <text x="40" y="102" font-size="19" fill="#4a4f66">Une méthode et des outils pour les agents non informaticiens, avec un assistant IA qui ne voit jamais vos données</text>
   <rect x="40" y="120" width="90" height="4" rx="2" fill="#44BDD0"/>
 
   <!-- Carte A : partir de zéro -->
-  <g filter="url(#om)">
-    <rect x="40" y="150" width="420" height="186" rx="14" fill="#ffffff" stroke="#44BDD0" stroke-width="2"/>
-  </g>
+  <g filter="url(#om)"><rect x="40" y="150" width="420" height="186" rx="14" fill="#ffffff" stroke="#44BDD0" stroke-width="2"/></g>
   <rect x="40" y="150" width="8" height="186" rx="4" fill="#44BDD0"/>
   <text x="68" y="186" font-size="13" font-weight="bold" fill="#1e7f8f" letter-spacing=".6">POINT DE DÉPART 1</text>
   <text x="68" y="216" font-size="24" font-weight="bold" fill="#283583">Partir de zéro</text>
@@ -31,14 +29,10 @@
   </g>
 
   <!-- Carte B : moderniser -->
-  <g filter="url(#om)">
-    <rect x="40" y="360" width="420" height="216" rx="14" fill="#ffffff" stroke="#ED6E6C" stroke-width="2"/>
-  </g>
+  <g filter="url(#om)"><rect x="40" y="360" width="420" height="216" rx="14" fill="#ffffff" stroke="#ED6E6C" stroke-width="2"/></g>
   <rect x="40" y="360" width="8" height="216" rx="4" fill="#ED6E6C"/>
   <text x="68" y="396" font-size="13" font-weight="bold" fill="#b8403e" letter-spacing=".6">POINT DE DÉPART 2</text>
-  <rect x="324" y="380" width="116" height="24" rx="12" fill="#fdecec"/><text x="382" y="397" font-size="13" font-weight="bold" fill="#b8403e" text-anchor="middle">nouveau</text>
   <text x="68" y="426" font-size="24" font-weight="bold" fill="#283583">Moderniser une base existante</text>
-  <!-- ancienne table touffue -->
   <g>
     <rect x="68" y="446" width="150" height="86" rx="4" fill="#fbfbfd" stroke="#c9cbd6"/>
     <rect x="68" y="446" width="150" height="12" rx="4" fill="#dcdeea"/>
@@ -50,7 +44,6 @@
     <text x="143" y="556" font-size="13.5" fill="#4a4f66" text-anchor="middle">1 table de 135 colonnes</text>
   </g>
   <path d="M232 489 H 268" stroke="#283583" stroke-width="2.5" marker-end="url(#fl)"/>
-  <!-- nouvelle structure -->
   <g>
     <rect x="282" y="446" width="48" height="36" rx="4" fill="#ffffff" stroke="#44BDD0" stroke-width="1.5"/><rect x="282" y="446" width="48" height="9" rx="3" fill="#44BDD0"/>
     <rect x="338" y="446" width="48" height="36" rx="4" fill="#ffffff" stroke="#44BDD0" stroke-width="1.5"/><rect x="338" y="446" width="48" height="9" rx="3" fill="#44BDD0"/>
@@ -62,59 +55,67 @@
   </g>
 
   <!-- Flèches de convergence -->
-  <path d="M462 243 C 500 243, 500 330, 526 330" fill="none" stroke="#283583" stroke-width="2.5" marker-end="url(#fl)"/>
-  <path d="M462 468 C 500 468, 500 372, 526 372" fill="none" stroke="#283583" stroke-width="2.5" marker-end="url(#fl)"/>
+  <path d="M462 243 C 500 243, 500 300, 526 300" fill="none" stroke="#283583" stroke-width="2.5" marker-end="url(#fl)"/>
+  <path d="M462 468 C 500 468, 500 350, 526 350" fill="none" stroke="#283583" stroke-width="2.5" marker-end="url(#fl)"/>
 
-  <!-- Prototype -->
-  <g filter="url(#om)">
-    <rect x="534" y="190" width="300" height="330" rx="14" fill="#ffffff" stroke="#283583" stroke-width="2"/>
-  </g>
-  <circle cx="566" cy="226" r="16" fill="#283583"/><text x="566" y="232" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
-  <text x="592" y="224" font-size="21" font-weight="bold" fill="#283583">Un prototype à tester</text>
-  <text x="592" y="246" font-size="14" fill="#4a4f66">avec des données fictives</text>
-  <!-- maquette -->
-  <rect x="556" y="266" width="256" height="166" rx="8" fill="#f6f7fb" stroke="#dcdeea"/>
-  <rect x="556" y="266" width="70" height="166" rx="8" fill="#ffffff" stroke="#dcdeea"/>
-  <g fill="#283583"><rect x="566" y="280" width="46" height="6" rx="3"/><rect x="574" y="294" width="38" height="5" rx="2.5" opacity=".45"/><rect x="574" y="306" width="34" height="5" rx="2.5" opacity=".45"/><rect x="566" y="322" width="46" height="6" rx="3"/><rect x="574" y="336" width="38" height="5" rx="2.5" opacity=".45"/><rect x="566" y="352" width="46" height="6" rx="3"/><rect x="574" y="366" width="30" height="5" rx="2.5" opacity=".45"/><rect x="574" y="378" width="36" height="5" rx="2.5" opacity=".45"/></g>
-  <rect x="566" y="404" width="50" height="18" rx="9" fill="#44BDD0"/><text x="591" y="417" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">guichet</text>
-  <!-- carte -->
-  <rect x="636" y="276" width="166" height="80" rx="6" fill="#e9f4ef"/>
-  <path d="M636 320 C 670 300, 700 332, 740 312 S 790 300, 802 310" fill="none" stroke="#a9d3e8" stroke-width="5"/>
-  <g stroke="#fff" stroke-width="2"><circle cx="668" cy="300" r="7" fill="#283583"/><circle cx="716" cy="328" r="9" fill="#44BDD0"/><circle cx="768" cy="296" r="6" fill="#283583"/><circle cx="782" cy="336" r="6" fill="#ED6E6C"/></g>
-  <!-- graphique -->
-  <rect x="636" y="364" width="80" height="58" rx="6" fill="#ffffff" stroke="#dcdeea"/>
-  <g fill="#44BDD0"><rect x="646" y="398" width="10" height="16"/><rect x="660" y="388" width="10" height="26"/><rect x="674" y="380" width="10" height="34"/><rect x="688" y="392" width="10" height="22"/><rect x="702" y="376" width="8" height="38" fill="#283583"/></g>
-  <rect x="722" y="364" width="80" height="58" rx="6" fill="#ffffff" stroke="#dcdeea"/>
-  <text x="762" y="392" font-size="20" font-weight="bold" fill="#283583" text-anchor="middle">248</text>
-  <text x="762" y="410" font-size="10" fill="#4a4f66" text-anchor="middle">inscriptions</text>
-  <text x="684" y="460" font-size="14" fill="#283583" text-anchor="middle">tables et calculs · pages et menus</text>
-  <text x="684" y="482" font-size="14" fill="#283583" text-anchor="middle">fiches, statistiques, carte, guichet</text>
-  <text x="684" y="504" font-size="13" fill="#4a4f66" text-anchor="middle">Rien n'est construit sans votre accord</text>
+  <!-- 1. Prototype -->
+  <g filter="url(#om)"><rect x="534" y="150" width="300" height="352" rx="14" fill="#ffffff" stroke="#283583" stroke-width="2"/></g>
+  <circle cx="566" cy="186" r="16" fill="#283583"/><text x="566" y="192" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+  <text x="592" y="184" font-size="21" font-weight="bold" fill="#283583">Un prototype à tester</text>
+  <text x="592" y="206" font-size="14" fill="#4a4f66">avec des données fictives</text>
+  <rect x="556" y="224" width="256" height="156" rx="8" fill="#f6f7fb" stroke="#dcdeea"/>
+  <rect x="556" y="224" width="70" height="156" rx="8" fill="#ffffff" stroke="#dcdeea"/>
+  <g fill="#283583"><rect x="566" y="238" width="46" height="6" rx="3"/><rect x="574" y="252" width="38" height="5" rx="2.5" opacity=".45"/><rect x="574" y="264" width="34" height="5" rx="2.5" opacity=".45"/><rect x="566" y="280" width="46" height="6" rx="3"/><rect x="574" y="294" width="38" height="5" rx="2.5" opacity=".45"/><rect x="566" y="310" width="46" height="6" rx="3"/><rect x="574" y="324" width="30" height="5" rx="2.5" opacity=".45"/></g>
+  <rect x="566" y="352" width="50" height="18" rx="9" fill="#44BDD0"/><text x="591" y="365" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">guichet</text>
+  <rect x="636" y="234" width="166" height="74" rx="6" fill="#e9f4ef"/>
+  <path d="M636 276 C 670 256, 700 288, 740 268 S 790 256, 802 266" fill="none" stroke="#a9d3e8" stroke-width="5"/>
+  <g stroke="#fff" stroke-width="2"><circle cx="668" cy="256" r="7" fill="#283583"/><circle cx="716" cy="284" r="9" fill="#44BDD0"/><circle cx="768" cy="252" r="6" fill="#283583"/><circle cx="782" cy="292" r="6" fill="#ED6E6C"/></g>
+  <rect x="636" y="316" width="80" height="56" rx="6" fill="#ffffff" stroke="#dcdeea"/>
+  <g fill="#44BDD0"><rect x="646" y="348" width="10" height="16"/><rect x="660" y="338" width="10" height="26"/><rect x="674" y="330" width="10" height="34"/><rect x="688" y="342" width="10" height="22"/><rect x="702" y="326" width="8" height="38" fill="#283583"/></g>
+  <rect x="722" y="316" width="80" height="56" rx="6" fill="#ffffff" stroke="#dcdeea"/>
+  <text x="762" y="343" font-size="20" font-weight="bold" fill="#283583" text-anchor="middle">248</text>
+  <text x="762" y="361" font-size="10" fill="#4a4f66" text-anchor="middle">inscriptions</text>
+  <text x="684" y="408" font-size="14" fill="#283583" text-anchor="middle">tables et calculs · pages et menus</text>
+  <text x="684" y="430" font-size="14" fill="#283583" text-anchor="middle">fiches, statistiques, carte</text>
+  <text x="684" y="452" font-size="14" fill="#283583" text-anchor="middle">guichet avec aide intégrée</text>
+  <text x="684" y="482" font-size="13" fill="#4a4f66" text-anchor="middle">Rien n'est construit sans votre accord</text>
 
   <!-- Flèches vers la droite -->
-  <path d="M836 300 C 860 300, 860 262, 880 262" fill="none" stroke="#283583" stroke-width="2.5" marker-end="url(#fl)"/>
-  <path d="M1058 324 V 356" stroke="#283583" stroke-width="2.5" marker-end="url(#fl)"/>
+  <path d="M836 220 C 860 220, 860 196, 880 196" fill="none" stroke="#283583" stroke-width="2.5" marker-end="url(#fl)"/>
+  <path d="M1064 256 V 274" stroke="#283583" stroke-width="2.5" marker-end="url(#fl)"/>
+  <path d="M1064 412 V 430" stroke="#283583" stroke-width="2.5" marker-end="url(#fl)"/>
 
-  <!-- Installation -->
-  <g filter="url(#om)"><rect x="888" y="190" width="352" height="130" rx="14" fill="#ffffff" stroke="#283583" stroke-width="2"/></g>
-  <circle cx="920" cy="226" r="16" fill="#283583"/><text x="920" y="232" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
-  <text x="946" y="233" font-size="21" font-weight="bold" fill="#283583">Installé dans votre Grist</text>
-  <text x="910" y="268" font-size="14" fill="#4a4f66">En ligne ou auto-hébergé, avec une notice</text>
-  <text x="910" y="292" font-size="14" fill="#4a4f66">et une fiche pour le service informatique</text>
+  <!-- 2. Installation -->
+  <g filter="url(#om)"><rect x="888" y="150" width="352" height="104" rx="14" fill="#ffffff" stroke="#283583" stroke-width="2"/></g>
+  <circle cx="920" cy="184" r="16" fill="#283583"/><text x="920" y="190" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
+  <text x="946" y="191" font-size="21" font-weight="bold" fill="#283583">Installé dans votre Grist</text>
+  <text x="910" y="222" font-size="14" fill="#4a4f66">En ligne ou auto-hébergé, avec une notice</text>
+  <text x="910" y="242" font-size="14" fill="#4a4f66">et une fiche pour le service informatique</text>
 
-  <!-- Reprise des données -->
-  <g filter="url(#om)"><rect x="888" y="364" width="352" height="212" rx="14" fill="#ffffff" stroke="#283583" stroke-width="2"/></g>
-  <circle cx="920" cy="400" r="16" fill="#283583"/><text x="920" y="406" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
-  <text x="946" y="398" font-size="21" font-weight="bold" fill="#283583">Vos données reprises,</text>
-  <text x="946" y="422" font-size="21" font-weight="bold" fill="#283583">sur votre poste</text>
-  <!-- cadenas -->
-  <g transform="translate(1196,386)"><path d="M-9 0 v-7 a9 9 0 0 1 18 0 v7" fill="none" stroke="#ED6E6C" stroke-width="3"/><rect x="-13" y="0" width="26" height="20" rx="4" fill="#ED6E6C"/><circle cx="0" cy="9" r="3" fill="#fff"/></g>
+  <!-- 3. Reprise des données -->
+  <g filter="url(#om)"><rect x="888" y="278" width="352" height="132" rx="14" fill="#ffffff" stroke="#283583" stroke-width="2"/></g>
+  <circle cx="920" cy="312" r="16" fill="#283583"/><text x="920" y="318" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
+  <text x="946" y="319" font-size="21" font-weight="bold" fill="#283583">Vos données, en local</text>
   <g font-size="14" fill="#283583">
-    <circle cx="914" cy="456" r="3.5" fill="#44BDD0"/><text x="926" y="461">outil hors ligne, essai à blanc d'abord</text>
-    <circle cx="914" cy="482" r="3.5" fill="#44BDD0"/><text x="926" y="487">rapport sans noms, fichiers dans l'ordre</text>
-    <circle cx="914" cy="508" r="3.5" fill="#44BDD0"/><text x="926" y="513">guide pas à pas pour qui importe</text>
+    <circle cx="914" cy="347" r="3.5" fill="#44BDD0"/><text x="926" y="352">contrôlées et remises en forme</text>
+    <circle cx="914" cy="370" r="3.5" fill="#44BDD0"/><text x="926" y="375">outil hors ligne, guide pas à pas</text>
   </g>
-  <text x="910" y="550" font-size="14" font-weight="bold" fill="#b8403e">L'assistant ne les voit jamais</text>
+  <text x="910" y="398" font-size="14" font-weight="bold" fill="#b8403e">Rapports sans noms</text>
+
+  <!-- 4. Vie de la base -->
+  <g filter="url(#om)"><rect x="888" y="434" width="352" height="142" rx="14" fill="#ffffff" stroke="#ED6E6C" stroke-width="2"/></g>
+  <circle cx="920" cy="468" r="16" fill="#ED6E6C"/><text x="920" y="474" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">4</text>
+  <text x="946" y="475" font-size="21" font-weight="bold" fill="#283583">La base vit et évolue</text>
+  <rect x="1162" y="444" width="66" height="20" rx="10" fill="#fdecec"/><text x="1195" y="458" font-size="12" font-weight="bold" fill="#b8403e" text-anchor="middle">nouveau</text>
+  <g font-size="14" fill="#283583">
+    <circle cx="914" cy="503" r="3.5" fill="#ED6E6C"/><text x="926" y="508">l'assistant travaille sur une copie</text>
+    <circle cx="914" cy="526" r="3.5" fill="#ED6E6C"/><text x="926" y="531">report : sauvegarde, essai, contrôle</text>
+  </g>
+  <text x="910" y="558" font-size="14" font-weight="bold" fill="#b8403e">Aucune donnée lue, rien de supprimé</text>
+
+  <!-- Boucle : retour au prototype sur une copie sans données -->
+  <path d="M886 540 C 790 566, 700 566, 690 512" fill="none" stroke="#ED6E6C" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#flr)"/>
+  <text x="790" y="532" font-size="13" fill="#b8403e" text-anchor="middle">copie sans données</text>
 
   <!-- Pied -->
   <line x1="40" y1="602" x2="1240" y2="602" stroke="#e4e6ee"/>
