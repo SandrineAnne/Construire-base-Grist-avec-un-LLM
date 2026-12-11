@@ -16,6 +16,7 @@ echo 3. Convertir une grille calendrier en fichiers a importer
 echo 4. Preparer les fichiers d'import vides a partir du modele Grist (.grist)
 echo 5. Verifier un fichier .grist avant de le partager
 echo 6. Importer des fichiers CSV dans Grist (cle d'API necessaire)
+echo 7. Controler et remettre en forme les fichiers CSV avant l'import (sans cle d'API)
 echo 0. Quitter
 set C=
 set /p C=Votre choix : 
@@ -26,6 +27,7 @@ if "%C%"=="3" goto trois
 if "%C%"=="4" goto quatre
 if "%C%"=="5" goto cinq
 if "%C%"=="6" goto six
+if "%C%"=="7" goto sept
 echo Choix inconnu.
 goto menu
 :excel
@@ -72,4 +74,16 @@ set /p O=Simulation reussie. Ecrire pour de bon ? (oui/non)
 if /i "%O%"=="oui" %PY% importer_grist.py --serveur %S% --doc %D% --import %F%=%T%
 :finsix
 set GRIST_API_KEY=
+goto menu
+:sept
+set /p G=Glissez ici le modele .grist, puis Entree : 
+set /p D=Glissez ici le dossier des fichiers CSV a importer, puis Entree : 
+set D=%D:"=%
+if exist "%D%\import_pret\correspondances.csv" (
+  copy /y "%D%\import_pret\correspondances.csv" "%D%\import_pret\correspondances-precedentes.csv" >nul
+  %PY% preparer_import.py %G% "%D%" --sortie "%D%\import_pret" --correspondances "%D%\import_pret\correspondances-precedentes.csv"
+) else (
+  %PY% preparer_import.py %G% "%D%" --sortie "%D%\import_pret"
+)
+echo Rapport : "%D%\import_pret\rapport.md" (sans donnees). Decisions a prendre : correspondances.csv, puis relancez le choix 7.
 goto menu

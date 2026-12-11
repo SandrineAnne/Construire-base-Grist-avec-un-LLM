@@ -144,7 +144,15 @@ Les auteurs de la base connaissent les sigles, les tables et l'ordre des gestes 
 - **Aucune longue liste à faire défiler** : chaque liste déroulante de 7 choix ou plus a son champ de recherche (`recherche-listes.js`, déjà inclus dans le modèle ; voir `widgets.md`).
 - **Les mentions techniques en bas de page** (version, date du référentiel) : en tête, elles font écran.
 - **Aucun mot de la base** dans les libellés : ni nom de table, ni nom de colonne, ni « enregistrement ».
-Limite à connaître : un widget ne peut rien retenir d'une visite à l'autre sur le poste (`widgets.md`) ; l'encadré ne sait donc pas qu'il a déjà été lu. Le laisser replié par défaut : il reste à un clic, sans gêner l'habitué.
+Limite à connaître : un widget ne peut pas compter sur une mémoire d'une visite à l'autre (`widgets.md`) ; l'encadré ne sait donc pas qu'il a déjà été lu. Le laisser replié par défaut : il reste à un clic, sans gêner l'habitué.
+
+## L'aide intégrée : prise en main et assistant « Une question ? »
+Le modèle embarque le module de prise en main de la fabrique d'outils (`assets/prise-en-main/`, recopié tel quel, aucune bibliothèque extérieure ni appel réseau) :
+- **« ? Prise en main »** dans l'en-tête : une fenêtre d'accueil (ouverte seule à la toute première utilisation, si le navigateur peut s'en souvenir ; jamais à chaque ouverture), une **visite guidée** de l'accueil (encadré du nouvel arrivant, recherche, chiffres du jour, chaque groupe d'actions, « Je faisais ça dans mon tableur », Ctrl+Z) et un **guide** imprimable ;
+- **« Une question ? »** en bas à droite : l'agent tape sa question avec ses mots, l'assistant retrouve la réponse, l'éclaire sur l'écran (« Montre-moi ») et **ouvre l'action au guichet** (bouton « Ouvrir … »), jamais par-dessus une saisie non enregistrée. Ce n'est pas une IA : il cherche dans des réponses écrites à l'avance, tolère fautes et synonymes, et dit « je n'ai pas trouvé » plutôt que de répondre à côté.
+
+Tout est **fabriqué à partir de `CONFIG`** : une question par action, par situation du nouvel arrivant, par geste du tableur, par mot du lexique, plus les questions courantes (annuler, doublon refusé, revenir à l'accueil, chercher dans une liste, droits, imprimer, sécurité de l'import). Bien écrire `debut`, `tableur` et les `intro` suffit donc à le rendre utile dès le premier jour. `CONFIG.aide` ajoute : `appli` (identifiant propre à la base), `referent`, `suppleant`, `lienDoc`, `signalement`, `synonymes` (les mots du service), `questions` (celles qui reviennent vraiment : essais, recette, tickets ; jamais inventées), `nouveautes`. `aide: false` pour s'en passer.
+À tester (`tests/test_guichet.py`) : une liste de questions écrites comme un agent les taperait, dont deux hors sujet qui doivent rester sans réponse (`PriseEnMain.assistant.verifier`).
 Dans les tests, un bouton de l'encadré replié porte le même repère que la tuile visible : viser la tuile (`.action[data-action="…"]`), sinon le test clique un bouton caché.
 
 ## Les droits des utilisateurs

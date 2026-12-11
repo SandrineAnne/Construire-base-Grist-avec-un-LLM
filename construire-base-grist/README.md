@@ -53,6 +53,7 @@ Méthode : [`references/refonte-base-existante.md`](references/refonte-base-exis
 | `assembler_outil_reprise.py`, `tester_outil_reprise.py` | Fabriquer et tester l'outil local de reprise (fichier HTML hors ligne qui convertit une ancienne base en fichiers d'import) |
 | `modeles_import.py` | Préparer les fichiers d'import vides et la liste des valeurs acceptées |
 | `convertir_grille.py` | Convertir une grille calendrier (personnes × jours) en table d'événements |
+| `preparer_import.py` | Contrôler et remettre en forme les CSV avant l'import (dates, nombres, listes, noms écrits autrement, doublons, accents abîmés) : rapport sans données, une décision par valeur douteuse ; sans clé d'API |
 | `importer_grist.py` | Importer des CSV dans la base par l'API, avec contrôles (clé d'API nécessaire ; sinon import par l'interface de Grist) |
 
 **Lanceurs à double-cliquer** : `lanceurs/assistant-donnees.command` (Mac, Linux) et `lanceurs/assistant-donnees.bat` (Windows). Sur Mac, si le double-clic est refusé : clic droit > Ouvrir, ou dans un terminal `bash lanceurs/assistant-donnees.command`.

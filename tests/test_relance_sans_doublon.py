@@ -30,7 +30,7 @@ def page_widget(tmp_path):
     T = json.loads((RACINE / 'assets/exemples/donnees-test-fictives.json').read_text(encoding='utf-8'))
     simu = ('<script>window.T=' + json.dumps(T, ensure_ascii=False) + ';window.CREES=[];window.MODIFIEES=[];window.SUPPRIMES=[];window.APPELS=0;'
             + tester_widget.ACTIONS_SIMULEES +
-            'window.grist={ready(){},onRecord(){},onRecords(cb){setTimeout(()=>cb([]),50)},setCursorPos(){},'
+            'try{localStorage.setItem("guichet-unique-pem-vu","1")}catch(e){};window.grist={ready(){},onRecord(){},onRecords(cb){setTimeout(()=>cb([]),50)},setCursorPos(){},'
             'docApi:{fetchTable:async(n)=>{if(!T[n])throw new Error("table inconnue "+n);return JSON.parse(JSON.stringify(T[n]))},'
             'applyUserActions:async(a)=>{APPELS++;await new Promise((r)=>setTimeout(r,300));return appliquerActions(a)},'
             'getAccessToken:async()=>({token:"x",baseUrl:"https://grist.simule/api/docs/d"})},getTable:()=>({})};</script>')

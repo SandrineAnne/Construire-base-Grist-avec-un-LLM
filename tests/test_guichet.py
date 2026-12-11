@@ -43,7 +43,7 @@ def donnees():
 def page_widget(tmp_path, T):
     simu = ('<script>window.T=' + json.dumps(T, ensure_ascii=False) + ';window.CREES=[];window.SUPPRIMES=[];window.APPELS=0;window.COLLEGUE=null;'
             + tester_widget.ACTIONS_SIMULEES +
-            'window.grist={ready(){},onRecord(){},onRecords(){},setCursorPos(){},'
+            'try{localStorage.setItem("guichet-unique-pem-vu","1")}catch(e){};window.grist={ready(){},onRecord(){},onRecords(){},setCursorPos(){},'
             'docApi:{fetchTable:async(n)=>{if(!T[n])throw new Error("table inconnue "+n);return JSON.parse(JSON.stringify(T[n]))},'
             'applyUserActions:async(a)=>{APPELS++;await new Promise((r)=>setTimeout(r,250));'
             'if(window.COLLEGUE){const c=window.COLLEGUE;window.COLLEGUE=null;await appliquerActions(c);}return appliquerActions(a)},'
@@ -607,5 +607,79 @@ def test_imprimer_ou_telecharger(tmp_path, moteur):
         assert d.value.suggested_filename == 'fiche-College-Les-Tilleuls-demo-.html', d.value.suggested_filename
         assert 'Collège Les Tilleuls (démo)' in html and '<button' not in html and 'grist-plugin-api' not in html and 'applyUserActions' not in html
         assert not re.findall(r'<details(?![^>]*\bopen)', html) and 'window.print' in html
+        nav.close()
+    assert not erreurs, erreurs
+
+
+QUESTIONS_AIDE = [   # écrites comme un agent les taperait ; None : l'assistant doit avouer qu'il ne sait pas
+    {'question': "j'ai vu un défaut sur une porte", 'attendu': 'Signaler une anomalie'},
+    {'question': 'un prestataire est passé', 'attendu': 'prestataire est passé'},
+    {'question': 'je me suis trompé, comment revenir en arrière', 'attendu': 'Comment annuler une erreur'},
+    {'question': 'pourquoi il me dit que ça existe déjà', 'attendu': 'Pourquoi le guichet refuse'},
+    {'question': "c'est quoi une anomalie", 'attendu': 'Que veut dire « Anomalie »'},
+    {'question': 'mettre le rapport pdf du prestataire', 'attendu': 'Comment joindre le rapport'},
+    {'question': 'reprendre mon fichier excel', 'attendu': 'Importer'},
+    {'question': 'qui voit mes saisies', 'attendu': 'Qui peut voir et modifier'},
+    {'question': 'imprimer la fiche du collège', 'attendu': 'Comment imprimer une fiche'},
+    {'question': 'quelle est la météo demain', 'attendu': None},
+    {'question': 'recette de la pâte à crêpes', 'attendu': None},
+]
+
+
+@pytest.mark.parametrize('moteur', moteurs())
+def test_aide_integree_tutoriel_et_assistant(tmp_path, moteur):
+    """Aide intégrée : accueil à la première ouverture seulement, visite de l'accueil (qui y ramène depuis une action),
+    guide, assistant qui répond avec les mots de l'agent, avoue ne pas savoir, et ouvre l'action au guichet sans
+    jamais écraser une saisie en cours ; Échap ferme l'aide avant de quitter l'action."""
+    url = page_widget(tmp_path, donnees())
+    f = pathlib.Path(url.replace('file://', ''))
+    f.write_text(f.read_text(encoding='utf-8').replace('try{localStorage.setItem("guichet-unique-pem-vu","1")}catch(e){};', ''), encoding='utf-8')
+    with pw.sync_playwright() as p:
+        nav = getattr(p, moteur).launch()
+        pg = nav.new_context().new_page()
+        erreurs = []
+        pg.on('pageerror', lambda e: erreurs.append(str(e)))
+        pg.goto(url)
+        pg.wait_for_selector('#pem-accueil', timeout=10000)                     # première ouverture : l'accueil s'ouvre seul
+        assert 'Bienvenue dans Guichet unique' in pg.inner_text('#pem-accueil')
+        pg.click('#pem-plus-tard'); pg.wait_for_selector('#pem-accueil', state='detached')
+        assert pg.locator('#aide-barre [data-tuto="aide"]').count() == 1         # bouton permanent dans l'en-tête
+        pg.reload(); pg.wait_for_selector('.action[data-action="voir"]'); pg.wait_for_timeout(800)
+        assert pg.locator('#pem-accueil').count() == 0                           # … et plus jamais seul ensuite
+        assert pg.evaluate('PriseEnMain.verifierCibles()') == []
+        # la visite part de l'accueil, même lancée depuis une action
+        pg.click('.action[data-action="voir"]'); pg.wait_for_selector('#titre-action')
+        pg.click('[data-tuto="aide"]'); pg.click('#pem-go-visite'); pg.wait_for_selector('#pem-bulle')
+        n = pg.evaluate('PriseEnMain.etat().etapes')
+        assert n >= 8, n
+        for _ in range(n - 1):
+            pg.click('#pem-suiv'); pg.wait_for_timeout(120)
+        assert pg.inner_text('#pem-suiv') == 'Terminer'
+        pg.click('#pem-suiv'); pg.wait_for_selector('#pem-visite', state='detached')
+        assert pg.locator('.action[data-action]').count() >= 6
+        # l'assistant : questions d'essai
+        r = pg.evaluate('(t) => PriseEnMain.assistant.verifier(t)', QUESTIONS_AIDE)
+        assert not r['echecs'], r['echecs']
+        # une réponse ouvre l'action au guichet
+        pg.click('#pem-as-btn'); pg.fill('#pem-as-q', "j'ai constaté un défaut"); pg.press('#pem-as-q', 'Enter')
+        pg.wait_for_selector('#pem-as [data-pem-ouvrir="anomalie"]')
+        pg.locator('#pem-as [data-pem-ouvrir="anomalie"]').last.click()
+        pg.wait_for_selector('#titre-action:has-text("Signaler une anomalie")')
+        # une saisie en cours n'est jamais écrasée : l'action demandée ne s'ouvre pas, un message le dit
+        pg.fill('textarea', 'Gond arraché'); pg.dispatch_event('textarea', 'input'); pg.wait_for_timeout(100)
+        pg.click('#pem-as-btn'); pg.fill('#pem-as-q', 'enregistrer un contrôle'); pg.press('#pem-as-q', 'Enter')
+        pg.wait_for_selector('#pem-as [data-pem-ouvrir="controle"]')
+        pg.locator('#pem-as [data-pem-ouvrir="controle"]').last.click(); pg.wait_for_timeout(200)
+        assert 'Signaler une anomalie' in pg.inner_text('#titre-action')
+        assert "n'est pas enregistrée" in pg.inner_text('#statut')
+        # Échap ferme d'abord l'assistant, sans quitter l'action
+        pg.focus('#pem-as-q'); pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+        assert pg.locator('#pem-as').is_hidden() and pg.locator('#titre-action').count() == 1
+        assert pg.locator('[data-quitter]').count() == 0
+        # le guide s'ouvre et contient les chapitres fabriqués d'après CONFIG
+        pg.click('[data-tuto="aide"]'); pg.click('#pem-go-guide'); pg.wait_for_selector('#pem-guide:not([hidden])')
+        g = pg.inner_text('#pem-guide')
+        for titre in ('L’essentiel', 'Que vous arrive-t-il ?', 'Pas à pas', 'Les mots du service'):
+            assert titre in g, titre
         nav.close()
     assert not erreurs, erreurs

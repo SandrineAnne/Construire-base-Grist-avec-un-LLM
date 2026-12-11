@@ -236,3 +236,93 @@ def test_import_refuse_sans_rien_ecrire(grist, tmp_path):
 def test_import_cle_absente():
     r = lancer(SC / 'importer_grist.py', '--serveur', 'http://127.0.0.1:9', '--doc', 'D', '--import', 'x.csv=T', env={k: v for k, v in os.environ.items() if k != 'GRIST_API_KEY'})
     assert r.returncode != 0 and 'GRIST_API_KEY' in (r.stdout + r.stderr)
+
+
+# ---------- préparer l'import : des données existantes de mauvaise qualité ----------
+def modele_maintenance(chemin):
+    c = sqlite3.connect(chemin)
+    c.executescript("""
+    create table _grist_Tables(id integer primary key, tableId text, primaryViewId integer, summarySourceTable integer, onDemand integer, rawViewSectionRef integer, recordCardViewSectionRef integer);
+    insert into _grist_Tables values (1,'Sites',0,0,0,0,0),(2,'Equipements',0,0,0,0,0);
+    create table _grist_Tables_column(id integer primary key, parentId integer, parentPos real, colId text, type text, widgetOptions text, isFormula integer, formula text, label text, description text, untieColIdFromLabel integer, summarySourceCol integer, displayCol integer, visibleCol integer, rules text, reverseCol integer, recalcWhen integer, recalcDeps text);
+    insert into _grist_Tables_column values
+      (1,1,1,'Nom','Text','',0,'','Nom','',0,0,0,0,null,0,0,null),
+      (2,1,2,'Commune','Text','',0,'','Commune','',0,0,0,0,null,0,0,null),
+      (3,1,3,'Actif','Bool','',0,'','Actif','',0,0,0,0,null,0,0,null),
+      (4,2,1,'Site','Ref:Sites','',0,'','Site','',0,0,0,1,null,0,0,null),
+      (5,2,2,'Repere','Text','',0,'','Repère','',0,0,0,0,null,0,0,null),
+      (6,2,3,'Famille','Choice','{"choices":["Ascenseurs","Désenfumage","Extincteurs"]}',0,'','Famille','',0,0,0,0,null,0,0,null),
+      (7,2,4,'Mise_en_service','Date','',0,'','Mise en service','',0,0,0,0,null,0,0,null),
+      (8,2,5,'Cout','Numeric','',0,'','Coût','',0,0,0,0,null,0,0,null),
+      (9,2,6,'Nombre','Int','',0,'','Nombre','',0,0,0,0,null,0,0,null),
+      (10,2,7,'Age','Numeric','',1,'1','Âge','',0,0,0,0,null,0,0,null);
+    create table Sites(id integer primary key, Nom text, Commune text, Actif integer);
+    insert into Sites values (1,'Site de démonstration','Bourg-Test',1);
+    create table Equipements(id integer primary key, Site integer, Repere text, Famille text, Mise_en_service numeric, Cout numeric, Nombre integer, Age numeric);
+    """)
+    c.commit(); c.close()
+
+
+def test_preparer_import_donnees_de_mauvaise_qualite(tmp_path):
+    g = tmp_path / 'modele.grist'; modele_maintenance(g)
+    sites = ('Nom;Commune;Actif\n'
+             'Collège Les Tilleuls (démo) ;Bourg-Test;Oui\n'
+             'COLLEGE  LES TILLEULS (DEMO);Autre-Test;x\n'          # même nom écrit autrement, ailleurs : libellé en double
+             'Collège du Lac (démo);Ville-Test;peut-être\n'          # case à cocher illisible
+             'Gymnase Est (démo)​;Ville-Test;non\n'
+             'Gymnase Est (démo);Ville-Test;non\n'                     # doublon exact (espace invisible près)
+             ';;\n')                                                   # ligne vide
+    (tmp_path / 'Sites.csv').write_text(sites, encoding='utf-8')
+    equip = ('Site,Repère,Famille,Mise en service,Coût,Nombre,Âge,Observations\n'
+             'Gymnase Est (démo),P 12,ascenseurs,12/03/2024,"1 234,50 €",2,,RAS\n'
+             'gymnase est (demo),EXT 1,extincteur,12 janvier 2024,1.234,1,,\n'
+             'Collège du Lac (démo),EXT 2,Extincteurs,45000,300,"2,5",,\n'
+             'Gymnase Nord (démo),A1,Ascenseurs,31/02/2024,environ 300,1,,\n'
+             'Collège Les Tilleuls (démo),D1,Désenfumage,bientôt,10,1,,\n'
+             'Gymnase Est (démo),P 12,ascenseurs,12/03/2024,"1 234,50 €",2,,RAS\n'
+             'Gymnase Est (démo),p-12,Ascenseurs,2024-03-12,,1,,\n'
+             'CollÃ¨ge du Lac (dÃ©mo),EXT 3,Extincteurs,1/3/24,0,1,,\n')
+    (tmp_path / 'Equipements.csv').write_text(equip, encoding='utf-8')
+    sortie = tmp_path / 'pret'
+    r = lancer(SC / 'preparer_import.py', g, tmp_path / 'Equipements.csv', tmp_path / 'Sites.csv', '--sortie', sortie, '--cle', 'Equipements=Site+Repère')
+    assert r.returncode == 1, r.stdout + r.stderr
+    rapport = (sortie / 'rapport.md').read_text(encoding='utf-8')
+    for nom in ('Tilleuls', 'Lac', 'Gymnase', 'P 12', 'environ', 'bientôt', 'peut-être'):    # aucune valeur des données dans le rapport
+        assert nom not in rapport and nom not in r.stdout, nom
+    assert 'Sites → Equipements' in rapport                                                   # ordre d'import retrouvé
+    for attendu in ('Sites — libellé en double** (bloquant)', 'Sites — case à cocher illisible', 'Sites — doublon exact',
+                    'Equipements — date impossible', 'Equipements — date illisible', 'Equipements — nombre illisible',
+                    'Equipements — valeur hors liste', 'Equipements — référence introuvable', 'Equipements — référence ambiguë', 'Equipements — doublon de clé',
+                    'Equipements — colonne inconnue', 'Equipements — colonne calculée', 'texte réparé'):
+        assert attendu in rapport, attendu
+    pret = lire(sortie / 'Equipements.csv')
+    assert pret[0] == ['Site', 'Repère', 'Famille', 'Mise en service', 'Coût', 'Nombre']        # colonne inconnue et formule écartées
+    l = {x[1]: x for x in pret[1:]}
+    assert l['P 12'] == ['Gymnase Est (démo)', 'P 12', 'Ascenseurs', '2024-03-12', '1234.5', '2']   # tout remis au format, liste réécrite exactement
+    assert l['EXT 1'][0] == 'Gymnase Est (démo)' and l['EXT 1'][3] == '2024-01-12'             # référence écrite autrement, date en toutes lettres
+    assert l['EXT 2'][3] == '2023-03-15' and l['EXT 2'][5] == '2,5'                            # numéro de série Excel ; entier illisible gardé tel quel
+    assert l['EXT 3'][0] == 'Collège du Lac (démo)' and l['EXT 3'][3] == '2024-03-01'          # accents abîmés réparés
+    assert l['A1'][3] == '31/02/2024'                                                          # une valeur illisible n'est jamais perdue
+    assert len(pret) == 1 + 7                                                                  # doublon exact retiré (8 lignes lues)
+    assert len(lire(sortie / 'Sites.csv')) == 1 + 4 and 'Collège Les Tilleuls (démo)' in [x[0] for x in lire(sortie / 'Sites.csv')]
+    corr = [x[0].split(';') if len(x) == 1 else x for x in lire(sortie / 'correspondances.csv')]
+    assert ['Equipements', 'Famille', 'extincteur', '1', 'Extincteurs', ''] in corr           # proposition pour une valeur proche
+    assert any(x[1] == 'Site' and x[2] == 'Gymnase Nord (démo)' for x in corr)
+    # l'agent décide dans correspondances.csv, corrige ses sources, puis relance : seuls les vrais points restent
+    with open(sortie / 'correspondances.csv', encoding='utf-8-sig') as f:
+        lignes = [l.rstrip('\r\n').split(';') for l in f]
+    for x in lignes[1:]:
+        x[5] = 'Extincteurs' if x[2] == 'extincteur' else ('Gymnase Est (démo)' if x[2] == 'Gymnase Nord (démo)' else x[5])
+    (tmp_path / 'corr.csv').write_text('\n'.join(';'.join(x) for x in lignes) + '\n', encoding='utf-8')
+    (tmp_path / 'Sites.csv').write_text(sites.replace('COLLEGE  LES TILLEULS (DEMO);Autre-Test;x\n', '').replace('peut-être', 'oui'), encoding='utf-8')
+    (tmp_path / 'Equipements.csv').write_text(equip.replace('31/02/2024', '28/02/2024').replace('bientôt', '').replace('environ 300', '300')
+                                               .replace('"2,5"', '2').replace('Gymnase Est (démo),p-12,Ascenseurs,2024-03-12,,1,,\n', ''), encoding='utf-8')
+    r = lancer(SC / 'preparer_import.py', g, tmp_path, '--sortie', sortie,                     # tout le dossier : corr.csv est ignoré
+               '--cle', 'Equipements=Site+Repère', '--correspondances', tmp_path / 'corr.csv')
+    assert r.returncode == 0, r.stdout + (sortie / 'rapport.md').read_text(encoding='utf-8')
+    assert 'Prêt à importer' in r.stdout
+    l = {x[1]: x for x in lire(sortie / 'Equipements.csv')[1:]}
+    assert l['EXT 1'][2] == 'Extincteurs' and l['A1'][0] == 'Gymnase Est (démo)'
+    assert 'Ignoré : « corr.csv »' in r.stdout
+    with open(sortie / 'correspondances.csv', encoding='utf-8-sig') as f:                  # les décisions prises restent dans le fichier
+        assert 'Equipements;Famille;extincteur;1;Extincteurs;Extincteurs' in f.read()

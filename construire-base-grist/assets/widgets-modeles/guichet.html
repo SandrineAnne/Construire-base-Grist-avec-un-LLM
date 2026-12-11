@@ -18,6 +18,11 @@
      Exemple complet sur le cas « suivi de maintenance d'équipements » (données fictives).
      Pour l'adapter : modifier seulement le bloc CONFIG (tables, colonnes, clés, règles, textes) ; les colonnes
      absentes de la base sont ignorées et signalées en bas de page. Couleurs dans les variables CSS en tête.
+     Aide intégrée (2.2.0) : bouton « ? Prise en main » (accueil à la première ouverture seulement, visite guidée de
+     l'accueil, guide imprimable) et assistant « Une question ? » qui répond avec les mots de l'agent et ouvre la bonne
+     action. Tout est fabriqué à partir du bloc CONFIG (actions, situations, lexique, tableur) ; CONFIG.aide ajoute les
+     questions propres au service. Sans IA ni appel réseau : la question tapée reste dans le navigateur.
+     Module « prise en main » recopié tel quel depuis assets/prise-en-main/ (tests/verifier.py contrôle les copies).
      Aucune bibliothèque extérieure : le lecteur de fichiers .xlsx est dans ce fichier. -->
 <script src="grist-plugin-api.js"></script>
 <script>
@@ -92,12 +97,763 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();
 </script>
+<script>
+/* prise-en-main : copie telle quelle de assets/prise-en-main/prise-en-main.js (module générique, EUPL-1.2) */
+/* ==========================================================================
+   PRISE EN MAIN INTÉGRÉE — module générique (skill fabrique-outils)
+   Version du module : voir MODULE ci-dessous
+   Origine : la visite guidée d'un premier outil, rendue indépendante
+   de l'outil qui l'accueille.
+
+   Ce que fait le module :
+   1. fenêtre d'accueil qui s'ouvre seule UNE fois, à la toute première utilisation
+      (jamais si le navigateur ne peut rien retenir : on ne la rouvre pas à chaque lancement) ;
+   2. visite guidée sur l'écran réel : zone éclairée, bulle, clavier ← → Échap ;
+   3. guide complet en chapitres, imprimable en A4 portrait ;
+   4. encadré « Nouveautés de la version x.y » une fois après une mise à jour ;
+   5. bouton permanent « ? Prise en main » : l'aide reste toujours là, mais sur demande ;
+   6. assistant « Une question ? » (facultatif, avec sa mascotte) : répond avec les mots de l'agent à partir
+      du guide, de la visite et des questions fournies. Pas d'IA, aucune donnée de l'outil lue,
+      la question tapée n'est ni enregistrée ni envoyée.
+
+   Aucune dépendance, aucun appel réseau, aucune donnée de l'outil modifiée.
+   L'application fournit ses textes et ses étapes : PriseEnMain.init({...}).
+   Les éléments visés portent un attribut stable data-tuto="<nom>".
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  const MODULE = '1.3.1';
+  let C = null;                                   // configuration fournie par l'application
+  const T = { i: 0, etapes: [], couche: null, raf: 0, retour: null, apres: null, perso: false };
+
+  /* ---------- petits outils ---------- */
+  const lsGet = k => { try { return global.localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { global.localStorage.setItem(k, String(v)); } catch (e) { /* navigation privée */ } };
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const attendre = ms => new Promise(r => setTimeout(r, ms));
+  // Durcissement : la configuration vient du développeur, jamais d'un utilisateur ; on échappe tout de même les textes simples
+  // et on n'accepte dans un lien que http(s) ou un chemin relatif (jamais « javascript: »).
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const urlSure = u => /^(https?:\/\/|\/|\.{0,2}\/|#)/i.test(String(u || '')) ? esc(u) : '';
+  const majeure = v => String(v || '1').split('.')[0];
+  const mineure = v => { const p = String(v || '1.0').split('.'); return p[0] + '.' + (p[1] || '0'); };
+  const cleVu = () => C.appli + '-pem-vu';
+  const cleVuAncienne = () => C.appli + '-pem-v' + majeure(C.version);   // modules 1.0 à 1.2 : outil déjà ouvert
+  /* Le navigateur peut-il retenir quelque chose ? (stratégie de poste, navigation privée stricte : parfois non) */
+  function memoireDisponible() {
+    try { const k = '__pem_essai'; global.localStorage.setItem(k, '1'); global.localStorage.removeItem(k); return true; } catch (e) { return false; }
+  }
+  const cleVersion = () => C.appli + '-pem-version';
+  /* « import » vise [data-tuto="import"] ; un sélecteur CSS (#, ., [) est accepté tel quel */
+  const selecteur = c => (/^[#.\[]/.test(c) ? c : '[data-tuto="' + c + '"]');
+  function visible(c) {
+    for (const e of document.querySelectorAll(selecteur(c))) {
+      const r = e.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return e;
+    }
+    return null;
+  }
+  const FOCUSABLES = 'button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
+  function pieger(e, boite) {                      // garde le focus clavier dans la fenêtre ouverte
+    if (e.key !== 'Tab' || !boite) return;
+    const f = [...boite.querySelectorAll(FOCUSABLES)].filter(x => x.offsetParent !== null);
+    if (!f.length) return;
+    const premier = f[0], dernier = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === premier) { e.preventDefault(); dernier.focus(); }
+    else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus(); }
+  }
+  function fermerTout() { fermerVisite(true); fermerFenetre('pem-accueil'); fermerFenetre('pem-nouveautes'); fermerGuide(); fermerAssistant(); }
+
+  /* ---------- fenêtres simples (accueil, nouveautés) ---------- */
+  /* Contrôle où rendre le focus à la fermeture d'une fenêtre : celui qui l'a ouverte (s'il reste dans la page),
+     sinon le bouton permanent « ? Prise en main » (ouverture automatique au premier lancement). */
+  function ouvreur() {
+    const a = document.activeElement;
+    if (a && a !== document.body && a !== document.documentElement && a.isConnected && !a.closest('.pem-couche, #pem-guide')) return a;
+    return document.querySelector('[data-tuto="aide"]');
+  }
+  function ouvrirFenetre(id, html, focusSel) {
+    const retour = ouvreur();
+    fermerTout();
+    const L = el('div', 'pem-couche'); L.id = id; L._retour = retour;
+    L.appendChild(el('div', 'pem-voile'));
+    const b = el('div', 'pem-fenetre', html);
+    b.setAttribute('role', 'dialog'); b.setAttribute('aria-modal', 'true'); b.setAttribute('aria-labelledby', id + '-titre');
+    L.appendChild(b); document.body.appendChild(L);
+    L.addEventListener('keydown', e => { pieger(e, b); });
+    const f = b.querySelector(focusSel); if (f) f.focus();
+    return b;
+  }
+  function fermerFenetre(id, rendreFocus) {
+    const L = document.getElementById(id); if (!L) return;
+    L.remove(); document.removeEventListener('keydown', L._echap || (() => {}));
+    if (rendreFocus) {   // l'ouvreur a pu quitter la page entre-temps : on se rabat sur le bouton d'aide
+      const cible = L._retour && L._retour.isConnected ? L._retour : document.querySelector('[data-tuto="aide"]');
+      if (cible) cible.focus({ preventScroll: true });
+    }
+  }
+  function surEchap(id, fn) {
+    const L = document.getElementById(id);
+    L._echap = e => { if (e.key === 'Escape') { e.stopPropagation(); fn(); } };
+    document.addEventListener('keydown', L._echap);
+  }
+
+  /* ---------- 1. accueil ---------- */
+  /* Ouverte seule (auto), la fenêtre est notée « vue » dès son affichage : quoi que fasse l'agent
+     (visite, guide, Fermer, Échap), elle ne se rouvrira plus seule. Le bouton « ? Prise en main » la rouvre à la demande. */
+  function ouvrirAccueil(auto) {
+    const a = C.accueil || {};
+    const idees = (a.idees || []).slice(0, 3).map((x, k) =>
+      '<div class="pem-idee"><span class="pem-n">' + (k + 1) + '</span><b>' + x.titre + '</b>' + x.texte + '</div>').join('');
+    const b = ouvrirFenetre('pem-accueil',
+      '<h2 id="pem-accueil-titre">Bienvenue dans ' + C.nom + '</h2>' +
+      (a.intro ? '<p class="pem-intro">' + a.intro + '</p>' : '') +
+      (idees ? '<div class="pem-idees">' + idees + '</div>' : '') +
+      '<div class="pem-actions">' +
+        '<button type="button" class="pem-b pri" id="pem-go-visite">Faire la visite guidée' + (a.duree ? ' (' + a.duree + ')' : '') + '</button>' +
+        '<button type="button" class="pem-b" id="pem-go-guide">Lire le guide complet</button>' +
+        '<button type="button" class="pem-b lien" id="pem-plus-tard">Fermer</button>' +
+      '</div>' +
+      '<p class="pem-pied">' + (auto ? 'Cette fenêtre ne s’ouvre seule qu’à la première utilisation. ' : '') +
+      'L’aide reste disponible à tout moment avec le bouton <b>? Prise en main</b>' +
+      (C.assistant ? ', et le bouton <b>Une question ?</b> répond avec vos mots' : '') + '.</p>',
+      '#pem-go-visite');
+    if (auto) { lsSet(cleVu(), '1'); lsSet(cleVersion(), C.version); }
+    const fermer = () => fermerFenetre('pem-accueil', true);
+    surEchap('pem-accueil', fermer);
+    b.querySelector('#pem-go-visite').addEventListener('click', () => { fermerFenetre('pem-accueil'); lancerVisite(); });
+    b.querySelector('#pem-go-guide').addEventListener('click', () => { fermerFenetre('pem-accueil'); ouvrirGuide(0); });
+    b.querySelector('#pem-plus-tard').addEventListener('click', fermer);
+  }
+
+  /* ---------- 2. nouveautés ---------- */
+  function ouvrirNouveautes() {
+    const html = (C.nouveautes || {})[mineure(C.version)];
+    lsSet(cleVersion(), C.version);
+    if (!html) return false;
+    const b = ouvrirFenetre('pem-nouveautes',
+      '<h2 id="pem-nouveautes-titre">Nouveautés de la version ' + mineure(C.version) + '</h2>' + html +
+      '<div class="pem-actions"><button type="button" class="pem-b pri" id="pem-ok">J’ai compris</button>' +
+      '<button type="button" class="pem-b" id="pem-nv-guide">Ouvrir le guide</button></div>', '#pem-ok');
+    const fermer = () => fermerFenetre('pem-nouveautes', true);
+    surEchap('pem-nouveautes', fermer);
+    b.querySelector('#pem-ok').addEventListener('click', fermer);
+    b.querySelector('#pem-nv-guide').addEventListener('click', () => { fermerFenetre('pem-nouveautes'); ouvrirGuide(0); });
+    return true;
+  }
+
+  /* ---------- 3. visite guidée ---------- */
+  /* perso : étapes fournies à la volée (« Montre-moi » de l'assistant) ; apres : appelée à la fermeture */
+  function lancerVisite(perso, apres) {
+    fermerTout();
+    T.retour = document.querySelector('[data-tuto="aide"]');
+    T.perso = Array.isArray(perso);
+    T.apres = typeof apres === 'function' ? apres : null;
+    /* une étape dont l'élément n'existe pas du tout (fonction absente, profil) est retirée ;
+       un élément présent mais masqué reste : la fonction « avant » de l'étape peut l'afficher */
+    T.etapes = (T.perso ? perso : C.etapes).filter(s => !s.cible || document.querySelector(selecteur(s.cible)));
+    T.i = 0;
+    const L = el('div', 'pem-couche'); L.id = 'pem-visite';
+    L.innerHTML = '<div class="pem-bloc"></div><div class="pem-trou" id="pem-trou"></div>' +
+      '<div class="pem-bulle" id="pem-bulle" role="dialog" aria-modal="true" aria-labelledby="pem-titre-etape"></div>';
+    document.body.appendChild(L); T.couche = L;
+    global.addEventListener('resize', placer); document.addEventListener('scroll', placer, true);
+    document.addEventListener('keydown', clavier, true);
+    const boucle = () => { if (!T.couche) return; placer(); T.raf = requestAnimationFrame(boucle); }; boucle();
+    afficher(1);
+  }
+  function clavier(e) {
+    if (!T.couche) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermerVisite(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); aller(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); aller(-1); }
+    else pieger(e, document.getElementById('pem-bulle'));
+  }
+  function aller(sens) {
+    const j = T.i + sens;
+    if (j < 0) return;
+    if (j >= T.etapes.length) return fermerVisite();
+    T.i = j; afficher(sens);
+  }
+  async function afficher(sens) {
+    const s = T.etapes[T.i]; if (!s) return fermerVisite();
+    if (typeof s.avant === 'function') { try { await s.avant(); } catch (e) { /* l'étape reste lisible */ } await attendre(80); }
+    if (!T.couche) return;
+    const cible = s.cible ? visible(s.cible) : null;
+    if (s.cible && !cible) {                       // toujours masqué : on passe à l'étape suivante
+      const j = T.i + (sens || 1);
+      if (j < 0 || j >= T.etapes.length) return fermerVisite();
+      T.i = j; return afficher(sens);
+    }
+    const n = T.etapes.length, dernier = T.i === n - 1;
+    const bulle = document.getElementById('pem-bulle');
+    if (T.perso && n === 1) {                       // « Montre-moi » : une seule bulle, retour à l'assistant
+      bulle.innerHTML = '<div class="pem-num">Ici, sur l’écran</div><h3 id="pem-titre-etape">' + s.titre + '</h3><div class="pem-texte">' + s.texte + '</div>' +
+        '<div class="pem-nav"><span class="pem-points"></span><button type="button" class="pem-b pri" id="pem-suiv">' + (T.apres ? 'Revenir à l’assistant' : 'Compris') + '</button></div>';
+      bulle.querySelector('#pem-suiv').addEventListener('click', () => fermerVisite());
+      if (cible) { const r = cible.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 20) { cible.scrollIntoView({ block: 'center' }); await attendre(60); } }
+      placer(); bulle.querySelector('#pem-suiv').focus({ preventScroll: true });
+      return;
+    }
+    bulle.innerHTML =
+      '<div class="pem-num">Étape ' + (T.i + 1) + ' sur ' + n + '</div>' +
+      '<h3 id="pem-titre-etape">' + s.titre + '</h3><div class="pem-texte">' + s.texte + '</div>' +
+      '<div class="pem-nav"><span class="pem-points" aria-hidden="true">' +
+        T.etapes.map((_, k) => '<i class="' + (k === T.i ? 'on' : '') + '"></i>').join('') + '</span>' +
+        (T.i ? '<button type="button" class="pem-b" id="pem-prec">Précédent</button>' : '') +
+        '<button type="button" class="pem-b pri" id="pem-suiv">' + (dernier ? 'Terminer' : 'Suivant') + '</button></div>' +
+      '<div class="pem-quitter"><button type="button" class="pem-b lien" id="pem-stop">Quitter la visite</button></div>';
+    bulle.querySelector('#pem-suiv').addEventListener('click', () => aller(1));
+    const p = bulle.querySelector('#pem-prec'); if (p) p.addEventListener('click', () => aller(-1));
+    bulle.querySelector('#pem-stop').addEventListener('click', () => fermerVisite());
+    if (cible) {
+      const r = cible.getBoundingClientRect();
+      if (r.top < 60 || r.bottom > innerHeight - 20) { cible.scrollIntoView({ block: 'center' }); await attendre(60); }
+    }
+    placer();
+    bulle.querySelector('#pem-suiv').focus({ preventScroll: true });
+  }
+  function placer() {
+    if (!T.couche) return;
+    const s = T.etapes[T.i], trou = document.getElementById('pem-trou'), bulle = document.getElementById('pem-bulle');
+    if (!s || !trou || !bulle) return;
+    const cible = s.cible ? visible(s.cible) : null;
+    const vw = innerWidth, vh = innerHeight, m = 12;
+    let r = null;
+    if (cible) {
+      const q = cible.getBoundingClientRect(), pad = s.marge || 6;
+      const L = Math.max(4, q.left - pad), H = Math.max(4, q.top - pad), R = Math.min(vw - 4, q.right + pad), B = Math.min(vh - 4, q.bottom + pad);
+      Object.assign(trou.style, { display: 'block', left: L + 'px', top: H + 'px', width: Math.max(0, R - L) + 'px', height: Math.max(0, B - H) + 'px' });
+      r = { left: L, top: H, right: R, bottom: B };
+    } else {
+      Object.assign(trou.style, { display: 'block', left: (vw / 2) + 'px', top: (vh / 2) + 'px', width: '0px', height: '0px' });
+    }
+    const w = bulle.offsetWidth, h = bulle.offsetHeight;
+    let x, y;
+    if (!r) { x = (vw - w) / 2; y = (vh - h) / 2; }
+    else if (r.bottom + 14 + h < vh - m) { y = r.bottom + 14; x = r.left; }
+    else if (r.top - 14 - h > m) { y = r.top - 14 - h; x = r.left; }
+    else if (r.left - 14 - w > m) { x = r.left - 14 - w; y = r.top; }
+    else if (r.right + 14 + w < vw - m) { x = r.right + 14; y = r.top; }
+    else { x = (vw - w) / 2; y = vh - h - m; }
+    x = Math.min(Math.max(m, x), vw - w - m); y = Math.min(Math.max(m, y), vh - h - m);
+    bulle.style.left = x + 'px'; bulle.style.top = y + 'px';
+    /* texte plus haut que la bulle : il défile, et on peut le faire défiler au clavier (zone atteignable par Tab) */
+    const texte = bulle.querySelector('.pem-texte');
+    if (texte) {
+      const defile = texte.scrollHeight > texte.clientHeight + 1;
+      if (defile !== texte.hasAttribute('tabindex')) {
+        if (defile) { texte.tabIndex = 0; texte.setAttribute('role', 'region'); texte.setAttribute('aria-labelledby', 'pem-titre-etape'); }
+        else { texte.removeAttribute('tabindex'); texte.removeAttribute('role'); texte.removeAttribute('aria-labelledby'); }
+      }
+    }
+  }
+  function fermerVisite(silencieux) {
+    if (!T.couche) return;
+    T.couche.remove(); T.couche = null; cancelAnimationFrame(T.raf);
+    global.removeEventListener('resize', placer); document.removeEventListener('scroll', placer, true);
+    document.removeEventListener('keydown', clavier, true);
+    const apres = T.apres, perso = T.perso; T.apres = null; T.perso = false;
+    if (!perso && typeof C.surFin === 'function') { try { C.surFin(); } catch (e) { /* remise en état facultative */ } }
+    if (apres && !silencieux) { apres(); return; }
+    if (!silencieux && T.retour) T.retour.focus({ preventScroll: true });
+  }
+
+  /* ---------- 4. guide complet ---------- */
+  function chapitres() {
+    const apropos = ['À propos', 'Version, référent et confidentialité',
+      '<p><b>' + esc(C.nom) + '</b>, version ' + esc(C.version) + '.</p>' +
+      (C.referent ? '<p>Référent : ' + esc(C.referent) + (C.suppleant ? ' · suppléant : ' + esc(C.suppleant) : '') + '.</p>' : '') +
+      (C.confidentialite ? '<div class="pem-encadre">' + C.confidentialite + '</div>' : '') +
+      (urlSure(C.lienDoc) ? '<p>Documentation complète : <a href="' + urlSure(C.lienDoc) + '" target="_blank" rel="noopener noreferrer">page de l’outil sur le wiki</a>.</p>' : '') +
+      (urlSure(C.signalement) ? '<p>Un problème, une idée ? <a href="' + urlSure(C.signalement) + '" target="_blank" rel="noopener noreferrer">Signaler un problème</a> (le référent est prévenu).</p>' : '')];
+    return (C.guide || []).map(c => [c.titre, c.intro || '', c.html || '']).concat([apropos]);
+  }
+  function construireGuide() {
+    if (document.getElementById('pem-guide')) return;
+    const CH = chapitres();
+    const g = el('div', ''); g.id = 'pem-guide'; g.hidden = true;
+    g.innerHTML = '<div class="pem-guide" role="dialog" aria-modal="true" aria-labelledby="pem-guide-titre">' +
+      '<div class="pem-guide-tete"><h2 id="pem-guide-titre">Guide de prise en main<span>' + C.nom + ' · version ' + C.version + '</span></h2>' +
+        '<button type="button" class="pem-b" id="pem-g-visite">Visite guidée</button>' +
+        '<button type="button" class="pem-b" id="pem-g-imprimer">Imprimer le guide</button>' +
+        '<button type="button" class="pem-b pri" id="pem-g-fermer">Fermer</button></div>' +
+      '<nav class="pem-guide-nav" aria-label="Chapitres">' +
+        CH.map((c, i) => '<button type="button" data-ch="' + i + '"><span class="pem-n">' + (i + 1) + '</span><span>' + c[0] + '</span></button>').join('') + '</nav>' +
+      '<div class="pem-guide-corps" id="pem-guide-corps">' + CH.map((c, i) =>
+        '<section class="pem-ch" data-ch="' + i + '"><h3>' + (i + 1) + '. ' + c[0] + '</h3>' + (c[1] ? '<p class="pem-ch-intro">' + c[1] + '</p>' : '') + c[2] +
+        '<div class="pem-pager">' + (i ? '<button type="button" class="pem-b" data-go="' + (i - 1) + '">← ' + CH[i - 1][0] + '</button>' : '<span></span>') +
+        (i < CH.length - 1 ? '<button type="button" class="pem-b pri" data-go="' + (i + 1) + '">' + CH[i + 1][0] + ' →</button>' : '<span></span>') +
+        '</div></section>').join('') + '</div></div>';
+    document.body.appendChild(g);
+    g.addEventListener('click', e => { if (e.target === g) fermerGuide(); });
+    g.querySelectorAll('nav [data-ch]').forEach(b => b.addEventListener('click', () => chapitre(+b.dataset.ch)));
+    g.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => chapitre(+b.dataset.go)));
+    g.querySelector('#pem-g-fermer').addEventListener('click', fermerGuide);
+    g.querySelector('#pem-g-visite').addEventListener('click', () => { fermerGuide(); lancerVisite(); });
+    g.querySelector('#pem-g-imprimer').addEventListener('click', imprimerGuide);
+    g.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); fermerGuide(); } else pieger(e, g.firstChild); });
+  }
+  function chapitre(i) {
+    document.querySelectorAll('#pem-guide .pem-ch').forEach(s => { s.style.display = (+s.dataset.ch === i) ? 'block' : 'none'; });
+    document.querySelectorAll('#pem-guide nav button').forEach(b => b.setAttribute('aria-current', +b.dataset.ch === i ? 'true' : 'false'));
+    document.getElementById('pem-guide-corps').scrollTop = 0;
+  }
+  function ouvrirGuide(i) {
+    fermerTout(); construireGuide();
+    document.getElementById('pem-guide').hidden = false; chapitre(i || 0);
+    document.getElementById('pem-g-fermer').focus();
+  }
+  function fermerGuide() { const g = document.getElementById('pem-guide'); if (g) g.hidden = true; }
+  function imprimerGuide() {
+    const ds = [...document.querySelectorAll('#pem-guide details')], ouverts = ds.map(d => d.open);
+    ds.forEach(d => { d.open = true; });
+    document.body.classList.add('pem-impression');
+    /* A4 portrait posé le temps de l'impression seulement : les autres impressions de l'outil ne changent pas */
+    const st = document.createElement('style'); st.textContent = '@page{size:A4 portrait;margin:14mm 15mm}'; document.head.appendChild(st);
+    const fin = () => { document.body.classList.remove('pem-impression'); st.remove(); ds.forEach((d, k) => { d.open = ouverts[k]; }); global.removeEventListener('afterprint', fin); };
+    global.addEventListener('afterprint', fin);
+    try { global.print(); } catch (e) { /* impression indisponible */ }
+    setTimeout(() => { if (!global.matchMedia('print').matches) fin(); }, 1500);
+  }
+
+  /* ---------- 6. assistant de l'outil : 100 % local, sans IA ---------- */
+  /* Il cherche dans ce que l'application a écrit (questions, messages d'erreur, guide, visite), avec les mots
+     de l'agent : accents, majuscules, pluriels, fautes de frappe et synonymes courants sont tolérés.
+     Il ne lit aucune donnée de l'outil ; la question tapée n'est ni enregistrée ni envoyée. */
+  const A = { index: null, panneau: null, fil: null, saisie: null, bouton: null, derniere: '' };
+  const SEUIL = 1.4;                                // en dessous : « pas de réponse sûre »
+  const MOTS_VIDES = new Set(('a ai as au aux avec c ca cela ce ces cet cette comment d dans de des dois doit donc du elle elles en est et etre ' +
+    'faire fais fait faut il ils j je l la le les leur lui m ma me mes moi mon n ne nous on ou par pas peut peux pour pourquoi puis qu quand que ' +
+    'quel quelle quelles quels qui quoi s sa se ses si son sur t ta te tes toi ton tu un une va vais veux voudrais vos votre vous y svp stp').split(' '));
+  const SYNONYMES = [
+    'enregistrer sauvegarder garder conserver sauver', 'imprimer impression papier',
+    'exporter export telecharger extraire extraction sortir sortie generer', 'importer import deposer depot charger glisser ajouter',
+    'supprimer effacer retirer enlever', 'modifier corriger changer editer rectifier', 'rechercher recherche chercher trouver retrouver filtrer',
+    'bug probleme plante bloque panne impossible', 'erreur message alerte avertissement', 'word docx traitement', 'excel xlsx tableur calc csv', 'pdf acrobat',
+    'aide tutoriel visite guide didacticiel', 'contact referent responsable joindre signaler support', 'donnees confidentialite rgpd personnelles securite',
+    'version nouveautes nouveau', 'annuler retour revenir defaire', 'valider confirmer', 'fichier document piece', 'ligne rangee enregistrement',
+    'outil logiciel application appli programme'];
+  const SUFFIXES = ['issement', 'ement', 'ation', 'atrice', 'ateur', 'ance', 'ence', 'able', 'ible', 'ique', 'iste', 'euse', 'eur', 'ment',
+    'ite', 'ion', 'ee', 'er', 'ez', 'ent', 'ait', 'ai', 'e'];
+  const normaliser = t => String(t == null ? '' : t).toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  function racine(m) {                              // racine très simple : pluriel puis suffixe courant
+    if (m.length <= 3 || /\d/.test(m)) return m;
+    if (/[sx]$/.test(m) && m.length >= 4) m = m.slice(0, -1);
+    for (const s of SUFFIXES) if (m.endsWith(s) && m.length - s.length >= (s === 'ion' ? 5 : 4)) return m.slice(0, -s.length);
+    return m;
+  }
+  const mots = t => normaliser(t).split(' ').filter(m => m && !MOTS_VIDES.has(m)).map(racine);
+  const texteDe = html => { const t = document.createElement('template'); t.innerHTML = String(html || ''); return t.content.textContent.replace(/\s+/g, ' ').trim(); };
+  function distance(a, b, max) {                    // distance d'édition, arrêtée dès qu'elle dépasse max
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prec = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cour = [i]; let mini = i;
+      for (let j = 1; j <= b.length; j++) {
+        cour[j] = Math.min(prec[j] + 1, cour[j - 1] + 1, prec[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (cour[j] < mini) mini = cour[j];
+      }
+      if (mini > max) return max + 1;
+      prec = cour;
+    }
+    return prec[b.length];
+  }
+
+  /* ----- ce que l'assistant sait : rassemblé une fois, à la première ouverture ----- */
+  function numChapitre(x) {
+    if (x == null) return undefined;
+    if (typeof x === 'number') return x;
+    const n = normaliser(x), k = chapitres().findIndex(c => normaliser(c[0]) === n);
+    return k >= 0 ? k : undefined;
+  }
+  function recolterChapitre(E, titre, intro, html, i) {
+    const t = document.createElement('template'); t.innerHTML = String(html || '');
+    t.content.querySelectorAll('details').forEach(d => {             // chaque question repliable du guide
+      const s = d.querySelector('summary'); if (!s) return;
+      const corps = d.cloneNode(true); corps.querySelector('summary').remove();
+      E.push({ titre: s.textContent.trim(), r: corps.innerHTML, chapitre: i, source: 'faq', poids: 1.1 });
+    });
+    t.content.querySelectorAll('h4').forEach(h => {                  // chaque intertitre du guide
+      const parts = []; let n = h.nextElementSibling;
+      while (n && !/^H[1-4]$/.test(n.tagName)) { parts.push(n.outerHTML); n = n.nextElementSibling; }
+      if (parts.length && texteDe(parts.join('')).length > 3) E.push({ titre: h.textContent.trim(), contexte: titre, r: parts.join(''), chapitre: i, source: 'section', poids: 0.95 });
+    });
+    E.push({ titre, motsCles: texteDe(intro), texteIndex: texteDe(html), chapitre: i, source: 'chapitre', poids: 0.8,
+      r: (intro ? '<p>' + intro + '</p>' : '') + '<p>Le chapitre « ' + esc(titre) + ' » du guide en parle en détail.</p>' });
+  }
+  function nouveautesHtml() { const h = (C.nouveautes || {})[mineure(C.version)]; return h ? '<p>Nouveautés de cette version :</p>' + h : ''; }
+  function entreesIntegrees() {
+    const contact = (C.referent ? '<p>Référent : <b>' + esc(C.referent) + '</b>' + (C.suppleant ? ', suppléant : ' + esc(C.suppleant) : '') + '.</p>' : '') +
+      (urlSure(C.signalement) ? '<p><a href="' + urlSure(C.signalement) + '" target="_blank" rel="noopener noreferrer">Signaler un problème ou proposer une idée</a> : le référent est prévenu.</p>' : '');
+    const date = new Date(C.dateVersion || '');
+    return [
+      { titre: 'Faire la visite guidée', variantes: ['par où commencer', 'découvrir l’outil', 'tutoriel', 'je débute', 'comment ça marche', 'première utilisation'],
+        r: '<p>La visite guidée montre l’essentiel directement sur l’écran, étape par étape.</p>', action: 'visite', source: 'aide', poids: 1 },
+      { titre: 'Ouvrir ou imprimer le guide complet', variantes: ['mode d’emploi', 'documentation', 'notice', 'manuel', 'imprimer le guide'],
+        r: '<p>Le guide complet reprend tout, chapitre par chapitre ; il s’imprime en A4.</p>', action: 'guide', source: 'aide', poids: 1 },
+      contact ? { titre: 'Qui contacter en cas de problème ?', variantes: ['signaler un problème', 'l’outil plante', 'bug', 'référent', 'demander de l’aide à quelqu’un', 'contacter le support'],
+        motsCles: 'panne', r: contact, source: 'aide', poids: 1.1 } : null,
+      { titre: 'Quelle est la version de l’outil ?', variantes: ['numéro de version', 'nouveautés', 'quoi de neuf', 'mise à jour'],
+        r: '<p>' + esc(C.nom) + ', version <b>' + esc(C.version) + '</b>' + (isNaN(date) ? '' : ' du ' + date.toLocaleDateString('fr-FR')) + '.</p>' + nouveautesHtml(), source: 'aide', poids: 1.1 },
+      { titre: 'Où vont mes données ?', variantes: ['confidentialité', 'données personnelles', 'RGPD', 'sécurité', 'qui voit mes fichiers', 'l’assistant voit-il mes chiffres'],
+        r: (C.confidentialite ? '<p>' + C.confidentialite + '</p>' : '') + '<p>Cet assistant ne lit pas vos données : il cherche seulement dans le guide de l’outil. Votre question n’est ni enregistrée ni envoyée.</p>', source: 'aide', poids: 1.1 },
+      { titre: 'Que sait faire cet assistant ?', variantes: ['qui es-tu', 'es-tu une IA', 'intelligence artificielle', 'comment poser une question'],
+        r: '<p>Il retrouve la bonne réponse du guide à partir de vos mots, même avec une faute de frappe, et peut vous <b>montrer</b> l’endroit sur l’écran. Ce n’est pas une IA : il ne voit pas vos chiffres et ne devine rien. Posez une question courte, une idée à la fois.</p>', source: 'aide', poids: 0.9 },
+    ].filter(Boolean);
+  }
+  function entreesAssistant() {
+    const as = typeof C.assistant === 'object' ? C.assistant : {}, E = [];
+    (as.questions || []).forEach(x => E.push({ titre: x.q, variantes: x.variantes || [], motsCles: x.motsCles || '', r: x.r, montrer: x.montrer,
+      chapitre: numChapitre(x.chapitre), action: x.action, source: 'question', poids: 1.15 }));
+    Object.keys(as.erreurs || {}).forEach(code => {
+      const v = as.erreurs[code], o = typeof v === 'string' ? { r: v } : v;
+      E.push({ titre: o.titre ? code + ' : ' + o.titre : 'Message ' + code, cle: o.titre || code, variantes: [code].concat(o.variantes || []),
+        motsCles: o.motsCles || '', r: o.r, montrer: o.montrer, chapitre: numChapitre(o.chapitre), code, source: 'erreur', poids: 1.05 });
+    });
+    chapitres().forEach((c, i) => recolterChapitre(E, c[0], c[1], c[2], i));
+    C.etapes.forEach(s => { if (s.cible && s.titre) E.push({ titre: s.titre, r: s.texte, montrer: s.cible, source: 'etape', poids: 0.95 }); });
+    const vus = new Set();                          // une même question écrite deux fois : la première l'emporte
+    return E.concat(entreesIntegrees()).filter(e => {
+      const k = normaliser(e.titre); if (!k || (!e.r && !e.action) || vus.has(k)) return false; vus.add(k); return true;
+    });
+  }
+  function groupesSynonymes(cfg) {                 // [['a','b'], 'c d', …] ou { a: ['b','c'] }
+    if (!cfg) return [];
+    if (Array.isArray(cfg)) return cfg.map(g => (Array.isArray(g) ? g.join(' ') : String(g)));
+    return Object.keys(cfg).map(k => k + ' ' + [].concat(cfg[k]).join(' '));
+  }
+  function indexer(entrees, synonymes) {
+    const docs = entrees.map(e => {
+      const tf = new Map(); let lg = 0;
+      const compter = (texte, p) => mots(texte).forEach(m => { tf.set(m, (tf.get(m) || 0) + p); lg += p; });
+      const phrases = [e.cle || e.titre].concat(e.variantes || []);
+      compter(phrases.join(' '), 3);
+      if (phrases.some(x => PANNE.test(normaliser(x)))) compter('panne', 3);
+      compter((e.motsCles || '') + ' ' + (e.contexte || ''), 2);
+      compter(e.texteIndex || texteDe(e.r), 1);
+      return { e, tf, lg, phrases: phrases.map(normaliser).filter(p => p.length > 6) };
+    });
+    const df = new Map();
+    docs.forEach(d => d.tf.forEach((_, m) => df.set(m, (df.get(m) || 0) + 1)));
+    const syn = new Map();
+    SYNONYMES.concat(groupesSynonymes(synonymes)).forEach(g => {
+      const rs = [...new Set(mots(g))];
+      rs.forEach(r => { const s = syn.get(r) || new Set(); rs.forEach(x => { if (x !== r) s.add(x); }); syn.set(r, s); });
+    });
+    return { docs, df, syn, candidats: [...new Set([...df.keys(), ...syn.keys()])], moy: docs.reduce((s, d) => s + d.lg, 0) / Math.max(1, docs.length) };
+  }
+  function variantesMot(I, m) {                     // le mot, ses synonymes, et les mots proches (préfixe, faute de frappe)
+    const v = new Map([[m, 1]]);
+    const ajouter = (x, w) => { if ((v.get(x) || 0) < w) v.set(x, w); };
+    (I.syn.get(m) || []).forEach(s => ajouter(s, 0.8));
+    const connu = I.df.has(m) || I.syn.has(m);
+    for (const x of I.candidats) {
+      if (x === m) continue;
+      if (m.length >= 5 && x.length >= 5 && (x.startsWith(m) || m.startsWith(x))) { ajouter(x, 0.7); continue; }
+      const max = connu ? 0 : (m.length >= 8 ? 2 : (m.length >= 5 ? 1 : 0));
+      if (max && distance(m, x, max) <= max) ajouter(x, 0.6);
+    }
+    [...v].forEach(([x, w]) => { if (x !== m && w < 0.8) (I.syn.get(x) || []).forEach(s => ajouter(s, w * 0.8)); });
+    return v;
+  }
+  /* « ne marche pas », « n'arrive pas », « plante »… : un signe de panne, qu'on note par un mot commun
+     aux questions et aux réponses (« Le dépôt ne réagit pas » est ainsi rapproché de « le dépôt ne marche pas ») */
+  const PANNE = /\b(ne|n)\b.*\b(pas|plus|rien)\b|\b(marche|fonctionne|veut|arrive) pas\b|\bimpossible\b|\bbloque|\bplante/;
+  function preparerQuestion(t) {
+    const n = normaliser(t);
+    let m = mots(n);
+    if (PANNE.test(n)) {
+      m = m.filter(x => !['march', 'fonctionn', 'arriv', 'veut'].includes(x)); m.push(racine('panne'));
+    }
+    return [...new Set(m)];
+  }
+  function chercher(I, question, avecEcran) {
+    const q = preparerQuestion(question);
+    if (!q.length) return [];
+    const vars = q.map(m => variantesMot(I, m)), qn = normaliser(question);
+    const N = I.docs.length, k1 = 1.2, b = 0.75, res = [];
+    for (const d of I.docs) {
+      let s = 0, couverts = 0;
+      vars.forEach(v => {
+        let meilleur = 0;
+        v.forEach((w, x) => {
+          const tf = d.tf.get(x); if (!tf) return;
+          const df = I.df.get(x), idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
+          meilleur = Math.max(meilleur, w * idf * (tf * (k1 + 1)) / (tf + k1 * (1 - b + b * d.lg / I.moy)));
+        });
+        if (meilleur > 0) { s += meilleur; couverts++; }
+      });
+      if (!s) continue;
+      const couverture = couverts / vars.length;
+      let score = s * (0.4 + 0.6 * couverture) * (d.e.poids || 1);
+      if (d.phrases.some(p => p === qn)) score *= 1.5; else if (d.phrases.some(p => qn.includes(p) || p.includes(qn))) score *= 1.2;
+      if (avecEcran && d.e.montrer && visible(d.e.montrer)) score *= 1.1;   // ce qui est à l'écran passe devant
+      res.push({ e: d.e, score, couverture, nb: vars.length });
+    }
+    return res.sort((x, y) => y.score - x.score);
+  }
+  /* réponse sûre : assez de points, et les mots de la question retrouvés (tous s'il y en a un ou deux, la moitié au-delà) */
+  /* La mascotte des assistants : une bulle de dialogue souriante, la même dans l'outil et chez le support. */
+  let nMascotte = 0;
+  function mascotte(classe) {
+    const id = 'pem-m' + (++nMascotte);
+    return '<svg class="' + (classe || 'pem-mascotte') + '" viewBox="0 0 300 290" aria-hidden="true" focusable="false">' +
+      '<defs><radialGradient id="' + id + '" cx="34%" cy="28%" r="85%"><stop offset="0" stop-color="#FFD866"/><stop offset=".55" stop-color="#FAB40A"/>' +
+      '<stop offset="1" stop-color="#E09300"/></radialGradient></defs>' +
+      '<path d="M70 30h160a50 50 0 0 1 50 50v90a50 50 0 0 1-50 50h-90l-48 36 10-36h-32a50 50 0 0 1-50-50V80a50 50 0 0 1 50-50z" fill="url(#' + id + ')"/>' +
+      '<ellipse cx="92" cy="66" rx="34" ry="16" fill="#fff" opacity=".35" transform="rotate(-18 92 66)"/>' +
+      '<ellipse cx="115" cy="118" rx="17" ry="23" fill="#1d2766"/><ellipse cx="185" cy="118" rx="17" ry="23" fill="#1d2766"/>' +
+      '<circle cx="121" cy="108" r="6" fill="#fff"/><circle cx="191" cy="108" r="6" fill="#fff"/>' +
+      '<ellipse cx="88" cy="154" rx="15" ry="9" fill="#ED6E6C" opacity=".6"/><ellipse cx="212" cy="154" rx="15" ry="9" fill="#ED6E6C" opacity=".6"/>' +
+      '<path d="M122 160Q150 188 178 160" stroke="#1d2766" stroke-width="10" stroke-linecap="round" fill="none"/></svg>';
+  }
+  const sure = r => !!r && r.score >= SEUIL && (r.couverture >= 0.999 || (r.nb >= 3 && r.couverture >= 0.5));
+
+  /* ----- le panneau ----- */
+  function indexPret() { if (!A.index) A.index = indexer(entreesAssistant(), (C.assistant || {}).synonymes); return A.index; }
+  function creerAssistant() {
+    if (document.getElementById('pem-as')) return;
+    const as = typeof C.assistant === 'object' ? C.assistant : {};
+    document.body.classList.add('pem-avec-assistant');
+    const btn = el('button', 'pem-as-btn', mascotte('pem-as-icone') + '<span>' + esc(as.libelle || 'Une question ?') + '</span>');
+    btn.type = 'button'; btn.id = 'pem-as-btn'; btn.setAttribute('data-tuto', 'assistant');
+    btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'pem-as');
+    const p = el('section', 'pem-as'); p.id = 'pem-as'; p.hidden = true;
+    p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'false'); p.setAttribute('aria-labelledby', 'pem-as-titre');
+    p.innerHTML =
+      '<div class="pem-as-tete">' + mascotte('pem-as-tete-mascotte') + '<h2 id="pem-as-titre">' + esc(as.titre || 'Assistant de l’outil') + '</h2>' +
+        '<button type="button" class="pem-as-x" id="pem-as-fermer" aria-label="Fermer l’assistant">×</button>' +
+        '<p>Répond à partir du guide de l’outil, sans connexion : rien ne quitte ce poste. Ce n’est pas une IA, il ne voit pas vos chiffres.</p></div>' +
+      '<div class="pem-as-fil" id="pem-as-fil" role="log" aria-live="polite" aria-relevant="additions"></div>' +
+      '<form class="pem-as-saisie" id="pem-as-form" autocomplete="off"><label for="pem-as-q" class="pem-vh">Votre question</label>' +
+        '<input id="pem-as-q" type="text" maxlength="300" enterkeyhint="send" placeholder="' + esc('Ex. ' + (as.exemple || 'comment enregistrer mon travail ?')) + '">' +
+        '<button type="submit" class="pem-as-envoyer">Envoyer</button></form>';
+    document.body.appendChild(btn); document.body.appendChild(p);
+    Object.assign(A, { panneau: p, fil: p.querySelector('#pem-as-fil'), saisie: p.querySelector('#pem-as-q'), bouton: btn });
+    btn.addEventListener('click', () => (p.hidden ? ouvrirAssistant() : fermerAssistant(true)));
+    p.querySelector('#pem-as-fermer').addEventListener('click', () => fermerAssistant(true));
+    p.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); fermerAssistant(true); } });
+    p.querySelector('#pem-as-form').addEventListener('submit', e => {
+      e.preventDefault(); const q = A.saisie.value.trim(); if (!q) return; A.saisie.value = ''; poser(q);
+    });
+    A.saisie.addEventListener('keydown', e => {      // flèche haut : reprendre la dernière question pour la corriger
+      if (e.key === 'ArrowUp' && !A.saisie.value && A.derniere) { e.preventDefault(); A.saisie.value = A.derniere; }
+    });
+  }
+  function ouvrirAssistant() {
+    if (!A.panneau) return;
+    if (A.panneau.hidden) fermerTout();
+    indexPret();
+    if (!A.fil.childNodes.length) accueillir();
+    A.panneau.hidden = false; A.bouton.setAttribute('aria-expanded', 'true');
+    A.saisie.focus();
+  }
+  function fermerAssistant(rendreFocus) {
+    if (!A.panneau || A.panneau.hidden) return;
+    A.panneau.hidden = true; A.bouton.setAttribute('aria-expanded', 'false');
+    if (rendreFocus) A.bouton.focus({ preventScroll: true });
+  }
+  function bulleAssistant(html) {                  // réponse : la mascotte à gauche, la bulle à droite
+    const ligne = el('div', 'pem-as-ligne', mascotte('pem-as-avatar')), b = el('div', 'pem-as-lui', html);
+    ligne.appendChild(b); A.fil.appendChild(ligne);
+    const avant = ligne.previousElementSibling, debut = avant && avant.classList.contains('pem-as-moi') ? avant : ligne;
+    A.fil.scrollTop = Math.max(0, debut.offsetTop - 8);   // le début de la réponse reste visible, même longue
+    return b;
+  }
+  function bouton(zone, libelle, fn, classe) {
+    const b = el('button', 'pem-b' + (classe ? ' ' + classe : '')); b.type = 'button'; b.textContent = libelle;
+    b.addEventListener('click', () => fn(b)); zone.appendChild(b); return b;
+  }
+  function puces(b, items, titre) {                // items : questions (texte) ou réponses déjà trouvées ({ e })
+    if (!items.length) return;
+    const z = el('div', 'pem-as-puces');
+    if (titre) { const t = el('p', 'pem-as-mini'); t.textContent = titre; z.appendChild(t); }
+    items.forEach(x => {
+      const c = el('button', 'pem-as-puce'); c.type = 'button'; c.textContent = typeof x === 'string' ? x : x.e.titre;
+      c.addEventListener('click', () => (typeof x === 'string' ? poser(x) : (bulleMoi(x.e.titre), afficherReponse(x, []))));
+      z.appendChild(c);
+    });
+    b.appendChild(z);
+  }
+  function bulleMoi(t) { const b = el('div', 'pem-as-moi'); b.textContent = t; A.fil.appendChild(b); }
+  function suggestions() {
+    const as = typeof C.assistant === 'object' ? C.assistant : {};
+    const aLEcran = (as.questions || []).filter(x => x.ecran && visible(x.ecran)).map(x => x.q);
+    const base = typeof as.suggestions === 'function' ? as.suggestions() : (as.suggestions || (as.questions || []).map(x => x.q));
+    const liste = [...new Set(aLEcran.concat(base || []))].slice(0, 6);
+    return liste.length ? liste : ['Faire la visite guidée', 'Ouvrir ou imprimer le guide complet', 'Où vont mes données ?'];
+  }
+  function accueillir() {
+    const as = typeof C.assistant === 'object' ? C.assistant : {};
+    puces(bulleAssistant('<p>' + esc(as.bonjour || 'Bonjour ! Posez votre question sur l’outil avec vos mots, ou choisissez un sujet :') + '</p>'), suggestions());
+  }
+  function poser(q) {
+    q = String(q).slice(0, 300); A.derniere = q;
+    bulleMoi(q);
+    const n = normaliser(q), nb = n.split(' ').length;
+    if (/^(bonjour|salut|hello|coucou|bonsoir)\b/.test(n) && nb <= 3) { puces(bulleAssistant('<p>Bonjour ! Que voulez-vous faire dans l’outil ?</p>'), suggestions()); return; }
+    if (/^(merci|super|parfait|top|genial|ok|d accord)\b/.test(n) && nb <= 3) { bulleAssistant('<p>Avec plaisir. Une autre question ? Tapez-la ci-dessous.</p>'); return; }
+    const R = chercher(indexPret(), q, true);
+    if (sure(R[0])) {
+      afficherReponse(R[0], R.slice(1).filter(r => r.score >= R[0].score * 0.55).slice(0, 3));
+    } else if (R[0] && R[0].score >= SEUIL / 2) {
+      puces(bulleAssistant('<p>Je ne suis pas sûr d’avoir compris. Vous cherchez peut-être :</p>'), R.slice(0, 3));
+    } else sansReponse(q, R);
+  }
+  function afficherReponse(r, proches) {
+    const e = r.e, ch = chapitres();
+    const b = bulleAssistant('<p class="pem-as-titre-r">' + esc(e.titre) + '</p>' + (e.r || ''));
+    const act = el('div', 'pem-as-actions');
+    if (e.montrer && document.querySelector(selecteur(e.montrer))) bouton(act, 'Montre-moi', () => montrer(e), 'pri');
+    if (e.action === 'visite') bouton(act, 'Lancer la visite', () => lancerVisite(), 'pri');
+    if (e.action === 'guide') bouton(act, 'Ouvrir le guide', () => ouvrirGuide(0), 'pri');
+    if (e.chapitre != null && ch[e.chapitre] && e.action !== 'guide') bouton(act, 'Lire « ' + texteDe(ch[e.chapitre][0]) + ' »', () => ouvrirGuide(e.chapitre));
+    if (act.childNodes.length) b.appendChild(act);
+    puces(b, proches, 'Questions proches :');
+  }
+  function sansReponse(q, R) {
+    const b = bulleAssistant('<p>Je n’ai pas trouvé de réponse sûre dans le guide.</p><p class="pem-as-mini">Essayez avec d’autres mots, une idée à la fois. Sinon :</p>');
+    const act = el('div', 'pem-as-actions');
+    bouton(act, 'Ouvrir le guide', () => ouvrirGuide(0));
+    if (urlSure(C.signalement)) {
+      const a = el('a', 'pem-b'); a.href = C.signalement; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = 'Demander au référent'; act.appendChild(a);
+    }
+    bouton(act, 'Copier ma question', x => { if (copier(q)) x.textContent = 'Question copiée'; });
+    b.appendChild(act);
+    if (C.referent) { const p = el('p', 'pem-as-mini'); p.textContent = 'Référent de l’outil : ' + C.referent + '.'; b.appendChild(p); }
+    puces(b, R.slice(0, 3), R.length ? 'Les sujets les plus proches :' : '');
+  }
+  function copier(t) {                              // sans réseau ; repli pour les navigateurs anciens
+    const z = document.createElement('textarea'); z.value = t; z.setAttribute('readonly', '');
+    z.style.position = 'fixed'; z.style.opacity = '0'; document.body.appendChild(z); z.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    z.remove();
+    if (!ok && global.navigator.clipboard) { global.navigator.clipboard.writeText(t).catch(() => {}); ok = true; }
+    A.saisie.focus();
+    return ok;
+  }
+  function montrer(e) {                             // éclaire l'élément sur l'écran, puis revient à l'assistant
+    const etape = C.etapes.find(s => s.cible === e.montrer) || {};
+    lancerVisite([{ cible: e.montrer, titre: esc(e.titre), texte: etape.texte || e.r, avant: etape.avant, marge: etape.marge }], ouvrirAssistant);
+  }
+  function expliquer(code) {                        // pour l'outil : PriseEnMain.assistant.expliquer('E-DEPOT-01')
+    if (!A.panneau) return false;
+    ouvrirAssistant();
+    const d = A.index.docs.find(x => x.e.code === code);
+    if (d) afficherReponse({ e: d.e }, []); else poser(String(code));
+    return !!d;
+  }
+  /* pour les tests : chaque question doit mener à la réponse attendue (attendu null : aucune réponse sûre) */
+  function verifierAssistant(tests) {
+    const I = indexPret(), echecs = [];
+    (tests || []).forEach(t => {
+      const r = chercher(I, t.question, false)[0], ok = sure(r);
+      const reussi = t.attendu == null ? !ok : ok && normaliser(r.e.titre).includes(normaliser(t.attendu));
+      if (!reussi) echecs.push({ question: t.question, attendu: t.attendu, obtenu: ok ? r.e.titre : null, score: r ? Math.round(r.score * 100) / 100 : 0 });
+    });
+    return { total: (tests || []).length, echecs };
+  }
+
+  /* ---------- 5. bouton et démarrage ---------- */
+  function creerBouton() {
+    if (document.querySelector('[data-tuto="aide"]')) return;
+    const b = el('button', 'pem-btn', '<span class="pem-q" aria-hidden="true">?</span>Prise en main');
+    b.type = 'button'; b.setAttribute('data-tuto', 'aide');
+    b.title = 'Visite guidée et guide complet, pour découvrir l’outil pas à pas';
+    const parent = C.bouton ? document.querySelector(C.bouton) : null;
+    if (parent) parent.appendChild(b); else { b.classList.add('pem-btn-flottant'); document.body.appendChild(b); }
+    b.addEventListener('click', () => ouvrirAccueil(false));
+  }
+  // Outil local : rien ne le met à jour tout seul. Passé « peremptionMois » (6 par défaut) après « dateVersion »,
+  // un bandeau discret invite à vérifier qu'il n'existe pas une version plus récente. Aucun appel réseau.
+  function avertirPeremption() {
+    const date = new Date(C.dateVersion || '');
+    if (isNaN(date) || lsGet(C.appli + '-pem-perime-' + C.version)) return;
+    const limite = new Date(date); limite.setMonth(limite.getMonth() + (Number(C.peremptionMois) || 6));
+    if (new Date() < limite) return;
+    const b = document.createElement('div');
+    b.className = 'pem-perime'; b.setAttribute('role', 'status');
+    const texte = document.createElement('span');
+    texte.textContent = 'Cette version de ' + C.nom + ' date du ' + date.toLocaleDateString('fr-FR') + '. Vérifiez qu’il n’en existe pas une plus récente.';
+    b.appendChild(texte);
+    const lien = urlSure(C.lienDerniereVersion);
+    if (lien) {
+      const a = document.createElement('a');
+      a.href = C.lienDerniereVersion; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Voir la dernière version';
+      b.appendChild(a);
+    }
+    const fermer = document.createElement('button');
+    fermer.type = 'button'; fermer.textContent = 'Compris';
+    fermer.addEventListener('click', () => { lsSet(C.appli + '-pem-perime-' + C.version, '1'); b.remove(); });
+    b.appendChild(fermer);
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+  /* Ouverture automatique : l'accueil une seule fois, à la toute première utilisation ; puis, après une mise à jour,
+     l'encadré des nouveautés une seule fois. Si le navigateur ne peut rien retenir, rien ne s'ouvre seul
+     (sinon l'accueil reviendrait à chaque lancement) : le bouton « ? Prise en main » reste toujours là. */
+  /* Barèmes, taux, plafonds datés : parametres: { valablesJusquAu: 'AAAA-MM-JJ', libelle: 'barèmes 2026' }.
+     Passé la date, un bandeau prévient à chaque lancement que les résultats peuvent être faux (rien n'est retenu). */
+  function avertirParametres() {
+    const P = C.parametres || {}, fin = new Date((P.valablesJusquAu || '') + 'T23:59:59');
+    if (isNaN(fin) || new Date() <= fin) return;
+    const b = document.createElement('div');
+    b.className = 'pem-perime pem-bareme'; b.setAttribute('role', 'alert');
+    const t = document.createElement('span');
+    t.textContent = 'Attention : ' + (P.libelle || 'les barèmes de cet outil') + ' étai' + (/^les\b|s$/i.test(P.libelle || 'les') ? 'ent' : 't') +
+      ' valable' + (/^les\b|s$/i.test(P.libelle || 'les') ? 's' : '') + ' jusqu’au ' + fin.toLocaleDateString('fr-FR') +
+      '. Les résultats peuvent être faux : ne les diffusez pas et prévenez ' + (C.referent ? 'le référent (' + C.referent + ')' : 'le référent') + '.';
+    b.appendChild(t);
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Masquer';
+    x.addEventListener('click', () => b.remove()); b.appendChild(x);
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+  function demarrer() {
+    creerBouton();
+    if (C.assistant) creerAssistant();
+    avertirPeremption();
+    avertirParametres();
+    if (C.accueilAuto === false || !memoireDisponible()) return;
+    if (!lsGet(cleVu()) && !lsGet(cleVuAncienne())) { setTimeout(() => ouvrirAccueil(true), 300); return; }
+    lsSet(cleVu(), '1');
+    if (lsGet(cleVersion()) !== C.version) setTimeout(ouvrirNouveautes, 300);
+  }
+  function verifierCibles() {                      // pour les tests : cibles introuvables dans la page
+    return C.etapes.filter(s => s.cible && !s.facultatif && !document.querySelector(selecteur(s.cible))).map(s => s.cible);
+  }
+  function init(config) {
+    const manque = ['appli', 'nom', 'version', 'etapes', 'guide'].filter(k => !config || config[k] == null);
+    if (manque.length) { console.error('PriseEnMain.init : paramètre(s) manquant(s) : ' + manque.join(', ')); return; }
+    C = config;
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+  }
+
+  global.PriseEnMain = {
+    init, ouvrirAccueil: () => ouvrirAccueil(false), lancerVisite: () => lancerVisite(), ouvrirGuide, verifierCibles,
+    etat: () => ({ module: MODULE, etape: T.couche ? T.i : null, etapes: T.etapes.length, assistant: !!A.panneau }),
+    assistant: {
+      ouvrir: ouvrirAssistant, fermer: () => fermerAssistant(true), expliquer, verifier: verifierAssistant,
+      poser: q => { ouvrirAssistant(); if (A.panneau) poser(q); },
+      chercher: q => chercher(indexPret(), q, false).slice(0, 5).map(r => ({ titre: r.e.titre, source: r.e.source, score: Math.round(r.score * 100) / 100, couverture: r.couverture, sure: sure(r) })),
+      sujets: () => indexPret().docs.length,
+    },
+    outils: { normaliser, mots, indexer, chercher, sure, mascotte },   // réutilisés par l'assistant du support (skill d'entretien)
+  };
+})(window);
+
+</script>
 <style>
   :root { --turq: #44BDD0; --navy: #283583; --rose: #ED6E6C; --jaune: #FAB40A; --rouge: #B8403E; }
   * { box-sizing: border-box; }
   body { margin: 0; padding: 16px; font: 14px Arial, Helvetica, sans-serif; color: var(--grist-theme-text, #262633); background: var(--grist-theme-widget-bg, #ffffff); }
   .wrap { max-width: 1000px; margin: 0 auto; }
   header { border-bottom: 2px solid var(--turq); padding-bottom: 12px; margin-bottom: 16px; }
+  .tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .aide-barre { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  @media print { .aide-barre, .pem-btn, .pem-as-btn { display: none !important; } }
   h1 { font-size: 22px; margin: 0; color: var(--navy); }
   h2 { font-size: 17px; margin: 0; color: var(--navy); }
   h3 { font-size: 15px; margin: 0 0 10px 0; color: var(--navy); }
@@ -182,20 +938,204 @@
   footer { margin-top: 24px; font-size: 11px; color: var(--grist-theme-text-light, #6b6b76); border-top: 1px solid var(--grist-theme-widget-border, #d9d9d9); padding-top: 8px; }
   @media print { * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .barre-haut .btn, .barre-haut .echap, .bas, .btn, #statut, footer, .travail .btn { display: none !important; } .barre-haut { position: static; } body { padding: 0; } }
 </style>
+<style>
+/* prise-en-main : copie telle quelle de assets/prise-en-main/prise-en-main.css */
+/* ================= Prise en main intégrée — module générique (v1.3.1) =================
+   Couleurs par défaut ; une application peut les redéfinir sur :root.
+   --pem-accent : turquoise (repères, contours) · --pem-fonce : bleu foncé (boutons, titres)
+   --pem-focus : couleur du contour de focus clavier ; elle doit garder au moins 3 contre 1 avec le fond
+   (le turquoise seul n'atteint que 2,4 sur fond blanc : en thème clair, le bleu foncé sert de contour) */
+:root{
+  --pem-accent:#44B5D0; --pem-fonce:#283583; --pem-alerte:#FAB40A;
+  --pem-fond:#ffffff; --pem-surface:#f4f6fa; --pem-texte:#1d2433; --pem-texte-2:#3a4256; --pem-discret:#5d6578;
+  --pem-ligne:#d9dee8; --pem-ligne-forte:#b4bccb; --pem-sur-fonce:#ffffff; --pem-voile:rgba(15,19,32,.55);
+  --pem-focus:var(--pem-fonce);
+  /* assistant : bouton bleu nuit cerclé d'or, en-tête bleu nuit (texte blanc : 13 contre 1) */
+  --pem-as-fonce:#1f2b6c; --pem-as-bord:#FAB40A; --pem-as-bord-puce:#737c90;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --pem-fonce:#8fa0ff; --pem-fond:#1b1f2a; --pem-surface:#252a37; --pem-texte:#eef1f7; --pem-texte-2:#cfd5e2;
+    --pem-discret:#a3abbd; --pem-ligne:#3a4152; --pem-ligne-forte:#56607a; --pem-sur-fonce:#11152a; --pem-voile:rgba(0,0,0,.65);
+    --pem-focus:var(--pem-accent); --pem-as-bord-puce:#8d96ab;
+  }
+}
+:root[data-theme="dark"]{
+  --pem-fonce:#8fa0ff; --pem-fond:#1b1f2a; --pem-surface:#252a37; --pem-texte:#eef1f7; --pem-texte-2:#cfd5e2;
+  --pem-discret:#a3abbd; --pem-ligne:#3a4152; --pem-ligne-forte:#56607a; --pem-sur-fonce:#11152a; --pem-voile:rgba(0,0,0,.65);
+  --pem-focus:var(--pem-accent); --pem-as-bord-puce:#8d96ab;
+}
+
+/* bouton « ? Prise en main » */
+.pem-btn{font:inherit;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border-radius:6px;padding:6px 12px;
+  border:1px solid var(--pem-accent);background:var(--pem-fond);color:var(--pem-fonce)}
+.pem-btn .pem-q{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--pem-fonce);color:var(--pem-sur-fonce);font-size:12px}
+.pem-btn-flottant{position:fixed;right:16px;bottom:16px;z-index:150;box-shadow:0 6px 18px rgba(0,0,0,.18);
+  margin-bottom:env(safe-area-inset-bottom,0px)}
+.pem-btn:focus-visible,.pem-b:focus-visible,.pem-guide-nav button:focus-visible,.pem-texte:focus-visible{outline:3px solid var(--pem-focus);outline-offset:2px}
+
+/* couches et boutons communs */
+.pem-couche{position:fixed;inset:0;z-index:2000;font-family:Arial,Helvetica,sans-serif}
+.pem-voile,.pem-bloc{position:fixed;inset:0}
+.pem-voile{background:var(--pem-voile)}
+.pem-trou{position:fixed;z-index:1;border-radius:8px;box-shadow:0 0 0 9999px var(--pem-voile);outline:3px solid var(--pem-accent);outline-offset:2px;pointer-events:none}
+.pem-b{font:inherit;font-size:13.5px;font-weight:700;border-radius:6px;padding:8px 14px;cursor:pointer;border:1px solid var(--pem-ligne-forte);
+  background:var(--pem-fond);color:var(--pem-texte-2)}
+.pem-b.pri{background:var(--pem-fonce);border-color:var(--pem-fonce);color:var(--pem-sur-fonce)}
+.pem-b.lien{border:0;background:none;color:var(--pem-discret);padding:8px 4px;font-weight:400;text-decoration:underline}
+
+/* bulle de la visite : jamais plus haute que l'écran (zoom, petit écran) ; seul le texte défile,
+   le titre et les boutons Précédent / Suivant / Quitter restent toujours visibles */
+.pem-bulle{position:fixed;z-index:2;box-sizing:border-box;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);
+  display:flex;flex-direction:column;background:var(--pem-fond);color:var(--pem-texte);border-radius:10px;
+  box-shadow:0 18px 48px rgba(0,0,0,.35);border-top:5px solid var(--pem-accent);padding:16px 18px 12px;font-size:14px;line-height:1.5}
+.pem-bulle > *{flex:none}
+.pem-bulle > .pem-texte{flex:0 1 auto;min-height:0;overflow-y:auto}
+/* le texte défile seul : sa dernière marge ne se fond plus avec celle des boutons, on l'ôte pour garder le même espacement */
+.pem-texte > :last-child{margin-bottom:0}
+.pem-bulle h3{margin:0 0 8px;font-size:17px;line-height:1.3;color:var(--pem-texte)}
+.pem-texte p{margin:0 0 8px}.pem-texte ul,.pem-texte ol{margin:0 0 8px;padding-left:20px}
+.pem-num{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pem-fonce);margin-bottom:4px}
+.pem-nav{display:flex;align-items:center;gap:8px;margin-top:12px}
+.pem-points{display:flex;gap:4px;margin-right:auto;flex-wrap:wrap;max-width:160px}
+.pem-points i{width:7px;height:7px;border-radius:50%;background:var(--pem-ligne-forte)}
+.pem-points i.on{background:var(--pem-accent);width:16px;border-radius:4px}
+.pem-quitter{text-align:right}
+
+/* fenêtres : accueil, nouveautés */
+.pem-fenetre{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;
+  background:var(--pem-fond);color:var(--pem-texte);border-radius:12px;box-shadow:0 24px 64px rgba(0,0,0,.4);border-top:6px solid var(--pem-accent);
+  padding:22px 26px 16px;font-size:14px;line-height:1.5}
+.pem-fenetre h2{margin:0 0 6px;font-size:21px;color:var(--pem-fonce)}
+.pem-intro{color:var(--pem-discret);margin:0 0 16px}
+.pem-idees{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:0 0 16px}
+.pem-idee{background:var(--pem-surface);border:1px solid var(--pem-ligne);border-radius:8px;padding:12px 13px;font-size:13.5px}
+.pem-idee b{display:block;font-size:14.5px;margin:6px 0 4px;color:var(--pem-texte)}
+.pem-n{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:var(--pem-fonce);color:var(--pem-sur-fonce);font-weight:700;font-size:13px}
+.pem-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.pem-pied{color:var(--pem-discret);font-size:12.5px;margin:12px 0 0}
+.pem-pied .pem-b.lien{font-size:12.5px;padding:0 2px}
+
+/* guide complet */
+#pem-guide{position:fixed;inset:0;z-index:1900;background:var(--pem-voile);display:flex;align-items:center;justify-content:center;padding:14px;font-family:Arial,Helvetica,sans-serif}
+#pem-guide[hidden]{display:none!important}
+.pem-guide{background:var(--pem-fond);color:var(--pem-texte);width:min(1100px,100%);height:min(860px,100%);border-radius:12px;box-shadow:0 24px 64px rgba(0,0,0,.4);
+  display:grid;grid-template-columns:240px 1fr;grid-template-rows:auto 1fr;overflow:hidden}
+.pem-guide-tete{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--pem-ligne);border-top:6px solid var(--pem-accent)}
+.pem-guide-tete h2{margin:0 auto 0 0;font-size:18px;color:var(--pem-fonce)}
+.pem-guide-tete h2 span{display:block;font-size:12px;color:var(--pem-discret);font-weight:400;margin-top:2px}
+.pem-guide-nav{border-right:1px solid var(--pem-ligne);background:var(--pem-surface);overflow:auto;padding:10px 8px}
+.pem-guide-nav button{display:flex;gap:9px;align-items:baseline;width:100%;text-align:left;font:inherit;font-size:13.5px;border:0;background:none;color:var(--pem-texte-2);
+  padding:8px 10px;border-radius:6px;cursor:pointer;line-height:1.3}
+.pem-guide-nav .pem-n{min-width:20px;height:20px;font-size:11px}
+.pem-guide-nav button[aria-current="true"]{background:var(--pem-fond);color:var(--pem-texte);font-weight:700;box-shadow:inset 3px 0 0 var(--pem-accent)}
+.pem-guide-corps{overflow:auto;padding:22px 30px 40px;font-size:14.5px;line-height:1.6}
+.pem-ch{max-width:760px}
+.pem-ch + .pem-ch{display:none}
+.pem-ch h3{font-size:20px;margin:0 0 4px;color:var(--pem-fonce)}
+.pem-ch h4{font-size:15.5px;margin:20px 0 6px;color:var(--pem-texte)}
+.pem-ch-intro{color:var(--pem-discret);margin:0 0 16px}
+.pem-ch details{border:1px solid var(--pem-ligne);border-radius:8px;margin:8px 0;padding:0 14px}
+.pem-ch summary{cursor:pointer;font-weight:700;padding:10px 0}
+.pem-encadre{background:var(--pem-surface);border-left:4px solid var(--pem-accent);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0}
+.pem-pager{display:flex;justify-content:space-between;gap:10px;margin-top:26px;border-top:1px solid var(--pem-ligne);padding-top:14px}
+@media (max-width:760px){.pem-guide{grid-template-columns:1fr}.pem-guide-nav{display:none}.pem-guide-corps{padding:16px 18px 30px}}
+
+/* impression : le tutoriel n'apparaît jamais dans les impressions de l'outil ;
+   « Imprimer le guide » n'imprime que le guide, tous chapitres ouverts */
+@media print{
+  .pem-btn,.pem-couche{display:none!important}
+  body:not(.pem-impression) #pem-guide{display:none!important}
+  body.pem-impression > *:not(#pem-guide){display:none!important}
+  body.pem-impression #pem-guide{position:static;display:block!important;background:#fff;padding:0}
+  body.pem-impression .pem-guide{display:block;height:auto;width:auto;box-shadow:none;border-radius:0;color:#000;background:#fff}
+  body.pem-impression .pem-guide-nav,body.pem-impression .pem-guide-tete button,body.pem-impression .pem-pager{display:none!important}
+  body.pem-impression .pem-guide-corps{overflow:visible;padding:0;font-size:10.5pt}
+  body.pem-impression .pem-ch{display:block!important;max-width:none;break-inside:auto}
+  body.pem-impression .pem-ch + .pem-ch{margin-top:8mm}
+  body.pem-impression .pem-ch h3,body.pem-impression .pem-ch h4{break-after:avoid;color:#000}
+  body.pem-impression details,body.pem-impression .pem-encadre{break-inside:avoid;border-color:#999}
+}
+/* avertissement de péremption d'un outil local */
+.pem-perime{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 14px;font:13.5px Arial,Helvetica,sans-serif;
+  background:var(--pem-surface);color:var(--pem-texte);border-bottom:2px solid var(--pem-accent)}
+.pem-perime a{color:var(--pem-fonce);font-weight:700}
+.pem-perime button{margin-left:auto;font:inherit;font-weight:700;border:1px solid var(--pem-ligne-forte);background:var(--pem-fond);color:var(--pem-texte);border-radius:6px;padding:4px 10px;cursor:pointer}
+.pem-bareme{border-bottom-color:var(--pem-alerte);border-left:6px solid var(--pem-alerte);font-weight:700}
+@media print{.pem-perime:not(.pem-bareme){display:none}}
+
+/* assistant « Une question ? » : bouton flottant en bas à droite, panneau au-dessus.
+   Sur téléphone, le panneau occupe tout l'écran. Jamais imprimé. */
+.pem-vh{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
+.pem-as-btn{position:fixed;right:16px;bottom:16px;z-index:1700;display:inline-flex;align-items:center;gap:9px;
+  font:700 15px/1.2 Arial,Helvetica,sans-serif;padding:8px 20px 8px 10px;border-radius:999px;cursor:pointer;
+  border:2px solid var(--pem-as-bord);background:var(--pem-as-fonce);color:#fff;box-shadow:0 8px 22px rgba(15,19,40,.28);
+  margin-bottom:env(safe-area-inset-bottom,0px)}
+.pem-as-btn:hover{filter:brightness(1.15)}
+.pem-as-icone{width:34px;height:33px;flex:none;transform:rotate(-6deg)}
+.pem-as-tete-mascotte{position:absolute;left:14px;top:14px;width:44px;height:43px;transform:rotate(-6deg)}
+.pem-as-ligne{display:flex;align-items:flex-start;gap:8px;max-width:100%}
+.pem-as-avatar{width:30px;height:29px;flex:none;margin-top:2px}
+.pem-as-ligne .pem-as-lui{max-width:calc(100% - 38px)}
+.pem-avec-assistant .pem-btn-flottant{bottom:76px}
+.pem-as{position:fixed;right:16px;bottom:80px;z-index:1800;box-sizing:border-box;width:min(400px,calc(100vw - 24px));
+  height:min(620px,calc(100vh - 104px));height:min(620px,calc(100dvh - 104px));display:flex;flex-direction:column;overflow:hidden;
+  background:var(--pem-surface);color:var(--pem-texte);border:1px solid var(--pem-ligne);border-radius:14px;
+  box-shadow:0 24px 60px rgba(10,14,30,.35);font:14px/1.5 Arial,Helvetica,sans-serif}
+.pem-as[hidden]{display:none!important}
+.pem-as-tete{position:relative;flex:none;background:var(--pem-as-fonce);color:#fff;padding:16px 50px 14px 70px}
+.pem-as-tete h2{margin:0 0 6px;font-size:18px;line-height:1.3;color:#fff}
+.pem-as-tete p{margin:0;font-size:13px;line-height:1.45;color:#e4e7f3}
+.pem-as-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#fff;
+  font:400 26px/1 Arial,Helvetica,sans-serif;cursor:pointer}
+.pem-as-x:hover{background:rgba(255,255,255,.14)}
+.pem-as-fil{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:10px}
+.pem-as-lui{align-self:flex-start;box-sizing:border-box;max-width:94%;background:var(--pem-fond);border:1px solid var(--pem-ligne);
+  border-radius:4px 14px 14px 14px;padding:10px 13px;overflow-wrap:anywhere}
+.pem-as-lui p{margin:0 0 6px}.pem-as-lui > :last-child{margin-bottom:0}
+.pem-as-lui ul,.pem-as-lui ol{margin:0 0 6px;padding-left:20px}
+.pem-as-lui a{color:var(--pem-fonce);font-weight:700}
+.pem-as-moi{align-self:flex-end;max-width:85%;background:var(--pem-as-fonce);color:#fff;border-radius:14px 4px 14px 14px;padding:9px 13px;
+  white-space:pre-wrap;overflow-wrap:anywhere}
+.pem-as-titre-r{font-weight:700;color:var(--pem-fonce)}
+.pem-as-puces{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pem-as-puce{font:inherit;font-size:13.5px;line-height:1.35;text-align:left;cursor:pointer;border:1px solid var(--pem-as-bord-puce);
+  background:var(--pem-fond);color:var(--pem-fonce);border-radius:999px;padding:7px 13px}
+.pem-as-puce:hover{background:var(--pem-surface)}
+.pem-as-mini{width:100%;margin:8px 0 2px;font-size:12.5px;color:var(--pem-discret)}
+.pem-as-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pem-as-actions .pem-b{font-size:13px;padding:6px 12px;text-decoration:none}
+.pem-as-saisie{flex:none;display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--pem-ligne);background:var(--pem-fond)}
+.pem-as-saisie input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--pem-as-bord-puce);border-radius:10px;
+  background:var(--pem-fond);color:var(--pem-texte)}
+.pem-as-saisie input::placeholder{color:var(--pem-discret);opacity:1}
+.pem-as-envoyer{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--pem-as-fonce);color:#fff}
+.pem-as-btn:focus-visible,.pem-as-puce:focus-visible,.pem-as-envoyer:focus-visible,.pem-as-saisie input:focus-visible,
+.pem-as-actions .pem-b:focus-visible{outline:3px solid var(--pem-focus);outline-offset:2px}
+.pem-as-x:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+@media (max-width:520px){
+  .pem-as{inset:0;width:auto;height:auto;border:0;border-radius:0}
+  .pem-as-saisie input{font-size:16px}               /* pas de zoom automatique sur téléphone */
+}
+@media print{.pem-as-btn,.pem-as{display:none!important}}
+
+</style>
 
 <div class="wrap">
   <header>
-    <h1 id="titre">Guichet unique</h1>
-    <p id="sous-titre"></p>
+    <div class="tete">
+      <div><h1 id="titre">Guichet unique</h1><p id="sous-titre"></p></div>
+      <div class="aide-barre" id="aide-barre"></div>
+    </div>
   </header>
   <div id="statut" role="status" aria-live="polite"></div>
   <main id="vue"></main>
-  <footer id="pied"></footer>
+  <footer id="pied" data-tuto="pied"></footer>
 </div>
 
 <script>
 'use strict';
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 
 /* ====================================================================================
    CONFIG : la seule partie à adapter.
@@ -248,6 +1188,20 @@ const CONFIG = {
   recherche: 'Que cherchez-vous ? Un site, une commune, ou une action (« anomalie », « contrôle », « importer »)…',
   affichage: { Sites: 'Nom', Familles: 'Libelle', Equipements: 'Repere', Controles: 'Date_visite', Anomalies: 'Description' },
   alias: { Sites: 'Autres_noms' },
+  /* aide : prise en main et assistant « Une question ? ». false pour s'en passer.
+     appli : identifiant court, différent pour chaque base (l'accueil ne s'ouvre seul qu'une fois par appli et par navigateur)
+     referent, suppleant, lienDoc, signalement : affichés au chapitre « À propos » du guide
+     questions : { q, variantes, r (HTML de confiance, écrit par vous), ouvrir (id d'une action) } en plus de celles fabriquées
+     d'après CONFIG ; synonymes : les mots du service ; nouveautes : { '2.2': '<ul><li>…</li></ul>' } */
+  aide: {
+    appli: 'guichet-unique',
+    referent: 'le référent de la base',
+    confidentialite: 'Le guichet lit et écrit dans cette base Grist avec votre compte et vos droits. L’aide et l’assistant ne lisent aucune donnée et n’envoient rien : votre question reste dans votre navigateur.',
+    synonymes: [['anomalie', 'défaut', 'panne'], ['contrôle', 'visite', 'passage', 'vérification'], ['site', 'bâtiment', 'établissement', 'collège'], ['équipement', 'matériel', 'repère'], ['lever', 'réparé', 'clore', 'fermer']],
+    questions: [
+      { q: 'Comment joindre le rapport du prestataire ?', variantes: ['ajouter le pdf du rapport', 'mettre le rapport'], r: '<p>Dans <b>Enregistrer un contrôle</b>, champ <b>Rapport (PDF)</b> : choisissez le fichier sur votre poste.</p>', ouvrir: 'controle' },
+      { q: 'Où voir les anomalies encore ouvertes ?', variantes: ['défauts pas réparés', 'ce qui reste à lever'], r: '<p>Le chiffre <b>anomalie(s) pas encore levée(s)</b> de l’accueil les compte ; un clic ouvre <b>Suivre et lever les anomalies</b>.</p>', ouvrir: 'suivre' }]
+  },
   groupes: [['Consulter', ['voir']], ['Saisir', ['site', 'equipement', 'controle', 'anomalie']], ['Suivre', ['suivre']], ['Reprendre vos fichiers Excel', ['importer', 'dossier']]],
   debut: {
     intro: 'Cette base remplace les tableurs de suivi. Vous n\'avez pas besoin de connaître ses tableaux : partez de ce qui vous arrive, le guichet ouvre la bonne page.',
@@ -318,7 +1272,7 @@ const CONFIG = {
       cle: ['Site', 'Famille', 'Date_visite'],
       proche: { col: 'Date_visite', jours: 15, avec: ['Site', 'Famille'] } },
     { id: 'anomalie', icone: '⚠️', libelle: 'Signaler une anomalie', aide: 'Un défaut constaté sur un équipement.', unite: 'une anomalie', table: 'Anomalies',
-      intro: 'Décrivez le défaut en une phrase. Il apparaîtra dans « Suivre et lever les anomalies » jusqu\'à sa réparation.', mots: 'défaut panne problème',
+      intro: 'Décrivez le défaut en une phrase. Il apparaîtra dans « Suivre et lever les anomalies » jusqu\'à sa réparation.', mots: 'défaut panne problème cassé abîmé fuite vu constaté',
       champs: [
         { col: 'Site', libelle: 'Site', type: 'ref', table: 'Sites', oblig: true, garder: true, syn: ['établissement', 'bâtiment', 'collège'] },
         { col: 'Equipement', libelle: 'Équipement', type: 'ref', table: 'Equipements', filtre: { col: 'Site', par: 'Site' }, syn: ['repère', 'n°', 'matériel'] },
@@ -490,11 +1444,11 @@ function preparerActions() {
 /* ------------------------------------ Accueil ------------------------------------ */
 function accueil() {
   courante = null; valeurs = {}; confirme = false; modifie = false; IMP = null; DOS = null; SUIVI = { par: null, brouillon: {}, vu: {} };
-  const tuile = (a) => '<button class="action" data-action="' + esc(a.id) + '"><span class="ic" aria-hidden="true">' + esc(a.icone || '') + '</span><span><b>' + esc(a.libelle) + '</b><span class="d">' + esc(a.aide || '') + '</span></span></button>';
+  const tuile = (a) => '<button class="action" data-action="' + esc(a.id) + '" data-tuto="action-' + esc(a.id) + '"><span class="ic" aria-hidden="true">' + esc(a.icone || '') + '</span><span><b>' + esc(a.libelle) + '</b><span class="d">' + esc(a.aide || '') + '</span></span></button>';
   const vues = {}; let tuiles = '';
-  (CONFIG.groupes || []).forEach((g) => {
+  (CONFIG.groupes || []).forEach((g, gi) => {
     const as = g[1].map(action).filter(Boolean); as.forEach((a) => { vues[a.id] = 1; });
-    if (as.length) tuiles += '<h2 class="groupe">' + esc(g[0]) + '</h2><div class="actions">' + as.map(tuile).join('') + '</div>';
+    if (as.length) tuiles += '<h2 class="groupe">' + esc(g[0]) + '</h2><div class="actions" data-tuto="groupe-' + gi + '">' + as.map(tuile).join('') + '</div>';
   });
   const autres = ACTIONS.filter((a) => !vues[a.id]);
   if (autres.length) tuiles += (tuiles ? '<h2 class="groupe">Autres actions</h2>' : '') + '<div class="actions">' + autres.map(tuile).join('') + '</div>';
@@ -502,7 +1456,7 @@ function accueil() {
   if (deb) {
     const sit = (deb.situations || []).filter((s) => action(s.action)).map((s) => '<li><span>' + esc(s.quand) + '</span>' + lien(s.action) + '</li>').join('');
     const lex = (deb.lexique || []).map((x) => '<dt>' + esc(x.mot) + '</dt><dd>' + esc(x.sens) + '</dd>').join('');
-    debut = '<details class="debut" id="debut"><summary><span aria-hidden="true">👋</span> Nouveau dans l\'équipe ? Commencez ici</summary><p>' + esc(deb.intro || '') + '</p>' +
+    debut = '<details class="debut" id="debut" data-tuto="debut"><summary><span aria-hidden="true">👋</span> Nouveau dans l\'équipe ? Commencez ici</summary><p>' + esc(deb.intro || '') + '</p>' +
       (sit ? '<h3>Que vous arrive-t-il ?</h3><ul class="situations">' + sit + '</ul>' : '') + (lex ? '<h3>Les mots du service</h3><dl class="lexique">' + lex + '</dl>' : '') + '</details>';
   }
   const chiffres = (CONFIG.chiffres || []).filter((c) => D[c.table]).map((c) => {
@@ -512,9 +1466,9 @@ function accueil() {
   }).join('');
   const avant = (CONFIG.tableur || []).filter((t) => action(t.action)).map((t) => '<li><span>' + esc(t.avant) + '</span>' + lien(t.action) + '</li>').join('');
   $('#vue').innerHTML = debut +
-    '<div class="champ"><label for="q" class="sr">Rechercher un site ou une action</label><input type="text" id="q" autocomplete="off" placeholder="' + esc(CONFIG.recherche || 'Que cherchez-vous ?') + '"></div><div id="resultats"></div>' +
-    (chiffres ? '<div class="chiffres">' + chiffres + '</div>' : '') + tuiles +
-    (avant ? '<details class="tableur"><summary><span aria-hidden="true">📗</span> Je faisais ça dans mon tableur : où est-ce ici ?</summary><ul class="avant">' + avant + '</ul></details>' : '');
+    '<div class="champ" data-tuto="recherche"><label for="q" class="sr">Rechercher un site ou une action</label><input type="text" id="q" autocomplete="off" placeholder="' + esc(CONFIG.recherche || 'Que cherchez-vous ?') + '"></div><div id="resultats"></div>' +
+    (chiffres ? '<div class="chiffres" data-tuto="chiffres">' + chiffres + '</div>' : '') + tuiles +
+    (avant ? '<details class="tableur" data-tuto="tableur"><summary><span aria-hidden="true">📗</span> Je faisais ça dans mon tableur : où est-ce ici ?</summary><ul class="avant">' + avant + '</ul></details>' : '');
 }
 
 function trouverObjets(a, q, max) {
@@ -1494,13 +2448,86 @@ $('#vue').addEventListener('change', (ev) => {
   else if (d.impFixe) { const c = cibleImp().champs.find((x) => x.col === d.impFixe); IMP.fixe[d.impFixe] = e.value === '@' || e.value === '#' ? e.value : c.type === 'ref' ? (e.value ? Number(e.value) : '') : e.value; majCorps(); }
   else if (d.impRat) { if (e.value) IMP.rattach[d.impRat] = Number(e.value); else delete IMP.rattach[d.impRat]; majCorps(); }
 });
-document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && courante) { ev.preventDefault(); demanderRetour(); } });
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Escape' || !courante) return;
+  if (document.querySelector('.pem-couche') || (ev.target.closest && ev.target.closest('#pem-as, #pem-guide'))) return;   // l'aide se ferme d'abord
+  ev.preventDefault(); demanderRetour();
+});
+
+/* ------------------------------ Aide intégrée ------------------------------ */
+/* Tout vient de CONFIG (écrit par le concepteur, jamais par un utilisateur) ; les textes simples sont tout de même échappés. */
+function allerAccueil() { if (courante && !modifie && !(DOS && DOS.etat !== 'bilan')) { annonce(); accueil(); } }
+function preparerAide() {
+  const H = CONFIG.aide; if (H === false || typeof PriseEnMain === 'undefined') return;
+  const h = H || {}, nomA = (id) => { const a = action(id); return a ? esc(a.libelle) : ''; };
+  const ouvrirB = (id) => { const a = action(id); return a ? '<p><button type="button" class="pem-b pri" data-pem-ouvrir="' + esc(a.id) + '">Ouvrir « ' + esc(a.libelle) + ' »</button></p>' : ''; };
+  const repAction = (a) => '<p>' + esc(a.intro || a.aide || '') + '</p>' + ouvrirB(a.id);
+  const voir = ACTIONS.find((a) => a.type === 'voir'), imp = ACTIONS.find((a) => a.type === 'importer');
+  const deb = CONFIG.debut || {};
+  /* la visite : l'accueil, de haut en bas */
+  const etapes = [
+    { titre: 'Bienvenue au guichet', texte: '<p>' + esc(CONFIG.sousTitre || '') + '</p><p>Tout part de cet accueil, et tout y revient.</p>', avant: allerAccueil },
+    { cible: 'debut', titre: 'Nouveau dans l’équipe ?', texte: '<p>Partez de ce qui vous arrive : chaque situation ouvre la bonne action. Les mots du service y sont expliqués.</p>', avant: allerAccueil },
+    { cible: 'recherche', titre: 'Chercher', texte: '<p>Tapez un nom, une commune ou ce que vous voulez faire. Les mots peuvent être dans le désordre, sans accents.</p>', avant: allerAccueil },
+    { cible: 'chiffres', titre: 'Les chiffres du jour', texte: '<p>Un clic sur un chiffre ouvre l’action qui permet de le faire baisser.</p>', avant: allerAccueil }]
+    .concat((CONFIG.groupes || []).map((g, i) => ({ cible: 'groupe-' + i, titre: esc(g[0]), avant: allerAccueil,
+      texte: '<p>' + g[1].map(action).filter(Boolean).map((a) => '<b>' + esc(a.libelle) + '</b>').join(' · ') + '</p><p>Un clic sur une tuile ouvre l’action ; le bouton <b>← Retour au guichet</b> ramène ici.</p>' })))
+    .concat([
+      { cible: 'tableur', titre: 'Je faisais ça dans mon tableur', texte: '<p>Chaque geste de vos anciens tableurs, et l’action du guichet qui le remplace.</p>', avant: allerAccueil },
+      { cible: 'pied', titre: 'Rien n’est définitif', texte: '<p>Toute écriture s’annule par <b>Ctrl+Z</b>. Une même chose ne peut pas être enregistrée deux fois : le guichet vous prévient avant.</p>', avant: allerAccueil },
+      { cible: 'aide', titre: 'L’aide reste là', texte: '<p><b>? Prise en main</b> rouvre cette visite et le guide ; <b>Une question ?</b> répond avec vos mots et ouvre la bonne action.</p>' }]);
+  /* les questions : une par action, par situation, par geste du tableur, par mot du lexique, puis les questions courantes */
+  const qs = [];
+  ACTIONS.forEach((a) => qs.push({ q: a.libelle, variantes: [a.aide, a.mots, a.unite ? 'ajouter ' + a.unite : '', a.unite ? 'nouveau ' + a.unite.replace(/^(un|une) /, '') : ''].filter(Boolean), r: repAction(a), montrer: 'action-' + a.id, chapitre: 'Pas à pas' }));
+  (deb.situations || []).filter((x) => action(x.action)).forEach((x) => qs.push({ q: x.quand, r: '<p>Action : <b>' + nomA(x.action) + '</b>.</p>' + repAction(action(x.action)), montrer: 'action-' + x.action }));
+  (CONFIG.tableur || []).filter((x) => action(x.action)).forEach((x) => qs.push({ q: x.avant, variantes: ['dans mon tableur ' + x.avant], r: '<p>Ici : <b>' + nomA(x.action) + '</b>.</p>' + repAction(action(x.action)), montrer: 'action-' + x.action }));
+  (deb.lexique || []).forEach((x) => qs.push({ q: 'Que veut dire « ' + x.mot + ' » ?', variantes: ['définition ' + x.mot, 'c’est quoi une ' + x.mot, 'qu’est-ce qu’un ' + x.mot, 'signification de ' + x.mot], r: '<p>' + esc(x.sens) + '</p>', chapitre: 'Les mots du service' }));
+  qs.push(
+    { q: 'Comment annuler une erreur ?', variantes: ['je me suis trompé', 'revenir en arrière', 'défaire ce que je viens d’enregistrer'], r: '<p><b>Ctrl+Z</b> (<b>Cmd+Z</b> sur Mac) annule la dernière écriture, même faite par le guichet. Pour une ligne plus ancienne, prévenez ' + esc(h.referent || 'le référent') + '.</p>', montrer: 'pied' },
+    { q: 'Pourquoi le guichet refuse mon enregistrement ?', variantes: ['déjà enregistré', 'doublon', 'il me dit que ça existe déjà', 'refusé', 'il me demande de confirmer'], r: '<p>La même chose existe déjà, peut-être écrite autrement (« P 12 » et « p-12 » sont la même chose) : le guichet refuse le doublon. Quand c’est seulement proche (une date à quelques jours près, un texte qui ressemble), il demande de confirmer.</p>' },
+    { q: 'Comment revenir à l’accueil ?', variantes: ['retour', 'page d’accueil', 'sortir de cette page'], r: '<p>Bouton <b>← Retour au guichet</b>, ou touche <b>Échap</b>. Si une saisie n’est pas enregistrée, le guichet vous le dit avant.</p>' },
+    { q: 'Comment trouver un choix dans une longue liste ?', variantes: ['liste déroulante trop longue', 'chercher dans la liste'], r: '<p>Au-dessus de chaque longue liste, un champ de recherche : tapez quelques mots, dans n’importe quel ordre. <b>Entrée</b> choisit le seul choix restant.</p>' },
+    { q: 'Qui peut voir et modifier ce que j’enregistre ?', variantes: ['droits', 'accès', 'confidentialité', 'qui voit mes saisies', 'je n’ai pas le droit'], r: '<p>Le guichet écrit avec votre compte Grist et vos droits. Les droits sont réglés par le propriétaire du document ; pour en changer, voyez ' + esc(h.referent || 'le référent') + '.</p>' });
+  if (voir) qs.push({ q: 'Comment imprimer une fiche ?', variantes: ['imprimer', 'pdf de la fiche', 'télécharger la fiche'], r: '<p>Dans <b>' + esc(voir.libelle) + '</b>, bouton <b>Imprimer</b>. Si rien ne s’ouvre, le guichet propose de télécharger la page.</p>' + ouvrirB(voir.id) });
+  if (imp) qs.push({ q: 'Mon fichier Excel est-il modifié ou envoyé ?', variantes: ['import excel sécurité', 'mes fichiers sont envoyés ?'], r: '<p>Non : il est lu sur votre poste, sans être modifié ni envoyé. Le guichet montre ce qu’il va écrire et n’écrit qu’après votre accord ; un fichier importé deux fois n’écrit rien la seconde fois.</p>' + ouvrirB(imp.id) });
+  (h.questions || []).forEach((x) => qs.push(Object.assign({}, x, { r: (x.r || '') + (x.ouvrir ? ouvrirB(x.ouvrir) : ''), montrer: x.montrer || (x.ouvrir && action(x.ouvrir) ? 'action-' + x.ouvrir : undefined) })));
+  /* le guide */
+  const det = (q, html) => '<details><summary>' + esc(q) + '</summary>' + html + '</details>';
+  const guide = [
+    { titre: 'L’essentiel', intro: esc(CONFIG.sousTitre || ''), html: (CONFIG.groupes || []).map((g) => '<p><b>' + esc(g[0]) + '</b></p><ul>' + g[1].map(action).filter(Boolean).map((a) => '<li><b>' + esc(a.libelle) + '</b> : ' + esc(a.aide || '') + '</li>').join('') + '</ul>').join('') +
+      '<h4>Les règles d’or</h4><ul><li>Une même chose ne s’enregistre qu’une fois : le guichet vérifie avant et après avoir écrit.</li><li>Une valeur déjà saisie n’est jamais remplacée par un import.</li><li>Toute écriture s’annule par Ctrl+Z.</li></ul>' },
+    { titre: 'Que vous arrive-t-il ?', intro: esc(deb.intro || ''), html: (deb.situations || []).filter((x) => action(x.action)).map((x) => det(x.quand, '<p>Action : <b>' + nomA(x.action) + '</b>. ' + esc(action(x.action).intro || '') + '</p>')).join('') +
+      (CONFIG.tableur || []).filter((x) => action(x.action)).map((x) => det(x.avant, '<p>Ici : <b>' + nomA(x.action) + '</b>.</p>')).join('') },
+    { titre: 'Pas à pas', intro: 'Ce que fait chaque action.', html: ACTIONS.map((a) => '<h4>' + esc(a.libelle) + '</h4><p>' + esc(a.intro || a.aide || '') + '</p>').join('') }];
+  if ((deb.lexique || []).length) guide.push({ titre: 'Les mots du service', intro: '', html: deb.lexique.map((x) => '<h4>' + esc(x.mot) + '</h4><p>' + esc(x.sens) + '</p>').join('') });
+  const sit = (deb.situations || []).filter((x) => action(x.action)).slice(0, 5).map((x) => x.quand);
+  PriseEnMain.init({
+    appli: h.appli || 'guichet-unique', nom: esc(CONFIG.titre || 'Guichet unique'), version: VERSION, bouton: '#aide-barre',
+    referent: h.referent, suppleant: h.suppleant, lienDoc: h.lienDoc, signalement: h.signalement, confidentialite: esc(h.confidentialite || ''),
+    accueil: { intro: esc(deb.intro || CONFIG.sousTitre || ''), duree: '2 minutes', idees: [
+      { titre: 'Partez de ce qui vous arrive', texte: 'L’encadré « Nouveau dans l’équipe ? » et la recherche ouvrent la bonne action.' },
+      { titre: 'Aucun doublon', texte: 'La même chose écrite autrement est reconnue : le guichet vous prévient avant d’écrire.' },
+      { titre: 'Rien n’est définitif', texte: 'Toute écriture s’annule par Ctrl+Z.' }] },
+    etapes, guide, nouveautes: h.nouveautes || {}, accueilAuto: h.accueilAuto !== false,
+    assistant: { exemple: sit[0] || 'comment annuler une erreur ?', suggestions: sit.length ? sit : ['Comment annuler une erreur ?'], synonymes: h.synonymes || [], questions: qs }
+  });
+}
+/* « Ouvrir … » depuis une réponse de l'assistant : l'action s'ouvre au guichet, jamais par-dessus une saisie en cours */
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest && ev.target.closest('[data-pem-ouvrir]'); if (!b) return;
+  const a = action(b.dataset.pemOuvrir); if (!a) return;
+  if (courante && (modifie || (DOS && DOS.etat !== 'bilan'))) { annonce('att', 'Votre saisie en cours n\'est pas enregistrée : terminez-la ou revenez au guichet, puis ouvrez « ' + esc(a.libelle) + ' ».'); return; }
+  try { PriseEnMain.assistant.fermer(); } catch (e) { /* assistant absent */ }
+  ouvrir(a.id);
+});
+/* la visite part toujours de l'accueil (si aucune saisie n'est en cours) */
+document.addEventListener('click', (ev) => { if (ev.target.closest && ev.target.closest('#pem-go-visite')) allerAccueil(); }, true);
 
 grist.ready({ requiredAccess: 'full' });
 $('#titre').textContent = CONFIG.titre;
 $('#sous-titre').textContent = CONFIG.sousTitre;
 (async () => {
-  try { await charger(); preparerActions(); accueil(); }
+  try { await charger(); preparerActions(); accueil(); preparerAide(); }
   catch (e) { annonce('ko', 'Le guichet n\'a pas pu lire la base : ' + esc(e && e.message ? e.message : e) + '. Vérifiez que le widget a l\'accès complet.'); }
 })();
 </script>
