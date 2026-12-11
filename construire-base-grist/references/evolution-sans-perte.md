@@ -2,6 +2,8 @@
 
 Une base en service ne se réinstalle pas : on lui applique une **mise à jour** (nouvelles tables, colonnes, pages, formules, code des widgets). Les utilisateurs y ont saisi des mois de travail ; une seule valeur perdue suffit à briser leur confiance. Leçon d'un cas réel : l'utilisatrice a demandé, en toutes lettres, « la procédure qui devra être suivie pour les mises à jour de la base sans aucune perte de données ». La réponse tient en quatre protections, qui se cumulent, et une fiche d'une page pour la personne qui fait le geste.
 
+Pour des évolutions de **structure** faites par l'assistant sur une copie sans données (colonnes, tables, formules, widgets), `scripts/reporter_evolutions.py` applique ces protections sans script à écrire : `maintenance-base-en-service.md`. Le script de mise à jour décrit ici reste utile pour une version complète livrée à plusieurs sites (pages, menus, tables de référence remplacées).
+
 ## Les quatre protections
 1. **Le script de mise à jour n'efface et ne modifie aucune valeur saisie.** Il ajoute (tables, colonnes, pages), remplace ce qui est calculé ou affiché (formules, code des widgets, libellés, listes de valeurs en gardant celles ajoutées par les utilisateurs), range le menu. Il ne supprime ni table, ni colonne, ni page, ni ligne ; il ne touche pas aux pages créées par les utilisateurs ni aux droits. Supprimer ou renommer une colonne reste un geste manuel, après sauvegarde, noté au journal.
    - Une **colonne de saisie qui devient calculée** : copier d'abord ses valeurs dans une colonne de secours (`<colonne>_avant_<version>`), et le dire.

@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: EUPL-1.2
 # Assistant de reprise des données — Mac et Linux. Double-cliquer (ou, dans un terminal : bash assistant-donnees.command).
-# Tout se passe sur ce poste : aucune donnée n'est envoyée ailleurs (sauf l'option 6, vers VOTRE instance Grist).
+# Tout se passe sur ce poste : aucune donnée n'est envoyée ailleurs (sauf les options 6 et 8, vers VOTRE instance Grist).
 cd "$(dirname "$0")/../scripts" || exit 1
 PY=python3
 command -v $PY >/dev/null 2>&1 || { echo "Python 3 est introuvable. Demandez son installation au service informatique."; read -r -p "Entrée pour fermer"; exit 1; }
@@ -23,6 +23,7 @@ while true; do
   echo "5. Vérifier un fichier .grist avant de le partager"
   echo "6. Importer des fichiers CSV dans Grist (clé d'API nécessaire)"
   echo "7. Contrôler et remettre en forme les fichiers CSV avant l'import (sans clé d'API)"
+  echo "8. Reporter dans la base en service les évolutions faites sur une copie"
   echo "0. Quitter"
   read -r -p "Votre choix : " c
   case "$c" in
@@ -44,6 +45,15 @@ while true; do
             $PY preparer_import.py "$g" "$d" --sortie "$d/import_pret" --correspondances "$d/import_pret/correspondances-precedentes.csv"; \
           else $PY preparer_import.py "$g" "$d" --sortie "$d/import_pret"; fi
        echo "Rapport : $d/import_pret/rapport.md (sans données). Décisions à prendre : $d/import_pret/correspondances.csv, puis relancez l'option 7." ;;
+    8) g=$(chemin "Glissez ici la copie modifiée (.grist), puis Entrée :") && e="$(dirname "$g")/evolutions" \
+       && read -r -p "Comparer avec un fichier de la base (f) ou travailler sur la base en service (s) ? " m \
+       && if [ "$m" = "f" ]; then b=$(chemin "Glissez ici la base téléchargée (.grist), puis Entrée :") && $PY reporter_evolutions.py "$g" --base "$b" --sortie "$e"; \
+          else read -r -p "Adresse de Grist (ex. https://grist.exemple.fr) : " s && read -r -p "Identifiant du document : " d \
+            && read -r -s -p "Clé d'API (rien ne s'affiche, c'est normal) : " k && echo && export GRIST_API_KEY="$k" \
+            && $PY reporter_evolutions.py "$g" --serveur "$s" --doc "$d" --sortie "$e" \
+            && read -r -p "Simulation faite. Appliquer pour de bon ? (oui/non) " o && [ "$o" = "oui" ] && $PY reporter_evolutions.py "$g" --serveur "$s" --doc "$d" --sortie "$e" --appliquer; \
+            unset GRIST_API_KEY; fi
+       echo "Plan : $e/plan-evolutions.md (sans données)." ;;
     0) exit 0 ;;
     *) echo "Choix inconnu." ;;
   esac

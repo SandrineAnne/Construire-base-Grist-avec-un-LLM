@@ -99,6 +99,20 @@ for _f in ('prise-en-main.js', 'prise-en-main.css'):
         print(f'ÉCHEC guichet.html : {_f} absent ou modifié (recopier assets/prise-en-main/{_f} tel quel)')
     else:
         print(f'OK   guichet.html : aide intégrée, {_f} identique à la source')
+# 2.10.0 : reporter les évolutions d'une copie sans données vers la base en service (structure seulement)
+import sqlite3  # noqa: E402
+_d = pathlib.Path(tempfile.mkdtemp())
+for _n, _cols in (('base', "(1,1,'Nom','Text',0,'','Nom')"), ('copie', "(1,1,'Nom','Text',0,'','Nom'),(2,1,'Echeance','Date',0,'','Échéance')")):
+    _c = sqlite3.connect(_d / f'{_n}.grist')
+    _c.executescript("create table _grist_DocInfo(id integer primary key, schemaVersion integer); insert into _grist_DocInfo values (1, 44);"
+                     "create table _grist_Tables(id integer primary key, tableId text, summarySourceTable integer); insert into _grist_Tables values (1,'Sites',0);"
+                     "create table _grist_Tables_column(id integer primary key, parentId integer, colId text, type text, isFormula integer, formula text, label text);"
+                     f"insert into _grist_Tables_column values {_cols};")
+    _c.close()
+r = lancer('report des évolutions (copie sans données → base)', [str(S / 'reporter_evolutions.py'), str(_d / 'copie.grist'), '--base', str(_d / 'base.grist'), '--sortie', str(_d / 'evol')])
+if 'Ajouter la colonne Sites.Echeance' not in r.stdout:
+    echecs += 1
+    print('ÉCHEC colonne nouvelle non vue par reporter_evolutions.py')
 if shutil.which('node'):
     try:
         import playwright  # noqa: F401

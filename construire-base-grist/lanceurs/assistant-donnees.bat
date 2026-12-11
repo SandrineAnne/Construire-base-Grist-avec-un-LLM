@@ -1,7 +1,7 @@
 @echo off
 rem SPDX-License-Identifier: EUPL-1.2
 rem Assistant de reprise des donnees - Windows. Double-cliquer.
-rem Tout se passe sur ce poste : aucune donnee n'est envoyee ailleurs (sauf l'option 6, vers VOTRE instance Grist).
+rem Tout se passe sur ce poste : aucune donnee n'est envoyee ailleurs (sauf les options 6 et 8, vers VOTRE instance Grist).
 chcp 65001 >nul
 cd /d "%~dp0..\scripts"
 set PY=py
@@ -17,6 +17,7 @@ echo 4. Preparer les fichiers d'import vides a partir du modele Grist (.grist)
 echo 5. Verifier un fichier .grist avant de le partager
 echo 6. Importer des fichiers CSV dans Grist (cle d'API necessaire)
 echo 7. Controler et remettre en forme les fichiers CSV avant l'import (sans cle d'API)
+echo 8. Reporter dans la base en service les evolutions faites sur une copie
 echo 0. Quitter
 set C=
 set /p C=Votre choix : 
@@ -28,6 +29,7 @@ if "%C%"=="4" goto quatre
 if "%C%"=="5" goto cinq
 if "%C%"=="6" goto six
 if "%C%"=="7" goto sept
+if "%C%"=="8" goto huit
 echo Choix inconnu.
 goto menu
 :excel
@@ -86,4 +88,27 @@ if exist "%D%\import_pret\correspondances.csv" (
   %PY% preparer_import.py %G% "%D%" --sortie "%D%\import_pret"
 )
 echo Rapport : "%D%\import_pret\rapport.md" (sans donnees). Decisions a prendre : correspondances.csv, puis relancez le choix 7.
+goto menu
+:huit
+set /p G=Glissez ici la copie modifiee (.grist), puis Entree : 
+set M=
+set /p M=Comparer avec un fichier de la base (f) ou travailler sur la base en service (s) ? 
+if /i "%M%"=="f" (
+  set /p B=Glissez ici la base telechargee (.grist), puis Entree : 
+  goto huitf
+)
+set /p S=Adresse de Grist (ex. https://grist.exemple.fr) : 
+set /p D=Identifiant du document : 
+set /p GRIST_API_KEY=Cle d'API : 
+%PY% reporter_evolutions.py %G% --serveur %S% --doc %D% --sortie evolutions || goto finhuit
+set O=
+set /p O=Simulation faite. Appliquer pour de bon ? (oui/non) 
+if /i "%O%"=="oui" %PY% reporter_evolutions.py %G% --serveur %S% --doc %D% --sortie evolutions --appliquer
+:finhuit
+set GRIST_API_KEY=
+echo Plan : scripts\evolutions\plan-evolutions.md (sans donnees).
+goto menu
+:huitf
+%PY% reporter_evolutions.py %G% --base %B% --sortie evolutions
+echo Plan : scripts\evolutions\plan-evolutions.md (sans donnees).
 goto menu

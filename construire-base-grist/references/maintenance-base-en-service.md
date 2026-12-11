@@ -1,0 +1,43 @@
+# Maintenir et faire évoluer une base en service, sans que l'assistant lise les données
+
+Une base adoptée vit : une formule à corriger, une colonne à ajouter, un widget à améliorer, une nouvelle table de suivi. L'assistant peut faire tout ce travail **sans jamais voir une donnée réelle et sans être branché sur la base en service**. Il travaille sur une copie qui a la même structure et des données fictives ; une personne habilitée reporte ensuite les changements avec un script lancé sur son poste.
+
+## Pourquoi ne pas brancher l'assistant sur la base en service
+- **Des droits « structure sans données » ne sont pas étanches.** Un compte qui peut ajouter une table et une formule peut, par une formule de recherche (`Table.lookupRecords(...)`), recopier dans une table qu'il voit des valeurs d'une table qui lui est cachée. Ne pas s'appuyer dessus.
+- **Un assistant en ligne se connecte depuis Internet.** L'instance de l'organisation devrait être exposée ; ce n'est ni utile ni souhaitable.
+- **Une erreur sur la copie ne coûte rien.** Sur la base en service, elle touche le travail de tous.
+
+## La méthode
+1. **Faire une copie sans données.** Dans Grist, menu de partage, « Dupliquer le document », case **« Comme modèle »** : toute la structure, les formules, les pages et les widgets, aucune ligne. La placer là où l'assistant travaille (Grist en ligne, données fictives acceptées) et la remplir de données fictives réalistes, cas difficiles compris. Pour une simple question de structure, `scripts/cartographier_grist.py` suffit (lancé sur le poste, il ne lit aucune valeur).
+2. **L'assistant fait évoluer la copie** : il corrige, ajoute, réécrit, et teste tout sur les données fictives (`tester_widget.py`, `banc_widget.py`, parcours de test). Il tient la liste des changements en mots métier : ce sera le journal de la version.
+3. **Télécharger la copie modifiée** (sans historique) et la remettre à la personne habilitée avec le journal.
+4. **Reporter les évolutions** avec `scripts/reporter_evolutions.py`, sur le poste (lanceur, option 8) :
+   - **Comparer** : `python3 reporter_evolutions.py copie.grist --base base.grist` (fichier de la base téléchargé sans historique, aucune clé). Le plan `evolutions/plan-evolutions.md` dit ce que le script reportera, ce qui reste à faire à la main et ce qui est laissé tel quel ; il ne contient aucune valeur des données et peut être transmis à l'assistant.
+   - **Simuler sur la base en service** : `--serveur https://… --doc ID` avec la clé d'API dans `GRIST_API_KEY`. Le script télécharge une sauvegarde complète, compare, n'écrit rien.
+   - **Appliquer**, d'abord sur une copie de la base en service (« Dupliquer le document », avec les données, sur l'instance), puis sur la vraie, base fermée aux autres utilisateurs : ajouter `--appliquer`.
+5. **Faire les gestes à la main** listés dans le plan (cases à cocher), puis F5 et contrôle de cinq minutes.
+
+## Ce que le script reporte, et ce qu'il laisse à la main
+| Reporté par le script | À la main, listé dans le plan |
+|---|---|
+| tables et colonnes nouvelles (une page au nom de la table est créée avec elle) | renommer une table ou une colonne (à faire **avant** : le script refuse d'appliquer tant qu'un renommage est en attente) |
+| formules, type des colonnes calculées | changer le type d'une colonne de saisie (Grist convertit les valeurs) |
+| colonne de saisie qui devient calculée : recopie dans `<colonne>_avant_evol_<date>`, contrôlée **avant** de poser la formule | supprimer une table, une colonne, une page (jamais fait par le script) |
+| colonne calculée qui devient une colonne de saisie (les valeurs sont gardées) | créer une page et ses affichages ; ranger le menu |
+| libellés (sans renommer la colonne), descriptions, options d'affichage | coller le code d'un widget **nouveau** (fichier prêt dans `evolutions/widgets/`) et régler son accès |
+| listes de choix, en gardant les valeurs ajoutées dans la base | couleurs conditionnelles |
+| colonne affichée des références | droits d'accès (le script n'y touche jamais) |
+| code des widgets Widget Creator déjà présents | |
+
+## Les protections (celles de `evolution-sans-perte.md`)
+- **Sauvegarde complète** téléchargée avant toute écriture ; si elle échoue, rien n'est fait.
+- **Inventaire avant et après** de chaque table : lignes, valeurs remplies et empreinte de chaque colonne de saisie (la colonne de secours pour une colonne devenue calculée). Une ligne ou une valeur disparue ou changée : « ⚠ ARRÊT », écart noté dans `evolutions/journal-evolutions.md`, consigne de restaurer la sauvegarde.
+- **Rien n'est supprimé ni renommé**, aucune règle d'accès n'est modifiée.
+- **Le contrôle a été vu en échec** : `--essai-controle` (réservé aux essais, sur une copie) retire une ligne de l'inventaire final ; le script doit dire « ⚠ ARRÊT ».
+- **Copie venue d'un Grist plus récent** que l'instance : signalé ; faire l'essai sur une copie de la base en service.
+
+## Quand un défaut n'apparaît qu'avec les vraies données
+Une valeur inattendue fait planter un widget, un calcul donne un résultat étrange. La personne habilitée rapporte **le message d'erreur exact** et décrit le cas **sans les valeurs** : « une date vide », « un nom avec une apostrophe », « une séance sans salle », « 2 000 lignes dans la table ». L'assistant reproduit le cas sur la copie avec une donnée fictive du même genre, corrige, ajoute le cas aux données fictives pour qu'il reste testé, puis on reporte comme ci-dessus. Ne jamais envoyer une capture ou un export de la base en service.
+
+## Ce qui reste du ressort d'un humain
+Décider de la mise à jour, fermer la base pendant l'application, lancer le script avec sa clé, faire les gestes à la main, contrôler, et décider d'un retour arrière. La clé d'API reste sur le poste ; elle n'est jamais donnée à l'assistant.
