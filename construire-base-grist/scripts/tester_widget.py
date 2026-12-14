@@ -125,6 +125,7 @@ def main() -> int:
         # ignore_https_errors : certains environnements de test (proxy d'entreprise) ne sont pas reconnus par Firefox
         page = nav.new_context(viewport={'width': 1280, 'height': 900}, ignore_https_errors=True).new_page()
         page.on('pageerror', lambda e: erreurs.append(str(e)))
+        page.set_default_navigation_timeout(90000)            # bibliothèque de carte servie par un CDN parfois lent
         if a.ancien and a.navigateur == 'chromium':
             page.add_init_script((ICI.parent / 'assets' / 'navigateur_ancien.js').read_text(encoding='utf-8'))
         if a.pdf:
