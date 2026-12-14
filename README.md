@@ -33,6 +33,17 @@ Les captures ci-dessous viennent de deux cas réels, rejoués sur des **données
 
 ![Quatre cas de la carte : séances à venir ; bascule automatique sur les 12 derniers mois ; séances sans position, avec l'endroit où les renseigner ; bibliothèque bloquée, liste de secours](docs/images/carte-vide-dit-pourquoi.png)
 
+**Des chiffres et des cartes pour n'importe quelle table** (modèle `indicateurs.html`) : équipements et échéances de contrôle, anomalies, subventions, dossiers, bénéficiaires… Le widget **lit la structure de la table** et reconnaît seul la commune, y compris à travers une table liée (« Site › Commune »), les dates, l'échéance, les catégories, les nombres et les alertes (« En retard », « Critique », échéance dépassée). On corrige d'un clic dans l'onglet « Réglages », gardé dans le widget.
+- **Tableau de bord** : chiffres clés, évolution, échéances à venir, répartitions qui filtrent tout d'un clic, lignes en alerte.
+- **Cartes** : indicateur au choix par commune, intercommunalité, canton ou découpage de l'organisation (nombre, pour 1 000 habitants, part en %), communes sans ligne et éloignement, **carte des lieux** dont les noms restent lisibles.
+- **Mêmes protections** que les statistiques d'activité : secret statistique si les lignes décrivent des personnes, listes nominatives jamais dans le PDF, PDF A4 paysage sans bibliothèque.
+
+![Tableau de bord d'un suivi de contrôles d'équipements : chiffres clés (contrôles, communes, jours de retard, pénalités, échéances dépassées), contrôles par mois, échéances à venir, répartitions par statut, famille et typologie de site](docs/images/indicateurs-tableau-de-bord.png)
+
+![Carte des lieux : un point par site, orange s'il a un contrôle en alerte, vert sinon, taille selon le nombre de contrôles, noms affichés sans chevauchement ; classement des sites ayant le plus de contrôles en alerte](docs/images/indicateurs-carte-des-lieux.png)
+
+![Onglet Réglages : la commune est reconnue dans la table des sites (« Site › Commune »), de même que la latitude et la longitude ; dates, échéance et nom du lieu reconnus automatiquement](docs/images/indicateurs-reglages.png)
+
 **Des statistiques d'activité complètes, prêtes pour les élus** (modèle `statistiques.html`). Tableau de bord, intervenants, participants, territoires et cartes **colorées par commune, intercommunalité, canton ou secteur** : nombre ou taux pour 1 000 habitants, **zones blanches classées selon l'éloignement** à la commune d'accueil la plus proche, **bassin d'origine** des participants d'une commune d'accueil. Un bouton fabrique un **PDF A4 paysage** sans aucune bibliothèque.
 - **Secret statistique** : aucun effectif de 1 à 4 personnes n'apparaît sur une carte.
 - **Données nominatives** : elles s'affichent à l'écran mais n'entrent **jamais** dans le PDF.
@@ -120,7 +131,7 @@ Un défaut qui n'apparaît qu'avec les vraies données se décrit sans les valeu
 | `exporter_donnees_test.py`, `banc_widget.py` | banc d'essai d'un widget réécrit sur les données fictives (fiche, `fetchTable`, écritures ; `--bloquer` pour simuler un réseau filtré) |
 | `compacter_widget.js`, `verifier_widgets.py` | réduire un gros widget avant de l'envoyer par le connecteur, puis vérifier le code enregistré |
 | `assembler_outil_reprise.py`, `tester_outil_reprise.py` | fabriquer et tester l'outil local de reprise (HTML hors ligne, aucune requête réseau) |
-| `preparer_territoire.py` | fond de carte d'un département pour les widgets statistiques et carte des séances (communes, population, intercommunalités, découpages de l'organisation ; données publiques) |
+| `preparer_territoire.py` | fond de carte d'un département pour les widgets indicateurs, statistiques et carte des séances (communes, population, intercommunalités, découpages de l'organisation ; données publiques) |
 | `reporter_evolutions.py` | reporter dans la base en service les évolutions faites sur une copie sans données (structure contre structure, sauvegarde, simulation, inventaire avant et après, rien n'est supprimé ni renommé) |
 
 **Lanceurs à double-cliquer** : `construire-base-grist/lanceurs/assistant-donnees.command` (Mac, Linux ; sinon `bash assistant-donnees.command`) et `assistant-donnees.bat` (Windows).

@@ -60,11 +60,36 @@ def seances_piegees():
     return lignes
 
 
+def indicateurs_piegees():
+    """Table quelconque piégée pour le modèle « indicateurs » : valeurs, libellés de colonnes, table liée, nombres, dates."""
+    T = {
+        'Communes': {'id': [1, 2, 3], 'Nom': ['Chavent', PIEGE, 'Solcha']},
+        'Lieux': {'id': [1, 2, 3, 4], 'Nom': [PIEGE + str(i) for i in range(4)], 'Commune': [1, 2, 3, 1], 'Type': [PIEGE + 'a', PIEGE + 'b', PIEGE + 'a', 'Autre'],
+                  'Latitude': [46.75, 46.9, 47.2, 47.0], 'Longitude': [2.0, 1.8, 2.2, PIEGE]},
+        'Suivi': {'id': list(range(1, 13)), 'Lieu': [1 + i % 4 for i in range(12)], 'Etat': ['En retard ' + PIEGE if i % 3 else PIEGE for i in range(12)],
+                  'Gravite': ['Critique ' + PIEGE if i % 2 else PIEGE + 'x' for i in range(12)], 'Montant': [PIEGE if i == 2 else 100 + i for i in range(12)],
+                  'Echeance': [1.70e9 + i * 3e6 if i != 4 else PIEGE for i in range(12)], 'Date_visite': [1.69e9 + i * 1e6 if i != 5 else PIEGE for i in range(12)],
+                  'Commentaire': [PIEGE] * 12},
+    }
+    cols = [('Communes', 'Nom', 'Text'), ('Lieux', 'Nom', 'Text'), ('Lieux', 'Commune', 'Ref:Communes'), ('Lieux', 'Type', 'Choice'), ('Lieux', 'Latitude', 'Numeric'),
+            ('Lieux', 'Longitude', 'Numeric'), ('Suivi', 'Lieu', 'Ref:Lieux'), ('Suivi', 'Etat', 'Choice'), ('Suivi', 'Gravite', 'Choice'), ('Suivi', 'Montant', 'Numeric'),
+            ('Suivi', 'Echeance', 'Date'), ('Suivi', 'Date_visite', 'Date'), ('Suivi', 'Commentaire', 'Text')]
+    tables = ['Communes', 'Lieux', 'Suivi']
+    vis = {('Lieux', 'Commune'): 1, ('Suivi', 'Lieu'): 2}
+    T['_grist_Tables'] = {'id': [1, 2, 3], 'tableId': tables}
+    T['_grist_Tables_column'] = {'id': list(range(1, len(cols) + 1)), 'parentId': [tables.index(t) + 1 for t, _, _ in cols], 'colId': [c for _, c, _ in cols],
+                                 'type': [ty for _, _, ty in cols], 'label': [PIEGE + c for _, c, _ in cols], 'visibleCol': [vis.get((t, c), 0) for t, c, _ in cols]}
+    lignes = [dict(zip(T['Suivi'].keys(), v)) for v in zip(*T['Suivi'].values())]
+    return lignes, T
+
+
 def page_widget(tmp_path, widget, T):
     lignes = [dict(zip(T['Sites'].keys(), v)) for v in zip(*T['Sites'].values())]
     if widget in ('statistiques.html', 'carte-seances.html'):
         lignes = seances_piegees()
         T = dict(T, Seances={k: [l.get(k) for l in lignes] for k in sorted({k for l in lignes for k in l})})
+    if widget == 'indicateurs.html':
+        lignes, T = indicateurs_piegees()
     simu = ("<script>window.T=" + json.dumps(T) + ";window.LIGNES=" + json.dumps(lignes) + ";try{localStorage.setItem('guichet-unique-pem-vu','1')}catch(e){};window.grist={ready(){},onOptions(){},setOptions(){},onRecord(cb){setTimeout(()=>cb({id:2}),50)},"
             "onRecords(cb){setTimeout(()=>cb(window.LIGNES),50)},setCursorPos(){},docApi:{fetchTable:async(n)=>JSON.parse(JSON.stringify(T[n])),"
             "getAccessToken:async()=>({token:'x',baseUrl:'https://grist.simule/api/docs/d'})},getTable:()=>({create:async()=>({id:1}),update:async()=>{},destroy:async()=>{}})};</script>")
@@ -116,6 +141,33 @@ def test_aucune_injection_par_les_donnees(tmp_path, widget):
                     pg.locator('[data-mapid="1"] .rk-row').first.hover(); pg.wait_for_timeout(80)
             pg.click('[data-tab=dash]'); pg.wait_for_timeout(150)
             pg.fill('input.datefix', '2024-01-02'); pg.click('[data-datefix]'); pg.wait_for_timeout(300)
+        if widget == 'indicateurs.html':                        # chaque onglet, chaque carte, chaque réglage
+            assert pg.evaluate('App.cache.C.roles.commune') == 'Lieu.Commune'
+            for onglet in ('dash', 'terr', 'cartes', 'detail', 'reglages'):
+                pg.click(f'[data-tab={onglet}]'); pg.wait_for_timeout(120)
+                for b in pg.eval_on_selector_all('[data-tv]', 'bs => bs.map((b) => b.dataset.tv)'):
+                    pg.click(f'[data-tv="{b}"]'); pg.wait_for_timeout(30); pg.click(f'[data-tv="{b}"]')
+                if onglet == 'cartes':
+                    for niv in pg.eval_on_selector_all('[data-mopt=level] option', 'os => os.map((o) => o.value)'):
+                        pg.select_option('[data-mopt=level]', niv); pg.wait_for_timeout(50)
+                        for ind in pg.eval_on_selector_all('[data-mopt=ind] option', 'os => os.map((o) => o.value)'):
+                            pg.select_option('[data-mopt=ind]', ind); pg.wait_for_timeout(30)
+                        pg.locator('path.mc').first.dispatch_event('click'); pg.wait_for_timeout(50)
+                    for c in pg.eval_on_selector_all('[data-mopt=pcol] option', 'os => os.map((o) => o.value)'):
+                        pg.select_option('[data-mopt=pcol]', c); pg.wait_for_timeout(50)
+                        pg.locator('circle.pt').first.dispatch_event('click'); pg.wait_for_timeout(50)
+                if onglet == 'detail':
+                    pg.fill('[data-app=q]', PIEGE); pg.dispatch_event('[data-app=q]', 'change'); pg.wait_for_timeout(80)
+                if onglet == 'reglages':
+                    for sel in pg.eval_on_selector_all('[data-role]', 'ss => ss.map((s) => s.dataset.role)'):
+                        vals = pg.eval_on_selector_all(f'[data-role={sel}] option', 'os => os.map((o) => o.value).filter(Boolean)')
+                        if vals:
+                            pg.select_option(f'[data-role={sel}]', vals[-1]); pg.wait_for_timeout(60)
+                    for k in range(12):                              # la liste change à chaque réglage : relue à chaque fois
+                        if k >= pg.locator('input[type=checkbox]').count():
+                            break
+                        pg.locator('input[type=checkbox]').nth(k).dispatch_event('click'); pg.wait_for_timeout(40)
+                    pg.click('[data-reset-settings]'); pg.wait_for_timeout(80)
         if widget == 'carte-seances.html':
             pg.select_option('#f-periode', 'tout'); pg.wait_for_timeout(300)
             for k in range(pg.locator('path.leaflet-interactive').count()):
