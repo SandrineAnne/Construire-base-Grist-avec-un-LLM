@@ -125,12 +125,13 @@ def main() -> int:
         # ignore_https_errors : certains environnements de test (proxy d'entreprise) ne sont pas reconnus par Firefox
         page = nav.new_context(viewport={'width': 1280, 'height': 900}, ignore_https_errors=True).new_page()
         page.on('pageerror', lambda e: erreurs.append(str(e)))
+        page.set_default_navigation_timeout(90000)            # bibliothèque de carte servie par un CDN parfois lent
         if a.ancien and a.navigateur == 'chromium':
             page.add_init_script((ICI.parent / 'assets' / 'navigateur_ancien.js').read_text(encoding='utf-8'))
         if a.pdf:
             octets = pathlib.Path(a.pdf).read_bytes()
             page.route('https://grist.simule/**', lambda r: r.fulfill(status=200, body=octets, headers={'Content-Type': 'application/pdf', 'Access-Control-Allow-Origin': '*'}))
-        page.goto(tmp.as_uri())
+        page.goto(tmp.as_uri(), wait_until='domcontentloaded')   # sans attendre les tuiles du fond de carte : un serveur de tuiles lent ne fait pas échouer le test
         page.wait_for_timeout(1500)
         for sel in a.cliquer:
             page.click(sel, timeout=30000)

@@ -18,6 +18,7 @@ echo 5. Verifier un fichier .grist avant de le partager
 echo 6. Importer des fichiers CSV dans Grist (cle d'API necessaire)
 echo 7. Controler et remettre en forme les fichiers CSV avant l'import (sans cle d'API)
 echo 8. Reporter dans la base en service les evolutions faites sur une copie
+echo 9. Preparer le fond de carte d'un departement (widgets statistiques et carte des seances)
 echo 0. Quitter
 set C=
 set /p C=Votre choix : 
@@ -30,6 +31,7 @@ if "%C%"=="5" goto cinq
 if "%C%"=="6" goto six
 if "%C%"=="7" goto sept
 if "%C%"=="8" goto huit
+if "%C%"=="9" goto neuf
 echo Choix inconnu.
 goto menu
 :excel
@@ -111,4 +113,9 @@ goto menu
 :huitf
 %PY% reporter_evolutions.py %G% --base %B% --sortie evolutions
 echo Plan : scripts\evolutions\plan-evolutions.md (sans donnees).
+goto menu
+:neuf
+set /p D=Code du departement (ex. 45, 2A, 974) : 
+set /p W=Glissez ici le widget a equiper (statistiques.html ou carte-seances.html), puis Entree : 
+%PY% preparer_territoire.py --dep %D% --widget %W%
 goto menu

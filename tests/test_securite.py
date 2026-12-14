@@ -43,11 +43,31 @@ def donnees_piegees():
     return T
 
 
+def seances_piegees():
+    """Séances, participants et communes piégés pour les modèles « statistiques » et « carte des séances »."""
+    lignes = []
+    for i in range(1, 13):
+        r = {'id': i, 'Date': ['d', 1.70e9 + i * 86400 * 20], 'Horaires': PIEGE, 'Commune': PIEGE if i % 3 else 'Commune ' + PIEGE, 'Statut': PIEGE if i == 1 else 'Réalisé',
+             'Theme': PIEGE + str(i % 2), 'Intervenant': PIEGE + str(i % 3), 'Nb_Inscrits': PIEGE if i == 2 else 3, 'Nom_du_contact': PIEGE}
+        for k in (1, 2, 3):
+            r[f'Participant_{k}'] = PIEGE + str(k)
+            r[f'{k}_Presence'] = 'Présent' if k < 3 else PIEGE
+            r[f'{k}_Ville_habitation'] = PIEGE
+            r[f'{k}_Tranche_age'] = PIEGE
+            r[f'{k}_Participation'] = PIEGE
+        lignes.append(r)
+    lignes.append({'id': 99, 'Date': PIEGE, 'Commune': PIEGE, 'Statut': 'Réalisé', 'Theme': PIEGE})   # date illisible : carte « Dates à vérifier »
+    return lignes
+
+
 def page_widget(tmp_path, widget, T):
     lignes = [dict(zip(T['Sites'].keys(), v)) for v in zip(*T['Sites'].values())]
-    simu = ("<script>window.T=" + json.dumps(T) + ";window.LIGNES=" + json.dumps(lignes) + ";try{localStorage.setItem('guichet-unique-pem-vu','1')}catch(e){};window.grist={ready(){},onRecord(cb){setTimeout(()=>cb({id:2}),50)},"
+    if widget in ('statistiques.html', 'carte-seances.html'):
+        lignes = seances_piegees()
+        T = dict(T, Seances={k: [l.get(k) for l in lignes] for k in sorted({k for l in lignes for k in l})})
+    simu = ("<script>window.T=" + json.dumps(T) + ";window.LIGNES=" + json.dumps(lignes) + ";try{localStorage.setItem('guichet-unique-pem-vu','1')}catch(e){};window.grist={ready(){},onOptions(){},setOptions(){},onRecord(cb){setTimeout(()=>cb({id:2}),50)},"
             "onRecords(cb){setTimeout(()=>cb(window.LIGNES),50)},setCursorPos(){},docApi:{fetchTable:async(n)=>JSON.parse(JSON.stringify(T[n])),"
-            "getAccessToken:async()=>({token:'x',baseUrl:'https://grist.simule/api/docs/d'})},getTable:()=>({create:async()=>({id:1}),destroy:async()=>{}})};</script>")
+            "getAccessToken:async()=>({token:'x',baseUrl:'https://grist.simule/api/docs/d'})},getTable:()=>({create:async()=>({id:1}),update:async()=>{},destroy:async()=>{}})};</script>")
     f = tmp_path / widget
     f.write_text((W / widget).read_text(encoding='utf-8').replace('<script src="grist-plugin-api.js"></script>', simu), encoding='utf-8')
     return f.as_uri()
@@ -71,7 +91,8 @@ def test_aucune_injection_par_les_donnees(tmp_path, widget):
         if widget == 'analyseur-pdf.html':
             pdf = pdf_piege(tmp_path)
             pg.route('https://grist.simule/**', lambda r: r.fulfill(status=200, body=pdf, headers={'Content-Type': 'application/pdf', 'Access-Control-Allow-Origin': '*'}))
-        pg.goto(page_widget(tmp_path, widget, T))
+        pg.route(re.compile(r'https://(data\.geopf\.fr|tile\.openstreetmap\.org)/.*'), lambda r: r.abort())   # tuiles : sans objet ici
+        pg.goto(page_widget(tmp_path, widget, T), wait_until='domcontentloaded')
         pg.wait_for_timeout(2500)
         if widget == 'formulaire-saisie.html':                   # parcourir les sélections et les onglets
             for site in ('1', '2', '3'):
@@ -81,6 +102,25 @@ def test_aucune_injection_par_les_donnees(tmp_path, widget):
         if widget == 'fiche-selection.html':
             for v in pg.eval_on_selector_all('#site option', 'os => os.map(o => o.value)'):
                 pg.select_option('#site', v); pg.wait_for_timeout(120)
+        if widget == 'statistiques.html':                       # chaque onglet, chaque découpage de carte, la fiche d'un participant
+            for onglet in ('dash', 'med', 'loi', 'terr', 'cartes'):
+                pg.click(f'[data-tab={onglet}]'); pg.wait_for_timeout(150)
+                for b in pg.eval_on_selector_all('[data-tv]', 'bs => bs.map((b) => b.dataset.tv)'):
+                    pg.click(f'[data-tv="{b}"]'); pg.wait_for_timeout(40); pg.click(f'[data-tv="{b}"]')   # vue tableau, puis retour
+                if onglet == 'loi':
+                    pg.fill('.pf-i', PIEGE + '1'); pg.dispatch_event('.pf-i', 'change'); pg.wait_for_timeout(150)
+                if onglet == 'cartes':
+                    for niv in pg.eval_on_selector_all('[data-mopt=level] option', 'os => os.map((o) => o.value)'):
+                        pg.select_option('[data-mopt=level]', niv); pg.wait_for_timeout(80)
+                        pg.locator('path.mc').first.dispatch_event('click'); pg.wait_for_timeout(80)
+                    pg.locator('[data-mapid="1"] .rk-row').first.hover(); pg.wait_for_timeout(80)
+            pg.click('[data-tab=dash]'); pg.wait_for_timeout(150)
+            pg.fill('input.datefix', '2024-01-02'); pg.click('[data-datefix]'); pg.wait_for_timeout(300)
+        if widget == 'carte-seances.html':
+            pg.select_option('#f-periode', 'tout'); pg.wait_for_timeout(300)
+            for k in range(pg.locator('path.leaflet-interactive').count()):
+                pg.locator('path.leaflet-interactive').nth(k).click(force=True); pg.wait_for_timeout(80)
+            pg.click('#b-diag'); pg.wait_for_timeout(300)
         if widget == 'carte-etiquettes.html':                    # ouvrir chaque bulle
             for k in range(pg.locator('path.leaflet-interactive').count()):
                 pg.locator('path.leaflet-interactive').nth(k).click(force=True); pg.wait_for_timeout(100)

@@ -33,7 +33,18 @@ Les captures ci-dessous viennent de deux cas réels, rejoués sur des **données
 
 ![Quatre cas de la carte : séances à venir ; bascule automatique sur les 12 derniers mois ; séances sans position, avec l'endroit où les renseigner ; bibliothèque bloquée, liste de secours](docs/images/carte-vide-dit-pourquoi.png)
 
-Limites : les cartes placent des **points** (pas encore de cartes colorées par commune ou par canton) ; la bibliothèque Leaflet et les tuiles viennent d'Internet, sauf hébergement interne (voir « Sécurité »).
+**Des statistiques d'activité complètes, prêtes pour les élus** (modèle `statistiques.html`). Tableau de bord, intervenants, participants, territoires et cartes **colorées par commune, intercommunalité, canton ou secteur** : nombre ou taux pour 1 000 habitants, **zones blanches classées selon l'éloignement** à la commune d'accueil la plus proche, **bassin d'origine** des participants d'une commune d'accueil. Un bouton fabrique un **PDF A4 paysage** sans aucune bibliothèque.
+- **Secret statistique** : aucun effectif de 1 à 4 personnes n'apparaît sur une carte.
+- **Données nominatives** : elles s'affichent à l'écran mais n'entrent **jamais** dans le PDF.
+- **Fond de carte** : celui de n'importe quel département se prépare en une commande à partir des données publiques (`preparer_territoire.py --dep 45`). La démonstration du dépôt est un territoire fictif.
+
+![Tableau de bord statistique : six chiffres clés, onglets Intervenants, Participants, Territoires et Cartes, filtres par année, territoire, thème et intervenant](docs/images/statistiques-tableau-de-bord.png)
+
+![Carte des zones blanches : communes d'accueil, communes sans séance à moins de 10 km, de 10 à 20 km ; classement des plus grandes communes sans séance avec leur distance ; part des communes sans séance par intercommunalité](docs/images/statistiques-zones-blanches.png)
+
+![Page du PDF A4 paysage : chiffres clés, carte des séances par intercommunalité, légende, classement, notes de méthode et pied de page « données nominatives exclues »](docs/images/statistiques-pdf-carte.png)
+
+Limites : la bibliothèque Leaflet et les tuiles des cartes à points viennent d'Internet, sauf hébergement interne (voir « Sécurité ») ; les cartes colorées et le PDF n'en ont pas besoin. Les distances sont à vol d'oiseau, pas des temps de trajet.
 
 ## À quoi ressemble un guichet
 Le modèle fourni (`construire-base-grist/assets/widgets-modeles/guichet.html`), ici sur les **données fictives** de l'exemple. On l'adapte à sa base en ne modifiant que son bloc `CONFIG`.
@@ -109,6 +120,7 @@ Un défaut qui n'apparaît qu'avec les vraies données se décrit sans les valeu
 | `exporter_donnees_test.py`, `banc_widget.py` | banc d'essai d'un widget réécrit sur les données fictives (fiche, `fetchTable`, écritures ; `--bloquer` pour simuler un réseau filtré) |
 | `compacter_widget.js`, `verifier_widgets.py` | réduire un gros widget avant de l'envoyer par le connecteur, puis vérifier le code enregistré |
 | `assembler_outil_reprise.py`, `tester_outil_reprise.py` | fabriquer et tester l'outil local de reprise (HTML hors ligne, aucune requête réseau) |
+| `preparer_territoire.py` | fond de carte d'un département pour les widgets statistiques et carte des séances (communes, population, intercommunalités, découpages de l'organisation ; données publiques) |
 | `reporter_evolutions.py` | reporter dans la base en service les évolutions faites sur une copie sans données (structure contre structure, sauvegarde, simulation, inventaire avant et après, rien n'est supprimé ni renommé) |
 
 **Lanceurs à double-cliquer** : `construire-base-grist/lanceurs/assistant-donnees.command` (Mac, Linux ; sinon `bash assistant-donnees.command`) et `assistant-donnees.bat` (Windows).
@@ -117,7 +129,7 @@ Python 3.9 ou plus ; `openpyxl` (tableurs), `python-docx` et `pypdf` (documents)
 
 ## Tests
 - `python3 -m pytest tests/ -q` : cas normaux, cas limites, confidentialité, non-régression, sécurité des widgets, relance d'une analyse sans doublon, guichet sans doublon (même chose écrite autrement, double clic, deux enregistrements simultanés), guichet complet (nouvel arrivant, « Voir », retour, suivi, import d'un classeur Excel, d'un CSV et de cellules collées), pages intégrées au guichet, reprise des données (conversion de grilles, modèles d'import, import par l'API contre un serveur simulé).
-- `python3 tests/verifier.py` : parcours complet, dont les 6 widgets sur Chromium, Firefox et WebKit.
+- `python3 tests/verifier.py` : parcours complet, dont les widgets sur Chromium, Firefox et WebKit.
 - `tests/test_guichet_grist_reel.py` : le guichet dans un vrai Grist de test (import d'un classeur Excel, saisie, suivi, fiche) ; sauté sans les variables `GRIST_URL` et `GRIST_CLE`. Passé par l'auteur le 06/12/2026 sur un Grist auto-hébergé, avec Chromium.
 - Non testé contre un vrai serveur : `creer_base_grist.py` et `importer_grist.py` (serveur simulé). Lanceur Windows non éprouvé en intégration continue.
 

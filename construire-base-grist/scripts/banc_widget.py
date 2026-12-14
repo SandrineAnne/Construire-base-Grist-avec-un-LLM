@@ -90,7 +90,8 @@ def main() -> int:
         pg.on('console', lambda m: cons.append(m.text) if m.type in ('error', 'warning') else None)
         for motif in a.bloquer:
             pg.route(f'**/*{motif}*/**', lambda route: route.abort())
-        pg.goto(tmp.as_uri())
+        pg.set_default_navigation_timeout(90000)              # bibliothèque de carte servie par un CDN parfois lent
+        pg.goto(tmp.as_uri(), wait_until='domcontentloaded')  # sans attendre les tuiles du fond de carte
         pg.wait_for_timeout(1800)
         for e in a.etapes:
             if e.startswith('js:'):
