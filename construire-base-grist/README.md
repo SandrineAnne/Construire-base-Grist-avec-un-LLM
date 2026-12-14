@@ -56,7 +56,7 @@ Méthode : [`references/refonte-base-existante.md`](references/refonte-base-exis
 | `convertir_grille.py` | Convertir une grille calendrier (personnes × jours) en table d'événements |
 | `preparer_import.py` | Contrôler et remettre en forme les CSV avant l'import (dates, nombres, listes, noms écrits autrement, doublons, accents abîmés) : rapport sans données, une décision par valeur douteuse ; sans clé d'API |
 | `importer_grist.py` | Importer des CSV dans la base par l'API, avec contrôles (clé d'API nécessaire ; sinon import par l'interface de Grist) |
-| `preparer_territoire.py` | Fond de carte d'un département (ou d'un fichier GeoJSON) pour les widgets statistiques et carte des séances : communes, population, intercommunalités, vos découpages ; données publiques, aucune donnée de la base |
+| `preparer_territoire.py` | Fond de carte d'un département (ou d'un fichier GeoJSON) pour les widgets indicateurs, statistiques et carte des séances : communes, population, intercommunalités, vos découpages ; données publiques, aucune donnée de la base |
 | `reporter_evolutions.py` | Reporter dans la base en service les évolutions faites par l'assistant sur une copie sans données : plan sans données, sauvegarde, simulation, contrôle avant et après ; ne supprime ni ne renomme rien |
 
 **Lanceurs à double-cliquer** : `lanceurs/assistant-donnees.command` (Mac, Linux) et `lanceurs/assistant-donnees.bat` (Windows). Sur Mac, si le double-clic est refusé : clic droit > Ouvrir, ou dans un terminal `bash lanceurs/assistant-donnees.command`.

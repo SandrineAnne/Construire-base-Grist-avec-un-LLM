@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.11.0 — 2026-12-14
+- **`assets/widgets-modeles/indicateurs.html`** (nouveau) : statistiques et cartes de n'importe quelle table, avec la qualité des statistiques d'activité (cartes colorées, classements, secret statistique, PDF A4 paysage, effets).
+  - Reconnaissance automatique des rôles d'après la structure du document : commune (nom ou code INSEE, à travers une colonne Référence), date, échéance, nom, latitude et longitude, catégories, nombres (total ou moyenne, unité €), alertes (échéance dépassée, valeurs parlantes), mode personnes ; sans accès complet, d'après le contenu.
+  - Onglet « Réglages » : rôles, catégories, nombres, alertes à cocher, ce que représente une ligne ; gardé dans les options du widget.
+  - Carte des lieux : un point par lieu, couleur selon l'alerte ou une catégorie, noms sans chevauchement ; carte des communes sans ligne facultative (`couverture: false`).
+  - Mode personnes : effectifs sous le seuil masqués, pas de carte des lieux, listes nominatives hors du PDF.
+  - Dates à vérifier corrigées par l'humain, écrites au format de la colonne puis relues.
+- SKILL.md (étape 4) et `references/widgets.md` : régler ce modèle pour toute demande de statistiques ou de cartes.
+
 ## 1.10.0 — 2026-12-14
 - **`assets/widgets-modeles/statistiques.html`** (nouveau), repris de deux widgets statistiques en service et rendu générique par un bloc `CONFIG` (titre, organisation, source, logo facultatif, noms possibles des colonnes, onglets, seuil, année minimale).
   - Deux formes de table : 1 ligne = 1 séance avec participants numérotés, ou 1 ligne = 1 présence ; mêmes chiffres (test).

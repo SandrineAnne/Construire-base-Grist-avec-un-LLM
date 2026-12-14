@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 2.12.0 — 2026-12-14
+- **Statistiques et cartes de n'importe quelle table** (skill 1.11.0) : nouveau modèle `indicateurs.html`, sur le moteur des statistiques d'activité.
+  - Lit la structure de la table (types, libellés, colonnes Référence suivies jusqu'à la table liée : « Site › Commune ») et reconnaît seul commune, dates, échéance, nom, coordonnées, catégories, nombres, alertes et lignes qui décrivent des personnes.
+  - Onglets : tableau de bord, territoires, cartes (indicateur par territoire, communes sans ligne, carte des lieux), détail, réglages gardés dans le widget.
+  - Bloc `CONFIG` pour figer le réglage validé ; démonstrations `?demo=equipements`, `?demo=subventions`, `?demo=personnes`.
+  - Nouveaux tests `tests/test_indicateurs.py` ; test d'injection étendu aux libellés de colonnes et aux tables liées.
+- SKILL.md, `PROMPT-SYSTEME.md`, `references/widgets.md`, AGENTS.md : pour des chiffres et des cartes, on règle ce modèle au lieu d'écrire un tableau de bord à la main. Visuels du README.
+
 ## 2.11.0 — 2026-12-14
 - **Statistiques et cartes d'une activité** (skill 1.10.0), repris de widgets en service et rendus génériques :
   - nouveau modèle `statistiques.html` : tableau de bord, intervenants, participants, territoires, cartes colorées (secret statistique, zones blanches et éloignement, bassin d'origine), PDF A4 paysage sans bibliothèque ;
