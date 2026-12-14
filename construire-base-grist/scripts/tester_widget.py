@@ -130,7 +130,7 @@ def main() -> int:
         if a.pdf:
             octets = pathlib.Path(a.pdf).read_bytes()
             page.route('https://grist.simule/**', lambda r: r.fulfill(status=200, body=octets, headers={'Content-Type': 'application/pdf', 'Access-Control-Allow-Origin': '*'}))
-        page.goto(tmp.as_uri())
+        page.goto(tmp.as_uri(), wait_until='domcontentloaded')   # sans attendre les tuiles du fond de carte : un serveur de tuiles lent ne fait pas échouer le test
         page.wait_for_timeout(1500)
         for sel in a.cliquer:
             page.click(sel, timeout=30000)
