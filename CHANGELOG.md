@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 2.11.0 — 2026-12-14
+- **Statistiques et cartes d'une activité** (skill 1.10.0), repris de widgets en service et rendus génériques :
+  - nouveau modèle `statistiques.html` : tableau de bord, intervenants, participants, territoires, cartes colorées (secret statistique, zones blanches et éloignement, bassin d'origine), PDF A4 paysage sans bibliothèque ;
+  - nouveau modèle `carte-seances.html` : séances sur fond IGN ou OSM, regroupements du territoire ;
+  - nouveau script `preparer_territoire.py` (lanceur, option 9) : fond de carte de tout département ou d'un GeoJSON, découpages de l'organisation, territoire fictif de démonstration ;
+  - documentation et visuels du README.
+- Défaut corrigé au passage : la valeur et le sous-titre d'un chiffre clé n'étaient pas échappés ; le test d'injection l'a montré.
+
 ## 2.10.0 — 2026-12-11
 - **Maintenir et faire évoluer une base en service sans que l'assistant lise les données** (skill 1.9.0, étape 8) : l'assistant travaille sur une copie sans données (« Dupliquer le document », « Comme modèle ») ; nouveau `reporter_evolutions.py` (lanceur, option 8) qui compare la copie modifiée et la base en service structure contre structure, écrit un plan sans données, télécharge une sauvegarde, simule, puis applique avec inventaire avant et après. Ne supprime ni ne renomme rien, ne touche pas aux droits ; colonne de secours contrôlée quand une colonne de saisie devient calculée ; listes de choix fusionnées ; code des widgets existants remplacé, code des nouveaux widgets prêt à coller. Nouvelle référence `references/maintenance-base-en-service.md`, section du README.
 - Visuel d'appel refait : « Construire une base Grist, puis la faire vivre », avec l'étape 4 (la base évolue sur une copie sans données) et le guichet avec aide intégrée.

@@ -24,6 +24,7 @@ while true; do
   echo "6. Importer des fichiers CSV dans Grist (clé d'API nécessaire)"
   echo "7. Contrôler et remettre en forme les fichiers CSV avant l'import (sans clé d'API)"
   echo "8. Reporter dans la base en service les évolutions faites sur une copie"
+  echo "9. Préparer le fond de carte d'un département (widgets statistiques et carte des séances)"
   echo "0. Quitter"
   read -r -p "Votre choix : " c
   case "$c" in
@@ -54,6 +55,9 @@ while true; do
             && read -r -p "Simulation faite. Appliquer pour de bon ? (oui/non) " o && [ "$o" = "oui" ] && $PY reporter_evolutions.py "$g" --serveur "$s" --doc "$d" --sortie "$e" --appliquer; \
             unset GRIST_API_KEY; fi
        echo "Plan : $e/plan-evolutions.md (sans données)." ;;
+    9) read -r -p "Code du département (ex. 45, 2A, 974) : " d \
+       && w=$(chemin "Glissez ici le widget à équiper (statistiques.html ou carte-seances.html), puis Entrée :") \
+       && $PY preparer_territoire.py --dep "$d" --widget "$w" ;;
     0) exit 0 ;;
     *) echo "Choix inconnu." ;;
   esac

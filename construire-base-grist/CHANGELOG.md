@@ -1,5 +1,30 @@
 # Journal des versions
 
+## 1.10.0 — 2026-12-14
+- **`assets/widgets-modeles/statistiques.html`** (nouveau), repris de deux widgets statistiques en service et rendu générique par un bloc `CONFIG` (titre, organisation, source, logo facultatif, noms possibles des colonnes, onglets, seuil, année minimale).
+  - Deux formes de table : 1 ligne = 1 séance avec participants numérotés, ou 1 ligne = 1 présence ; mêmes chiffres (test).
+  - Onglets : tableau de bord, intervenants, participants (fiche d'une personne, parcours type, assiduité), territoires (intercommunalités, cantons, communes d'accueil et de résidence, flux, communes sans séance, noms à vérifier), cartes (indicateur par territoire, nombre ou pour 1 000 habitants ; zones blanches et éloignement à vol d'oiseau ; bassin d'origine).
+  - Bascule graphique/tableau sur chaque carte, filtres croisés.
+  - Export PDF A4 paysage écrit dans le navigateur (Helvetica, compression, logo).
+  - Effets visuels désactivables, coupés si le système le demande.
+  - Démonstration `?demo=1` et `?demo=presence`.
+- **Règles de prudence**, chacune avec son test :
+  - aucun effectif de personnes sous le seuil sur une carte ;
+  - fiche d'un participant et liste des plus assidus jamais dans le PDF (option `nominatif`) ;
+  - dates à vérifier : l'humain saisit la date corrigée, qui est écrite au format de la colonne, puis relue ;
+  - aucune mémoire dans le navigateur, aucun appel réseau.
+- **`assets/widgets-modeles/carte-seances.html`** (nouveau), repris d'une carte des ateliers en service.
+  - Tables et colonnes dans `CONFIG`.
+  - Position : la salle si elle a des coordonnées, sinon le centre de la commune, pris dans le fond de carte (plus d'appel à une API de géocodage, plus de mémoire locale).
+  - Regroupement par les découpages du territoire ; diagnostic des communes non reconnues.
+- **`scripts/preparer_territoire.py`** (nouveau, lanceur option 9) produit le bloc `TERRITOIRE` des deux modèles : communes, population, intercommunalités, contours simplifiés, centres, frontières des regroupements, contour.
+  - Sources : `--dep` (API publique Découpage administratif), `--geojson`, ou `--exemple` (territoire fictif).
+  - `--referentiel communes.csv --niveau canton=CANTON` ajoute les découpages de l'organisation.
+  - `--widget` place le bloc dans le widget.
+- **Défaut corrigé** dans le noyau repris : valeur et sous-titre d'un chiffre clé non échappés (le nom d'un intervenant pouvait injecter du code). Les deux modèles passent dans `tests/test_securite.py` avec des données piégées.
+- Recherche dans les listes déroulantes ajoutée aux deux modèles.
+- Tests : `tests/test_statistiques.py`. Documentation : `references/widgets.md`, SKILL.md (étape 4), README et ses visuels, AGENTS.md.
+
 ## 1.9.0 — 2026-12-11
 - **Maintenir et faire évoluer une base en service sans que l'assistant lise les données** (étape 8 réécrite). L'assistant n'est jamais branché sur la base en service : des droits « structure sans données » ne sont pas étanches (une formule de recherche peut recopier des valeurs cachées). Il travaille sur une copie sans données, remplie de données fictives ; un défaut vu avec les vraies données se décrit sans les valeurs et se reproduit sur la copie.
 - Nouveau `scripts/reporter_evolutions.py` (lanceur, option 8), sur le poste de la personne habilitée. Compare la copie modifiée et la base (fichier, ou base en service par l'API) ; plan `plan-evolutions.md` en trois parties (reporté par le script, à faire à la main, laissé tel quel), sans aucune valeur des données, courriels et téléphones des formules masqués. Reporte : tables et colonnes nouvelles, formules, type des colonnes calculées, libellés sans renommer la colonne, descriptions, options, listes de choix (valeurs ajoutées dans la base gardées), colonne affichée des références, code des widgets Widget Creator existants. Colonne de saisie qui devient calculée : recopie dans `<colonne>_avant_evol_<date>`, figée et contrôlée avant de poser la formule. Ne fait jamais : supprimer, renommer (repéré et demandé d'abord, application refusée tant qu'il reste un renommage), changer le type d'une colonne de saisie, toucher aux droits ou aux pages. Protections de `evolution-sans-perte.md` : sauvegarde avant d'écrire, inventaire avant et après (lignes, valeurs remplies, empreinte), « ⚠ ARRÊT » et journal ; `--essai-controle` pour voir le contrôle en échec ; copie venue d'un Grist plus récent signalée ; copie d'une autre base refusée.
