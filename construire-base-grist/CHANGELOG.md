@@ -23,7 +23,7 @@
   - `--widget` place le bloc dans le widget.
 - **Défaut corrigé** dans le noyau repris : valeur et sous-titre d'un chiffre clé non échappés (le nom d'un intervenant pouvait injecter du code). Les deux modèles passent dans `tests/test_securite.py` avec des données piégées.
 - Recherche dans les listes déroulantes ajoutée aux deux modèles.
-- `scripts/tester_widget.py` n'attend plus les tuiles du fond de carte (un serveur de tuiles lent faisait échouer les tests des cartes).
+- `scripts/tester_widget.py` et `scripts/banc_widget.py` n'attendent plus les tuiles du fond de carte et laissent 90 s au CDN de la bibliothèque de carte (un serveur lent faisait échouer les tests des cartes).
 - Tests : `tests/test_statistiques.py`. Documentation : `references/widgets.md`, SKILL.md (étape 4), README et ses visuels, AGENTS.md.
 
 ## 1.9.0 — 2026-12-11
