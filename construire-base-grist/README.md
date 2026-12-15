@@ -29,6 +29,7 @@ Chaque besoin courant a son modèle de widget, déjà protégé et testé ; on n
 | « Le bilan de nos ateliers pour les élus » | `statistiques.html`, `carte-seances.html` |
 | « Voir nos sites sur une carte » | `carte-etiquettes.html` |
 | « Saisir sans passer par les tables », « la fiche d'un site », « les anomalies des rapports PDF » | `formulaire-saisie.html`, `fiche-selection.html`, `analyseur-pdf.html` (exemples complets d'un suivi d'équipements, à réécrire) |
+| « Mon fichier Excel est abîmé », « verser mon Excel dans la table existante » | `assets/outils-navigateur/diagnostic-excel.html`, `comparateur-grist-excel.html` (pages autonomes, hors de Grist) |
 
 Détail : [`references/widgets.md`](references/widgets.md). Exemples de structure : `assets/exemples/schema-exemple.json` (suivi d'équipements) et `assets/exemples/schema-planning-equipe.json` (planning d'équipe, avec un classeur Excel fictif à convertir).
 
@@ -41,6 +42,15 @@ Vous avez déjà une base Grist, devenue difficile à utiliser (une table de 135
 2. **Nouvelle structure** proposée et validée sur une fiche d'une page : tables logiques, menus et sous-menus, widgets réécrits sans perdre une fonction, carte ajoutée si les données ont un lieu. Tout est construit avec des données fictives.
 3. **Reprise des données sur le poste** : un outil en un seul fichier HTML, qui fonctionne sans connexion, lit l'ancienne base, fait un **essai à blanc** et prépare un fichier CSV par table, dans l'ordre d'import. Son rapport ne cite que des références (`L-0004`, `S-0003`), jamais de noms : on peut le montrer à l'assistant sans exposer personne.
 4. **Guide pas à pas** pour la personne qui importe : installer le modèle, vider la démonstration, importer dans l'ordre, contrôler, que faire en cas de problème.
+
+## Sans Python : deux outils dans le navigateur
+Pas de Python sur le poste, ou un classeur Excel à verser dans une table qui existe déjà ? Deux pages, dans `assets/outils-navigateur/`, qui s'ouvrent par un double-clic, sans installation ni connexion, et ne modifient jamais vos fichiers :
+- **`diagnostic-excel.html`** nettoie le classeur : ce qui fait « réparer » le fichier par Excel, titres vides ou en double, nombres et dates écrits en texte, formules cassées ou écrasées, doublons ; il corrige ce qui est sûr, vous laisse valider le reste et liste ce qui se fait à la main ;
+- **`comparateur-grist-excel.html`** le confronte au document Grist (.grist) : colonnes reliées par leur titre ou à la main, valeurs vérifiées contre les listes de choix et les tables liées, dates, nombres et cases à cocher, doublons et lignes déjà présentes (clé), contrôles propres au métier ; une décision par valeur douteuse, puis un classeur prêt à importer, avec la trace de chaque correction. Un **réglage** enregistré (sans aucune donnée) retient tout cela pour la fois suivante.
+
+![Comparateur Grist et Excel sur des fichiers fictifs : synthèse avec colonnes reliées, valeurs hors liste ou référentiel, valeurs de type incorrect, lignes déjà dans Grist et alertes](../docs/images/comparateur-synthese.png)
+
+Mode d'emploi : [`references/reprise-donnees.md`](references/reprise-donnees.md), section « Sans Python ».
 
 ![Rapport de l'outil de reprise sur une ancienne base fictive : chiffres clés, points à corriger et à vérifier avec leurs références, fichiers d'import dans l'ordre](../docs/images/reprise-rapport-essai-a-blanc.png)
 *Outil de reprise, essai à blanc sur une ancienne base fictive : rien n'est écrit tant que les points « À corriger » ne sont pas traités.*
@@ -76,9 +86,12 @@ Méthode : [`references/refonte-base-existante.md`](references/refonte-base-exis
 | `preparer_territoire.py` | Fond de carte d'un département (ou d'un fichier GeoJSON) pour les widgets indicateurs, statistiques et carte des séances : communes, population, intercommunalités, vos découpages ; données publiques, aucune donnée de la base |
 | `reporter_evolutions.py` | Reporter dans la base en service les évolutions faites par l'assistant sur une copie sans données : plan sans données, sauvegarde, simulation, contrôle avant et après ; ne supprime ni ne renomme rien |
 
+**Outils du navigateur** (`assets/outils-navigateur/`) : `diagnostic-excel.html` et `comparateur-grist-excel.html`, un seul fichier HTML chacun, sans installation ni connexion ; leurs sources et l'assemblage à l'identité d'une organisation sont dans le dossier `outils-navigateur/` du dépôt.
+
 **Lanceurs à double-cliquer** : `lanceurs/assistant-donnees.command` (Mac, Linux) et `lanceurs/assistant-donnees.bat` (Windows). Sur Mac, si le double-clic est refusé : clic droit > Ouvrir, ou dans un terminal `bash lanceurs/assistant-donnees.command`.
 
 ## Prérequis
+- Rien pour les deux outils du navigateur : un navigateur récent suffit (Edge, Chrome, Firefox ; compléments pour les navigateurs anciens inclus).
 - Python 3.9 ou plus sur le poste ; `openpyxl` pour lire Excel (`python3 -m pip install -r requirements.txt`, ou installé automatiquement par le lanceur).
 - Pour tester les widgets : `playwright` et ses navigateurs (`python3 -m playwright install chromium firefox webkit`).
 - Pour compacter un widget ou fabriquer l'outil de reprise (assistant seulement) : `node` et `npm install terser@5 clean-css@5 sql.js@1.12.0`. L'outil de reprise remis à l'agent n'a besoin que d'un navigateur.
