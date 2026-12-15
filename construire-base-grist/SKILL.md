@@ -80,6 +80,11 @@ Sur le poste de l'utilisateur, jamais dans la conversation : `references/reprise
 5. Contrôles avec l'utilisateur, puis suppression des fichiers intermédiaires.
 L'assistant en ligne ne lit que les messages des scripts (sans noms) ; il ne demande jamais les fichiers de données.
 
+**Sans Python sur le poste** (cas fréquent dans les administrations), ou pour un classeur Excel à verser dans une table qui existe déjà : deux outils en un seul fichier HTML, qui s'ouvrent dans le navigateur, sans installation ni connexion (`assets/outils-navigateur/`, détail dans `references/reprise-donnees.md`, section « Sans Python ») :
+- `diagnostic-excel.html` : nettoyer le classeur d'abord (structure abîmée, titres vides ou en double, nombres et dates écrits en texte, formules cassées, doublons) ; corrections « sûres » ou « à valider », copie corrigée, liste de ce qui reste à faire dans Excel ;
+- `comparateur-grist-excel.html` : le comparer au document .grist (colonnes reliées par leur titre ou à la main, valeurs confrontées aux listes de choix et aux tables liées, dates, nombres et cases à cocher, lignes déjà dans Grist par une clé), choisir les valeurs une fois chacune, puis télécharger un classeur prêt à importer (titres de Grist, sans colonnes calculées, aucune formule) avec sa traçabilité. Un **réglage** (.json, sans aucune donnée) retient la correspondance, la clé et les contrôles propres au métier ; un réglage d'exemple est fourni pour une activité faite de séances (participants 1 à 10, salle × commune).
+L'assistant ne voit ni les fichiers ni les écrans : il accompagne d'après les comptes que l'agent lui donne (« 15 valeurs introuvables dans la table liée »), sans les valeurs.
+
 ### 7 bis. Reprendre les données d'une ancienne base de structure différente (CSV, guide pas à pas)
 Après une refonte, ou quand la personne veut importer elle-même par l'interface (pas de clé d'API) : `references/reprise-ancienne-base.md`.
 1. Écrire le moteur de conversion d'après `assets/reprise/conv-exemple-ateliers.js` : lecture du .grist de l'ancienne base, un CSV par table (en-têtes = libellés de destination, références = libellé affiché ou code de reprise, dates ISO), rapport « À corriger / À vérifier / Info » avec des références sans noms.

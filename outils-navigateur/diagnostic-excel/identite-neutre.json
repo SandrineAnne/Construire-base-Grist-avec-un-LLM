@@ -1,0 +1,14 @@
+{
+  "_commentaire": "Identité de la version publique (dépôt). Une organisation qui l'adopte remplace ces valeurs et ses couleurs, puis relance assembler_outil.py.",
+  "ORGANISATION": "Outil libre (EUPL 1.2)",
+  "ORGA_DE": "de votre organisation",
+  "REFERENT": "à désigner par votre organisation",
+  "SUPPLEANT": "à désigner",
+  "CONTACT": "à compléter par votre organisation",
+  "LIEN_DOC": "",
+  "SIGNALEMENT": "",
+  "VERSION": "0.2.0",
+  "DATE_VERSION": "2026-12-15",
+  "CSS_CHARTE": "--bleu-fonce:#1f3a5f; --turquoise:#5b9bd5; --saumon:#c0504d; --jaune:#e6a700;",
+  "CSS_PEM": "--pem-accent:#5b9bd5; --pem-fonce:#1f3a5f; --pem-alerte:#e6a700; --pem-as-fonce:#1f3a5f; --pem-as-bord:#e6a700;"
+}

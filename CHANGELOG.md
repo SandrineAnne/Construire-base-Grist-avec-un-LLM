@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 2.14.0 — 2026-12-15
+- **Outils du navigateur** (skill 1.13.0), pour reprendre des données Excel sans Python : deux pages autonomes, hors ligne, livrées dans `construire-base-grist/assets/outils-navigateur/`, sources dans `outils-navigateur/`.
+  - **Diagnostic Excel** (0.2.0) : nettoie un classeur quelconque, corrections « sûres » ou « à valider », deuxième vérification, comparaison avant / après, copie corrigée.
+  - **Comparateur Grist et Excel** (7.0.0), rendu générique à partir d'un outil écrit pour une base d'ateliers : colonnes reliées par leur titre ou à la main (choix gardés), valeurs contre listes de choix et tables liées, conversions de type, clé au choix (doublons, lignes déjà dans Grist et leurs écarts), séries numérotées, réglages métier enregistrables sans aucune donnée (exemple fourni : activité faite de séances) ; classeur à importer sans formule, avec traçabilité.
+  - Sécurité : aucune connexion possible, bibliothèques embarquées vérifiées par empreinte (SheetJS passé de 0.18.5 à 0.20.3 : failles connues de lecture de fichiers piégés corrigées), valeurs des fichiers insérées comme du texte, exports CSV neutralisés.
+  - `outils-navigateur/assembler_outil.py` : assemblage à l'identité d'une organisation (nom, référent, contact, couleurs) ; identité piégée refusée.
+  - Nouveaux tests `tests/test_outils_navigateur.py` (Chromium et Firefox, fichiers fictifs de `tests/outils_navigateur_fictifs.py`).
+- README : section « Sans Python, dans le navigateur » et captures ; tableau « quel modèle pour quel besoin » ; sécurité ; composants tiers. AGENTS.md : règles des outils du navigateur.
+
 ## 2.13.0 — 2026-12-15
 - **Planning d'équipe** (skill 1.12.0) : nouveau modèle `planning-equipe.html`, pour remplacer le tableau Excel partagé où chacun colorie ses jours.
   - Grille du mois par équipe : présents du jour, en rouge sous l'effectif minimum ; week-ends, jours fériés (calculés) et fermetures grisés, vacances soulignées, demandes en attente marquées.

@@ -1,6 +1,6 @@
 # Composants et services tiers
 
-La skill elle-même est sous EUPL 1.2 (voir `LICENSE`). Elle n'embarque aucune bibliothèque tierce ; certains widgets et outils en chargent ou en utilisent, sous leurs propres licences :
+La skill elle-même est sous EUPL 1.2 (voir `LICENSE`). Les widgets n'embarquent aucune bibliothèque tierce ; certains en chargent, et les deux outils du navigateur (`assets/outils-navigateur/`) en embarquent, sous leurs propres licences :
 
 | Composant | Utilisé par | Licence | Remarques |
 |---|---|---|---|
@@ -9,6 +9,9 @@ La skill elle-même est sous EUPL 1.2 (voir `LICENSE`). Elle n'embarque aucune b
 | `grist-plugin-api.js` | tous les widgets | Apache 2.0 (grist-core) | Fourni par l'instance Grist, non inclus |
 | Plan IGN (Géoplateforme, `data.geopf.fr`) | widget `carte-etiquettes.html` | Conditions de réutilisation de l'IGN | Vérifier les conditions et la mention de source sur le site de l'IGN avant publication d'une carte |
 | Tuiles OpenStreetMap (`tile.openstreetmap.org`) | widget `carte-etiquettes.html` | Données ODbL ; politique d'usage des tuiles de l'OSMF | Mention obligatoire « © les contributeurs d'OpenStreetMap » ; usage modéré, non adapté à un trafic important |
+| SheetJS Community Edition 0.20.3 | `comparateur-grist-excel.html` | Apache 2.0 | Embarqué (lecture et écriture des classeurs) ; empreinte vérifiée à l'assemblage |
+| sql.js 1.12.0 (SQLite compilé en WebAssembly) | `comparateur-grist-excel.html` | MIT (SQLite : domaine public) | Embarqué (lecture du document .grist) ; empreinte vérifiée à l'assemblage |
+| JSZip 3.10 | `diagnostic-excel.html` | MIT ou GPLv3 au choix (utilisé sous MIT) | Embarqué (lecture et réécriture du classeur) |
 | openpyxl | scripts de lecture Excel | MIT | Installé sur le poste (`requirements.txt`) |
 | Playwright | `tester_widget.py` (tests uniquement) | Apache 2.0 | Facultatif |
 

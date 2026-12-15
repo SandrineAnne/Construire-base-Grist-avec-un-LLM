@@ -55,6 +55,29 @@ Accompagner l'agent (guide `assets/reprise/guide-import-tableurs-modele.md`) :
 - ne pas viser zéro à tout prix : une valeur laissée sans réponse sera rouge dans Grist, facile à retrouver ; l'important est qu'aucune ne passe par inattention ;
 - faire trancher les vrais cas nouveaux (une catégorie qui manque) par le référent, qui l'ajoute à la base avant de relancer.
 
+## 2 ter. Sans Python : les deux outils du navigateur
+Quand Python ne peut pas être installé sur le poste, ou pour **verser un classeur Excel dans une table qui existe déjà** (reprise d'un historique, fichier tenu en parallèle) : deux pages HTML autonomes, dans `assets/outils-navigateur/`. Elles s'ouvrent par un double-clic, fonctionnent sans connexion (la page interdit toute requête réseau) et ne modifient jamais les fichiers d'origine.
+
+**1. Nettoyer le classeur : `diagnostic-excel.html`**
+Sept étapes : analyse, propositions, correction, deuxième vérification, comparaison avant / après, liste à faire dans Excel, export d'une copie corrigée. Il repère ce qui fait « réparer » ou refuser un classeur par Excel, les liens vers d'autres classeurs, les titres vides ou en double, les nombres et dates écrits en texte, les formats mélangés, les formules en erreur ou écrasées par une valeur, les références circulaires, les valeurs manquantes et les doublons. Seules les corrections « sûres » (une seule lecture possible) sont cochées d'office ; le total des nombres est rapproché avant / après.
+
+**2. Comparer au modèle et préparer l'import : `comparateur-grist-excel.html`**
+| Étape | Ce que fait l'agent | Ce que fait l'outil |
+|---|---|---|
+| Fichiers | Télécharge le document depuis Grist (« Télécharger le document », fichier .grist) et dépose le classeur ; coche les onglets ; indique la ligne des titres | Propose la table dont les colonnes ressemblent le plus aux titres d'Excel |
+| Réglage | Choisit « Générique » ou un réglage métier ; peut charger le sien (.json) | Applique alias de titres, correspondance des colonnes, clé, contrôles |
+| Colonnes | Vérifie chaque correspondance, en choisit une à la main si besoin ; coche la **clé** (colonnes qui identifient une ligne) | Relie par titre exact puis ressemblant (« à vérifier ») ; garde les choix manuels |
+| Comparaison | Lit la synthèse, puis les onglets | Colonnes non reliées (données perdues), calculées, séries numérotées ; valeurs hors liste ou hors table liée (exact, à la casse près, mots permutés, même numéro en tête, approximatif) ; dates, nombres, cases à cocher ; doublons, lignes déjà dans Grist et leurs écarts, lignes absentes ; contrôles du réglage |
+| Corriger et exporter | Retient une valeur par valeur douteuse (jamais par ligne) ; peut exporter puis recharger cette table | Applique, refait la vérification, puis produit le classeur à importer |
+
+Le classeur produit contient la feuille `Import_<table>` (titres de Grist, sans colonnes calculées, valeurs seulement : aucune formule), puis `A_traiter_dans_Grist` (valeurs à créer dans les tables liées avant l'import), la traçabilité ligne par ligne, les corrections, les conversions de type, les alertes, les lignes exclues (déjà dans Grist, clé incomplète, signalées par le réglage) et, au choix, une copie corrigée de chaque onglet. Dans Grist : créer d'abord les valeurs de `A_traiter_dans_Grist`, puis importer la feuille dans la table existante en vérifiant l'aperçu.
+
+**Le réglage** (fichier .json enregistré par l'outil) ne contient que des noms de tables et de colonnes et des règles, jamais de données : on peut le partager et le ranger avec la base. Règles disponibles : `obligatoire` (colonnes à remplir), `perime` (valeur à clôturer quand la date est passée, ligne excluable), `serie` (« Participant 1 … 10 » et leur information associée : trous, doublons, plafond, nom suspect ; comparée comme un ensemble), `couple` (deux colonnes qui doivent exister ensemble dans une table, par exemple salle × commune). Format commenté en tête de `outils-navigateur/comparateur-grist-excel/src/profils.js` dans le dépôt.
+
+**Accompagner sans voir** : l'agent donne les nombres des cartes de synthèse et les intitulés des alertes (« 3 lignes en double », « 15 valeurs introuvables dans Habitants ») ; l'assistant explique quoi faire, sans demander les valeurs. Les fichiers exportés contiennent les données : à ranger puis supprimer comme les sources.
+
+**Adapter l'apparence à une organisation** : un fichier d'identité (nom, référent, contact, couleurs) et la commande d'assemblage, dans `outils-navigateur/README.md` du dépôt.
+
 ## 3. Importer
 **Par l'interface (défaut, sans clé d'API)**
 1. Travailler dans une copie du document (Dupliquer), pour pouvoir recommencer.

@@ -120,7 +120,16 @@ Les données réelles sont rarement propres. Sur votre poste, les outils remette
 
 ![Outil de reprise, essai à blanc sur une ancienne base fictive : chiffres clés, points à corriger et à vérifier avec leurs références, fichiers d'import dans l'ordre](docs/images/reprise-rapport-essai-a-blanc.png)
 
-Méthode : [`references/reprise-donnees.md`](construire-base-grist/references/reprise-donnees.md) et [`references/reprise-ancienne-base.md`](construire-base-grist/references/reprise-ancienne-base.md).
+**Sans Python, dans le navigateur.** Deux pages qui s'ouvrent par un double-clic, sans installation ni connexion : le **Diagnostic Excel** nettoie le classeur (titres en double, dates écrites en texte, formules cassées, doublons…), puis le **Comparateur Grist et Excel** le confronte au document Grist : colonnes reliées par leur titre ou à la main, valeurs vérifiées contre les listes de choix et les tables liées, lignes déjà présentes repérées, une décision par valeur douteuse, et un classeur prêt à importer avec la trace de chaque correction.
+
+![Comparateur Grist et Excel sur des fichiers fictifs : synthèse avec colonnes reliées, valeurs hors liste ou référentiel, valeurs de type incorrect, lignes déjà dans Grist et alertes](docs/images/comparateur-synthese.png)
+
+<details><summary>La table de correspondance : une décision par valeur, propositions à cliquer</summary>
+
+![Table de correspondance du comparateur : valeur Excel, méthode (même numéro, normalisé), propositions de Grist et valeur retenue modifiable](docs/images/comparateur-correspondance.png)
+</details>
+
+Méthode : [`references/reprise-donnees.md`](construire-base-grist/references/reprise-donnees.md) et [`references/reprise-ancienne-base.md`](construire-base-grist/references/reprise-ancienne-base.md). Sources et identité de votre organisation : [`outils-navigateur/`](outils-navigateur/README.md).
 
 ### Quel modèle pour quel besoin
 | Ce que dit l'agent | Modèle |
@@ -133,6 +142,8 @@ Méthode : [`references/reprise-donnees.md`](construire-base-grist/references/re
 | « Saisir sans passer par les tables » | `formulaire-saisie.html` |
 | « La fiche complète d'un site » | `fiche-selection.html` |
 | « Tirer les anomalies des rapports PDF » | `analyseur-pdf.html` |
+| « Mon fichier Excel est abîmé » (avant toute reprise) | `outils-navigateur/diagnostic-excel.html` |
+| « Verser mon Excel dans la table existante, sans doublons » | `outils-navigateur/comparateur-grist-excel.html` |
 
 Détail et réglages : [`references/widgets.md`](construire-base-grist/references/widgets.md).
 
@@ -189,12 +200,14 @@ Ensuite, il suffit de dire : « Je voudrais remplacer notre fichier Excel de sui
 | `preparer_territoire.py` | fond de carte d'un département pour les widgets indicateurs, statistiques et carte des séances (communes, population, intercommunalités, découpages de l'organisation ; données publiques) |
 | `reporter_evolutions.py` | reporter dans la base en service les évolutions faites sur une copie sans données (structure contre structure, sauvegarde, simulation, inventaire avant et après, rien n'est supprimé ni renommé) |
 
+**Outils du navigateur** (`construire-base-grist/assets/outils-navigateur/`, sources dans `outils-navigateur/`) : `diagnostic-excel.html` (nettoyer un classeur) et `comparateur-grist-excel.html` (comparer un classeur à un document .grist et préparer l'import) ; un seul fichier HTML chacun, sans installation, sans connexion. Assemblage à l'identité d'une organisation : `outils-navigateur/assembler_outil.py`.
+
 **Lanceurs à double-cliquer** : `construire-base-grist/lanceurs/assistant-donnees.command` (Mac, Linux ; sinon `bash assistant-donnees.command`) et `assistant-donnees.bat` (Windows).
 
 Python 3.9 ou plus ; `openpyxl` (tableurs), `python-docx` et `pypdf` (documents), `playwright` (test des widgets) : `pip install -r requirements.txt`.
 
 ### Tests
-- `python3 -m pytest tests/ -q` : cas normaux, cas limites, confidentialité, non-régression, sécurité des widgets (valeurs, libellés et couleurs piégés), relance d'une analyse sans doublon, guichet sans doublon (même chose écrite autrement, double clic, deux enregistrements simultanés), guichet complet, pages intégrées, reprise des données, indicateurs (trois tables différentes, chiffres recalculés, réglages relus), statistiques, planning d'équipe (aucun doublon, saisies simultanées réunies, annulation, base « en texte »), report des évolutions.
+- `python3 -m pytest tests/ -q` : cas normaux, cas limites, confidentialité, non-régression, sécurité des widgets (valeurs, libellés et couleurs piégés), relance d'une analyse sans doublon, guichet sans doublon (même chose écrite autrement, double clic, deux enregistrements simultanés), guichet complet, pages intégrées, reprise des données, indicateurs (trois tables différentes, chiffres recalculés, réglages relus), statistiques, planning d'équipe (aucun doublon, saisies simultanées réunies, annulation, base « en texte »), report des évolutions, outils du navigateur (fichiers livrés à jour, empreintes, scénarios complets sur Chromium et Firefox, valeur piégée jamais exécutée, fichier produit sans formule).
 - `python3 tests/verifier.py` : parcours complet, dont les widgets sur Chromium, Firefox et WebKit.
 - `tests/test_guichet_grist_reel.py` : le guichet dans un vrai Grist de test (import d'un classeur Excel, saisie, suivi, fiche) ; sauté sans les variables `GRIST_URL` et `GRIST_CLE`. Passé par l'auteur le 06/12/2026 sur un Grist auto-hébergé, avec Chromium.
 - Non testé contre un vrai serveur : `creer_base_grist.py` et `importer_grist.py` (serveur simulé). Lanceur Windows non éprouvé en intégration continue.
@@ -206,9 +219,10 @@ Python 3.9 ou plus ; `openpyxl` (tableurs), `python-docx` et `pypdf` (documents)
 - Le guichet dépose les fichiers joints sur le serveur Grist lui-même (jeton d'écriture), jamais ailleurs. Un tableur importé est lu dans le navigateur, par du code inclus dans le widget ; seules les lignes validées dans l'aperçu sont écrites, dans Grist.
 - Les widgets ne créent aucun service à l'écoute ; ils tournent dans le navigateur de l'utilisateur. Ceux qui ont un accès complet doivent être relus avant usage avec des données réelles.
 - Les scripts de reprise ne communiquent qu'avec l'instance Grist indiquée (`importer_grist.py`) ; les autres n'ouvrent aucune connexion.
+- Les outils du navigateur interdisent toute connexion (`connect-src 'none'`), embarquent leurs bibliothèques (vérifiées par empreinte SHA-256 à l'assemblage), insèrent les valeurs des fichiers comme du texte, et produisent des classeurs sans aucune formule.
 
 ### Composants tiers
-Voir `NOTICE-tiers.md` (pdf.js, Leaflet, fonds de carte IGN et OpenStreetMap, openpyxl, Playwright).
+Voir `NOTICE-tiers.md` (pdf.js, Leaflet, fonds de carte IGN et OpenStreetMap, SheetJS, sql.js, JSZip, openpyxl, Playwright).
 
 ## Contribuer
 Voir `CONTRIBUTING.md`. Publication pas à pas : `PUBLIER.md`. Ne jamais joindre de données réelles ni de captures non masquées.

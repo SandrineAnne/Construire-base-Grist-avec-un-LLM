@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.13.0 — 2026-12-15
+- **`assets/outils-navigateur/`** (nouveau) : deux outils en un seul fichier HTML, sans installation ni connexion, pour reprendre des données Excel quand Python n'est pas disponible.
+  - `diagnostic-excel.html` (0.2.0) : diagnostic et correction d'un classeur quelconque (structure, liens, titres, types, formats, formules, valeurs manquantes, doublons), copie corrigée, liste à faire dans Excel.
+  - `comparateur-grist-excel.html` (7.0.0) : comparaison d'un classeur avec un document .grist ; correspondance des colonnes modifiable, valeurs contre listes de choix et tables liées (exact, normalisé, mots permutés, même numéro, approximatif), dates, nombres, cases à cocher, colonnes « liste », clé au choix (doublons, lignes déjà dans Grist, écarts), séries numérotées, réglages métier sans données (règles `obligatoire`, `perime`, `serie`, `couple`) ; classeur prêt à importer sans formule, avec traçabilité et valeurs à créer dans Grist.
+- SKILL.md (étape 7), `references/reprise-donnees.md` (section « Sans Python »), `PROMPT-SYSTEME.md`, README, `NOTICE-tiers.md` (SheetJS, sql.js, JSZip).
+
 ## 1.12.0 — 2026-12-15
 - **`assets/widgets-modeles/planning-equipe.html`** (nouveau) : planning d'équipe en trois onglets (grille de l'équipe, poser des jours, tableau de bord), bloc `CONFIG` (noms possibles des tables et des colonnes, familles d'absence, famille décomptée, droits par défaut, statuts, fériés, saisie ou consultation seule).
   - Une ligne par agent et par jour : table relue avant et après l'écriture, doublons simultanés réunis (la plus ancienne ligne reste, les demi-journées de chacun sont gardées) ; journal des saisies avec annulation.
