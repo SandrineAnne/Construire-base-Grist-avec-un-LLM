@@ -112,6 +112,9 @@ Une base adoptée continue d'évoluer : une formule à corriger, une colonne à 
 
 Un défaut qui n'apparaît qu'avec les vraies données se décrit sans les valeurs (le message d'erreur exact, « une date vide ») et se reproduit sur la copie. Détail : [`references/maintenance-base-en-service.md`](construire-base-grist/references/maintenance-base-en-service.md).
 
+## Astuces
+- **Faire diagnostiquer un classeur Excel avant de l'importer** : un prompt prêt à l'emploi pour faire fabriquer par votre assistant un outil local (un fichier HTML, sans Python ni installation) qui repère lignes masquées, filtres, totaux, formules en erreur, liens, dates « 1904 » et types mal saisis, corrige une copie et prouve qu'aucune valeur n'a été perdue. À utiliser avant l'étape 7 de la skill : [`docs/astuces/diagnostic-excel-avant-import.md`](docs/astuces/diagnostic-excel-avant-import.md).
+
 ## Les outils
 | Script | Usage |
 |---|---|
