@@ -18,6 +18,23 @@ Une méthode et des outils pour qu'un agent **non informaticien**, accompagné d
 4. **Vos données réelles** : elles sont remises en forme et importées **sur votre poste**, avec des contrôles avant toute écriture. L'assistant ne les voit jamais : il lit seulement les messages des outils, qui ne contiennent aucun nom.
 5. **La vie de la base** : pour corriger ou faire évoluer la base en service, l'assistant travaille sur une copie sans données ; vous reportez les changements avec `reporter_evolutions.py` (sauvegarde, simulation, contrôle avant et après). Voir `references/maintenance-base-en-service.md`.
 
+## Des modèles prêts à régler
+Chaque besoin courant a son modèle de widget, déjà protégé et testé ; on ne règle que son bloc `CONFIG` (noms des tables et des colonnes, textes). Démonstration avec des données fictives : ouvrir le fichier avec `?demo=1`.
+
+| Ce que dit l'agent | Modèle |
+|---|---|
+| « Une seule page pour tout faire » | `guichet.html` : consulter, saisir, suivre, importer un fichier ou un dossier, aide intégrée, aucun doublon |
+| « Qui est là quand ? » | `planning-equipe.html` : grille de l'équipe avec présents et effectif minimum, pose des jours, tableau de bord des absences |
+| « Des chiffres, une carte » sur n'importe quelle table | `indicateurs.html` |
+| « Le bilan de nos ateliers pour les élus » | `statistiques.html`, `carte-seances.html` |
+| « Voir nos sites sur une carte » | `carte-etiquettes.html` |
+| « Saisir sans passer par les tables », « la fiche d'un site », « les anomalies des rapports PDF » | `formulaire-saisie.html`, `fiche-selection.html`, `analyseur-pdf.html` (exemples complets d'un suivi d'équipements, à réécrire) |
+
+Détail : [`references/widgets.md`](references/widgets.md). Exemples de structure : `assets/exemples/schema-exemple.json` (suivi d'équipements) et `assets/exemples/schema-planning-equipe.json` (planning d'équipe, avec un classeur Excel fictif à convertir).
+
+## Pour les gestionnaires : faire vivre la base
+La base livrée n'est pas figée. Pour corriger une formule, ajouter une colonne, améliorer un widget ou répondre à un nouveau besoin : décrire ce qui ne va pas ou ce qui manque (le message d'erreur exact, sans les valeurs), puis faire travailler l'assistant sur une **copie sans données**. La personne habilitée reporte ensuite les changements avec `reporter_evolutions.py` (lanceur, option 8) : comparer, simuler, appliquer d'abord sur une copie. Rien n'est supprimé ni renommé, les droits ne sont jamais touchés, une sauvegarde est faite avant d'écrire et l'inventaire est contrôlé avant et après. Détail : [`references/maintenance-base-en-service.md`](references/maintenance-base-en-service.md).
+
 ## Refondre une base existante et reprendre ses données
 Vous avez déjà une base Grist, devenue difficile à utiliser (une table de 135 colonnes, des colonnes répétées « Atelier 1 … Atelier 30 », des calculs saisis à la main) ? Donnez-en la **structure** (le fichier .grist vidé de ses lignes suffit) :
 1. **Cartographie** de l'existant sans lire les valeurs (`cartographier_grist.py`) : tables, défauts repérés, widgets à garder.
@@ -53,7 +70,7 @@ Méthode : [`references/refonte-base-existante.md`](references/refonte-base-exis
 | `compacter_widget.js`, `verifier_widgets.py` | Réduire un gros widget avant de l'envoyer par le connecteur, puis vérifier que le code enregistré est bien celui testé |
 | `assembler_outil_reprise.py`, `tester_outil_reprise.py` | Fabriquer et tester l'outil local de reprise (fichier HTML hors ligne qui convertit une ancienne base en fichiers d'import) |
 | `modeles_import.py` | Préparer les fichiers d'import vides et la liste des valeurs acceptées |
-| `convertir_grille.py` | Convertir une grille calendrier (personnes × jours) en table d'événements |
+| `convertir_grille.py` | Convertir une grille calendrier ou un planning (personnes × jours, avec ou sans matin et après-midi) en une ligne par personne et par jour |
 | `preparer_import.py` | Contrôler et remettre en forme les CSV avant l'import (dates, nombres, listes, noms écrits autrement, doublons, accents abîmés) : rapport sans données, une décision par valeur douteuse ; sans clé d'API |
 | `importer_grist.py` | Importer des CSV dans la base par l'API, avec contrôles (clé d'API nécessaire ; sinon import par l'interface de Grist) |
 | `preparer_territoire.py` | Fond de carte d'un département (ou d'un fichier GeoJSON) pour les widgets indicateurs, statistiques et carte des séances : communes, population, intercommunalités, vos découpages ; données publiques, aucune donnée de la base |
@@ -73,7 +90,7 @@ La méthode est conçue pour que les données réelles ne passent ni par l'assis
 ## Limites connues
 - Un widget Grist ne connaît pas la personne connectée et ne mémorise rien d'une visite à l'autre.
 - Certaines instances n'autorisent pas les widgets personnalisés ou les clés d'API : la méthode prévoit des solutions de repli.
-- `convertir_grille.py` traite les grilles avec les personnes en lignes et les jours en colonnes.
+- `convertir_grille.py` traite les grilles avec les personnes en lignes et les jours en colonnes (plannings compris).
 - Le lanceur Windows n'a pas été éprouvé sur toutes les configurations : signalez les problèmes.
 
 ## Contribuer
