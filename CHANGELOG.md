@@ -1,5 +1,23 @@
 # Journal des versions
 
+## 2.13.0 — 2026-12-15
+- **Planning d'équipe** (skill 1.12.0) : nouveau modèle `planning-equipe.html`, pour remplacer le tableau Excel partagé où chacun colorie ses jours.
+  - Grille du mois par équipe : présents du jour, en rouge sous l'effectif minimum ; week-ends, jours fériés (calculés) et fermetures grisés, vacances soulignées, demandes en attente marquées.
+  - Pose des jours : clic ou glissé sur le calendrier, journée, matin ou après-midi, code, précision, statut ; solde de congés ; une seule ligne par agent et par jour (relecture avant et après l'écriture, saisies simultanées réunies) ; annulation de chaque saisie.
+  - Tableau de bord : congés par mois et par statut, taux d'absence, familles de codes, équipes, jours en tension, soldes.
+  - Fonctionne avec des colonnes Référence ou texte ; démonstration `?demo=1`.
+  - Saisie par les agents en trois temps (qui êtes-vous, quels jours, quoi) avec un grand calendrier lisible ; consigne propre au service (`aideSaisie`).
+  - Structure `assets/exemples/schema-planning-equipe.json` et classeur fictif `assets/exemples/planning-excel-fictif.xlsx`, converti par `convertir_grille.py`.
+  - Nouveaux tests `tests/test_planning.py` ; test d'injection étendu au planning.
+- Recherche des listes déroulantes (modèle 2.7.5, recopié dans tous les widgets) : le nombre de choix annoncé ne compte plus la ligne vide « — Choisir — ».
+- **Relecture d'ensemble** :
+  - README réorganisé pour des non-informaticiens : ce que vous obtenez, comment ça se passe, exemples rangés par besoin (guichet, planning, indicateurs, statistiques, cartes, reprise), tableau « quel modèle pour quel besoin », partie pour les gestionnaires, puis la partie technique ; captures secondaires repliées.
+  - SKILL.md : principe « la base vit après la livraison » ; étape 4 qui part toujours d'un modèle ; contenu à jour (10 modèles).
+  - `references/widgets.md` : catalogue des modèles et section planning.
+  - `PROMPT-SYSTEME.md` : planning et contrôle des fichiers avant import (`preparer_import.py`).
+  - README de la skill : modèles prêts à régler, partie pour les gestionnaires.
+  - Version de Python alignée (3.9 ou plus).
+
 ## 2.12.0 — 2026-12-14
 - **Statistiques et cartes de n'importe quelle table** (skill 1.11.0) : nouveau modèle `indicateurs.html`, sur le moteur des statistiques d'activité.
   - Lit la structure de la table (types, libellés, colonnes Référence suivies jusqu'à la table liée : « Site › Commune ») et reconnaît seul commune, dates, échéance, nom, coordonnées, catégories, nombres, alertes et lignes qui décrivent des personnes.

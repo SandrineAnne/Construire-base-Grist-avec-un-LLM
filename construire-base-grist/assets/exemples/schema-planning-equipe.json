@@ -1,0 +1,72 @@
+{
+ "base": "Planning d'équipe (exemple)",
+ "tables": [
+  {
+   "id": "Equipes",
+   "role": "referentiel",
+   "libelle": "Équipes",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Équipe", "type": "Text", "cle": true},
+    {"id": "Couleur", "libelle": "Couleur (code hexadécimal, ex. #3CBAA2)", "type": "Text"},
+    {"id": "Effectif_minimum", "libelle": "Effectif minimum", "type": "Int", "description": "En dessous, le jour est signalé en rouge (jours en tension)"},
+    {"id": "Ordre", "type": "Int"}
+   ]
+  },
+  {
+   "id": "Codes",
+   "role": "referentiel",
+   "libelle": "Codes (légende)",
+   "colonnes": [
+    {"id": "Code", "type": "Text", "cle": true},
+    {"id": "Libelle", "libelle": "Libellé", "type": "Text"},
+    {"id": "Famille", "type": "Choice", "choix": ["Congé", "Temps partiel", "Absence", "Formation", "Télétravail", "Présence", "Autre"],
+     "description": "Congé : décompté du solde ; Congé, Temps partiel, Absence, Formation : comptent comme absents dans l'effectif présent"},
+    {"id": "Couleur", "libelle": "Couleur de fond (code hexadécimal)", "type": "Text"},
+    {"id": "Couleur_texte", "libelle": "Couleur du texte (facultatif)", "type": "Text"},
+    {"id": "Saisissable", "libelle": "Proposé à la saisie", "type": "Bool"},
+    {"id": "Ordre", "type": "Int"}
+   ]
+  },
+  {
+   "id": "Agents",
+   "role": "objet",
+   "libelle": "Agents",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Agent", "type": "Text", "cle": true},
+    {"id": "Equipe", "libelle": "Équipe", "type": "Ref:Equipes"},
+    {"id": "Quotite", "libelle": "Quotité (%)", "type": "Int"},
+    {"id": "Droits_conges", "libelle": "Droits à congés de l'année (jours)", "type": "Numeric"},
+    {"id": "Actif", "libelle": "En poste", "type": "Bool"}
+   ]
+  },
+  {
+   "id": "Calendrier",
+   "role": "referentiel",
+   "libelle": "Calendrier (fermetures et vacances)",
+   "colonnes": [
+    {"id": "Libelle", "libelle": "Libellé", "type": "Text", "cle": true},
+    {"id": "Nature", "type": "Choice", "choix": ["Fermeture", "Pont", "Vacances scolaires"]},
+    {"id": "Debut", "libelle": "Début", "type": "Date"},
+    {"id": "Fin", "type": "Date"},
+    {"id": "Non_travaille", "libelle": "Non travaillé", "type": "Bool", "description": "Les jours fériés français sont calculés par le widget : inutile de les saisir"}
+   ]
+  },
+  {
+   "id": "Planning",
+   "role": "evenement",
+   "libelle": "Planning (une ligne par agent et par jour)",
+   "colonnes": [
+    {"id": "Agent", "type": "Ref:Agents"},
+    {"id": "Date", "type": "Date"},
+    {"id": "Matin", "type": "Ref:Codes"},
+    {"id": "Apres_midi", "libelle": "Après-midi", "type": "Ref:Codes"},
+    {"id": "Precision", "libelle": "Précision", "type": "Text"},
+    {"id": "Statut", "type": "Choice", "choix": ["Placé", "Déposé", "Validé", "Refusé"]},
+    {"id": "Annee", "libelle": "Année", "type": "Int", "formule": "$Date.year if $Date else None"},
+    {"id": "Mois", "type": "Int", "formule": "$Date.month if $Date else None"},
+    {"id": "Cle", "libelle": "Clé agent + jour", "type": "Text", "cle": true, "formule": "\"%s|%s\" % ($Agent.id, $Date)",
+     "description": "Une seule ligne par agent et par jour : le widget relit avant et après chaque écriture"}
+   ]
+  }
+ ]
+}

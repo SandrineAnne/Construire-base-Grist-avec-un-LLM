@@ -51,11 +51,26 @@
 ## Réécrire un widget existant (refonte d'une base)
 Garder l'apparence et toutes les fonctions, ne réécrire que l'accès aux données ; colonnes de formule texte et JSON pour l'affichage et les listes liées ; banc d'essai sur les données fictives (`exporter_donnees_test.py`, `banc_widget.py`) ; gros code compacté avant l'envoi (`compacter_widget.js`) puis vérifié une fois enregistré (`verifier_widgets.py`). Détail : `refonte-base-existante.md`, parties 5 et 6.
 
+## Quel modèle pour quel besoin
+On part toujours d'un modèle de `assets/widgets-modeles/` et on ne règle que son bloc `CONFIG` (noms des tables et des colonnes, textes, couleurs) : ses protections et ses tests sont déjà faits.
+
+| Besoin dit par l'agent | Modèle | Ce qu'il fait |
+|---|---|---|
+| « Une seule page pour tout faire », plusieurs personnes saisissent | `guichet.html` | page d'entrée : consulter, saisir, suivre, importer un fichier ou un dossier ; aide intégrée ; aucun doublon |
+| « Des chiffres », « un tableau de bord », « une carte », quelle que soit la table | `indicateurs.html` | reconnaît seul la commune (même dans une table liée), les dates, catégories, nombres, alertes ; tableau de bord, territoires, cartes, PDF |
+| Une activité faite de séances et de participants | `statistiques.html`, `carte-seances.html` | statistiques d'activité prêtes pour les élus, zones blanches, bassin d'origine, PDF |
+| « Qui est là quand ? », un planning d'équipe partagé dans Excel | `planning-equipe.html` | grille de l'équipe avec présents et effectif minimum, pose des jours en deux clics, tableau de bord des absences |
+| Des lieux à situer, noms toujours lisibles | `carte-etiquettes.html` | carte à points sur fond Plan IGN ou OpenStreetMap |
+| Un tableau de bord sur mesure d'un suivi d'équipements | `tableau-de-bord.html` | exemple complet (indicateurs, priorités, graphiques) à réécrire pour une autre base ; sinon `indicateurs.html` |
+| Saisir sans passer par les tables | `formulaire-saisie.html` | formulaire à onglets (objet, événement, alerte), saisie annulable |
+| Voir la fiche d'un objet choisi dans une liste | `fiche-selection.html` | fiche complète (exemple : préparer une commission de sécurité) |
+| Tirer des anomalies de rapports PDF joints | `analyseur-pdf.html` | détection par règles dans le navigateur, validation humaine, écriture dans une table d'alertes |
+
 ## Adapter un modèle
 - Renommer les tables et colonnes lues (`fetchTable('…')`, `x.Colonne`) ; garder la structure.
 - Le cœur d'analyse de `analyseur-pdf.html` (bloc `AnalyseCoeur`) est générique (rapports de contrôle) : les règles de détection, de gravité et les sections écartées sont des expressions régulières en tête du bloc, à ajuster au type de documents.
 - `carte-etiquettes.html` : colonnes `Nom`, `Latitude`, `Longitude` + compteurs pour la couleur ; message quand la carte est vide et liste de secours si Leaflet ne se charge pas (à garder) ; fond Plan IGN de la Géoplateforme (France, `data.geopf.fr/wmts`, couche `GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2`) et OpenStreetMap au choix ; hors de France, garder OpenStreetMap seul.
-- `indicateurs.html`, `statistiques.html` et `carte-seances.html` : voir les deux sections suivantes.
+- `indicateurs.html`, `statistiques.html`, `carte-seances.html` et `planning-equipe.html` : voir les sections suivantes.
 
 ## Statistiques et cartes de n'importe quelle table (`indicateurs.html`)
 Le modèle à prendre dès qu'on veut des chiffres et des cartes sur une table, quelle qu'elle soit : équipements et échéances de contrôle, anomalies, subventions, dossiers, demandes, bénéficiaires. Même moteur et même rendu que les statistiques d'activité (cartes colorées, classements, secret statistique, PDF A4 paysage, effets), sans rien de propre aux séances. **Ne pas réécrire un tableau de bord ou une carte à la main : régler ce modèle.**
@@ -87,6 +102,18 @@ Deux modèles issus de widgets utilisés en service, pour toute activité faite 
 - **Ouvrir une pièce jointe depuis un widget** : jeton `grist.docApi.getAccessToken({ readOnly: true })` (il expire en quelques minutes : le redemander), puis `fetch(baseUrl + '/attachments/' + id + '/download?auth=' + jeton)` → `blob` → `URL.createObjectURL`. Afficher une photo depuis cette adresse et l'agrandir dans le widget ; télécharger un PDF par un lien `download` sur cette adresse. **Ne pas compter sur un nouvel onglet** (`target="_blank"`, `window.open`) : sur une instance réelle, le cadre du widget n'avait pas `allow-popups` (`allow-scripts allow-modals allow-downloads allow-forms`), et rien ne s'ouvre, sans erreur.
 - **Tester qu'une image est affichée** : `img.complete` vaut `true` pour une image **sans adresse** ; attendre une adresse posée et `naturalWidth > 0`, sinon le test conclut trop tôt (cas réel : un contrôle en échec à tort, puis réussi).
 - **Lire une liste de références ou de pièces jointes** : l'API REST renvoie `["L", 12, 13]`, le point d'accès SQL renvoie `[12,13]` (texte JSON, sans `"L"`). Ne garder que les nombres.
+
+## Planning d'équipe (`planning-equipe.html`)
+Remplace le tableau Excel partagé où chacun colorie ses cases (agents en lignes, jours en colonnes, matin et après-midi). Un seul widget, trois onglets, posé sur la table du planning avec l'accès complet :
+- **Planning de l'équipe** : le mois en grille, regroupé par équipe ; sur la ligne de chaque équipe, le nombre de présents du jour, **en rouge sous l'effectif minimum** ; week-ends, jours fériés (calculés) et fermetures hachurés, vacances soulignées ; un point de couleur pour une demande pas encore validée. Cliquer une case ouvre la saisie sur ce jour.
+- **Poser des jours** (« Poser mes jours », en trois temps : qui êtes-vous, quels jours, quoi) : choisir son nom (liste : le widget ne connaît pas la personne connectée), cliquer ou glisser sur le calendrier, choisir journée, matin ou après-midi, puis le code ; le solde de congés et l'effet de la saisie sont affichés. **Aucun doublon** : une ligne par agent et par jour, table relue avant d'écrire et après (deux saisies simultanées du même jour sont réunies, la plus ancienne reste, les demi-journées de chacun sont gardées) ; chaque saisie de la session s'annule d'un clic.
+- **Tableau de bord** : congés par mois et par statut, taux d'absence, familles de codes, équipes, **jours en tension**, soldes à suivre.
+
+Structure attendue : `assets/exemples/schema-planning-equipe.json` (Équipes, Codes, Agents, Calendrier facultatif, Planning : une ligne par agent et par jour avec Matin et Après-midi). Les noms se règlent dans `CONFIG` (plusieurs noms possibles par colonne : `Equipe`, `Pole`, `Service`…) ; une base où l'agent, le code ou la date sont écrits en texte fonctionne aussi, le widget écrit alors des textes. Familles qui comptent comme absents, famille décomptée du solde, droits par défaut, statuts proposés à la saisie : `CONFIG`. Consultation seule : `saisie: false`. Une consigne propre au service sous le titre de « Poser mes jours » (« Pensez à les déposer ensuite dans le logiciel RH ») : `aideSaisie`. Les couleurs des codes ne sont acceptées qu'en code hexadécimal.
+
+Reprise de l'Excel existant : `scripts/convertir_grille.py planning.xlsx --annee 2026 --col-personne Agent --col-groupe Equipe --col-matin Matin --col-apres-midi Apres_midi --col-precision Precision` (diagnostic, essai, conversion), puis `preparer_import.py`. Exemple fictif : `assets/exemples/planning-excel-fictif.xlsx`.
+
+Points à dire à l'agent : les codes d'absence pour raison de santé sont visibles de toute l'équipe si on les crée ; préférer un code « Absence » générique et en parler au délégué à la protection des données. Démonstration : `?demo=1` (données fictives, écritures en mémoire). Tests : `tests/test_planning.py` et le test d'injection.
 
 ## Tester avant de poser
 `python3 scripts/tester_widget.py widget.html donnees.json [--ancien] [--capture sortie.png] [--cliquer SELECTEUR]`

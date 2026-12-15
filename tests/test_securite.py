@@ -83,6 +83,22 @@ def indicateurs_piegees():
     return lignes, T
 
 
+def planning_piegees():
+    """Planning d'équipe piégé : noms, équipes, codes, libellés, familles, précisions, statuts, calendrier et couleurs."""
+    import datetime as _dt
+    t = _dt.date.today().replace(day=1)
+    jours = [int(_dt.datetime(t.year, t.month, d, tzinfo=_dt.timezone.utc).timestamp()) for d in range(1, 29)]
+    return {
+        'Equipes': {'id': [1, 2], 'Nom': [PIEGE + 'eq', 'Equipe 2'], 'Couleur': [PIEGE, '#123456'], 'Effectif_minimum': [PIEGE, 3], 'Ordre': [1, 2]},
+        'Codes': {'id': [1, 2, 3], 'Code': [PIEGE, 'CA', 'TT'], 'Libelle': [PIEGE, PIEGE + 'lib', 'Télétravail'], 'Famille': [PIEGE, 'Congé', PIEGE + 'fam'],
+                  'Couleur': [PIEGE, '#F07E54', 'red;x:url(a)'], 'Couleur_texte': [PIEGE, '#000000', PIEGE], 'Saisissable': [True, True, True], 'Ordre': [1, 2, 3]},
+        'Agents': {'id': [1, 2, 3], 'Nom': [PIEGE + 'a', PIEGE + 'b', 'Agent C'], 'Equipe': [1, 1, 2], 'Quotite': [PIEGE, 80, 100], 'Actif': [True, True, True], 'Droits_conges': [PIEGE, 25, 25]},
+        'Planning': {'id': list(range(1, 19)), 'Agent': [1 + i % 3 for i in range(18)], 'Date': [jours[i] for i in range(18)], 'Matin': [1 + i % 3 for i in range(18)],
+                     'Apres_midi': [3 - i % 3 for i in range(18)], 'Precision': [PIEGE] * 18, 'Statut': [PIEGE if i % 2 else 'Placé' for i in range(18)]},
+        'Calendrier': {'id': [1, 2], 'Debut': [jours[20], jours[22]], 'Fin': [jours[21], jours[22]], 'Libelle': [PIEGE, PIEGE + 'vac'], 'Nature': [PIEGE, 'Vacances scolaires'], 'Non_travaille': [True, False]},
+    }
+
+
 def page_widget(tmp_path, widget, T):
     lignes = [dict(zip(T['Sites'].keys(), v)) for v in zip(*T['Sites'].values())]
     if widget in ('statistiques.html', 'carte-seances.html'):
@@ -90,6 +106,8 @@ def page_widget(tmp_path, widget, T):
         T = dict(T, Seances={k: [l.get(k) for l in lignes] for k in sorted({k for l in lignes for k in l})})
     if widget == 'indicateurs.html':
         lignes, T = indicateurs_piegees()
+    if widget == 'planning-equipe.html':
+        T = planning_piegees()
     simu = ("<script>window.T=" + json.dumps(T) + ";window.LIGNES=" + json.dumps(lignes) + ";try{localStorage.setItem('guichet-unique-pem-vu','1')}catch(e){};window.grist={ready(){},onOptions(){},setOptions(){},onRecord(cb){setTimeout(()=>cb({id:2}),50)},"
             "onRecords(cb){setTimeout(()=>cb(window.LIGNES),50)},setCursorPos(){},docApi:{fetchTable:async(n)=>JSON.parse(JSON.stringify(T[n])),"
             "getAccessToken:async()=>({token:'x',baseUrl:'https://grist.simule/api/docs/d'})},getTable:()=>({create:async()=>({id:1}),update:async()=>{},destroy:async()=>{}})};</script>")
@@ -168,6 +186,24 @@ def test_aucune_injection_par_les_donnees(tmp_path, widget):
                             break
                         pg.locator('input[type=checkbox]').nth(k).dispatch_event('click'); pg.wait_for_timeout(40)
                     pg.click('[data-reset-settings]'); pg.wait_for_timeout(80)
+        if widget == 'planning-equipe.html':                     # chaque onglet, une saisie, l'annulation, les filtres
+            assert pg.locator('table.g').count() == 1
+            pg.fill('[data-f=q]', PIEGE); pg.fill('[data-f=q]', '')
+            pg.locator('td.d[data-go]').first.click(); pg.wait_for_timeout(80)
+            pg.locator('[data-code]').first.click(); pg.click('[data-part="M"]')
+            if pg.locator('[data-statut]').count():
+                pg.locator('[data-statut]').last.click()
+            pg.fill('[data-s=prec]', PIEGE); pg.click('[data-save]'); pg.wait_for_timeout(300)
+            if pg.locator('[data-undo]').count():
+                pg.click('[data-undo="0"]'); pg.wait_for_timeout(200)
+            pg.click('[data-selmois]'); pg.click('[data-clear]'); pg.wait_for_timeout(200)
+            pg.click('[data-tab=bord]'); pg.wait_for_timeout(100)
+            for v in pg.eval_on_selector_all('[data-b=beq] option', 'os => os.map((o) => o.value)'):
+                pg.select_option('[data-b=beq]', v); pg.wait_for_timeout(40)
+            pg.click('[data-tab=grille]')
+            for v in pg.eval_on_selector_all('[data-f=eq] option', 'os => os.map((o) => o.value)'):
+                pg.select_option('[data-f=eq]', v); pg.wait_for_timeout(40)
+            assert 'url(' not in pg.inner_html('#app')
         if widget == 'carte-seances.html':
             pg.select_option('#f-periode', 'tout'); pg.wait_for_timeout(300)
             for k in range(pg.locator('path.leaflet-interactive').count()):

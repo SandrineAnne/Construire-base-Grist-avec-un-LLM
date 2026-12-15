@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.12.0 — 2026-12-15
+- **`assets/widgets-modeles/planning-equipe.html`** (nouveau) : planning d'équipe en trois onglets (grille de l'équipe, poser des jours, tableau de bord), bloc `CONFIG` (noms possibles des tables et des colonnes, familles d'absence, famille décomptée, droits par défaut, statuts, fériés, saisie ou consultation seule).
+  - Une ligne par agent et par jour : table relue avant et après l'écriture, doublons simultanés réunis (la plus ancienne ligne reste, les demi-journées de chacun sont gardées) ; journal des saisies avec annulation.
+  - Écrit des références ou des textes selon le type des colonnes ; bandeau clair si une table manque.
+- `assets/exemples/schema-planning-equipe.json` et `planning-excel-fictif.xlsx` (reprise avec `convertir_grille.py`).
+- SKILL.md : principe 9 (la base vit après la livraison) ; étape 4 avec renvoi au catalogue des modèles ; planning ; contenu à jour.
+- `references/widgets.md` : « Quel modèle pour quel besoin », section planning. `PROMPT-SYSTEME.md` : planning, `preparer_import.py`. README : modèles prêts à régler, partie gestionnaires.
+
 ## 1.11.0 — 2026-12-14
 - **`assets/widgets-modeles/indicateurs.html`** (nouveau) : statistiques et cartes de n'importe quelle table, avec la qualité des statistiques d'activité (cartes colorées, classements, secret statistique, PDF A4 paysage, effets).
   - Reconnaissance automatique des rôles d'après la structure du document : commune (nom ou code INSEE, à travers une colonne Référence), date, échéance, nom, latitude et longitude, catégories, nombres (total ou moyenne, unité €), alertes (échéance dépassée, valeurs parlantes), mode personnes ; sans accès complet, d'après le contenu.

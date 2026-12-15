@@ -41,3 +41,22 @@ Une valeur inattendue fait planter un widget, un calcul donne un résultat étra
 
 ## Ce qui reste du ressort d'un humain
 Décider de la mise à jour, fermer la base pendant l'application, lancer le script avec sa clé, faire les gestes à la main, contrôler, et décider d'un retour arrière. La clé d'API reste sur le poste ; elle n'est jamais donnée à l'assistant.
+
+## La fiche « Faire vivre la base », remise aux gestionnaires
+À livrer avec la base (étape 6), une page, écrite pour la ou les personnes qui gèrent la base au quotidien, sans aucune donnée. L'essentiel de l'entretien se fait **sans assistant ni service informatique** ; la fiche le rend évident.
+
+**1. Ce que vous faites vous-même, dans Grist** (une ligne par geste, avec la page et le bouton) :
+- ajouter ou retirer une valeur d'une liste (un statut, une famille, un code d'absence et sa couleur, une équipe) : dans la table de référence quand elle existe, sinon dans les réglages de la colonne ;
+- ajouter une personne, un site, un objet ; marquer « inactif » plutôt que supprimer ce qui a un historique ;
+- corriger une saisie ; retrouver une ligne supprimée par erreur (« Historique », ou la sauvegarde) ;
+- régler un widget sans le réécrire : son onglet « Réglages » quand il en a un, sinon le bloc `CONFIG` en tête du code (noms des colonnes, textes, seuils, effectif minimum) ;
+- donner ou retirer un accès, selon les profils prévus (gestionnaire, chargé, lecteur, contributeur) ;
+- télécharger une sauvegarde avant tout changement important.
+
+**2. Ce qui demande une évolution** (l'assistant, sur une copie sans données, puis report avec `reporter_evolutions.py`) : une colonne ou une table nouvelle, une formule ou une alerte à changer, un tableau de bord ou une carte à compléter, une nouvelle action au guichet, un widget à améliorer.
+
+**3. Comment demander une évolution** : dire ce qu'on veut voir ou faire, dans les mots du métier (« voir les retards par site », « un code pour le télétravail »), avec un exemple inventé ; pour un défaut, le message d'erreur exact et le cas décrit sans les valeurs. Tenir une courte liste des demandes, datées, et les regrouper : une mise à jour toutes les quelques semaines vaut mieux qu'un report à chaque idée.
+
+**4. Qui contacter** : le service informatique (instance, droits d'accès à l'instance, clés, sauvegardes du serveur) et le référent de la base.
+
+Rédiger la fiche d'après la base livrée (vrais noms de pages, de tables de référence et de profils), la relire avec un gestionnaire, et la ranger dans la base elle-même (page « Pour aller plus loin » ou aide du guichet).
