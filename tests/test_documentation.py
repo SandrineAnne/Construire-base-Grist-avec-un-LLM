@@ -52,6 +52,17 @@ def test_liens_et_images(page):
     assert len(re.findall(r'<img', s)) == len(re.findall(r'<img[^>]*alt=', s))
 
 
+def test_telechargements_directs():
+    """GitHub intercepte « fichier?raw=true » et ouvre la page du fichier : le téléchargement doit viser raw.githubusercontent.com."""
+    base, n = 'https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/', 0
+    for p in PAGES:
+        t = p.read_text(encoding='utf-8')
+        assert '?raw=true' not in t, p.name
+        for c in re.findall(re.escape(base) + r'([^)\s]+)', t):
+            assert (RACINE / c).exists(), c; n += 1
+    assert n >= 13
+
+
 def test_skill_autonome():
     """Livrée seule en .skill : son README ne renvoie à rien hors de son dossier."""
     for c in re.findall(r'\]\(([^)\s]+)\)', (SKILL / 'README.md').read_text(encoding='utf-8')):

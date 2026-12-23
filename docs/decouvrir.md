@@ -30,9 +30,9 @@ Probablement pas, si votre fichier tient sur un écran, si vous êtes seul à vo
 
 | Si votre quotidien, c'est… | Télécharger |
 |---|---|
-| des dossiers à instruire | **[Subventions](../construire-base-grist/assets/bases-types/subventions.grist?raw=true)** |
-| des communes, des partenaires, des demandes | **[Relation avec les communes](../construire-base-grist/assets/bases-types/relation-communes.grist?raw=true)** |
-| des congés, des présences | **[Planning d'équipe](../construire-base-grist/assets/bases-types/planning-equipe.grist?raw=true)** |
+| des dossiers à instruire | **[Subventions](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/subventions.grist)** |
+| des communes, des partenaires, des demandes | **[Relation avec les communes](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/relation-communes.grist)** |
+| des congés, des présences | **[Planning d'équipe](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/planning-equipe.grist)** |
 
 Les sept autres sont dans la [page des démonstrations](demonstrations.md).
 
