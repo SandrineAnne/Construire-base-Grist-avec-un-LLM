@@ -6,6 +6,7 @@
   - `docs/construire.md` : pour qui a un besoin. Quoi dire à l'assistant, les étapes, les données, la liste à cocher avant d'ouvrir à l'équipe.
   - `docs/technique.md` : pour les personnes techniques. Trois commandes, architecture, choix de conception, pièges de Grist mesurés, tests, sécurité, limites.
   - Les exemples illustrés, inchangés, sont dans `docs/exemples.md`.
+  - L'Atelier Excel a son encart sur l'accueil et sa page : où le récupérer, quel outil pour quel souci.
 - README de la skill (1.15.1) ramené à l'essentiel, liens valables hors du dépôt.
 - `tests/test_documentation.py` : liens et images, longueur et vocabulaire de l'accueil, exemple de code réellement valide.
 
