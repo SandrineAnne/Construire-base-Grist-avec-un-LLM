@@ -73,12 +73,16 @@ def lignes(T):
     return [dict(zip(T.keys(), v)) for v in zip(*T.values())]
 
 
-def page_grist(tmp_path, tables, principale, options=None, nom='w.html'):
+def page_grist(tmp_path, tables, principale, options=None, nom='w.html', ancien=False):
     """Grist simulé : structure du document, tables liées, options du widget ; garde les écritures et les réglages."""
     simu = ('<script>window.T=' + json.dumps(tables) + ';window.LIGNES=' + json.dumps(lignes(tables[principale])) + ';window.OPTS=' + json.dumps(options or {}) + ';window.ECRIT=[];window.REGLAGES=[];'
             'window.grist={ready(){},onOptions(cb){setTimeout(()=>cb(window.OPTS,{accessLevel:"full"}),20)},setOptions(o){window.REGLAGES.push(o);return Promise.resolve()},'
-            'onRecords(cb){setTimeout(()=>cb(window.LIGNES),60)},docApi:{fetchTable:async(n)=>{if(!T[n])throw new Error("table inconnue "+n);return JSON.parse(JSON.stringify(T[n]))}},'
+            'onRecords(cb,o){const b=o&&o.expandRefs===false&&!window.ANCIEN;setTimeout(()=>cb(window.LIGNES.map((l)=>window.nommer(l,b))),60)},docApi:{fetchTable:async(n)=>{if(!T[n])throw new Error("table inconnue "+n);return JSON.parse(JSON.stringify(T[n]))}},'
             'getTable:()=>({update:async(l)=>{window.ECRIT.push(l)}})};</script>')
+    # formes relevées sur un vrai Grist 1.7.23 : nom affiché, ou ["R", "Table", 12] avec keepEncoded et expandRefs: false
+    simu += ('<script>window.nommer=(l,code)=>{const M=T._grist_Tables,C=T._grist_Tables_column;if(!C)return l;const o=Object.assign({},l),t=M.id[M.tableId.indexOf(' + json.dumps(principale) + ')];'
+             'C.id.forEach((id,i)=>{const m=/^Ref:(.+)$/.exec(C.type[i]);if(C.parentId[i]!==t||!m)return;if(code){o[C.colId[i]]=l[C.colId[i]]?["R",m[1],l[C.colId[i]]]:0;return;}const v=C.id.indexOf(C.visibleCol[i]),L=T[m[1]],k=L?L.id.indexOf(l[C.colId[i]]):-1;'
+             'if(v>=0)o[C.colId[i]]=k<0?"":L[C.colId[v]][k];});return o};' + ('window.ANCIEN=true;' if ancien else '') + '</script>')
     f = tmp_path / nom
     f.write_text(WIDGET.read_text(encoding='utf-8').replace('<script src="grist-plugin-api.js"></script>', simu), encoding='utf-8')
     return f.as_uri()
@@ -163,6 +167,19 @@ def test_dans_grist_structure_lue_et_reglages_gardes(nav, tmp_path):
     assert pg.evaluate('Objet().un') == 'équipement suivi'
     assert not erreurs, erreurs
     pg.close()
+
+
+def test_references_recues_par_leur_nom(nav, tmp_path):
+    """Grist envoie une référence par son nom affiché ou sous la forme ["R", "Table", 12] selon l'option expandRefs : mêmes chiffres dans les deux cas."""
+    D = tables_demo(nav, 'equipements')
+    pg, _ = demo(nav, 'equipements'); attendu = kpis(pg); pg.close()
+    for ancien in (False, True):                       # True : version de Grist qui ignorerait expandRefs: false
+        pg, erreurs = ouvrir(nav, page_grist(tmp_path, D['tables'], 'Suivi', nom=f'r{ancien}.html', ancien=ancien))
+        k = kpis(pg)
+        assert k['communes concernées'] == attendu['communes concernées'] != '0', (ancien, k)
+        assert pg.evaluate("getF(App.records[0], buildFields(App.records).find(f => f.key === 'Site.Typologie'))"), ancien
+        assert not erreurs, erreurs
+        pg.close()
 
 
 def test_sans_structure_rien_ne_casse(nav, tmp_path):

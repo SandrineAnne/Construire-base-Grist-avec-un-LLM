@@ -15,3 +15,13 @@ jobs:
       - run: python -m playwright install --with-deps chromium firefox webkit
       - run: python -m pytest tests/ -q
       - run: python tests/verifier.py
+  windows:
+    # Le lanceur à double-cliquer et les scripts sur données, comme sur un poste d'agent.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install openpyxl python-docx pypdf pytest
+      - run: python -m pytest tests/test_lanceur_windows.py -q

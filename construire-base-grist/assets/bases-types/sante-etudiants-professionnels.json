@@ -1,0 +1,1512 @@
+{
+ "base": "Aides aux étudiants et professionnels de santé (démo)",
+ "resume": "Bourses, aides à l’installation, forfaits kilométriques et projets santé : de la demande au dernier versement, avec l’engagement de service et les enveloppes.",
+ "a_essayer": [
+  "Guichet, « Voir une personne » : la fiche à 360° avec ses aides, ses versements et ses contacts",
+  "Guichet, « Faire les versements » : les échéances en retard remontent toutes seules",
+  "« Nouvelle demande de bourse » : la même demande deux fois de suite est refusée",
+  "Page « Dispositifs et enveloppes » : l’enveloppe dépassée passe au rouge"
+ ],
+ "mots_cles": ["santé", "bourse", "installation", "médecin", "étudiant", "aide", "versement"],
+ "tables": [
+  {
+   "id": "Universites",
+   "role": "referentiel",
+   "libelle": "Universités",
+   "description": "",
+   "colonnes": [{"id": "Nom", "libelle": "Université", "type": "Text", "cle": true}]
+  },
+  {
+   "id": "Lieux",
+   "role": "referentiel",
+   "libelle": "Lieux d’exercice",
+   "description": "",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Lieu", "type": "Text", "cle": true},
+    {"id": "Commune", "libelle": "Commune", "type": "Text"},
+    {"id": "Type", "libelle": "Type", "type": "Choice", "choix": ["Maison de santé", "Cabinet", "Centre de santé"]}
+   ]
+  },
+  {
+   "id": "Dispositifs",
+   "role": "referentiel",
+   "libelle": "Dispositifs et enveloppes",
+   "description": "",
+   "colonnes": [
+    {"id": "Libelle", "libelle": "Dispositif", "type": "Text", "cle": true},
+    {"id": "Enveloppe", "libelle": "Enveloppe annuelle", "type": "Numeric", "unite": "€"},
+    {
+     "id": "Engage",
+     "libelle": "Accordé cette année",
+     "type": "Numeric",
+     "unite": "€",
+     "formule": "SUM(a.Montant for a in Aides.lookupRecords(Dispositif=$Libelle) if a.Statut in (\"Accordée\", \"Clôturée\") and a.Demandee_le and a.Demandee_le.year == TODAY().year)"
+    },
+    {"id": "Reste", "libelle": "Reste sur l’enveloppe", "type": "Numeric", "unite": "€", "formule": "($Enveloppe or 0) - $Engage"},
+    {
+     "id": "Alerte",
+     "libelle": "Enveloppe",
+     "type": "Choice",
+     "choix": ["Dépassée", "Presque épuisée", "Disponible"],
+     "couleurs": {"Dépassée": "rouge", "Presque épuisée": "orange", "Disponible": "vert"},
+     "formule": "\"Dépassée\" if $Reste < 0 else (\"Presque épuisée\" if $Reste < 0.1 * ($Enveloppe or 0) else \"Disponible\")"
+    }
+   ]
+  },
+  {
+   "id": "Personnes",
+   "role": "objet",
+   "libelle": "Personnes accompagnées",
+   "description": "Étudiants, professionnels et structures, avec leur parcours et leurs totaux.",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Nom", "type": "Text", "cle": true},
+    {
+     "id": "Profil",
+     "libelle": "Profil",
+     "type": "Choice",
+     "choix": ["Étudiant", "Professionnel", "Structure"],
+     "couleurs": {"Étudiant": "bleu", "Professionnel": "vert", "Structure": "gris"}
+    },
+    {
+     "id": "Filiere",
+     "libelle": "Filière",
+     "type": "Choice",
+     "choix": ["Médecine générale", "Chirurgie dentaire", "Masso-kinésithérapie", "Orthophonie", "Soins infirmiers", "Maïeutique", "Pharmacie"]
+    },
+    {"id": "Commune", "libelle": "Commune", "type": "Text"},
+    {"id": "Universite", "libelle": "Université", "type": "Ref:Universites"},
+    {"id": "Annee_etude", "libelle": "Année d’étude", "type": "Int"},
+    {
+     "id": "Parcours",
+     "libelle": "Parcours",
+     "type": "Choice",
+     "choix": ["Premier contact", "Accompagné", "Installé", "Sorti du dispositif"],
+     "couleurs": {"Premier contact": "jaune", "Accompagné": "bleu", "Installé": "vert", "Sorti du dispositif": "gris"}
+    },
+    {"id": "Lieu_exercice", "libelle": "Lieu d’exercice", "type": "Ref:Lieux"},
+    {"id": "Suivi_depuis", "libelle": "Suivi depuis", "type": "Date"},
+    {
+     "id": "Total_accorde",
+     "libelle": "Total accordé",
+     "type": "Numeric",
+     "unite": "€",
+     "formule": "SUM(a.Montant for a in Aides.lookupRecords(Personne=$id) if a.Statut in (\"Accordée\", \"Clôturée\"))"
+    },
+    {
+     "id": "Reste_a_verser",
+     "libelle": "Reste à verser",
+     "type": "Numeric",
+     "unite": "€",
+     "formule": "SUM(v.Montant for v in Versements.lookupRecords(Personne=$id) if v.Statut == \"À verser\")"
+    },
+    {
+     "id": "Mois_dus",
+     "libelle": "Engagement de service (mois)",
+     "type": "Numeric",
+     "formule": "SUM(a.Engagement_mois for a in Aides.lookupRecords(Personne=$id) if a.Statut in (\"Accordée\", \"Clôturée\"))"
+    }
+   ]
+  },
+  {
+   "id": "Aides",
+   "role": "evenement",
+   "libelle": "Aides",
+   "description": "Toutes les demandes, quel que soit le dispositif : une seule table au lieu d’une par aide.",
+   "colonnes": [
+    {
+     "id": "Libelle",
+     "libelle": "Aide",
+     "type": "Text",
+     "cle": true,
+     "formule": "\"%s · %s · %s\" % ($Personne.Nom, $Dispositif, $Demandee_le.strftime(\"%d/%m/%Y\") if $Demandee_le else \"sans date\")"
+    },
+    {"id": "Personne", "libelle": "Personne", "type": "Ref:Personnes"},
+    {
+     "id": "Dispositif",
+     "libelle": "Dispositif",
+     "type": "Choice",
+     "choix": ["Bourse d’études", "Aide à l’installation", "Forfait kilométrique", "Appel à initiatives santé"]
+    },
+    {"id": "Objet", "libelle": "Objet", "type": "Text"},
+    {"id": "Demandee_le", "libelle": "Demandée le", "type": "Date"},
+    {"id": "Montant", "libelle": "Montant", "type": "Numeric", "unite": "€"},
+    {"id": "Engagement_mois", "libelle": "Engagement de service (mois)", "type": "Numeric"},
+    {"id": "Statut", "libelle": "Statut", "type": "Choice", "choix": ["Déposée", "Incomplète", "Accordée", "Refusée", "Clôturée"]},
+    {"id": "Suite", "libelle": "Suite donnée", "type": "Text"},
+    {
+     "id": "Verse",
+     "libelle": "Déjà versé",
+     "type": "Numeric",
+     "unite": "€",
+     "formule": "SUM(v.Montant for v in Versements.lookupRecords(Aide=$id) if v.Statut == \"Versé\")"
+    },
+    {"id": "Reste", "libelle": "Reste à verser", "type": "Numeric", "unite": "€", "formule": "($Montant or 0) - $Verse if $Statut == \"Accordée\" else 0"},
+    {
+     "id": "Situation",
+     "libelle": "Situation",
+     "type": "Choice",
+     "choix": ["À instruire", "En cours", "Versement en retard", "Soldée", "Refusée"],
+     "couleurs": {"À instruire": "orange", "En cours": "bleu", "Versement en retard": "rouge", "Soldée": "vert", "Refusée": "gris"},
+     "formule": "if $Statut in (\"Déposée\", \"Incomplète\"):\n  return \"À instruire\"\nif $Statut == \"Refusée\":\n  return \"Refusée\"\nif any(v.Situation == \"En retard\" for v in Versements.lookupRecords(Aide=$id)):\n  return \"Versement en retard\"\nreturn \"Soldée\" if $Statut == \"Clôturée\" or $Reste <= 0 else \"En cours\""
+    },
+    {"id": "Commune", "libelle": "Commune", "type": "Text", "formule": "$Personne.Commune"}
+   ]
+  },
+  {
+   "id": "Versements",
+   "role": "evenement",
+   "libelle": "Versements",
+   "description": "L’échéancier : à verser, en retard, versé.",
+   "colonnes": [
+    {"id": "Libelle", "libelle": "Versement", "type": "Text", "cle": true, "formule": "\"%s · %s €\" % ($Aide.Libelle, $Montant or 0)"},
+    {"id": "Aide", "libelle": "Aide", "type": "Ref:Aides"},
+    {"id": "Personne", "libelle": "Personne", "type": "Ref:Personnes", "formule": "$Aide.Personne"},
+    {"id": "Prevu_le", "libelle": "Prévu le", "type": "Date"},
+    {"id": "Montant", "libelle": "Montant", "type": "Numeric", "unite": "€"},
+    {"id": "Statut", "libelle": "Statut", "type": "Choice", "choix": ["À verser", "Versé"]},
+    {"id": "Verse_le", "libelle": "Versé le", "type": "Date"},
+    {"id": "Suite", "libelle": "Suite donnée", "type": "Text"},
+    {
+     "id": "Situation",
+     "libelle": "Situation",
+     "type": "Choice",
+     "choix": ["En retard", "À verser sous 30 jours", "À venir", "Versé"],
+     "couleurs": {"En retard": "rouge", "À verser sous 30 jours": "orange", "À venir": "gris", "Versé": "vert"},
+     "formule": "\"Versé\" if $Statut == \"Versé\" else (\"En retard\" if $Prevu_le and $Prevu_le < TODAY() else (\"À verser sous 30 jours\" if $Prevu_le and ($Prevu_le - TODAY()).days <= 30 else \"À venir\"))"
+    }
+   ]
+  },
+  {
+   "id": "Contacts",
+   "role": "evenement",
+   "libelle": "Demandes et contacts",
+   "description": "",
+   "colonnes": [
+    {"id": "Objet", "libelle": "Objet", "type": "Text", "cle": true},
+    {"id": "Personne", "libelle": "Personne", "type": "Ref:Personnes"},
+    {"id": "Le", "libelle": "Le", "type": "Date"},
+    {"id": "Canal", "libelle": "Canal", "type": "Choice", "choix": ["Téléphone", "Courriel", "Rendez-vous", "Forum"]},
+    {"id": "Statut", "libelle": "Statut", "type": "Choice", "choix": ["À rappeler", "Traité"], "couleurs": {"À rappeler": "orange", "Traité": "vert"}},
+    {"id": "Traite_le", "libelle": "Traité le", "type": "Date"},
+    {"id": "Suite", "libelle": "Suite donnée", "type": "Text"}
+   ]
+  }
+ ],
+ "widgets": [
+  {
+   "page": "Guichet unique",
+   "modele": "guichet.html",
+   "table": "Personnes",
+   "config": {
+    "titre": "Guichet unique",
+    "sousTitre": "Étudiants, professionnels de santé et porteurs de projet : tout le suivi des aides au même endroit.",
+    "recherche": "Un nom, une commune, ou une action (« bourse », « verser », « rappeler »)…",
+    "affichage": {"Personnes": "Nom", "Aides": "Libelle", "Universites": "Nom", "Lieux": "Nom"},
+    "alias": {},
+    "aide": {
+     "appli": "guichet-sante-etudiants-professionnels",
+     "referent": "le référent de la base",
+     "confidentialite": "Le guichet lit et écrit dans cette base Grist avec le compte et les droits de la personne connectée. L’aide et l’assistant ne lisent aucune donnée et n’envoient rien.",
+     "synonymes": [
+      ["bourse", "allocation", "aide étudiant"],
+      ["verser", "payer", "mandater", "paiement"],
+      ["installation", "cabinet", "ouvrir"],
+      ["engagement", "durée", "obligation"]
+     ],
+     "questions": [
+      {
+       "q": "Comment savoir ce qu’il reste à verser à quelqu’un ?",
+       "variantes": ["reste à payer", "solde de la bourse"],
+       "r": "<p>La fiche de la personne affiche le reste à verser et son échéancier.</p>",
+       "ouvrir": "voir"
+      },
+      {
+       "q": "Comment ajouter un nouveau type d’aide ?",
+       "variantes": ["créer un dispositif"],
+       "r": "<p>Une ligne dans la table Dispositifs et une valeur dans la liste : aucune nouvelle table. Demander au référent.</p>",
+       "ouvrir": "voir"
+      }
+     ]
+    },
+    "groupes": [
+     ["Consulter", ["voir"]],
+     ["Saisir une demande", ["bourse", "installation", "forfait", "projet"]],
+     ["Personnes", ["personne", "contact"]],
+     ["Suivre", ["instruire", "verser", "rappeler", "prevoir"]],
+     ["Reprendre des fichiers Excel", ["importer", "dossier"]]
+    ],
+    "debut": {
+     "intro": "Inutile de connaître les tableaux de la base : partir de ce qui arrive, le guichet ouvre la bonne page.",
+     "situations": [
+      {"quand": "Une personne appelle : où en est son dossier ?", "action": "voir"},
+      {"quand": "Un étudiant demande une bourse", "action": "bourse"},
+      {"quand": "Un professionnel veut s’installer", "action": "installation"},
+      {"quand": "Il faut préparer les versements du mois", "action": "verser"},
+      {"quand": "Une demande est complète, ou refusée", "action": "instruire"},
+      {"quand": "Tout cela existe déjà dans un fichier Excel", "action": "importer"}
+     ],
+     "lexique": [
+      {"mot": "Aide", "sens": "Un dossier : une personne, un dispositif, un montant, un statut."},
+      {"mot": "Dispositif", "sens": "Bourse d’études, aide à l’installation, forfait kilométrique ou appel à initiatives."},
+      {"mot": "Engagement de service", "sens": "Le nombre de mois d’exercice dus sur le territoire en échange de l’aide."},
+      {"mot": "Échéancier", "sens": "Les versements prévus pour une aide, avec leur date."}
+     ]
+    },
+    "chiffres": [
+     {"libelle": "versement(s) en retard", "table": "Versements", "action": "verser", "si": {"col": "Situation", "egal": "En retard"}, "alerte": true},
+     {"libelle": "demande(s) à instruire", "table": "Aides", "action": "instruire", "si": {"col": "Situation", "egal": "À instruire"}, "alerte": true},
+     {"libelle": "personne(s) à rappeler", "table": "Contacts", "action": "rappeler", "si": {"col": "Statut", "egal": "À rappeler"}, "alerte": true},
+     {"libelle": "personne(s) suivie(s)", "table": "Personnes", "action": "voir"}
+    ],
+    "tableur": [
+     {"avant": "J’avais un onglet par type d’aide", "action": "voir"},
+     {"avant": "Je cochais les versements faits dans l’échéancier", "action": "verser"},
+     {"avant": "Je notais les appels sur un cahier", "action": "contact"}
+    ],
+    "actions": [
+     {
+      "id": "voir",
+      "type": "voir",
+      "icone": "🔎",
+      "libelle": "Voir une personne",
+      "aide": "Sa fiche et tous ses dossiers : bourses, installation, forfait, projets, versements, contacts.",
+      "intro": "Tout ce que la base sait, sur une seule page. Un nom souligné ouvre sa propre fiche.",
+      "mots": "consulter fiche étudiant médecin professionnel",
+      "table": "Personnes",
+      "chercher": ["Nom", "Commune"],
+      "parcourir": "Profil",
+      "fiche": [
+       {"col": "Nom", "libelle": "Nom"},
+       {"col": "Profil", "libelle": "Profil"},
+       {"col": "Filiere", "libelle": "Filière"},
+       {"col": "Commune", "libelle": "Commune"},
+       {"col": "Universite", "libelle": "Université", "table": "Universites"},
+       {"col": "Parcours", "libelle": "Parcours"},
+       {"col": "Lieu_exercice", "libelle": "Lieu d’exercice", "table": "Lieux"},
+       {"col": "Total_accorde", "libelle": "Total accordé", "type": "nombre", "unite": "€"},
+       {"col": "Reste_a_verser", "libelle": "Reste à verser", "type": "nombre", "unite": "€"},
+       {"col": "Mois_dus", "libelle": "Engagement de service (mois)", "type": "nombre"}
+      ],
+      "rubriques": [
+       {
+        "titre": "Aides",
+        "table": "Aides",
+        "lien": "Personne",
+        "actions": ["bourse", "installation", "forfait", "projet"],
+        "colonnes": [
+         {"col": "Dispositif", "libelle": "Dispositif"},
+         {"col": "Objet", "libelle": "Objet"},
+         {"col": "Montant", "libelle": "Montant", "type": "nombre", "unite": "€"},
+         {"col": "Situation", "libelle": "Situation"},
+         {"col": "Demandee_le", "libelle": "Demandée le", "type": "date"}
+        ],
+        "tri": {"col": "Demandee_le", "sens": "desc"},
+        "compter": {"si": {"col": "Situation", "egal": "À instruire"}, "libelle": "à instruire"}
+       },
+       {
+        "titre": "Versements",
+        "table": "Versements",
+        "lien": "Personne",
+        "actions": ["verser", "prevoir"],
+        "colonnes": [
+         {"col": "Prevu_le", "libelle": "Prévu le", "type": "date"},
+         {"col": "Montant", "libelle": "Montant", "type": "nombre", "unite": "€"},
+         {"col": "Situation", "libelle": "Situation"},
+         {"col": "Verse_le", "libelle": "Versé le", "type": "date"}
+        ],
+        "tri": {"col": "Prevu_le", "sens": "desc"},
+        "compter": {"si": {"col": "Situation", "egal": "En retard"}, "libelle": "en retard"}
+       },
+       {
+        "titre": "Contacts",
+        "table": "Contacts",
+        "lien": "Personne",
+        "actions": ["contact", "rappeler"],
+        "colonnes": [
+         {"col": "Le", "libelle": "Le", "type": "date"},
+         {"col": "Canal", "libelle": "Canal"},
+         {"col": "Objet", "libelle": "Objet"},
+         {"col": "Statut", "libelle": "Statut"}
+        ],
+        "tri": {"col": "Le", "sens": "desc"}
+       }
+      ]
+     },
+     {
+      "id": "bourse",
+      "icone": "🎓",
+      "libelle": "Nouvelle demande de bourse",
+      "aide": "Bourse d’études contre un engagement d’exercer sur le territoire.",
+      "unite": "une aide",
+      "table": "Aides",
+      "intro": "Bourse d’études contre un engagement d’exercer sur le territoire.",
+      "champs": [
+       {
+        "col": "Personne",
+        "libelle": "Personne",
+        "type": "ref",
+        "table": "Personnes",
+        "oblig": true,
+        "garder": true,
+        "syn": ["nom", "bénéficiaire", "étudiant", "professionnel"]
+       },
+       {"col": "Objet", "libelle": "Objet", "type": "texte", "oblig": true, "syn": ["intitulé", "projet", "motif"]},
+       {"col": "Demandee_le", "libelle": "Date de la demande", "type": "date", "oblig": true, "def": "aujourdhui", "syn": ["date", "déposée le"]},
+       {"col": "Montant", "libelle": "Montant", "type": "nombre", "oblig": true, "unite": "€", "syn": ["aide", "somme", "montant accordé"]},
+       {
+        "col": "Engagement_mois",
+        "libelle": "Engagement de service (mois)",
+        "type": "nombre",
+        "aide": "Durée d’exercice due sur le territoire, selon la délibération.",
+        "syn": ["engagement", "durée d’engagement"]
+       }
+      ],
+      "cle": ["Personne", "Dispositif", "Demandee_le"],
+      "fixes": {"Dispositif": "Bourse d’études", "Statut": "Déposée"},
+      "proche": {"col": "Demandee_le", "jours": 60, "avec": ["Personne", "Dispositif"]}
+     },
+     {
+      "id": "installation",
+      "icone": "🏠",
+      "libelle": "Nouvelle aide à l’installation",
+      "aide": "Un professionnel ouvre ou reprend un cabinet.",
+      "unite": "une aide",
+      "table": "Aides",
+      "intro": "Un professionnel ouvre ou reprend un cabinet.",
+      "champs": [
+       {
+        "col": "Personne",
+        "libelle": "Personne",
+        "type": "ref",
+        "table": "Personnes",
+        "oblig": true,
+        "garder": true,
+        "syn": ["nom", "bénéficiaire", "étudiant", "professionnel"]
+       },
+       {"col": "Objet", "libelle": "Objet", "type": "texte", "oblig": true, "syn": ["intitulé", "projet", "motif"]},
+       {"col": "Demandee_le", "libelle": "Date de la demande", "type": "date", "oblig": true, "def": "aujourdhui", "syn": ["date", "déposée le"]},
+       {"col": "Montant", "libelle": "Montant", "type": "nombre", "oblig": true, "unite": "€", "syn": ["aide", "somme", "montant accordé"]},
+       {
+        "col": "Engagement_mois",
+        "libelle": "Engagement de service (mois)",
+        "type": "nombre",
+        "aide": "Durée d’exercice due sur le territoire, selon la délibération.",
+        "syn": ["engagement", "durée d’engagement"]
+       }
+      ],
+      "cle": ["Personne", "Dispositif", "Demandee_le"],
+      "fixes": {"Dispositif": "Aide à l’installation", "Statut": "Déposée"},
+      "proche": {"col": "Demandee_le", "jours": 60, "avec": ["Personne", "Dispositif"]}
+     },
+     {
+      "id": "forfait",
+      "icone": "🚗",
+      "libelle": "Nouveau forfait kilométrique",
+      "aide": "Aide aux déplacements d’un stagiaire.",
+      "unite": "une aide",
+      "table": "Aides",
+      "intro": "Aide aux déplacements d’un stagiaire.",
+      "champs": [
+       {
+        "col": "Personne",
+        "libelle": "Personne",
+        "type": "ref",
+        "table": "Personnes",
+        "oblig": true,
+        "garder": true,
+        "syn": ["nom", "bénéficiaire", "étudiant", "professionnel"]
+       },
+       {"col": "Objet", "libelle": "Objet", "type": "texte", "oblig": true, "syn": ["intitulé", "projet", "motif"]},
+       {"col": "Demandee_le", "libelle": "Date de la demande", "type": "date", "oblig": true, "def": "aujourdhui", "syn": ["date", "déposée le"]},
+       {"col": "Montant", "libelle": "Montant", "type": "nombre", "oblig": true, "unite": "€", "syn": ["aide", "somme", "montant accordé"]}
+      ],
+      "cle": ["Personne", "Dispositif", "Demandee_le"],
+      "fixes": {"Dispositif": "Forfait kilométrique", "Statut": "Déposée"},
+      "proche": {"col": "Demandee_le", "jours": 60, "avec": ["Personne", "Dispositif"]}
+     },
+     {
+      "id": "projet",
+      "icone": "💡",
+      "libelle": "Nouveau projet santé",
+      "aide": "Projet porté par une structure (maison de santé, association…).",
+      "unite": "une aide",
+      "table": "Aides",
+      "intro": "Projet porté par une structure (maison de santé, association…).",
+      "champs": [
+       {
+        "col": "Personne",
+        "libelle": "Personne",
+        "type": "ref",
+        "table": "Personnes",
+        "oblig": true,
+        "garder": true,
+        "syn": ["nom", "bénéficiaire", "étudiant", "professionnel"]
+       },
+       {"col": "Objet", "libelle": "Objet", "type": "texte", "oblig": true, "syn": ["intitulé", "projet", "motif"]},
+       {"col": "Demandee_le", "libelle": "Date de la demande", "type": "date", "oblig": true, "def": "aujourdhui", "syn": ["date", "déposée le"]},
+       {"col": "Montant", "libelle": "Montant", "type": "nombre", "oblig": true, "unite": "€", "syn": ["aide", "somme", "montant accordé"]}
+      ],
+      "cle": ["Personne", "Dispositif", "Demandee_le"],
+      "fixes": {"Dispositif": "Appel à initiatives santé", "Statut": "Déposée"},
+      "proche": {"col": "Demandee_le", "jours": 60, "avec": ["Personne", "Dispositif"]}
+     },
+     {
+      "id": "personne",
+      "icone": "👤",
+      "libelle": "Ajouter une personne",
+      "aide": "Étudiant, professionnel ou structure.",
+      "unite": "une personne",
+      "table": "Personnes",
+      "intro": "Étudiant, professionnel ou structure.",
+      "champs": [
+       {"col": "Nom", "libelle": "Nom", "type": "texte", "oblig": true, "syn": ["nom prénom", "étudiant", "structure"]},
+       {"col": "Profil", "libelle": "Profil", "type": "choix", "choix": ["Étudiant", "Professionnel", "Structure"], "oblig": true, "syn": ["type", "statut"]},
+       {
+        "col": "Filiere",
+        "libelle": "Filière",
+        "type": "choix",
+        "choix": ["Médecine générale", "Chirurgie dentaire", "Masso-kinésithérapie", "Orthophonie", "Soins infirmiers", "Maïeutique", "Pharmacie"],
+        "syn": ["spécialité", "métier", "formation"]
+       },
+       {"col": "Commune", "libelle": "Commune", "type": "texte", "syn": ["ville", "origine"]},
+       {"col": "Universite", "libelle": "Université", "type": "ref", "table": "Universites", "syn": ["faculté", "école"]}
+      ],
+      "cle": ["Nom", "Commune"],
+      "fixes": {"Parcours": "Premier contact"},
+      "semblable": {"col": "Nom", "avec": []}
+     },
+     {
+      "id": "contact",
+      "icone": "📞",
+      "libelle": "Noter un contact",
+      "aide": "Appel, courriel, rendez-vous, forum.",
+      "unite": "un contact",
+      "table": "Contacts",
+      "intro": "Appel, courriel, rendez-vous, forum.",
+      "champs": [
+       {
+        "col": "Personne",
+        "libelle": "Personne",
+        "type": "ref",
+        "table": "Personnes",
+        "oblig": true,
+        "garder": true,
+        "syn": ["nom", "bénéficiaire", "étudiant", "professionnel"]
+       },
+       {"col": "Le", "libelle": "Date", "type": "date", "oblig": true, "def": "aujourdhui"},
+       {"col": "Canal", "libelle": "Canal", "type": "choix", "choix": ["Téléphone", "Courriel", "Rendez-vous", "Forum"]},
+       {"col": "Objet", "libelle": "Objet", "type": "long", "oblig": true, "syn": ["demande", "question", "commentaire"]}
+      ],
+      "cle": ["Personne", "Le", "Objet"],
+      "fixes": {"Statut": "À rappeler"}
+     },
+     {
+      "id": "prevoir",
+      "icone": "📅",
+      "libelle": "Prévoir un versement",
+      "aide": "Une échéance de l’aide, à une date.",
+      "unite": "un versement",
+      "table": "Versements",
+      "intro": "Une échéance de l’aide, à une date.",
+      "champs": [
+       {"col": "Aide", "libelle": "Aide", "type": "ref", "table": "Aides", "oblig": true, "garder": true},
+       {"col": "Prevu_le", "libelle": "Prévu le", "type": "date", "oblig": true},
+       {"col": "Montant", "libelle": "Montant", "type": "nombre", "oblig": true, "unite": "€"}
+      ],
+      "cle": ["Aide", "Prevu_le"],
+      "fixes": {"Statut": "À verser"}
+     },
+     {
+      "id": "instruire",
+      "type": "suivre",
+      "icone": "✅",
+      "libelle": "Instruire les demandes",
+      "aide": "Les aides en cours d’instruction ou accordées.",
+      "intro": "Les aides en cours d’instruction ou accordées. Changer le statut ou noter la suite, puis enregistrer la ligne.",
+      "table": "Aides",
+      "texte": "Libelle",
+      "etiquette": "Dispositif",
+      "date": "Demandee_le",
+      "par": {"table": "Personnes", "col": "Personne", "libelle": "Personne"},
+      "statut": {"col": "Statut", "libelle": "Statut", "choix": ["Déposée", "Incomplète", "Accordée", "Refusée", "Clôturée"], "clos": ["Refusée", "Clôturée"]},
+      "suite": {"col": "Suite", "libelle": "Suite donnée"}
+     },
+     {
+      "id": "verser",
+      "type": "suivre",
+      "icone": "💶",
+      "libelle": "Faire les versements",
+      "aide": "Les échéances à payer.",
+      "intro": "Les échéances à payer. Changer le statut ou noter la suite, puis enregistrer la ligne.",
+      "table": "Versements",
+      "texte": "Libelle",
+      "etiquette": "Situation",
+      "date": "Prevu_le",
+      "par": {"table": "Personnes", "col": "Personne", "libelle": "Personne"},
+      "statut": {"col": "Statut", "libelle": "Statut", "choix": ["À verser", "Versé"], "clos": ["Versé"]},
+      "suite": {"col": "Suite", "libelle": "Suite donnée"},
+      "dateClos": "Verse_le"
+     },
+     {
+      "id": "rappeler",
+      "type": "suivre",
+      "icone": "☎",
+      "libelle": "Rappeler",
+      "aide": "Les personnes qui attendent une réponse.",
+      "intro": "Les personnes qui attendent une réponse. Changer le statut ou noter la suite, puis enregistrer la ligne.",
+      "table": "Contacts",
+      "texte": "Objet",
+      "etiquette": "Canal",
+      "date": "Le",
+      "par": {"table": "Personnes", "col": "Personne", "libelle": "Personne"},
+      "statut": {"col": "Statut", "libelle": "Statut", "choix": ["À rappeler", "Traité"], "clos": ["Traité"]},
+      "suite": {"col": "Suite", "libelle": "Suite donnée"},
+      "dateClos": "Traite_le"
+     },
+     {
+      "id": "importer",
+      "type": "importer",
+      "icone": "📥",
+      "libelle": "Importer un fichier Excel",
+      "aide": "Le fichier tel qu’il est (.xlsx, CSV) ou des cellules copiées-collées : rien à ressaisir.",
+      "intro": "Le guichet retrouve la ligne des titres, propose où va chaque colonne, puis montre ce qui sera écrit avant d’écrire.",
+      "mots": "excel fichier csv reprendre coller",
+      "cibles": ["personne", "contact"],
+      "memoire": {"table": "Modeles_import", "titres": "Titres", "cible": "Cible", "correspondance": "Correspondance"}
+     },
+     {
+      "id": "dossier",
+      "type": "dossier",
+      "icone": "📁",
+      "libelle": "Importer un dossier entier",
+      "aide": "Tous les tableurs d’un dossier : ce qui est sûr est importé d’un coup, le reste est proposé.",
+      "intro": "Pour reprendre d’un coup ce qui existe déjà dans des fichiers. Le bilan s’affiche avant d’importer.",
+      "mots": "dossier répertoire tous fichiers excel reprise",
+      "importer": "importer",
+      "journal": {
+       "table": "Imports",
+       "date": "Date_import",
+       "fichier": "Fichier",
+       "chemin": "Dossier",
+       "empreinte": "Empreinte",
+       "bilan": "Bilan",
+       "verifie": "Verifie"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "page": "Tableau de bord des aides",
+   "modele": "indicateurs.html",
+   "table": "Aides",
+   "config": {
+    "titre": "Aides aux étudiants et professionnels de santé",
+    "organisation": "Organisation · service",
+    "source": "base Grist, données fictives",
+    "objet": {"un": "aide", "des": "aides"},
+    "colonnes": {"commune": "Commune", "date": "Demandee_le", "echeance": false, "libelle": "Libelle", "lat": false, "lon": false},
+    "dimensions": ["Dispositif", "Situation", "Personne.Profil", "Personne.Filiere"],
+    "mesures": [{"col": "Montant", "l": "Montant des aides", "agg": "somme", "unite": "€"}, {"col": "Reste", "l": "Reste à verser", "agg": "somme", "unite": "€"}],
+    "alertes": [
+     {"l": "Versement en retard", "col": "Situation", "valeurs": ["Versement en retard"]},
+     {"l": "À instruire", "col": "Situation", "valeurs": ["À instruire"]}
+    ],
+    "personnes": true
+   }
+  }
+ ],
+ "menu": {"premier": ["Personnes", "Aides", "Versements", "Dispositifs"]},
+ "donnees_fictives": {
+  "Universites": [{"Nom": "Université du Val Fictif"}, {"Nom": "Université de Démoville"}, {"Nom": "École de santé d’Exemple"}],
+  "Lieux": [
+   {"Nom": "Maison de santé du Fonlisac (démo)", "Commune": "Le Fonlisac", "Type": "Maison de santé"},
+   {"Nom": "Cabinet de Chavent (démo)", "Commune": "Chavent", "Type": "Cabinet"},
+   {"Nom": "Centre de santé de Préprécourt (démo)", "Commune": "Préprécourt", "Type": "Centre de santé"},
+   {"Nom": "Maison de santé des Morcour (démo)", "Commune": "Les Morcour", "Type": "Maison de santé"}
+  ],
+  "Dispositifs": [
+   {"Libelle": "Bourse d’études", "Enveloppe": 100000},
+   {"Libelle": "Aide à l’installation", "Enveloppe": 60000},
+   {"Libelle": "Forfait kilométrique", "Enveloppe": 1300},
+   {"Libelle": "Appel à initiatives santé", "Enveloppe": 32000}
+  ],
+  "Personnes": [
+   {
+    "Nom": "Camille B. (démo)",
+    "Profil": "Étudiant",
+    "Filiere": "Médecine générale",
+    "Commune": "Le Fonlisac",
+    "Universite": 1,
+    "Annee_etude": 3,
+    "Parcours": "Premier contact",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-900"
+   },
+   {
+    "Nom": "Louis L. (démo)",
+    "Profil": "Étudiant",
+    "Filiere": "Chirurgie dentaire",
+    "Commune": "Les Villis-le-Haut",
+    "Universite": 2,
+    "Annee_etude": 4,
+    "Parcours": "Accompagné",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-869"
+   },
+   {
+    "Nom": "Inès S. (démo)",
+    "Profil": "Étudiant",
+    "Filiere": "Masso-kinésithérapie",
+    "Commune": "Les Morcour",
+    "Universite": 3,
+    "Annee_etude": 5,
+    "Parcours": "Accompagné",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-838"
+   },
+   {
+    "Nom": "Hugo D. (démo)",
+    "Profil": "Étudiant",
+    "Filiere": "Orthophonie",
+    "Commune": "Montnayac-la-Forêt",
+    "Universite": 1,
+    "Annee_etude": 6,
+    "Parcours": "Installé",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-807"
+   },
+   {
+    "Nom": "Sarah N. (démo)",
+    "Profil": "Étudiant",
+    "Filiere": "Soins infirmiers",
+    "Commune": "La Lisval-en-Bocage",
+    "Universite": 2,
+    "Annee_etude": 7,
+    "Parcours": "Sorti du dispositif",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-776"
+   },
+   {
+    "Nom": "Nathan V. (démo)",
+    "Profil": "Étudiant",
+    "Filiere": "Maïeutique",
+    "Commune": "Chabruac-en-Bocage",
+    "Universite": 3,
+    "Annee_etude": 8,
+    "Parcours": "Premier contact",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-745"
+   },
+   {
+    "Nom": "Lina G. (démo)",
+    "Profil": "Étudiant",
+    "Filiere": "Pharmacie",
+    "Commune": "Chavent",
+    "Universite": 1,
+    "Annee_etude": 3,
+    "Parcours": "Accompagné",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-714"
+   },
+   {
+    "Nom": "Paul R. (démo)",
+    "Profil": "Étudiant",
+    "Filiere": "Médecine générale",
+    "Commune": "Les Chalisy-sur-Lièvre",
+    "Universite": 2,
+    "Annee_etude": 4,
+    "Parcours": "Accompagné",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-683"
+   },
+   {
+    "Nom": "Emma C. (démo)",
+    "Profil": "Étudiant",
+    "Filiere": "Chirurgie dentaire",
+    "Commune": "Sainte-Préfony-les-Prés",
+    "Universite": 3,
+    "Annee_etude": 5,
+    "Parcours": "Installé",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-652"
+   },
+   {
+    "Nom": "Yanis M. (démo)",
+    "Profil": "Étudiant",
+    "Filiere": "Masso-kinésithérapie",
+    "Commune": "Les Courventières",
+    "Universite": 1,
+    "Annee_etude": 6,
+    "Parcours": "Sorti du dispositif",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-621"
+   },
+   {
+    "Nom": "Chloé T. (démo)",
+    "Profil": "Étudiant",
+    "Filiere": "Orthophonie",
+    "Commune": "Préprécourt",
+    "Universite": 2,
+    "Annee_etude": 7,
+    "Parcours": "Premier contact",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-590"
+   },
+   {
+    "Nom": "Tom F. (démo)",
+    "Profil": "Étudiant",
+    "Filiere": "Soins infirmiers",
+    "Commune": "Le Prébruy-les-Prés",
+    "Universite": 3,
+    "Annee_etude": 8,
+    "Parcours": "Accompagné",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-559"
+   },
+   {
+    "Nom": "Manon P. (démo)",
+    "Profil": "Étudiant",
+    "Filiere": "Maïeutique",
+    "Commune": "Le Fonlisac",
+    "Universite": 1,
+    "Annee_etude": 3,
+    "Parcours": "Accompagné",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-528"
+   },
+   {
+    "Nom": "Adam B. (démo)",
+    "Profil": "Étudiant",
+    "Filiere": "Pharmacie",
+    "Commune": "Les Villis-le-Haut",
+    "Universite": 2,
+    "Annee_etude": 4,
+    "Parcours": "Installé",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-497"
+   },
+   {
+    "Nom": "Zoé L. (démo)",
+    "Profil": "Professionnel",
+    "Filiere": "Médecine générale",
+    "Commune": "Les Morcour",
+    "Universite": 0,
+    "Annee_etude": null,
+    "Parcours": "Sorti du dispositif",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-466"
+   },
+   {
+    "Nom": "Jules S. (démo)",
+    "Profil": "Professionnel",
+    "Filiere": "Chirurgie dentaire",
+    "Commune": "Montnayac-la-Forêt",
+    "Universite": 0,
+    "Annee_etude": null,
+    "Parcours": "Premier contact",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-435"
+   },
+   {
+    "Nom": "Léna D. (démo)",
+    "Profil": "Professionnel",
+    "Filiere": "Masso-kinésithérapie",
+    "Commune": "La Lisval-en-Bocage",
+    "Universite": 0,
+    "Annee_etude": null,
+    "Parcours": "Accompagné",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-404"
+   },
+   {
+    "Nom": "Noé N. (démo)",
+    "Profil": "Professionnel",
+    "Filiere": "Orthophonie",
+    "Commune": "Chabruac-en-Bocage",
+    "Universite": 0,
+    "Annee_etude": null,
+    "Parcours": "Accompagné",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-373"
+   },
+   {
+    "Nom": "Maya V. (démo)",
+    "Profil": "Professionnel",
+    "Filiere": "Soins infirmiers",
+    "Commune": "Chavent",
+    "Universite": 0,
+    "Annee_etude": null,
+    "Parcours": "Installé",
+    "Lieu_exercice": 3,
+    "Suivi_depuis": "J-342"
+   },
+   {
+    "Nom": "Théo G. (démo)",
+    "Profil": "Professionnel",
+    "Filiere": "Maïeutique",
+    "Commune": "Les Chalisy-sur-Lièvre",
+    "Universite": 0,
+    "Annee_etude": null,
+    "Parcours": "Sorti du dispositif",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-311"
+   },
+   {
+    "Nom": "Alice R. (démo)",
+    "Profil": "Professionnel",
+    "Filiere": "Pharmacie",
+    "Commune": "Sainte-Préfony-les-Prés",
+    "Universite": 0,
+    "Annee_etude": null,
+    "Parcours": "Premier contact",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-280"
+   },
+   {
+    "Nom": "Karim C. (démo)",
+    "Profil": "Professionnel",
+    "Filiere": "Médecine générale",
+    "Commune": "Les Courventières",
+    "Universite": 0,
+    "Annee_etude": null,
+    "Parcours": "Accompagné",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-249"
+   },
+   {
+    "Nom": "Rose M. (démo)",
+    "Profil": "Professionnel",
+    "Filiere": "Chirurgie dentaire",
+    "Commune": "Préprécourt",
+    "Universite": 0,
+    "Annee_etude": null,
+    "Parcours": "Accompagné",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-218"
+   },
+   {
+    "Nom": "Maison de santé des Prés (démo)",
+    "Profil": "Structure",
+    "Filiere": "",
+    "Commune": "Le Prébruy-les-Prés",
+    "Universite": 0,
+    "Annee_etude": null,
+    "Parcours": "Accompagné",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-187"
+   },
+   {
+    "Nom": "Communauté de soins du Val (démo)",
+    "Profil": "Structure",
+    "Filiere": "",
+    "Commune": "Le Fonlisac",
+    "Universite": 0,
+    "Annee_etude": null,
+    "Parcours": "Accompagné",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-156"
+   },
+   {
+    "Nom": "Association Santé pour tous (démo)",
+    "Profil": "Structure",
+    "Filiere": "",
+    "Commune": "Les Villis-le-Haut",
+    "Universite": 0,
+    "Annee_etude": null,
+    "Parcours": "Accompagné",
+    "Lieu_exercice": 0,
+    "Suivi_depuis": "J-125"
+   }
+  ],
+  "Aides": [
+   {
+    "Personne": 1,
+    "Dispositif": "Bourse d’études",
+    "Demandee_le": "J-420",
+    "Montant": 7200,
+    "Statut": "Accordée",
+    "Engagement_mois": 18,
+    "Objet": "Année universitaire en cours",
+    "Suite": ""
+   },
+   {
+    "Personne": 1,
+    "Dispositif": "Forfait kilométrique",
+    "Demandee_le": "J-150",
+    "Montant": 450,
+    "Statut": "Accordée",
+    "Engagement_mois": 0,
+    "Objet": "Stage en cabinet, zone peu dense",
+    "Suite": ""
+   },
+   {
+    "Personne": 2,
+    "Dispositif": "Bourse d’études",
+    "Demandee_le": "J-392",
+    "Montant": 9600,
+    "Statut": "Accordée",
+    "Engagement_mois": 24,
+    "Objet": "Année universitaire en cours",
+    "Suite": ""
+   },
+   {
+    "Personne": 3,
+    "Dispositif": "Bourse d’études",
+    "Demandee_le": "J-364",
+    "Montant": 7200,
+    "Statut": "Accordée",
+    "Engagement_mois": 18,
+    "Objet": "Année universitaire en cours",
+    "Suite": ""
+   },
+   {
+    "Personne": 4,
+    "Dispositif": "Bourse d’études",
+    "Demandee_le": "J-336",
+    "Montant": 9600,
+    "Statut": "Déposée",
+    "Engagement_mois": 24,
+    "Objet": "Année universitaire en cours",
+    "Suite": ""
+   },
+   {
+    "Personne": 4,
+    "Dispositif": "Forfait kilométrique",
+    "Demandee_le": "J-123",
+    "Montant": 450,
+    "Statut": "Déposée",
+    "Engagement_mois": 0,
+    "Objet": "Stage en cabinet, zone peu dense",
+    "Suite": ""
+   },
+   {
+    "Personne": 5,
+    "Dispositif": "Bourse d’études",
+    "Demandee_le": "J-308",
+    "Montant": 7200,
+    "Statut": "Accordée",
+    "Engagement_mois": 18,
+    "Objet": "Année universitaire en cours",
+    "Suite": ""
+   },
+   {
+    "Personne": 6,
+    "Dispositif": "Bourse d’études",
+    "Demandee_le": "J-280",
+    "Montant": 9600,
+    "Statut": "Incomplète",
+    "Engagement_mois": 24,
+    "Objet": "Année universitaire en cours",
+    "Suite": ""
+   },
+   {
+    "Personne": 7,
+    "Dispositif": "Bourse d’études",
+    "Demandee_le": "J-252",
+    "Montant": 7200,
+    "Statut": "Accordée",
+    "Engagement_mois": 18,
+    "Objet": "Année universitaire en cours",
+    "Suite": ""
+   },
+   {
+    "Personne": 7,
+    "Dispositif": "Forfait kilométrique",
+    "Demandee_le": "J-96",
+    "Montant": 450,
+    "Statut": "Accordée",
+    "Engagement_mois": 0,
+    "Objet": "Stage en cabinet, zone peu dense",
+    "Suite": ""
+   },
+   {
+    "Personne": 8,
+    "Dispositif": "Bourse d’études",
+    "Demandee_le": "J-224",
+    "Montant": 9600,
+    "Statut": "Accordée",
+    "Engagement_mois": 24,
+    "Objet": "Année universitaire en cours",
+    "Suite": ""
+   },
+   {
+    "Personne": 9,
+    "Dispositif": "Bourse d’études",
+    "Demandee_le": "J-196",
+    "Montant": 7200,
+    "Statut": "Accordée",
+    "Engagement_mois": 18,
+    "Objet": "Année universitaire en cours",
+    "Suite": ""
+   },
+   {
+    "Personne": 10,
+    "Dispositif": "Bourse d’études",
+    "Demandee_le": "J-168",
+    "Montant": 9600,
+    "Statut": "Déposée",
+    "Engagement_mois": 24,
+    "Objet": "Année universitaire en cours",
+    "Suite": ""
+   },
+   {
+    "Personne": 10,
+    "Dispositif": "Forfait kilométrique",
+    "Demandee_le": "J-69",
+    "Montant": 450,
+    "Statut": "Déposée",
+    "Engagement_mois": 0,
+    "Objet": "Stage en cabinet, zone peu dense",
+    "Suite": ""
+   },
+   {
+    "Personne": 11,
+    "Dispositif": "Bourse d’études",
+    "Demandee_le": "J-140",
+    "Montant": 7200,
+    "Statut": "Accordée",
+    "Engagement_mois": 18,
+    "Objet": "Année universitaire en cours",
+    "Suite": ""
+   },
+   {
+    "Personne": 12,
+    "Dispositif": "Bourse d’études",
+    "Demandee_le": "J-112",
+    "Montant": 9600,
+    "Statut": "Incomplète",
+    "Engagement_mois": 24,
+    "Objet": "Année universitaire en cours",
+    "Suite": ""
+   },
+   {
+    "Personne": 13,
+    "Dispositif": "Bourse d’études",
+    "Demandee_le": "J-84",
+    "Montant": 7200,
+    "Statut": "Accordée",
+    "Engagement_mois": 18,
+    "Objet": "Année universitaire en cours",
+    "Suite": ""
+   },
+   {
+    "Personne": 13,
+    "Dispositif": "Forfait kilométrique",
+    "Demandee_le": "J-42",
+    "Montant": 450,
+    "Statut": "Accordée",
+    "Engagement_mois": 0,
+    "Objet": "Stage en cabinet, zone peu dense",
+    "Suite": ""
+   },
+   {
+    "Personne": 14,
+    "Dispositif": "Bourse d’études",
+    "Demandee_le": "J-56",
+    "Montant": 9600,
+    "Statut": "Accordée",
+    "Engagement_mois": 24,
+    "Objet": "Année universitaire en cours",
+    "Suite": ""
+   },
+   {
+    "Personne": 15,
+    "Dispositif": "Aide à l’installation",
+    "Demandee_le": "J-500",
+    "Montant": 10000,
+    "Statut": "Refusée",
+    "Engagement_mois": 60,
+    "Objet": "Ouverture ou reprise d’un cabinet",
+    "Suite": ""
+   },
+   {
+    "Personne": 16,
+    "Dispositif": "Aide à l’installation",
+    "Demandee_le": "J-448",
+    "Montant": 15000,
+    "Statut": "Accordée",
+    "Engagement_mois": 60,
+    "Objet": "Ouverture ou reprise d’un cabinet",
+    "Suite": ""
+   },
+   {
+    "Personne": 17,
+    "Dispositif": "Aide à l’installation",
+    "Demandee_le": "J-396",
+    "Montant": 20000,
+    "Statut": "Accordée",
+    "Engagement_mois": 60,
+    "Objet": "Ouverture ou reprise d’un cabinet",
+    "Suite": ""
+   },
+   {
+    "Personne": 18,
+    "Dispositif": "Aide à l’installation",
+    "Demandee_le": "J-344",
+    "Montant": 10000,
+    "Statut": "Déposée",
+    "Engagement_mois": 60,
+    "Objet": "Ouverture ou reprise d’un cabinet",
+    "Suite": ""
+   },
+   {
+    "Personne": 19,
+    "Dispositif": "Aide à l’installation",
+    "Demandee_le": "J-292",
+    "Montant": 15000,
+    "Statut": "Accordée",
+    "Engagement_mois": 60,
+    "Objet": "Ouverture ou reprise d’un cabinet",
+    "Suite": ""
+   },
+   {
+    "Personne": 20,
+    "Dispositif": "Aide à l’installation",
+    "Demandee_le": "J-240",
+    "Montant": 20000,
+    "Statut": "Refusée",
+    "Engagement_mois": 60,
+    "Objet": "Ouverture ou reprise d’un cabinet",
+    "Suite": ""
+   },
+   {
+    "Personne": 21,
+    "Dispositif": "Aide à l’installation",
+    "Demandee_le": "J-188",
+    "Montant": 10000,
+    "Statut": "Accordée",
+    "Engagement_mois": 60,
+    "Objet": "Ouverture ou reprise d’un cabinet",
+    "Suite": ""
+   },
+   {
+    "Personne": 22,
+    "Dispositif": "Aide à l’installation",
+    "Demandee_le": "J-136",
+    "Montant": 15000,
+    "Statut": "Accordée",
+    "Engagement_mois": 60,
+    "Objet": "Ouverture ou reprise d’un cabinet",
+    "Suite": ""
+   },
+   {
+    "Personne": 23,
+    "Dispositif": "Aide à l’installation",
+    "Demandee_le": "J-84",
+    "Montant": 20000,
+    "Statut": "Déposée",
+    "Engagement_mois": 60,
+    "Objet": "Ouverture ou reprise d’un cabinet",
+    "Suite": ""
+   },
+   {
+    "Personne": 24,
+    "Dispositif": "Appel à initiatives santé",
+    "Demandee_le": "J-200",
+    "Montant": 18000,
+    "Statut": "Accordée",
+    "Engagement_mois": 0,
+    "Objet": "Cabine de téléconsultation partagée",
+    "Suite": ""
+   },
+   {
+    "Personne": 25,
+    "Dispositif": "Appel à initiatives santé",
+    "Demandee_le": "J-130",
+    "Montant": 12000,
+    "Statut": "Accordée",
+    "Engagement_mois": 0,
+    "Objet": "Coordination des soins à domicile",
+    "Suite": ""
+   },
+   {
+    "Personne": 26,
+    "Dispositif": "Appel à initiatives santé",
+    "Demandee_le": "J-60",
+    "Montant": 6000,
+    "Statut": "Déposée",
+    "Engagement_mois": 0,
+    "Objet": "Ateliers de prévention dans les villages",
+    "Suite": ""
+   }
+  ],
+  "Versements": [
+   {"Aide": 1, "Prevu_le": "J-375", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-369", "Suite": ""},
+   {"Aide": 1, "Prevu_le": "J-345", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-339", "Suite": ""},
+   {"Aide": 1, "Prevu_le": "J-315", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-309", "Suite": ""},
+   {"Aide": 1, "Prevu_le": "J-285", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-279", "Suite": ""},
+   {"Aide": 1, "Prevu_le": "J-255", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-249", "Suite": ""},
+   {"Aide": 1, "Prevu_le": "J-225", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-219", "Suite": ""},
+   {"Aide": 1, "Prevu_le": "J-195", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-189", "Suite": ""},
+   {"Aide": 1, "Prevu_le": "J-165", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-159", "Suite": ""},
+   {"Aide": 1, "Prevu_le": "J-135", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-129", "Suite": ""},
+   {"Aide": 1, "Prevu_le": "J-105", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-99", "Suite": ""},
+   {"Aide": 1, "Prevu_le": "J-75", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-69", "Suite": ""},
+   {"Aide": 1, "Prevu_le": "J-45", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-39", "Suite": ""},
+   {"Aide": 2, "Prevu_le": "J-105", "Montant": 450.0, "Statut": "Versé", "Verse_le": "J-99", "Suite": ""},
+   {"Aide": 3, "Prevu_le": "J-347", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-341", "Suite": ""},
+   {"Aide": 3, "Prevu_le": "J-317", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-311", "Suite": ""},
+   {"Aide": 3, "Prevu_le": "J-287", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-281", "Suite": ""},
+   {"Aide": 3, "Prevu_le": "J-257", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-251", "Suite": ""},
+   {"Aide": 3, "Prevu_le": "J-227", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-221", "Suite": ""},
+   {"Aide": 3, "Prevu_le": "J-197", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-191", "Suite": ""},
+   {"Aide": 3, "Prevu_le": "J-167", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-161", "Suite": ""},
+   {"Aide": 3, "Prevu_le": "J-137", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-131", "Suite": ""},
+   {"Aide": 3, "Prevu_le": "J-107", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-101", "Suite": ""},
+   {"Aide": 3, "Prevu_le": "J-77", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-71", "Suite": ""},
+   {"Aide": 3, "Prevu_le": "J-47", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-41", "Suite": ""},
+   {"Aide": 3, "Prevu_le": "J-17", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 4, "Prevu_le": "J-319", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-313", "Suite": ""},
+   {"Aide": 4, "Prevu_le": "J-289", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-283", "Suite": ""},
+   {"Aide": 4, "Prevu_le": "J-259", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-253", "Suite": ""},
+   {"Aide": 4, "Prevu_le": "J-229", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-223", "Suite": ""},
+   {"Aide": 4, "Prevu_le": "J-199", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-193", "Suite": ""},
+   {"Aide": 4, "Prevu_le": "J-169", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-163", "Suite": ""},
+   {"Aide": 4, "Prevu_le": "J-139", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-133", "Suite": ""},
+   {"Aide": 4, "Prevu_le": "J-109", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-103", "Suite": ""},
+   {"Aide": 4, "Prevu_le": "J-79", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-73", "Suite": ""},
+   {"Aide": 4, "Prevu_le": "J-49", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-43", "Suite": ""},
+   {"Aide": 4, "Prevu_le": "J-19", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 4, "Prevu_le": "J+11", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 7, "Prevu_le": "J-263", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-257", "Suite": ""},
+   {"Aide": 7, "Prevu_le": "J-233", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-227", "Suite": ""},
+   {"Aide": 7, "Prevu_le": "J-203", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-197", "Suite": ""},
+   {"Aide": 7, "Prevu_le": "J-173", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-167", "Suite": ""},
+   {"Aide": 7, "Prevu_le": "J-143", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-137", "Suite": ""},
+   {"Aide": 7, "Prevu_le": "J-113", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-107", "Suite": ""},
+   {"Aide": 7, "Prevu_le": "J-83", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-77", "Suite": ""},
+   {"Aide": 7, "Prevu_le": "J-53", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-47", "Suite": ""},
+   {"Aide": 7, "Prevu_le": "J-23", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-17", "Suite": ""},
+   {"Aide": 7, "Prevu_le": "J+7", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 7, "Prevu_le": "J+37", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 7, "Prevu_le": "J+67", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 9, "Prevu_le": "J-207", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-201", "Suite": ""},
+   {"Aide": 9, "Prevu_le": "J-177", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-171", "Suite": ""},
+   {"Aide": 9, "Prevu_le": "J-147", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-141", "Suite": ""},
+   {"Aide": 9, "Prevu_le": "J-117", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-111", "Suite": ""},
+   {"Aide": 9, "Prevu_le": "J-87", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-81", "Suite": ""},
+   {"Aide": 9, "Prevu_le": "J-57", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-51", "Suite": ""},
+   {"Aide": 9, "Prevu_le": "J-27", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-21", "Suite": ""},
+   {"Aide": 9, "Prevu_le": "J+3", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 9, "Prevu_le": "J+33", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 9, "Prevu_le": "J+63", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 9, "Prevu_le": "J+93", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 9, "Prevu_le": "J+123", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 10, "Prevu_le": "J-51", "Montant": 450.0, "Statut": "Versé", "Verse_le": "J-45", "Suite": ""},
+   {"Aide": 11, "Prevu_le": "J-179", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-173", "Suite": ""},
+   {"Aide": 11, "Prevu_le": "J-149", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-143", "Suite": ""},
+   {"Aide": 11, "Prevu_le": "J-119", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-113", "Suite": ""},
+   {"Aide": 11, "Prevu_le": "J-89", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-83", "Suite": ""},
+   {"Aide": 11, "Prevu_le": "J-59", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-53", "Suite": ""},
+   {"Aide": 11, "Prevu_le": "J-29", "Montant": 800.0, "Statut": "Versé", "Verse_le": "J-23", "Suite": ""},
+   {"Aide": 11, "Prevu_le": "J+1", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 11, "Prevu_le": "J+31", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 11, "Prevu_le": "J+61", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 11, "Prevu_le": "J+91", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 11, "Prevu_le": "J+121", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 11, "Prevu_le": "J+151", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 12, "Prevu_le": "J-151", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-145", "Suite": ""},
+   {"Aide": 12, "Prevu_le": "J-121", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-115", "Suite": ""},
+   {"Aide": 12, "Prevu_le": "J-91", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-85", "Suite": ""},
+   {"Aide": 12, "Prevu_le": "J-61", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-55", "Suite": ""},
+   {"Aide": 12, "Prevu_le": "J-31", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-25", "Suite": ""},
+   {"Aide": 12, "Prevu_le": "J-1", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 12, "Prevu_le": "J+29", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 12, "Prevu_le": "J+59", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 12, "Prevu_le": "J+89", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 12, "Prevu_le": "J+119", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 12, "Prevu_le": "J+149", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 12, "Prevu_le": "J+179", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 15, "Prevu_le": "J-95", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-89", "Suite": ""},
+   {"Aide": 15, "Prevu_le": "J-65", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-59", "Suite": ""},
+   {"Aide": 15, "Prevu_le": "J-35", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-29", "Suite": ""},
+   {"Aide": 15, "Prevu_le": "J-5", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 15, "Prevu_le": "J+25", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 15, "Prevu_le": "J+55", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 15, "Prevu_le": "J+85", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 15, "Prevu_le": "J+115", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 15, "Prevu_le": "J+145", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 15, "Prevu_le": "J+175", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 15, "Prevu_le": "J+205", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 15, "Prevu_le": "J+235", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 17, "Prevu_le": "J-39", "Montant": 600.0, "Statut": "Versé", "Verse_le": "J-33", "Suite": ""},
+   {"Aide": 17, "Prevu_le": "J-9", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 17, "Prevu_le": "J+21", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 17, "Prevu_le": "J+51", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 17, "Prevu_le": "J+81", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 17, "Prevu_le": "J+111", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 17, "Prevu_le": "J+141", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 17, "Prevu_le": "J+171", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 17, "Prevu_le": "J+201", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 17, "Prevu_le": "J+231", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 17, "Prevu_le": "J+261", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 17, "Prevu_le": "J+291", "Montant": 600.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 18, "Prevu_le": "J+3", "Montant": 450.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 19, "Prevu_le": "J-11", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 19, "Prevu_le": "J+19", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 19, "Prevu_le": "J+49", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 19, "Prevu_le": "J+79", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 19, "Prevu_le": "J+109", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 19, "Prevu_le": "J+139", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 19, "Prevu_le": "J+169", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 19, "Prevu_le": "J+199", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 19, "Prevu_le": "J+229", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 19, "Prevu_le": "J+259", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 19, "Prevu_le": "J+289", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 19, "Prevu_le": "J+319", "Montant": 800.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 21, "Prevu_le": "J-403", "Montant": 7500.0, "Statut": "Versé", "Verse_le": "J-397", "Suite": ""},
+   {"Aide": 21, "Prevu_le": "J-223", "Montant": 7500.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 22, "Prevu_le": "J-351", "Montant": 10000.0, "Statut": "Versé", "Verse_le": "J-345", "Suite": ""},
+   {"Aide": 22, "Prevu_le": "J-171", "Montant": 10000.0, "Statut": "Versé", "Verse_le": "J-165", "Suite": ""},
+   {"Aide": 24, "Prevu_le": "J-247", "Montant": 7500.0, "Statut": "Versé", "Verse_le": "J-241", "Suite": ""},
+   {"Aide": 24, "Prevu_le": "J-67", "Montant": 7500.0, "Statut": "Versé", "Verse_le": "J-61", "Suite": ""},
+   {"Aide": 26, "Prevu_le": "J-143", "Montant": 5000.0, "Statut": "Versé", "Verse_le": "J-137", "Suite": ""},
+   {"Aide": 26, "Prevu_le": "J+37", "Montant": 5000.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 27, "Prevu_le": "J-91", "Montant": 7500.0, "Statut": "Versé", "Verse_le": "J-85", "Suite": ""},
+   {"Aide": 27, "Prevu_le": "J+89", "Montant": 7500.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 29, "Prevu_le": "J-155", "Montant": 9000.0, "Statut": "Versé", "Verse_le": "J-149", "Suite": ""},
+   {"Aide": 29, "Prevu_le": "J+25", "Montant": 9000.0, "Statut": "À verser", "Verse_le": "", "Suite": ""},
+   {"Aide": 30, "Prevu_le": "J-85", "Montant": 6000.0, "Statut": "Versé", "Verse_le": "J-79", "Suite": ""},
+   {"Aide": 30, "Prevu_le": "J+95", "Montant": 6000.0, "Statut": "À verser", "Verse_le": "", "Suite": ""}
+  ],
+  "Contacts": [
+   {
+    "Personne": 1,
+    "Le": "J-120",
+    "Canal": "Téléphone",
+    "Objet": "Question sur la durée d’engagement",
+    "Statut": "Traité",
+    "Suite": "Réponse donnée",
+    "Traite_le": "J-115"
+   },
+   {
+    "Personne": 8,
+    "Le": "J-112",
+    "Canal": "Courriel",
+    "Objet": "Recherche d’un logement pour un stage",
+    "Statut": "À rappeler",
+    "Suite": "",
+    "Traite_le": ""
+   },
+   {
+    "Personne": 15,
+    "Le": "J-104",
+    "Canal": "Rendez-vous",
+    "Objet": "Demande de visite du territoire",
+    "Statut": "Traité",
+    "Suite": "Réponse donnée",
+    "Traite_le": "J-99"
+   },
+   {
+    "Personne": 22,
+    "Le": "J-96",
+    "Canal": "Forum",
+    "Objet": "Pièce manquante au dossier",
+    "Statut": "Traité",
+    "Suite": "Réponse donnée",
+    "Traite_le": "J-91"
+   },
+   {
+    "Personne": 3,
+    "Le": "J-88",
+    "Canal": "Téléphone",
+    "Objet": "Projet d’installation à préciser",
+    "Statut": "Traité",
+    "Suite": "Réponse donnée",
+    "Traite_le": "J-83"
+   },
+   {
+    "Personne": 10,
+    "Le": "J-80",
+    "Canal": "Courriel",
+    "Objet": "Changement de coordonnées bancaires",
+    "Statut": "À rappeler",
+    "Suite": "",
+    "Traite_le": ""
+   },
+   {
+    "Personne": 17,
+    "Le": "J-72",
+    "Canal": "Rendez-vous",
+    "Objet": "Question sur la durée d’engagement",
+    "Statut": "Traité",
+    "Suite": "Réponse donnée",
+    "Traite_le": "J-67"
+   },
+   {
+    "Personne": 24,
+    "Le": "J-64",
+    "Canal": "Forum",
+    "Objet": "Recherche d’un logement pour un stage",
+    "Statut": "Traité",
+    "Suite": "Réponse donnée",
+    "Traite_le": "J-59"
+   },
+   {
+    "Personne": 5,
+    "Le": "J-56",
+    "Canal": "Téléphone",
+    "Objet": "Demande de visite du territoire",
+    "Statut": "Traité",
+    "Suite": "Réponse donnée",
+    "Traite_le": "J-51"
+   },
+   {"Personne": 12, "Le": "J-48", "Canal": "Courriel", "Objet": "Pièce manquante au dossier", "Statut": "À rappeler", "Suite": "", "Traite_le": ""},
+   {
+    "Personne": 19,
+    "Le": "J-40",
+    "Canal": "Rendez-vous",
+    "Objet": "Projet d’installation à préciser",
+    "Statut": "Traité",
+    "Suite": "Réponse donnée",
+    "Traite_le": "J-35"
+   },
+   {
+    "Personne": 26,
+    "Le": "J-32",
+    "Canal": "Forum",
+    "Objet": "Changement de coordonnées bancaires",
+    "Statut": "Traité",
+    "Suite": "Réponse donnée",
+    "Traite_le": "J-27"
+   },
+   {
+    "Personne": 7,
+    "Le": "J-24",
+    "Canal": "Téléphone",
+    "Objet": "Question sur la durée d’engagement",
+    "Statut": "Traité",
+    "Suite": "Réponse donnée",
+    "Traite_le": "J-19"
+   },
+   {
+    "Personne": 14,
+    "Le": "J-16",
+    "Canal": "Courriel",
+    "Objet": "Recherche d’un logement pour un stage",
+    "Statut": "À rappeler",
+    "Suite": "",
+    "Traite_le": ""
+   },
+   {
+    "Personne": 21,
+    "Le": "J-8",
+    "Canal": "Rendez-vous",
+    "Objet": "Demande de visite du territoire",
+    "Statut": "Traité",
+    "Suite": "Réponse donnée",
+    "Traite_le": "J-3"
+   },
+   {
+    "Personne": 2,
+    "Le": "J-3",
+    "Canal": "Forum",
+    "Objet": "Pièce manquante au dossier",
+    "Statut": "Traité",
+    "Suite": "Réponse donnée",
+    "Traite_le": "J-2"
+   }
+  ]
+ }
+}

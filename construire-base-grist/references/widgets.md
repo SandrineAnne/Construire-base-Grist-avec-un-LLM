@@ -11,7 +11,10 @@
 | Source | Références | Dates | Pièces jointes |
 |---|---|---|---|
 | `grist.docApi.fetchTable(nom)` (accès complet) | identifiant de ligne (nombre) | secondes depuis 1970 | `['L', id, id…]` |
-| `grist.onRecords(lignes)` (colonnes affichées) | objet | objet `Date` (minuit UTC) | liste |
+| `grist.onRecords(lignes)` (colonnes affichées) | **nom affiché** (texte) | objet `Date` (minuit UTC) | liste |
+| … avec `{ expandRefs: false }` | `{ tableId: 'Sites', rowId: 12 }` | objet `Date` | liste |
+| … avec `{ keepEncoded: true }` | nom affiché (texte) | `['d', secondes]` | `['L', id…]` |
+| … avec les deux options | `['R', 'Sites', 12]` | `['d', secondes]` | `['L', id…]` |
 
 - Toujours repartir des identifiants : `fetchTable` sur les tables utiles, puis relier par `id`.
 - Écrire : `grist.getTable('Anomalies').create([{ fields: {...} }])` ; références = identifiants ; dates = secondes.

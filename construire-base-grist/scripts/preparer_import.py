@@ -145,10 +145,9 @@ def lire_nombre(v, entier):
         s = s.replace(',', '')
     else:
         s = s.replace(',', '.')
-    try:
-        x = float(s)
-    except ValueError:
+    if not re.fullmatch(r'[-+]?(\d+\.?\d*|\.\d+)', s):                                        # « nan », « inf » et « 1e5 » n'en sont pas
         return None, 'nombre illisible'
+    x = float(s)
     if entier:
         if x != int(x):
             return None, 'nombre illisible'

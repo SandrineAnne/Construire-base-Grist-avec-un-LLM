@@ -74,7 +74,7 @@ def test_chaine_complete(tmp_path):
         sortie = script('creer_base_grist.py', 'plan.json', '--serveur', BASE, '--espace', ws, '--nom', 'Essai chaîne (à supprimer)', cwd=tmp_path)
         doc = re.search(r'document : (\w+)', sortie).group(1)
         cols = {c['id']: c['fields'] for c in api('GET', f'/api/docs/{doc}/tables/Equipements/columns')['columns']}
-        assert cols['Site']['type'] == 'Ref:Sites' and cols['Site']['visibleCol'], 'la référence afficherait un numéro'
+        assert cols['Site']['type'] == 'Ref:Sites' and cols['Site']['visibleCol'] and cols['Site']['displayCol'], 'la référence afficherait un numéro'
         assert 'Table1' not in [t['id'] for t in api('GET', f'/api/docs/{doc}/tables')['tables']]
         # 2. préparer des fichiers mal tenus, puis importer
         (tmp_path / 'modele.grist').write_bytes(api('GET', f'/api/docs/{doc}/download?nohistory=true', brut=True))

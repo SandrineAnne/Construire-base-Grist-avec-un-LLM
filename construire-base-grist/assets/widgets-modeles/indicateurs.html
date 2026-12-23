@@ -1161,6 +1161,16 @@ const SRC = {
 
 /* ---------- Structure de la table (métadonnées Grist) ---------- */
 const rowsOfTable = T => { const ks = Object.keys(T || {}), n = (T && T.id || []).length, m = new Map(); for (let i = 0; i < n; i++) { const o = {}; for (const k of ks) o[k] = T[k][i]; m.set(o.id, o); } return m; };
+/* Ligne visée par une référence. Selon la version et les options, Grist envoie ["R", "Table", 12], le numéro 12, ou le nom affiché : les trois sont compris. */
+function ligneLiee(T, v, col) {
+  if (Array.isArray(v) && v[0] === 'R') v = v[2];
+  if (!T || v == null || v === '') return null;
+  const row = T.byId.get(v); if (row || typeof v !== 'string') return row || null;
+  const vis = col && col.visId; if (!vis) return null;
+  if (!T.parNom) T.parNom = {};
+  if (!T.parNom[vis]) { const m = T.parNom[vis] = new Map(); T.byId.forEach(r => { const k = String(r[vis] == null ? '' : r[vis]); if (!m.has(k)) m.set(k, r); }); }
+  return T.parNom[vis].get(v) || null;
+}
 const refTarget = type => { const m = /^(Ref|RefList):(.+)$/.exec(String(type || '')); return m ? m[2] : null; };
 const hidden = id => /^(gristHelper_|manualSort$|id$)/.test(id);
 async function loadMeta(keys) {
@@ -1220,12 +1230,12 @@ function display(v, col) {
   const ty = col ? col.type : '';
   if (/^Ref:/.test(ty)) {
     if (!v) return null;
-    const T = App.meta.tables[ty.slice(4)], row = T && T.byId.get(v);
-    if (!row) return null;
+    const T = App.meta.tables[ty.slice(4)], row = ligneLiee(T, v, col);
+    if (!row) return typeof v === 'string' ? v : null;
     const vc = col.visId && T.cols[col.visId];
-    return vc ? display(row[col.visId], vc) : '#' + v;
+    return vc ? display(row[col.visId], vc) : '#' + row.id;
   }
-  if (/^RefList:/.test(ty) && Array.isArray(v)) return v.slice(1).map(x => display(x, Object.assign({}, col, { type: 'Ref:' + ty.slice(8) }))).filter(x => x != null).join(', ') || null;
+  if (/^RefList:/.test(ty) && Array.isArray(v)) return (v[0] === 'r' ? v[2] || [] : v.slice(1)).map(x => display(x, Object.assign({}, col, { type: 'Ref:' + ty.slice(8) }))).filter(x => x != null).join(', ') || null;
   if (/^Date/.test(ty) && typeof v === 'number') return new Date(v * 1000);
   return decode(v);
 }
@@ -1233,7 +1243,7 @@ function getF(rec, F) {
   if (!F) return null;
   let v = rec[F.path[0]];
   for (let i = 1; i < F.path.length; i++) {
-    const T = App.meta.tables[refTarget(F.cols[i - 1].type)], row = T && T.byId.get(v);
+    const T = App.meta.tables[refTarget(F.cols[i - 1].type)], row = ligneLiee(T, v, F.cols[i - 1]);
     if (!row) return null;
     v = row[F.path[i]];
   }
@@ -1949,7 +1959,7 @@ function boot() {
   grist.onRecords(recs => {
     App.records = recs || []; App.updated = new Date();
     ensureMeta(App.records).then(() => { App.cache = null; scheduleRender(); });
-  }, { keepEncoded: true, includeColumns: 'normal' });
+  }, { keepEncoded: true, includeColumns: 'normal', expandRefs: false });   // expandRefs : sans cela, Grist envoie le nom affiché au lieu du numéro de la ligne liée
   render();
 }
 window.addEventListener('error', e => { App.error = 'Erreur : ' + e.message; try { render(); } catch (x) { /* ignore */ } });

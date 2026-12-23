@@ -44,7 +44,7 @@ Règles : `modelisation.md`. Garder les **identifiants de colonnes** de l'ancien
 
 ## 5. Réécrire les widgets en gardant leur apparence et leurs fonctions
 1. Garder le HTML et le CSS, et toutes les fonctions inventoriées ; ne réécrire que **l'accès aux données** (correspondance des colonnes en tête de script, lecture, écriture).
-2. Ce que Grist envoie : `onRecords(…, {keepEncoded: true})` donne les références en **identifiants** ; ajouter dans les tables des colonnes de formule texte (`Commune_libelle`, `Mediateur_prenom`…) pour l'affichage, et pour une fiche qui liste des lignes liées, une colonne formule **JSON** (`Participants_json`, `Parcours_json`) : la fiche reste à jour sans appel supplémentaire.
+2. Ce que Grist envoie : `onRecords` donne le **nom affiché** des références, et leur numéro de ligne seulement avec `expandRefs: false` (formes exactes : tableau de `widgets.md`) ; ajouter dans les tables des colonnes de formule texte (`Commune_libelle`, `Mediateur_prenom`…) pour l'affichage, et pour une fiche qui liste des lignes liées, une colonne formule **JSON** (`Participants_json`, `Parcours_json`) : la fiche reste à jour sans appel supplémentaire.
 3. Un widget ne reçoit que les colonnes **visibles** dans son panneau : afficher toutes celles qu'il utilise ; accès « complet » s'il écrit ou lit d'autres tables.
 4. Écritures : un seul `applyUserActions` groupé par enregistrement ; **relire la table juste avant d'écrire** (un collègue a pu inscrire la même personne) ; aucun doublon ; refaire remplace (`widgets.md`).
 5. Tester chaque widget sur les données fictives du prototype, toutes fonctions comprises (lecture, modification, enregistrement, doublon, outils) :

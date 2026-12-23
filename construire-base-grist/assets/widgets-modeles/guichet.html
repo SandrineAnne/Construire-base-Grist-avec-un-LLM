@@ -1136,7 +1136,7 @@
 
 <script>
 'use strict';
-const VERSION = '2.2.0';
+const VERSION = '2.3.0';
 
 /* ====================================================================================
    CONFIG : la seule partie à adapter.
@@ -1148,7 +1148,8 @@ const VERSION = '2.2.0';
    type absent : AJOUTER une ligne
      table      table où la ligne est créée
      unite      ce qu'est une ligne, pour l'import (« un équipement »)
-     champs     colonnes saisies. type : texte, long, date, choix, ref (liste tirée d'une table), fichier (pièce jointe)
+     champs     colonnes saisies. type : texte, long, date, nombre (« 1 234,50 » accepté ; unite : '€' à l'affichage),
+                choix, ref (liste tirée d'une table), fichier (pièce jointe)
                 oblig : obligatoire · def : 'aujourdhui' pour une date · filtre : { col, par } limite une liste
                 (ex. les équipements du site choisi) · garder : la valeur reste après l'enregistrement
                 syn : autres titres que cette colonne porte dans les tableurs des utilisateurs (pour l'import)
@@ -1307,7 +1308,7 @@ const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&':
 const JOUR = 86400;
 let D = null, COLS = {}, ABSENTES = [], ACTIONS = [], courante = null, valeurs = {}, confirme = false, occupe = false;
 let modifie = false;     // une saisie n'est pas enregistrée : le retour demande confirmation
-let memo = null;         // l'objet (le site) sur lequel on travaille : proposé d'office dans l'action suivante
+let MEMO = {};           // par table, l'objet (le site) sur lequel on travaille : proposé d'office dans l'action suivante
 let SUIVI = { par: null, brouillon: {}, vu: {} };
 let IMP = null;          // l'import en cours
 
@@ -1338,6 +1339,15 @@ function dateTexte(s) { if (!s) return ''; const d = new Date(Number(s) * 1000);
 function aujourdhui() { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 1000; }
 function versInputDate(s) { if (!s) return ''; const d = new Date(Number(s) * 1000); return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
 function depuisInputDate(t) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 1000 : null; }
+/** Nombre écrit à la française ou tiré d'un tableur (« 1 234,50 € », 1.234,50, 12,5) ; null s'il est illisible. */
+function versNombre(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  let t = String(v == null ? '' : v).replace(/[\s\u00a0\u202f]/g, '').replace(/(€|euros?|eur|km|h|%)$/i, '');
+  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, '');
+  t = t.replace(',', '.');
+  return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+}
+function nombreTexte(v, unite) { return typeof v === 'number' ? v.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + (unite ? ' ' + unite : '') : String(v); }
 function vide(x) { return x == null || x === '' || x === 0 || (Array.isArray(x) && x.length <= 1); }
 function libelle(table, ligne) {
   if (!ligne) return '';
@@ -1351,6 +1361,7 @@ function montrer(v, c) {
   if (Array.isArray(v)) return v.length > 1 ? (v.length - 1) + ' fichier(s)' : '';
   if (v == null || v === '') return '';
   if (c && c.type === 'date') return dateTexte(v);
+  if (c && c.type === 'nombre') return nombreTexte(v, c.unite);
   if (c && c.table) { const l = (D[c.table] || []).find((x) => x.id === v); return v ? libelle(c.table, l) || '' : ''; }
   if (v === true) return 'Oui'; if (v === false) return 'Non';
   return String(v);
@@ -1367,8 +1378,8 @@ function remplit(l, si) {
 }
 function annonce(classe, html) { $('#statut').innerHTML = html ? '<div class="msg ' + classe + '">' + html + '</div>' : ''; }
 function action(id) { return ACTIONS.find((a) => a.id === id); }
-function lien(id, pour) { const a = action(id); return a ? '<button class="btn lien" data-aller="' + esc(a.id) + '"' + (pour != null ? ' data-pour="' + esc(pour) + '"' : '') + '>' + esc(a.icone || '') + ' ' + esc(a.libelle) + ' →</button>' : ''; }
-function voirA() { return ACTIONS.find((a) => a.type === 'voir'); }
+function lien(id, pour, de) { const a = action(id); return a ? '<button class="btn lien" data-aller="' + esc(a.id) + '"' + (pour != null ? ' data-pour="' + esc(pour) + '" data-de="' + esc(de) + '"' : '') + '>' + esc(a.icone || '') + ' ' + esc(a.libelle) + ' →</button>' : ''; }
+function voirDe(table) { return ACTIONS.find((a) => a.type === 'voir' && a.table === table); }   // plusieurs actions « voir » possibles, une par table
 
 /** Relit toutes les tables utiles : appelé à l'ouverture, avant chaque vérification et juste avant d'écrire. */
 async function charger() {
@@ -1467,7 +1478,7 @@ function accueil() {
   }).join('');
   const avant = (CONFIG.tableur || []).filter((t) => action(t.action)).map((t) => '<li><span>' + esc(t.avant) + '</span>' + lien(t.action) + '</li>').join('');
   $('#vue').innerHTML = debut +
-    '<div class="champ" data-tuto="recherche"><label for="q" class="sr">Rechercher un site ou une action</label><input type="text" id="q" autocomplete="off" placeholder="' + esc(CONFIG.recherche || 'Que cherchez-vous ?') + '"></div><div id="resultats"></div>' +
+    '<div class="champ" data-tuto="recherche"><label for="q" class="sr">Rechercher dans la base ou parmi les actions</label><input type="text" id="q" autocomplete="off" placeholder="' + esc(CONFIG.recherche || 'Que cherchez-vous ?') + '"></div><div id="resultats"></div>' +
     (chiffres ? '<div class="chiffres" data-tuto="chiffres">' + chiffres + '</div>' : '') + tuiles +
     (avant ? '<details class="tableur" data-tuto="tableur"><summary><span aria-hidden="true">📗</span> Je faisais ça dans mon tableur : où est-ce ici ?</summary><ul class="avant">' + avant + '</ul></details>' : '');
 }
@@ -1479,15 +1490,15 @@ function trouverObjets(a, q, max) {
 }
 function boutonObjet(a, l) {
   const autres = a.chercher.map((c) => l[c]).filter((v) => v != null && v !== '' && String(v) !== libelle(a.table, l));
-  return '<button class="choix" data-objet="' + esc(l.id) + '"><b>' + esc(libelle(a.table, l)) + '</b>' + (autres.length ? ' · ' + esc(autres.join(' · ')) : '') + '</button>';
+  return '<button class="choix" data-objet="' + esc(l.id) + '" data-voir="' + esc(a.id) + '"><b>' + esc(libelle(a.table, l)) + '</b>' + (autres.length ? ' · ' + esc(autres.join(' · ')) : '') + '</button>';
 }
 function rechercher() {
-  const q = $('#q').value, k = cleTexte(q), v = voirA();
+  const q = $('#q').value, k = cleTexte(q);
   if (k.length < 2) { $('#resultats').innerHTML = ''; return; }
-  const objets = v ? trouverObjets(v, q, 8) : [];
+  const objets = [].concat(...ACTIONS.filter((a) => a.type === 'voir').map((v) => trouverObjets(v, q, 8).map((l) => boutonObjet(v, l))));
   const actions = ACTIONS.filter((a) => cleTexte([a.libelle, a.aide, a.mots].join(' ')).indexOf(k) >= 0);
   $('#resultats').innerHTML = '<div class="carte">' + (objets.length || actions.length ? '' : '<p>Rien ne correspond à « ' + esc(q) + ' ». Essayez un autre mot, ou choisissez une action plus bas.</p>') +
-    objets.map((l) => boutonObjet(v, l)).join('') + (actions.length ? '<div class="barre">' + actions.map((a) => lien(a.id)).join('') + '</div>' : '') + '</div>';
+    objets.join('') + (actions.length ? '<div class="barre">' + actions.map((a) => lien(a.id)).join('') + '</div>' : '') + '</div>';
 }
 
 /* --------------------------- Ouvrir une action, en revenir --------------------------- */
@@ -1496,7 +1507,7 @@ function ouvrir(id, opt) {
   const a = action(id); if (!a) return;
   courante = a; confirme = false; modifie = false;
   if (!opt.garder) { valeurs = {}; IMP = null; SUIVI = { par: null, brouillon: {}, vu: {} }; }
-  if (opt.objet != null) memo = opt.objet;
+  if (opt.objet != null) MEMO[opt.de || a.table] = opt.objet;
   if (!opt.garderMessage) annonce();
   $('#vue').innerHTML = '<div class="barre-haut"><button class="btn main retour" id="retour">← Retour au guichet</button><div><p class="fil">' + esc(CONFIG.titre) + ' ›</p>' +
     '<h2 id="titre-action" tabindex="-1"><span aria-hidden="true">' + esc(a.icone || '') + '</span> ' + esc(a.libelle) + '</h2></div><span class="echap"><kbd>Échap</kbd> revenir au guichet</span></div>' +
@@ -1534,10 +1545,9 @@ function options(ch) {
   return '<option value="">— choisir —</option>' + lignes.map((l) => '<option value="' + esc(l.id) + '"' + (valeurs[ch.col] === l.id ? ' selected' : '') + '>' + esc(libelle(ch.table, l)) + '</option>').join('');
 }
 function vueAjouter(a) {
-  const v = voirA();
   a.champs.forEach((c) => {
     if (valeurs[c.col] == null && c.def === 'aujourdhui') valeurs[c.col] = aujourdhui();
-    if (valeurs[c.col] == null && c.type === 'ref' && v && c.table === v.table && memo != null && (D[c.table] || []).some((l) => l.id === memo)) valeurs[c.col] = memo;
+    if (valeurs[c.col] == null && c.type === 'ref' && voirDe(c.table) && MEMO[c.table] != null && (D[c.table] || []).some((l) => l.id === MEMO[c.table])) valeurs[c.col] = MEMO[c.table];
   });
   return a.champs.map((c, i) => {
     const idc = 'c' + i, lab = '<label for="' + idc + '">' + esc(c.libelle) + (c.oblig ? ' <span class="req" aria-hidden="true">*</span>' : '') + '</label>';
@@ -1548,6 +1558,7 @@ function vueAjouter(a) {
     else if (c.type === 'date') ctl = '<input type="date" id="' + idc + '" data-col="' + esc(c.col) + '" value="' + esc(versInputDate(valeurs[c.col])) + '"' + req + '>';
     else if (c.type === 'long') ctl = '<textarea id="' + idc + '" data-col="' + esc(c.col) + '"' + req + '>' + esc(valeurs[c.col] || '') + '</textarea>';
     else if (c.type === 'fichier') ctl = '<input type="file" id="' + idc + '" data-col="' + esc(c.col) + '"' + (c.accepte ? ' accept="' + esc(c.accepte) + '"' : '') + '>';
+    else if (c.type === 'nombre') ctl = '<input type="text" inputmode="decimal" id="' + idc + '" data-col="' + esc(c.col) + '" value="' + esc(valeurs[c.col] == null ? '' : String(valeurs[c.col]).replace('.', ',')) + '"' + req + '>';
     else ctl = '<input type="text" id="' + idc + '" data-col="' + esc(c.col) + '" value="' + esc(valeurs[c.col] || '') + '"' + req + '>';
     return '<div class="champ">' + lab + ctl + (c.aide ? '<p class="aide">' + esc(c.aide) + '</p>' : '') + '</div>';
   }).join('') +
@@ -1564,10 +1575,10 @@ function brancherAjouter() {
 }
 
 function lire(el) {
-  const c = courante.champs.find((x) => x.col === el.getAttribute('data-col')), v = voirA();
+  const c = courante.champs.find((x) => x.col === el.getAttribute('data-col'));
   if (c.type === 'ref') {
     valeurs[c.col] = el.value ? Number(el.value) : null;
-    if (v && c.table === v.table && valeurs[c.col]) memo = valeurs[c.col];
+    if (voirDe(c.table) && valeurs[c.col]) MEMO[c.table] = valeurs[c.col];
     courante.champs.forEach((f, i) => {           // une liste filtrée par ce champ est recalculée
       if (f.filtre && f.filtre.par === c.col) {
         const l = (D[f.table] || []).find((x) => x.id === valeurs[f.col]);
@@ -1597,6 +1608,7 @@ function plan(a, v) {
     const x = v[c.col];
     const rien = x == null || x === '' || (typeof x === 'string' && !x.trim());
     if (rien) { if (c.oblig) erreurs.push('« ' + c.libelle + ' » est obligatoire.'); return; }
+    if (c.type === 'nombre') { const n = versNombre(x); if (n == null) erreurs.push('« ' + c.libelle + ' » : écrire seulement un nombre, par exemple 1 234,50.'); else champs[c.col] = n; return; }
     if (c.type !== 'fichier') champs[c.col] = typeof x === 'string' ? x.trim() : x;
   });
   completer(a, champs);
@@ -1695,26 +1707,33 @@ async function verifierApres(a, nouvel) { const p = await reunirApres(a, [nouvel
 
 /* -------------------------------------- Voir -------------------------------------- */
 function vueVoir(a) {
-  const o = memo != null ? (D[a.table] || []).find((l) => l.id === memo) : null;
+  const o = MEMO[a.table] != null ? (D[a.table] || []).find((l) => l.id === MEMO[a.table]) : null;
   if (!o) return '<div class="champ"><label for="q-voir">Lequel ? Tapez quelques lettres de son nom' + (a.chercher.length > 1 ? ' (ou : ' + esc(a.chercher.slice(1).join(', ').toLowerCase()) + ')' : '') + '</label><input type="text" id="q-voir" autocomplete="off"></div><div id="liste-voir">' + listeVoir(a, '') + '</div>';
   const puces = a.rubriques.map((r) => {
     const ls = D[r.table].filter((l) => l[r.lien] === o.id); let h = '<span class="puce"><b>' + ls.length + '</b> ' + esc(r.titre.toLowerCase()) + '</span>';
     if (r.compter) { const n = ls.filter((l) => remplit(l, r.compter.si)).length; if (n) h += '<span class="puce alerte"><b>' + n + '</b> ' + esc(r.compter.libelle) + '</span>'; }
     return h;
   }).join('');
-  const fiche = a.fiche.map((c) => '<div><dt>' + esc(c.libelle || c.col) + '</dt><dd>' + (esc(montrer(o[c.col], c)) || '—') + '</dd></div>').join('');
+  const fiche = a.fiche.map((c) => '<div><dt>' + esc(c.libelle || c.col) + '</dt><dd>' + (caseFiche(o[c.col], c) || '—') + '</dd></div>').join('');
   const rubriques = a.rubriques.map((r) => {
     let ls = D[r.table].filter((l) => l[r.lien] === o.id);
     if (r.tri) ls.sort((x, y) => { const u = x[r.tri.col], w = y[r.tri.col]; const d = typeof u === 'number' && typeof w === 'number' ? u - w : String(u == null ? '' : u).localeCompare(String(w == null ? '' : w), 'fr', { numeric: true }); return r.tri.sens === 'desc' ? -d : d; });
     const total = ls.length; ls = ls.slice(0, 50);
     const tableau = total ? '<div class="defile"><table><thead><tr>' + r.colonnes.map((c) => '<th scope="col">' + esc(c.libelle || c.col) + '</th>').join('') + '</tr></thead><tbody>' +
-      ls.map((l) => '<tr>' + r.colonnes.map((c) => '<td>' + esc(montrer(l[c.col], c)) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+      ls.map((l) => '<tr>' + r.colonnes.map((c, i) => '<td>' + caseFiche(l[c.col], c, !i && voirDe(r.table) ? { id: l.id, voir: voirDe(r.table).id } : null) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
       (total > 50 ? '<p class="aide">Les 50 premières lignes sur ' + total + ' ; le tableau complet est dans le menu de gauche.</p>' : '') : '<p class="aide">Rien pour l\'instant.</p>';
-    const boutons = (r.actions || []).map((id) => lien(id, o.id)).join('');
+    const boutons = (r.actions || []).map((id) => lien(id, o.id, a.table)).join('');
     return '<details class="rubrique"' + (total && total <= 12 ? ' open' : '') + '><summary>' + esc(r.titre) + ' (' + total + ')</summary>' + tableau + (boutons ? '<div class="barre">' + boutons + '</div>' : '') + '</details>';
   }).join('');
   return '<div class="travail"><span><b>' + esc(libelle(a.table, o)) + '</b></span><button class="btn lien" data-changer>Changer</button><button class="btn lien" data-imprimer>Imprimer</button></div>' +
     '<div class="carte"><h3>Fiche d\'identité</h3><div class="puces">' + puces + '</div><dl class="fiche">' + fiche + '</dl></div>' + rubriques;
+}
+/** Une case de la fiche : ce qui a sa propre fiche s'ouvre d'un clic (l'objet cité, ou la ligne elle-même par sa première colonne). */
+function caseFiche(v, c, ligne) {
+  const t = esc(montrer(v, c)), va = c.table && v ? voirDe(c.table) : null;
+  if (va && t) return '<button class="btn lien" data-objet="' + esc(v) + '" data-voir="' + esc(va.id) + '">' + t + '</button>';
+  if (ligne && t) return '<button class="btn lien" data-objet="' + esc(ligne.id) + '" data-voir="' + esc(ligne.voir) + '">' + t + '</button>';
+  return t;
 }
 function listeVoir(a, q) {
   const tous = D[a.table] || [];
@@ -1728,11 +1747,11 @@ function listeVoir(a, q) {
 
 /* ------------------------------------- Suivre ------------------------------------- */
 function vueSuivre(a) {
-  const st = a.statut, v = voirA();
+  const st = a.statut;
   const ouvertes = (D[a.table] || []).filter((l) => st.clos.indexOf(l[st.col]) < 0);
   let filtre = '';
   if (a.par) {
-    if (SUIVI.par == null) SUIVI.par = v && a.par.table === v.table && memo != null && ouvertes.some((l) => l[a.par.col] === memo) ? memo : '';   // d'abord le site sur lequel on travaille
+    if (SUIVI.par == null) { const m = MEMO[a.par.table]; SUIVI.par = voirDe(a.par.table) && m != null && ouvertes.some((l) => l[a.par.col] === m) ? m : ''; }   // d'abord le site sur lequel on travaille
     const comptes = {}; ouvertes.forEach((l) => { comptes[l[a.par.col]] = (comptes[l[a.par.col]] || 0) + 1; });
     const ids = Object.keys(comptes).map(Number).filter(Boolean).sort((x, y) => montrer(x, a.par).localeCompare(montrer(y, a.par), 'fr', { numeric: true }));
     filtre = '<div class="champ"><label for="s-par">' + esc(a.par.libelle || a.par.col) + '</label><select id="s-par"><option value="">Tous (' + ouvertes.length + ')</option>' +
@@ -1980,7 +1999,7 @@ function planImport() {
       if (c.type === 'fichier') return;
       if (!b && IMP.fixe[c.col] === '@') b = { v: vis.F.nom, titre: 'Feuille' };      // le nom de la feuille porte l'information
       if (!b && IMP.fixe[c.col] === '#') b = { v: sansExtension(IMP.nom), titre: 'Fichier' };   // ou le nom du fichier (un fichier par site)
-      if (!b) { if (IMP.fixe[c.col] != null && IMP.fixe[c.col] !== '') champs[c.col] = IMP.fixe[c.col]; return; }
+      if (!b) { if (IMP.fixe[c.col] != null && IMP.fixe[c.col] !== '') { const x = c.type === 'nombre' ? versNombre(IMP.fixe[c.col]) : IMP.fixe[c.col]; if (x != null) champs[c.col] = x; } return; }
       if (c.type === 'ref') {
         const lab = texteCellule(b.v), kl = cleTexte(lab), cleR = c.col + '|' + kl;
         let l = c.filtre && champs[c.filtre.par]
@@ -1995,6 +2014,9 @@ function planImport() {
       } else if (c.type === 'date') {
         const s = versDate(b.v);
         if (s != null) champs[c.col] = s; else { P.dates++; restes.push(b.titre + ' : ' + texteCellule(b.v)); }
+      } else if (c.type === 'nombre') {
+        const x = versNombre(b.v);
+        if (x != null) champs[c.col] = x; else restes.push(b.titre + ' : ' + texteCellule(b.v));
       } else champs[c.col] = texteCellule(b.v);
     });
     completer(a, champs);
@@ -2092,7 +2114,7 @@ function actesImport(P, imp) {
   const a = P.a, actes = [];
   if (P.creer.length) {
     const cols = {}; P.creer.forEach((ch) => Object.keys(ch).forEach((c) => { cols[c] = 1; }));
-    const defaut = (c) => { const ch = a.champs.find((x) => x.col === c); if (ch) return ch.type === 'ref' ? 0 : ch.type === 'date' ? null : ''; const ex = P.creer.find((x) => c in x)[c]; return typeof ex === 'number' ? 0 : ''; };
+    const defaut = (c) => { const ch = a.champs.find((x) => x.col === c); if (ch) return ch.type === 'ref' ? 0 : ch.type === 'date' || ch.type === 'nombre' ? null : ''; const ex = P.creer.find((x) => c in x)[c]; return typeof ex === 'number' ? 0 : ''; };
     const data = {}; Object.keys(cols).forEach((c) => { const d = defaut(c); data[c] = P.creer.map((ch) => (c in ch ? ch[c] : d)); });
     actes.push(['BulkAddRecord', a.table, P.creer.map(() => null), data]);
   }
@@ -2402,12 +2424,12 @@ $('#vue').addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.action) ouvrir(d.action);
-  else if (d.aller) ouvrir(d.aller, d.pour ? { objet: Number(d.pour) } : null);
-  else if (d.objet) { const v = voirA(); if (v) ouvrir(v.id, { objet: Number(d.objet) }); }
+  else if (d.aller) ouvrir(d.aller, d.pour ? { objet: Number(d.pour), de: d.de } : null);
+  else if (d.objet) ouvrir(d.voir, { objet: Number(d.objet) });
   else if (b.id === 'retour' || 'retour' in d) demanderRetour();
   else if (d.quitter === 'oui') { modifie = false; demanderRetour(); }
   else if (d.quitter === 'non') $('#quitter').innerHTML = '';
-  else if ('changer' in d) { memo = null; majCorps(); const q = $('#q-voir'); if (q) q.focus(); }
+  else if ('changer' in d) { delete MEMO[courante.table]; majCorps(); const q = $('#q-voir'); if (q) q.focus(); }
   else if ('imprimer' in d) { annonce(); imprimerOuProposer(() => annonce('att', '<b>La fenêtre d\'impression ne s\'est pas ouverte ?</b> Ce Grist bloque peut-être l\'impression depuis cette page. <button class="btn sec" data-telecharger>Télécharger la fiche à imprimer</button><br>Ouvrez le fichier téléchargé : l\'impression se lance toute seule. Autre moyen : clic droit dans la fiche, puis « Imprimer ».')); }
   else if (d.suivre) suivre(Number(d.suivre));
   else if (d.imp === 'coller') { const t = $('#coller').value; if (t.trim()) ouvrirTableur('Cellules collées', async () => [{ nom: 'Cellules collées', lignes: lireTableauTexte(t) }]); else annonce('att', 'Collez d\'abord des cellules dans la zone ci-dessus.'); }
@@ -2424,7 +2446,7 @@ $('#vue').addEventListener('click', (ev) => {
 });
 $('#statut').addEventListener('click', (ev) => {
   const b = ev.target.closest('button[data-telecharger]'); if (!b) return;
-  const v = voirA(), o = v && memo != null ? (D[v.table] || []).find((l) => l.id === memo) : null;
+  const v = courante, o = v && MEMO[v.table] != null ? (D[v.table] || []).find((l) => l.id === MEMO[v.table]) : null;
   telechargerPage('fiche-' + (o ? libelle(v.table, o) : 'guichet') + '.html');
 });
 $('#vue').addEventListener('input', (ev) => {

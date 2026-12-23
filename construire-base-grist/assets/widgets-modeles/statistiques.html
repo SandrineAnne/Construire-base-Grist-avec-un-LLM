@@ -331,7 +331,7 @@ const CONFIG = {
        1_Ville_habitation, 1_Tranche_age, 1_Participation, … jusqu'à 99 ;
      - 1 ligne = 1 présence (une ligne par participant et par séance) : colonnes « participant » et « presence »,
        la séance étant reconnue par la colonne « seance » (référence) ou, à défaut, par date + commune + thème + horaires.
-     Une colonne Référence est lue comme un numéro : préférer une colonne formule qui donne le texte ($Commune.Nom). */
+     Une colonne Référence arrive par le nom qu'elle affiche ; en cas de doute, préférer une colonne formule qui donne le texte ($Commune.Nom). */
   colonnes: {
     date: ['Date', 'Date_seance', 'Date_atelier'], horaires: ['Horaires', 'Heure', 'Creneau'],
     commune: ['Commune', 'Commune_Atelier', 'Commune_seance', 'Lieu'], statut: ['Statut', 'Statut_de_l_Atelier', 'Statut_seance'],

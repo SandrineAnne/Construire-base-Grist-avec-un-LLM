@@ -1,0 +1,1052 @@
+{
+ "base": "Achats, stock et budget (démo)",
+ "resume": "Une petite gestion intégrée : la commande validée engage le budget, la réception remplit le stock, la facture est rapprochée de la commande.",
+ "a_essayer": [
+  "« Demander un achat », puis « Valider et réceptionner » : le budget et le stock bougent",
+  "« Voir un article » : stock réel, commandes et sorties",
+  "« Contrôler et payer les factures » : l’écart avec la commande est signalé"
+ ],
+ "mots_cles": ["erp", "achat", "commande", "stock", "facture", "budget", "fournisseur"],
+ "tables": [
+  {
+   "id": "Services",
+   "role": "referentiel",
+   "libelle": "Services",
+   "description": "",
+   "colonnes": [{"id": "Nom", "libelle": "Service", "type": "Text", "cle": true}]
+  },
+  {
+   "id": "Budget",
+   "role": "suivi",
+   "libelle": "Budget",
+   "description": "Voté, engagé, facturé, disponible.",
+   "colonnes": [
+    {"id": "Libelle", "libelle": "Ligne de budget", "type": "Text", "cle": true},
+    {"id": "Service", "libelle": "Service", "type": "Ref:Services"},
+    {"id": "Vote", "libelle": "Voté", "type": "Numeric", "unite": "€"},
+    {
+     "id": "Engage",
+     "libelle": "Engagé",
+     "type": "Numeric",
+     "unite": "€",
+     "formule": "SUM(c.Montant for c in Commandes.lookupRecords(Ligne_budget=$id) if c.Statut in (\"Validée\", \"Envoyée\", \"Reçue\"))"
+    },
+    {
+     "id": "Facture",
+     "libelle": "Facturé",
+     "type": "Numeric",
+     "unite": "€",
+     "formule": "SUM(f.Montant for f in Factures.lookupRecords(Ligne_budget=$id))"
+    },
+    {"id": "Disponible", "libelle": "Disponible", "type": "Numeric", "unite": "€", "formule": "($Vote or 0) - $Engage"},
+    {"id": "Consommation", "libelle": "Consommé (%)", "type": "Numeric", "formule": "round(100.0 * $Engage / $Vote) if $Vote else None"},
+    {
+     "id": "Situation",
+     "libelle": "Situation",
+     "type": "Choice",
+     "choix": ["Dépassé", "Presque épuisé", "Disponible"],
+     "couleurs": {"Dépassé": "rouge", "Presque épuisé": "orange", "Disponible": "vert"},
+     "formule": "\"Dépassé\" if $Disponible < 0 else (\"Presque épuisé\" if $Consommation is not None and $Consommation >= 90 else \"Disponible\")"
+    }
+   ]
+  },
+  {
+   "id": "Fournisseurs",
+   "role": "objet",
+   "libelle": "Fournisseurs",
+   "description": "",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Nom", "type": "Text", "cle": true},
+    {"id": "Commune", "libelle": "Commune", "type": "Text"},
+    {"id": "Telephone", "libelle": "Téléphone", "type": "Text"},
+    {
+     "id": "Total_commande",
+     "libelle": "Total commandé",
+     "type": "Numeric",
+     "unite": "€",
+     "formule": "SUM(c.Montant for c in Commandes.lookupRecords(Fournisseur=$id) if c.Statut != \"Refusée\")"
+    },
+    {
+     "id": "Delai_moyen",
+     "libelle": "Délai moyen (jours)",
+     "type": "Numeric",
+     "formule": "d = [(c.Recue_le - c.Demandee_le).days for c in Commandes.lookupRecords(Fournisseur=$id) if c.Recue_le and c.Demandee_le]\nreturn round(sum(d) / float(len(d)), 1) if d else None"
+    }
+   ]
+  },
+  {
+   "id": "Articles",
+   "role": "objet",
+   "libelle": "Stock",
+   "description": "Quantités réelles, calculées à partir des réceptions et des sorties.",
+   "colonnes": [
+    {"id": "Designation", "libelle": "Article", "type": "Text", "cle": true},
+    {"id": "Famille", "libelle": "Famille", "type": "Choice", "choix": ["Fournitures", "Équipement", "Voirie", "Bâtiment", "Informatique", "Culture"]},
+    {"id": "Unite", "libelle": "Unité", "type": "Text"},
+    {"id": "Stock_initial", "libelle": "Stock de départ", "type": "Numeric"},
+    {"id": "Seuil", "libelle": "Seuil d’alerte", "type": "Numeric"},
+    {
+     "id": "Stock",
+     "libelle": "En stock",
+     "type": "Numeric",
+     "formule": "($Stock_initial or 0) + SUM(c.Quantite for c in Commandes.lookupRecords(Article=$id) if c.Statut == \"Reçue\") - SUM(s.Quantite for s in Sorties.lookupRecords(Article=$id))"
+    },
+    {
+     "id": "Attendu",
+     "libelle": "Déjà commandé",
+     "type": "Numeric",
+     "formule": "SUM(c.Quantite for c in Commandes.lookupRecords(Article=$id) if c.Statut in (\"Validée\", \"Envoyée\"))"
+    },
+    {
+     "id": "Stock_situation",
+     "libelle": "Situation",
+     "type": "Choice",
+     "choix": ["Rupture", "À commander", "Commandé", "Suffisant"],
+     "couleurs": {"Rupture": "rouge", "À commander": "orange", "Commandé": "bleu", "Suffisant": "vert"},
+     "formule": "if $Stock >= ($Seuil or 0):\n  return \"Suffisant\"\nif $Attendu > 0:\n  return \"Commandé\"\nreturn \"Rupture\" if $Stock <= 0 else \"À commander\""
+    }
+   ]
+  },
+  {
+   "id": "Commandes",
+   "role": "evenement",
+   "libelle": "Commandes",
+   "description": "De la demande à la facture.",
+   "colonnes": [
+    {
+     "id": "Libelle",
+     "libelle": "Commande",
+     "type": "Text",
+     "cle": true,
+     "formule": "\"%s · %s · %s\" % ($Numero, $Article.Designation, $Fournisseur.Nom)"
+    },
+    {"id": "Numero", "libelle": "N°", "type": "Text", "formule": "\"C%s-%03d\" % ($Demandee_le.year if $Demandee_le else \"SD\", $id)"},
+    {"id": "Demandee_le", "libelle": "Demandée le", "type": "Date"},
+    {"id": "Service", "libelle": "Service", "type": "Ref:Services"},
+    {"id": "Article", "libelle": "Article", "type": "Ref:Articles"},
+    {"id": "Quantite", "libelle": "Quantité", "type": "Numeric"},
+    {"id": "Prix_unitaire", "libelle": "Prix unitaire", "type": "Numeric", "unite": "€"},
+    {"id": "Montant", "libelle": "Montant", "type": "Numeric", "unite": "€", "formule": "round(($Quantite or 0) * ($Prix_unitaire or 0), 2)"},
+    {"id": "Fournisseur", "libelle": "Fournisseur", "type": "Ref:Fournisseurs"},
+    {"id": "Ligne_budget", "libelle": "Ligne de budget", "type": "Ref:Budget"},
+    {"id": "Livraison_prevue", "libelle": "Livraison prévue", "type": "Date"},
+    {"id": "Statut", "libelle": "Statut", "type": "Choice", "choix": ["À valider", "Validée", "Envoyée", "Reçue", "Refusée"]},
+    {"id": "Recue_le", "libelle": "Reçue le", "type": "Date"},
+    {"id": "Suite", "libelle": "Suite donnée", "type": "Text"},
+    {
+     "id": "Situation",
+     "libelle": "Situation",
+     "type": "Choice",
+     "choix": ["À valider", "En attente de livraison", "Livraison en retard", "À facturer", "Soldée", "Refusée"],
+     "couleurs": {"À valider": "orange", "En attente de livraison": "bleu", "Livraison en retard": "rouge", "À facturer": "jaune", "Soldée": "vert", "Refusée": "gris"},
+     "formule": "if $Statut in (\"À valider\", \"Refusée\"):\n  return $Statut\nif $Statut == \"Reçue\":\n  return \"Soldée\" if Factures.lookupRecords(Commande=$id) else \"À facturer\"\nreturn \"Livraison en retard\" if $Livraison_prevue and $Livraison_prevue < TODAY() else \"En attente de livraison\""
+    }
+   ]
+  },
+  {
+   "id": "Sorties",
+   "role": "evenement",
+   "libelle": "Sorties de stock",
+   "description": "",
+   "colonnes": [
+    {"id": "Libelle", "libelle": "Sortie", "type": "Text", "cle": true, "formule": "\"%s · %s\" % ($Article.Designation, $Service.Nom)"},
+    {"id": "Article", "libelle": "Article", "type": "Ref:Articles"},
+    {"id": "Service", "libelle": "Service", "type": "Ref:Services"},
+    {"id": "Quantite", "libelle": "Quantité", "type": "Numeric"},
+    {"id": "Le", "libelle": "Le", "type": "Date"},
+    {"id": "Motif", "libelle": "Motif", "type": "Text"}
+   ]
+  },
+  {
+   "id": "Factures",
+   "role": "evenement",
+   "libelle": "Factures",
+   "description": "",
+   "colonnes": [
+    {
+     "id": "Libelle",
+     "libelle": "Facture",
+     "type": "Text",
+     "cle": true,
+     "formule": "\"%s · %s · %s €\" % ($Reference or \"\", $Commande.Fournisseur.Nom, $Montant or 0)"
+    },
+    {"id": "Reference", "libelle": "Référence", "type": "Text"},
+    {"id": "Commande", "libelle": "Commande", "type": "Ref:Commandes"},
+    {"id": "Fournisseur", "libelle": "Fournisseur", "type": "Ref:Fournisseurs", "formule": "$Commande.Fournisseur"},
+    {"id": "Ligne_budget", "libelle": "Ligne de budget", "type": "Ref:Budget", "formule": "$Commande.Ligne_budget"},
+    {"id": "Montant", "libelle": "Montant", "type": "Numeric", "unite": "€"},
+    {
+     "id": "Ecart",
+     "libelle": "Écart avec la commande",
+     "type": "Numeric",
+     "unite": "€",
+     "formule": "round(($Montant or 0) - ($Commande.Montant or 0), 2)"
+    },
+    {"id": "Recue_le", "libelle": "Reçue le", "type": "Date"},
+    {
+     "id": "Payer_avant",
+     "libelle": "À payer avant",
+     "type": "Date",
+     "formule": "$Recue_le + datetime.timedelta(days=30) if $Recue_le else None",
+     "description": "30 jours après réception : délai à vérifier selon l’organisation"
+    },
+    {"id": "Statut", "libelle": "Statut", "type": "Choice", "choix": ["À contrôler", "Validée", "Payée"]},
+    {"id": "Payee_le", "libelle": "Payée le", "type": "Date"},
+    {"id": "Suite", "libelle": "Suite donnée", "type": "Text"},
+    {
+     "id": "Situation",
+     "libelle": "Situation",
+     "type": "Choice",
+     "choix": ["Écart à vérifier", "En retard", "À payer", "Payée"],
+     "couleurs": {"Écart à vérifier": "rouge", "En retard": "rouge", "À payer": "orange", "Payée": "vert"},
+     "formule": "if $Statut == \"Payée\":\n  return \"Payée\"\nif abs($Ecart) > 0.01:\n  return \"Écart à vérifier\"\nreturn \"En retard\" if $Payer_avant and $Payer_avant < TODAY() else \"À payer\""
+    }
+   ]
+  }
+ ],
+ "widgets": [
+  {
+   "page": "Guichet unique",
+   "modele": "guichet.html",
+   "table": "Commandes",
+   "config": {
+    "titre": "Guichet unique",
+    "sousTitre": "Demande d’achat, validation, commande, réception, stock, facture et budget : une seule chaîne.",
+    "recherche": "Un fournisseur, un article, ou une action (« commander », « facture », « stock »)…",
+    "affichage": {"Services": "Nom", "Fournisseurs": "Nom", "Articles": "Designation", "Commandes": "Libelle", "Budget": "Libelle"},
+    "alias": {},
+    "aide": {
+     "appli": "guichet-achats-stock-budget",
+     "referent": "le référent de la base",
+     "confidentialite": "Le guichet lit et écrit dans cette base Grist avec le compte et les droits de la personne connectée. L’aide et l’assistant ne lisent aucune donnée et n’envoient rien.",
+     "synonymes": [["commander", "acheter", "achat"], ["stock", "magasin", "réserve"], ["budget", "crédits", "enveloppe"], ["facture", "payer"]],
+     "questions": [
+      {
+       "q": "Le stock se met-il à jour tout seul ?",
+       "variantes": ["quand augmente le stock"],
+       "r": "<p>Oui : il augmente quand une commande passe à « Reçue » et baisse à chaque sortie.</p>",
+       "ouvrir": "voir-article"
+      }
+     ]
+    },
+    "groupes": [
+     ["Consulter", ["voir-article", "voir-fournisseur", "voir-budget"]],
+     ["Saisir", ["commande", "sortie", "facture", "article", "fournisseur"]],
+     ["Suivre", ["valider", "payer"]],
+     ["Reprendre des fichiers Excel", ["importer", "dossier"]]
+    ],
+    "debut": {
+     "intro": "Inutile de connaître les tableaux de la base : partir de ce qui arrive, le guichet ouvre la bonne page.",
+     "situations": [
+      {"quand": "Un service a besoin d’un achat", "action": "commande"},
+      {"quand": "Une livraison arrive, ou une demande est à valider", "action": "valider"},
+      {"quand": "Du matériel sort du magasin", "action": "sortie"},
+      {"quand": "Une facture arrive", "action": "facture"},
+      {"quand": "Reste-t-il du budget ?", "action": "voir-budget"},
+      {"quand": "Tout cela existe déjà dans un fichier Excel", "action": "importer"}
+     ],
+     "lexique": [
+      {"mot": "Engagé", "sens": "La somme réservée dès qu’une commande est validée."},
+      {"mot": "Seuil d’alerte", "sens": "La quantité sous laquelle il faut recommander."},
+      {"mot": "Écart de facture", "sens": "La différence entre la facture et la commande."}
+     ]
+    },
+    "chiffres": [
+     {"libelle": "demande(s) à valider", "table": "Commandes", "action": "valider", "si": {"col": "Situation", "egal": "À valider"}, "alerte": true},
+     {
+      "libelle": "livraison(s) en retard",
+      "table": "Commandes",
+      "action": "valider",
+      "si": {"col": "Situation", "egal": "Livraison en retard"},
+      "alerte": true
+     },
+     {
+      "libelle": "article(s) à recommander",
+      "table": "Articles",
+      "action": "commande",
+      "si": {"col": "Stock_situation", "egal": "À commander"},
+      "alerte": true
+     },
+     {"libelle": "facture(s) à payer", "table": "Factures", "action": "payer", "si": {"col": "Statut", "hors": ["Payée"]}}
+    ],
+    "tableur": [
+     {"avant": "J’avais un tableau des commandes et un autre du budget", "action": "voir-budget"},
+     {"avant": "Je recomptais le stock à la main", "action": "voir-article"},
+     {"avant": "Je pointais les factures une par une", "action": "payer"}
+    ],
+    "actions": [
+     {
+      "id": "voir-article",
+      "type": "voir",
+      "icone": "📦",
+      "libelle": "Voir un article",
+      "aide": "Stock réel, commandes et sorties.",
+      "intro": "Tout ce que la base sait, sur une seule page. Un nom souligné ouvre sa propre fiche.",
+      "mots": "consulter fiche stock magasin",
+      "table": "Articles",
+      "chercher": ["Designation", "Famille"],
+      "parcourir": "Famille",
+      "fiche": [
+       {"col": "Designation", "libelle": "Article"},
+       {"col": "Famille", "libelle": "Famille"},
+       {"col": "Stock", "libelle": "En stock", "type": "nombre"},
+       {"col": "Unite", "libelle": "Unité"},
+       {"col": "Seuil", "libelle": "Seuil d’alerte", "type": "nombre"},
+       {"col": "Stock_situation", "libelle": "Situation"},
+       {"col": "Attendu", "libelle": "Déjà commandé", "type": "nombre"}
+      ],
+      "rubriques": [
+       {
+        "titre": "Commandes",
+        "table": "Commandes",
+        "lien": "Article",
+        "actions": ["commande"],
+        "colonnes": [
+         {"col": "Numero", "libelle": "N°"},
+         {"col": "Quantite", "libelle": "Quantité", "type": "nombre"},
+         {"col": "Fournisseur", "libelle": "Fournisseur", "table": "Fournisseurs"},
+         {"col": "Situation", "libelle": "Situation"}
+        ],
+        "tri": {"col": "Demandee_le", "sens": "desc"}
+       },
+       {
+        "titre": "Sorties",
+        "table": "Sorties",
+        "lien": "Article",
+        "actions": ["sortie"],
+        "colonnes": [
+         {"col": "Le", "libelle": "Le", "type": "date"},
+         {"col": "Service", "libelle": "Service", "table": "Services"},
+         {"col": "Quantite", "libelle": "Quantité", "type": "nombre"},
+         {"col": "Motif", "libelle": "Motif"}
+        ],
+        "tri": {"col": "Le", "sens": "desc"}
+       }
+      ]
+     },
+     {
+      "id": "voir-fournisseur",
+      "type": "voir",
+      "icone": "🚚",
+      "libelle": "Voir un fournisseur",
+      "aide": "Commandes, délais et factures.",
+      "intro": "Tout ce que la base sait, sur une seule page. Un nom souligné ouvre sa propre fiche.",
+      "mots": "consulter fiche ",
+      "table": "Fournisseurs",
+      "chercher": ["Nom", "Commune"],
+      "parcourir": null,
+      "fiche": [
+       {"col": "Nom", "libelle": "Nom"},
+       {"col": "Commune", "libelle": "Commune"},
+       {"col": "Telephone", "libelle": "Téléphone"},
+       {"col": "Delai_moyen", "libelle": "Délai moyen (jours)", "type": "nombre"},
+       {"col": "Total_commande", "libelle": "Total commandé", "type": "nombre", "unite": "€"}
+      ],
+      "rubriques": [
+       {
+        "titre": "Commandes",
+        "table": "Commandes",
+        "lien": "Fournisseur",
+        "actions": ["commande", "valider"],
+        "colonnes": [
+         {"col": "Numero", "libelle": "N°"},
+         {"col": "Article", "libelle": "Article", "table": "Articles"},
+         {"col": "Montant", "libelle": "Montant", "type": "nombre", "unite": "€"},
+         {"col": "Situation", "libelle": "Situation"}
+        ],
+        "tri": {"col": "Demandee_le", "sens": "desc"}
+       },
+       {
+        "titre": "Factures",
+        "table": "Factures",
+        "lien": "Fournisseur",
+        "actions": ["facture", "payer"],
+        "colonnes": [
+         {"col": "Reference", "libelle": "Référence"},
+         {"col": "Montant", "libelle": "Montant", "type": "nombre", "unite": "€"},
+         {"col": "Ecart", "libelle": "Écart", "type": "nombre", "unite": "€"},
+         {"col": "Situation", "libelle": "Situation"}
+        ],
+        "tri": {"col": "Recue_le", "sens": "desc"}
+       }
+      ]
+     },
+     {
+      "id": "voir-budget",
+      "type": "voir",
+      "icone": "💶",
+      "libelle": "Voir une ligne de budget",
+      "aide": "Voté, engagé, facturé, disponible.",
+      "intro": "Tout ce que la base sait, sur une seule page. Un nom souligné ouvre sa propre fiche.",
+      "mots": "consulter fiche crédits argent",
+      "table": "Budget",
+      "chercher": ["Libelle"],
+      "parcourir": null,
+      "fiche": [
+       {"col": "Libelle", "libelle": "Ligne"},
+       {"col": "Service", "libelle": "Service", "table": "Services"},
+       {"col": "Vote", "libelle": "Voté", "type": "nombre", "unite": "€"},
+       {"col": "Engage", "libelle": "Engagé", "type": "nombre", "unite": "€"},
+       {"col": "Facture", "libelle": "Facturé", "type": "nombre", "unite": "€"},
+       {"col": "Disponible", "libelle": "Disponible", "type": "nombre", "unite": "€"},
+       {"col": "Situation", "libelle": "Situation"}
+      ],
+      "rubriques": [
+       {
+        "titre": "Commandes",
+        "table": "Commandes",
+        "lien": "Ligne_budget",
+        "actions": ["commande"],
+        "colonnes": [
+         {"col": "Numero", "libelle": "N°"},
+         {"col": "Article", "libelle": "Article", "table": "Articles"},
+         {"col": "Montant", "libelle": "Montant", "type": "nombre", "unite": "€"},
+         {"col": "Situation", "libelle": "Situation"}
+        ],
+        "tri": {"col": "Demandee_le", "sens": "desc"}
+       }
+      ]
+     },
+     {
+      "id": "commande",
+      "icone": "🛒",
+      "libelle": "Demander un achat",
+      "aide": "La demande part à la validation.",
+      "unite": "une commande",
+      "table": "Commandes",
+      "intro": "La demande part à la validation.",
+      "champs": [
+       {"col": "Service", "libelle": "Service", "type": "ref", "table": "Services", "oblig": true, "garder": true, "syn": ["demandeur"]},
+       {"col": "Article", "libelle": "Article", "type": "ref", "table": "Articles", "oblig": true, "syn": ["désignation", "produit"]},
+       {"col": "Quantite", "libelle": "Quantité", "type": "nombre", "oblig": true, "syn": ["qté"]},
+       {"col": "Fournisseur", "libelle": "Fournisseur", "type": "ref", "table": "Fournisseurs", "oblig": true, "syn": ["société"]},
+       {"col": "Prix_unitaire", "libelle": "Prix unitaire", "type": "nombre", "oblig": true, "unite": "€", "syn": ["pu", "prix"]},
+       {"col": "Ligne_budget", "libelle": "Ligne de budget", "type": "ref", "table": "Budget", "oblig": true, "syn": ["imputation"]},
+       {"col": "Livraison_prevue", "libelle": "Livraison prévue", "type": "date", "syn": ["livraison"]},
+       {"col": "Demandee_le", "libelle": "Demandée le", "type": "date", "oblig": true, "def": "aujourdhui", "syn": ["date"]}
+      ],
+      "cle": ["Service", "Article", "Demandee_le"],
+      "fixes": {"Statut": "À valider"},
+      "proche": {"col": "Demandee_le", "jours": 10, "avec": ["Service", "Article"]}
+     },
+     {
+      "id": "sortie",
+      "icone": "📤",
+      "libelle": "Sortir du stock",
+      "aide": "Du matériel quitte le magasin.",
+      "unite": "une sortie",
+      "table": "Sorties",
+      "intro": "Du matériel quitte le magasin.",
+      "champs": [
+       {"col": "Article", "libelle": "Article", "type": "ref", "table": "Articles", "oblig": true},
+       {"col": "Service", "libelle": "Service", "type": "ref", "table": "Services", "oblig": true, "garder": true},
+       {"col": "Quantite", "libelle": "Quantité", "type": "nombre", "oblig": true},
+       {"col": "Le", "libelle": "Le", "type": "date", "oblig": true, "def": "aujourdhui"},
+       {"col": "Motif", "libelle": "Motif", "type": "texte"}
+      ],
+      "cle": ["Article", "Service", "Le", "Quantite"]
+     },
+     {
+      "id": "facture",
+      "icone": "🧾",
+      "libelle": "Enregistrer une facture",
+      "aide": "Rapprochée de la commande.",
+      "unite": "une facture",
+      "table": "Factures",
+      "intro": "Rapprochée de la commande.",
+      "champs": [
+       {"col": "Commande", "libelle": "Commande", "type": "ref", "table": "Commandes", "oblig": true},
+       {"col": "Reference", "libelle": "Référence de la facture", "type": "texte", "oblig": true, "syn": ["n° facture"]},
+       {"col": "Montant", "libelle": "Montant", "type": "nombre", "oblig": true, "unite": "€"},
+       {"col": "Recue_le", "libelle": "Reçue le", "type": "date", "oblig": true, "def": "aujourdhui"}
+      ],
+      "cle": ["Reference"],
+      "fixes": {"Statut": "À contrôler"}
+     },
+     {
+      "id": "article",
+      "icone": "🔧",
+      "libelle": "Ajouter un article",
+      "aide": "Un produit suivi en stock.",
+      "unite": "un article",
+      "table": "Articles",
+      "intro": "Un produit suivi en stock.",
+      "champs": [
+       {"col": "Designation", "libelle": "Désignation", "type": "texte", "oblig": true, "syn": ["article"]},
+       {"col": "Famille", "libelle": "Famille", "type": "choix", "choix": ["Fournitures", "Équipement", "Voirie", "Bâtiment", "Informatique", "Culture"]},
+       {"col": "Unite", "libelle": "Unité", "type": "texte"},
+       {"col": "Seuil", "libelle": "Seuil d’alerte", "type": "nombre"},
+       {"col": "Stock_initial", "libelle": "Stock de départ", "type": "nombre", "syn": ["stock", "quantité"]}
+      ],
+      "cle": ["Designation"],
+      "semblable": {"col": "Designation", "avec": []}
+     },
+     {
+      "id": "fournisseur",
+      "icone": "🏢",
+      "libelle": "Ajouter un fournisseur",
+      "aide": "Une entreprise.",
+      "unite": "un fournisseur",
+      "table": "Fournisseurs",
+      "intro": "Une entreprise.",
+      "champs": [
+       {"col": "Nom", "libelle": "Nom", "type": "texte", "oblig": true},
+       {"col": "Commune", "libelle": "Commune", "type": "texte"},
+       {"col": "Telephone", "libelle": "Téléphone", "type": "texte"}
+      ],
+      "cle": ["Nom"],
+      "semblable": {"col": "Nom", "avec": []}
+     },
+     {
+      "id": "valider",
+      "type": "suivre",
+      "icone": "✅",
+      "libelle": "Valider et réceptionner",
+      "aide": "De la demande à la livraison.",
+      "intro": "De la demande à la livraison. Changer le statut ou noter la suite, puis enregistrer la ligne.",
+      "table": "Commandes",
+      "texte": "Libelle",
+      "etiquette": "Situation",
+      "date": "Demandee_le",
+      "par": {"table": "Services", "col": "Service", "libelle": "Service"},
+      "statut": {"col": "Statut", "libelle": "Statut", "choix": ["À valider", "Validée", "Envoyée", "Reçue", "Refusée"], "clos": ["Reçue", "Refusée"]},
+      "suite": {"col": "Suite", "libelle": "Suite donnée"},
+      "dateClos": "Recue_le"
+     },
+     {
+      "id": "payer",
+      "type": "suivre",
+      "icone": "💳",
+      "libelle": "Contrôler et payer les factures",
+      "aide": "Les factures pas encore payées ; un écart avec la commande est signalé.",
+      "intro": "Les factures pas encore payées ; un écart avec la commande est signalé. Changer le statut ou noter la suite, puis enregistrer la ligne.",
+      "table": "Factures",
+      "texte": "Libelle",
+      "etiquette": "Situation",
+      "date": "Recue_le",
+      "par": {"table": "Fournisseurs", "col": "Fournisseur", "libelle": "Fournisseur"},
+      "statut": {"col": "Statut", "libelle": "Statut", "choix": ["À contrôler", "Validée", "Payée"], "clos": ["Payée"]},
+      "suite": {"col": "Suite", "libelle": "Suite donnée"},
+      "dateClos": "Payee_le"
+     },
+     {
+      "id": "importer",
+      "type": "importer",
+      "icone": "📥",
+      "libelle": "Importer un fichier Excel",
+      "aide": "Le fichier tel qu’il est (.xlsx, CSV) ou des cellules copiées-collées : rien à ressaisir.",
+      "intro": "Le guichet retrouve la ligne des titres, propose où va chaque colonne, puis montre ce qui sera écrit avant d’écrire.",
+      "mots": "excel fichier csv reprendre coller",
+      "cibles": ["article", "fournisseur", "commande"],
+      "memoire": {"table": "Modeles_import", "titres": "Titres", "cible": "Cible", "correspondance": "Correspondance"}
+     },
+     {
+      "id": "dossier",
+      "type": "dossier",
+      "icone": "📁",
+      "libelle": "Importer un dossier entier",
+      "aide": "Tous les tableurs d’un dossier : ce qui est sûr est importé d’un coup, le reste est proposé.",
+      "intro": "Pour reprendre d’un coup ce qui existe déjà dans des fichiers. Le bilan s’affiche avant d’importer.",
+      "mots": "dossier répertoire tous fichiers excel reprise",
+      "importer": "importer",
+      "journal": {
+       "table": "Imports",
+       "date": "Date_import",
+       "fichier": "Fichier",
+       "chemin": "Dossier",
+       "empreinte": "Empreinte",
+       "bilan": "Bilan",
+       "verifie": "Verifie"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "page": "Tableau de bord",
+   "modele": "indicateurs.html",
+   "table": "Commandes",
+   "config": {
+    "titre": "Achats",
+    "organisation": "Organisation · service",
+    "source": "base Grist, données fictives",
+    "objet": {"un": "commande", "des": "commandes"},
+    "colonnes": {"commune": "Fournisseur.Commune", "date": "Demandee_le", "echeance": "Livraison_prevue", "libelle": "Libelle", "lat": false, "lon": false},
+    "dimensions": ["Situation", "Service", "Article.Famille", "Fournisseur"],
+    "mesures": [{"col": "Montant", "l": "Montant commandé", "agg": "somme", "unite": "€"}],
+    "alertes": [
+     {"l": "Livraison en retard", "col": "Situation", "valeurs": ["Livraison en retard"]},
+     {"l": "À valider", "col": "Situation", "valeurs": ["À valider"]}
+    ],
+    "personnes": false,
+    "couverture": false
+   }
+  }
+ ],
+ "menu": {"premier": ["Commandes", "Articles", "Budget", "Factures"]},
+ "donnees_fictives": {
+  "Services": [{"Nom": "Bâtiments"}, {"Nom": "Routes"}, {"Nom": "Culture"}, {"Nom": "Numérique"}, {"Nom": "Moyens généraux"}],
+  "Budget": [
+   {"Libelle": "Entretien des bâtiments", "Service": 1, "Vote": 5000},
+   {"Libelle": "Voirie et signalisation", "Service": 2, "Vote": 6000},
+   {"Libelle": "Matériel culturel", "Service": 3, "Vote": 1300},
+   {"Libelle": "Équipement numérique", "Service": 4, "Vote": 6000},
+   {"Libelle": "Fournitures", "Service": 5, "Vote": 1800}
+  ],
+  "Fournisseurs": [
+   {"Nom": "Papeterie du Centre (démo)", "Commune": "Le Fonlisac", "Telephone": "02 61 91 03 00"},
+   {"Nom": "Routes et Balises (démo)", "Commune": "Préprécourt", "Telephone": "02 61 91 03 01"},
+   {"Nom": "Lumière et Son (démo)", "Commune": "Les Villis-le-Haut", "Telephone": "02 61 91 03 02"},
+   {"Nom": "Info Services (démo)", "Commune": "Le Fonlisac", "Telephone": "02 61 91 03 03"},
+   {"Nom": "Matériaux du Val (démo)", "Commune": "Le Prébruy-les-Prés", "Telephone": "02 61 91 03 04"}
+  ],
+  "Articles": [
+   {"Designation": "Ramette de papier A4", "Famille": "Fournitures", "Unite": "carton", "Seuil": 12, "Stock_initial": 40},
+   {"Designation": "Gants de travail", "Famille": "Équipement", "Unite": "paire", "Seuil": 30, "Stock_initial": 55},
+   {"Designation": "Sel de déneigement", "Famille": "Voirie", "Unite": "tonne", "Seuil": 20, "Stock_initial": 12},
+   {"Designation": "Panneau de signalisation", "Famille": "Voirie", "Unite": "unité", "Seuil": 8, "Stock_initial": 22},
+   {"Designation": "Ampoule LED", "Famille": "Bâtiment", "Unite": "unité", "Seuil": 40, "Stock_initial": 120},
+   {"Designation": "Ordinateur portable", "Famille": "Informatique", "Unite": "unité", "Seuil": 3, "Stock_initial": 6},
+   {"Designation": "Projecteur de scène", "Famille": "Culture", "Unite": "unité", "Seuil": 2, "Stock_initial": 3},
+   {"Designation": "Peinture blanche 15 L", "Famille": "Bâtiment", "Unite": "pot", "Seuil": 10, "Stock_initial": 14}
+  ],
+  "Commandes": [
+   {
+    "Demandee_le": "J-295",
+    "Service": 1,
+    "Article": 1,
+    "Fournisseur": 1,
+    "Ligne_budget": 5,
+    "Quantite": 20,
+    "Prix_unitaire": 28,
+    "Livraison_prevue": "J-270",
+    "Statut": "Reçue",
+    "Recue_le": "J-275",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-277",
+    "Service": 2,
+    "Article": 2,
+    "Fournisseur": 5,
+    "Ligne_budget": 1,
+    "Quantite": 30,
+    "Prix_unitaire": 9,
+    "Livraison_prevue": "J-252",
+    "Statut": "Reçue",
+    "Recue_le": "J-256",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-270",
+    "Service": 3,
+    "Article": 3,
+    "Fournisseur": 2,
+    "Ligne_budget": 2,
+    "Quantite": 10,
+    "Prix_unitaire": 85,
+    "Livraison_prevue": "J-245",
+    "Statut": "Reçue",
+    "Recue_le": "J-248",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-264",
+    "Service": 4,
+    "Article": 4,
+    "Fournisseur": 2,
+    "Ligne_budget": 2,
+    "Quantite": 6,
+    "Prix_unitaire": 64,
+    "Livraison_prevue": "J-239",
+    "Statut": "Reçue",
+    "Recue_le": "J-241",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-245",
+    "Service": 5,
+    "Article": 5,
+    "Fournisseur": 5,
+    "Ligne_budget": 1,
+    "Quantite": 60,
+    "Prix_unitaire": 3.5,
+    "Livraison_prevue": "J-220",
+    "Statut": "Reçue",
+    "Recue_le": "J-221",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-246",
+    "Service": 1,
+    "Article": 6,
+    "Fournisseur": 4,
+    "Ligne_budget": 4,
+    "Quantite": 2,
+    "Prix_unitaire": 820,
+    "Livraison_prevue": "J-221",
+    "Statut": "Reçue",
+    "Recue_le": "J-221",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-236",
+    "Service": 2,
+    "Article": 7,
+    "Fournisseur": 3,
+    "Ligne_budget": 3,
+    "Quantite": 1,
+    "Prix_unitaire": 460,
+    "Livraison_prevue": "J-211",
+    "Statut": "Reçue",
+    "Recue_le": "J-210",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-224",
+    "Service": 3,
+    "Article": 8,
+    "Fournisseur": 5,
+    "Ligne_budget": 1,
+    "Quantite": 12,
+    "Prix_unitaire": 54,
+    "Livraison_prevue": "J-199",
+    "Statut": "Reçue",
+    "Recue_le": "J-197",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-211",
+    "Service": 4,
+    "Article": 1,
+    "Fournisseur": 1,
+    "Ligne_budget": 5,
+    "Quantite": 20,
+    "Prix_unitaire": 28,
+    "Livraison_prevue": "J-186",
+    "Statut": "Reçue",
+    "Recue_le": "J-183",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-202",
+    "Service": 5,
+    "Article": 2,
+    "Fournisseur": 5,
+    "Ligne_budget": 1,
+    "Quantite": 30,
+    "Prix_unitaire": 9,
+    "Livraison_prevue": "J-177",
+    "Statut": "Reçue",
+    "Recue_le": "J-173",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-191",
+    "Service": 1,
+    "Article": 3,
+    "Fournisseur": 2,
+    "Ligne_budget": 2,
+    "Quantite": 10,
+    "Prix_unitaire": 85,
+    "Livraison_prevue": "J-166",
+    "Statut": "Reçue",
+    "Recue_le": "J-161",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-174",
+    "Service": 2,
+    "Article": 4,
+    "Fournisseur": 2,
+    "Ligne_budget": 2,
+    "Quantite": 6,
+    "Prix_unitaire": 64,
+    "Livraison_prevue": "J-149",
+    "Statut": "Reçue",
+    "Recue_le": "J-143",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-165",
+    "Service": 3,
+    "Article": 5,
+    "Fournisseur": 5,
+    "Ligne_budget": 1,
+    "Quantite": 60,
+    "Prix_unitaire": 3.5,
+    "Livraison_prevue": "J-140",
+    "Statut": "Reçue",
+    "Recue_le": "J-133",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-161",
+    "Service": 4,
+    "Article": 6,
+    "Fournisseur": 4,
+    "Ligne_budget": 4,
+    "Quantite": 2,
+    "Prix_unitaire": 820,
+    "Livraison_prevue": "J-136",
+    "Statut": "Reçue",
+    "Recue_le": "J-128",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-155",
+    "Service": 5,
+    "Article": 7,
+    "Fournisseur": 3,
+    "Ligne_budget": 3,
+    "Quantite": 1,
+    "Prix_unitaire": 460,
+    "Livraison_prevue": "J-130",
+    "Statut": "Reçue",
+    "Recue_le": "J-135",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-140",
+    "Service": 1,
+    "Article": 8,
+    "Fournisseur": 5,
+    "Ligne_budget": 1,
+    "Quantite": 12,
+    "Prix_unitaire": 54,
+    "Livraison_prevue": "J-115",
+    "Statut": "Reçue",
+    "Recue_le": "J-119",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-135",
+    "Service": 2,
+    "Article": 1,
+    "Fournisseur": 1,
+    "Ligne_budget": 5,
+    "Quantite": 20,
+    "Prix_unitaire": 28,
+    "Livraison_prevue": "J-110",
+    "Statut": "Reçue",
+    "Recue_le": "J-113",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-126",
+    "Service": 3,
+    "Article": 2,
+    "Fournisseur": 5,
+    "Ligne_budget": 1,
+    "Quantite": 30,
+    "Prix_unitaire": 9,
+    "Livraison_prevue": "J-101",
+    "Statut": "Reçue",
+    "Recue_le": "J-103",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-104",
+    "Service": 4,
+    "Article": 3,
+    "Fournisseur": 2,
+    "Ligne_budget": 2,
+    "Quantite": 10,
+    "Prix_unitaire": 85,
+    "Livraison_prevue": "J-79",
+    "Statut": "Reçue",
+    "Recue_le": "J-80",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-101",
+    "Service": 5,
+    "Article": 4,
+    "Fournisseur": 2,
+    "Ligne_budget": 2,
+    "Quantite": 6,
+    "Prix_unitaire": 64,
+    "Livraison_prevue": "J-76",
+    "Statut": "Reçue",
+    "Recue_le": "J-76",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-90",
+    "Service": 1,
+    "Article": 5,
+    "Fournisseur": 5,
+    "Ligne_budget": 1,
+    "Quantite": 60,
+    "Prix_unitaire": 3.5,
+    "Livraison_prevue": "J-65",
+    "Statut": "Envoyée",
+    "Recue_le": "",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-80",
+    "Service": 2,
+    "Article": 6,
+    "Fournisseur": 4,
+    "Ligne_budget": 4,
+    "Quantite": 2,
+    "Prix_unitaire": 820,
+    "Livraison_prevue": "J-55",
+    "Statut": "À valider",
+    "Recue_le": "",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-70",
+    "Service": 3,
+    "Article": 7,
+    "Fournisseur": 3,
+    "Ligne_budget": 3,
+    "Quantite": 1,
+    "Prix_unitaire": 460,
+    "Livraison_prevue": "J-6",
+    "Statut": "Validée",
+    "Recue_le": "",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-60",
+    "Service": 4,
+    "Article": 8,
+    "Fournisseur": 5,
+    "Ligne_budget": 1,
+    "Quantite": 12,
+    "Prix_unitaire": 54,
+    "Livraison_prevue": "J-35",
+    "Statut": "Envoyée",
+    "Recue_le": "",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-50",
+    "Service": 5,
+    "Article": 1,
+    "Fournisseur": 1,
+    "Ligne_budget": 5,
+    "Quantite": 20,
+    "Prix_unitaire": 28,
+    "Livraison_prevue": "J-25",
+    "Statut": "Refusée",
+    "Recue_le": "",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-40",
+    "Service": 1,
+    "Article": 2,
+    "Fournisseur": 5,
+    "Ligne_budget": 1,
+    "Quantite": 30,
+    "Prix_unitaire": 9,
+    "Livraison_prevue": "J-15",
+    "Statut": "Envoyée",
+    "Recue_le": "",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-30",
+    "Service": 2,
+    "Article": 3,
+    "Fournisseur": 2,
+    "Ligne_budget": 2,
+    "Quantite": 10,
+    "Prix_unitaire": 85,
+    "Livraison_prevue": "J-5",
+    "Statut": "À valider",
+    "Recue_le": "",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-20",
+    "Service": 3,
+    "Article": 4,
+    "Fournisseur": 2,
+    "Ligne_budget": 2,
+    "Quantite": 6,
+    "Prix_unitaire": 64,
+    "Livraison_prevue": "J+5",
+    "Statut": "Validée",
+    "Recue_le": "",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J-10",
+    "Service": 4,
+    "Article": 5,
+    "Fournisseur": 5,
+    "Ligne_budget": 1,
+    "Quantite": 60,
+    "Prix_unitaire": 3.5,
+    "Livraison_prevue": "J+15",
+    "Statut": "Envoyée",
+    "Recue_le": "",
+    "Suite": ""
+   },
+   {
+    "Demandee_le": "J+0",
+    "Service": 5,
+    "Article": 6,
+    "Fournisseur": 4,
+    "Ligne_budget": 4,
+    "Quantite": 2,
+    "Prix_unitaire": 820,
+    "Livraison_prevue": "J+25",
+    "Statut": "Refusée",
+    "Recue_le": "",
+    "Suite": ""
+   }
+  ],
+  "Factures": [
+   {"Commande": 1, "Reference": "F-DEMO-100", "Recue_le": "J-265", "Montant": 560, "Statut": "Payée", "Payee_le": "J-243", "Suite": ""},
+   {"Commande": 2, "Reference": "F-DEMO-101", "Recue_le": "J-247", "Montant": 270, "Statut": "Payée", "Payee_le": "J-225", "Suite": ""},
+   {"Commande": 3, "Reference": "F-DEMO-102", "Recue_le": "J-240", "Montant": 850, "Statut": "Payée", "Payee_le": "J-218", "Suite": ""},
+   {"Commande": 4, "Reference": "F-DEMO-103", "Recue_le": "J-234", "Montant": 384, "Statut": "Payée", "Payee_le": "J-212", "Suite": ""},
+   {"Commande": 5, "Reference": "F-DEMO-104", "Recue_le": "J-215", "Montant": 210.0, "Statut": "Payée", "Payee_le": "J-193", "Suite": ""},
+   {"Commande": 6, "Reference": "F-DEMO-105", "Recue_le": "J-216", "Montant": 1640, "Statut": "Payée", "Payee_le": "J-194", "Suite": ""},
+   {"Commande": 7, "Reference": "F-DEMO-106", "Recue_le": "J-206", "Montant": 460, "Statut": "Payée", "Payee_le": "J-184", "Suite": ""},
+   {"Commande": 8, "Reference": "F-DEMO-107", "Recue_le": "J-194", "Montant": 648, "Statut": "Payée", "Payee_le": "J-172", "Suite": ""},
+   {"Commande": 9, "Reference": "F-DEMO-108", "Recue_le": "J-181", "Montant": 560, "Statut": "Payée", "Payee_le": "J-159", "Suite": ""},
+   {"Commande": 10, "Reference": "F-DEMO-109", "Recue_le": "J-172", "Montant": 283.5, "Statut": "Payée", "Payee_le": "J-150", "Suite": ""},
+   {"Commande": 11, "Reference": "F-DEMO-110", "Recue_le": "J-161", "Montant": 850, "Statut": "Payée", "Payee_le": "J-139", "Suite": ""},
+   {"Commande": 12, "Reference": "F-DEMO-111", "Recue_le": "J-144", "Montant": 384, "Statut": "Payée", "Payee_le": "J-122", "Suite": ""},
+   {"Commande": 13, "Reference": "F-DEMO-112", "Recue_le": "J-135", "Montant": 210.0, "Statut": "Payée", "Payee_le": "J-113", "Suite": ""},
+   {"Commande": 14, "Reference": "F-DEMO-113", "Recue_le": "J-131", "Montant": 1640, "Statut": "Payée", "Payee_le": "J-109", "Suite": ""},
+   {"Commande": 15, "Reference": "F-DEMO-114", "Recue_le": "J-125", "Montant": 460, "Statut": "À contrôler", "Payee_le": "", "Suite": ""},
+   {"Commande": 16, "Reference": "F-DEMO-115", "Recue_le": "J-110", "Montant": 648, "Statut": "Validée", "Payee_le": "", "Suite": ""},
+   {"Commande": 17, "Reference": "F-DEMO-116", "Recue_le": "J-105", "Montant": 560, "Statut": "À contrôler", "Payee_le": "", "Suite": ""},
+   {"Commande": 18, "Reference": "F-DEMO-117", "Recue_le": "J-96", "Montant": 270, "Statut": "Validée", "Payee_le": "", "Suite": ""}
+  ],
+  "Sorties": [
+   {"Article": 1, "Service": 1, "Quantite": 22, "Le": "J-260", "Motif": "Besoin du service"},
+   {"Article": 2, "Service": 4, "Quantite": 24, "Le": "J-250", "Motif": "Besoin du service"},
+   {"Article": 3, "Service": 2, "Quantite": 9, "Le": "J-240", "Motif": "Besoin du service"},
+   {"Article": 4, "Service": 5, "Quantite": 8, "Le": "J-230", "Motif": "Besoin du service"},
+   {"Article": 5, "Service": 3, "Quantite": 55, "Le": "J-220", "Motif": "Besoin du service"},
+   {"Article": 6, "Service": 1, "Quantite": 2, "Le": "J-210", "Motif": "Besoin du service"},
+   {"Article": 7, "Service": 4, "Quantite": 1, "Le": "J-200", "Motif": "Besoin du service"},
+   {"Article": 8, "Service": 2, "Quantite": 11, "Le": "J-190", "Motif": "Besoin du service"},
+   {"Article": 1, "Service": 5, "Quantite": 22, "Le": "J-180", "Motif": "Besoin du service"},
+   {"Article": 2, "Service": 3, "Quantite": 24, "Le": "J-170", "Motif": "Besoin du service"},
+   {"Article": 3, "Service": 1, "Quantite": 9, "Le": "J-160", "Motif": "Besoin du service"},
+   {"Article": 4, "Service": 4, "Quantite": 8, "Le": "J-150", "Motif": "Besoin du service"},
+   {"Article": 5, "Service": 2, "Quantite": 55, "Le": "J-140", "Motif": "Besoin du service"},
+   {"Article": 6, "Service": 5, "Quantite": 2, "Le": "J-130", "Motif": "Besoin du service"},
+   {"Article": 7, "Service": 3, "Quantite": 1, "Le": "J-120", "Motif": "Besoin du service"},
+   {"Article": 8, "Service": 1, "Quantite": 11, "Le": "J-110", "Motif": "Besoin du service"},
+   {"Article": 1, "Service": 4, "Quantite": 22, "Le": "J-100", "Motif": "Besoin du service"},
+   {"Article": 2, "Service": 2, "Quantite": 24, "Le": "J-90", "Motif": "Besoin du service"},
+   {"Article": 3, "Service": 5, "Quantite": 9, "Le": "J-80", "Motif": "Besoin du service"},
+   {"Article": 4, "Service": 3, "Quantite": 8, "Le": "J-70", "Motif": "Besoin du service"},
+   {"Article": 5, "Service": 1, "Quantite": 55, "Le": "J-60", "Motif": "Besoin du service"},
+   {"Article": 6, "Service": 4, "Quantite": 2, "Le": "J-50", "Motif": "Besoin du service"},
+   {"Article": 7, "Service": 2, "Quantite": 1, "Le": "J-40", "Motif": "Besoin du service"},
+   {"Article": 8, "Service": 5, "Quantite": 11, "Le": "J-30", "Motif": "Besoin du service"}
+  ]
+ }
+}

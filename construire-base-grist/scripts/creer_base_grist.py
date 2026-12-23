@@ -31,6 +31,11 @@ import urllib.error
 import urllib.request
 
 
+# Teintes des listes de choix : fond et texte, contraste supérieur à 4,5 pour 1.
+TEINTES = {'rouge': ('#FAD1CB', '#7A1410'), 'orange': ('#FFE0B8', '#6B3300'), 'jaune': ('#FFF3B8', '#5C4500'),
+           'vert': ('#CDEFD8', '#0F4D2A'), 'bleu': ('#D3E4FB', '#123B73'), 'gris': ('#E6E8EE', '#3A4152')}
+
+
 class Grist:
     def __init__(self, serveur, cle, simulation, cafile=None):
         self.base = serveur.rstrip('/') + '/api'
@@ -73,7 +78,14 @@ def champs(col):
     if o.get('formula'):
         f.update({'isFormula': True, 'formula': o['formula']})
     if o.get('choices'):
-        f['widgetOptions'] = json.dumps({'choices': o['choices']}, ensure_ascii=False)
+        w = {'choices': o['choices']}
+        if o.get('couleurs'):
+            w['choiceOptions'] = {v: dict(zip(('fillColor', 'textColor'), TEINTES[t])) for v, t in o['couleurs'].items()}
+        f['widgetOptions'] = json.dumps(w, ensure_ascii=False)
+    if typ == 'Date':
+        f['widgetOptions'] = json.dumps({'dateFormat': 'DD/MM/YYYY', 'isCustomDateFormat': False})
+    if o.get('unite') == '€':
+        f['widgetOptions'] = json.dumps({'numMode': 'currency', 'currency': 'EUR', 'maxDecimals': 2})
     if o.get('description'):
         f['description'] = o['description']
     return f
@@ -117,15 +129,18 @@ def main() -> int:
         cols = g.appel('GET', f'/docs/{doc}/tables/{t["table_id"]}/columns?hidden=true').get('columns', [])
         colrefs[t['table_id']] = {c['id']: c['fields'].get('colRef') for c in cols}
     for t in plan:
-        maj = []
+        maj, affiche = [], []
         for c in t['columns'] + t.get('colonnes_second_passage', []):
             o = c['column_options']
             if o.get('type') in ('Ref', 'RefList') and o.get('reference_show_column_id'):
                 ref = colrefs.get(o['reference_table_id'], {}).get(o['reference_show_column_id'])
                 if ref:
                     maj.append({'id': c['id'], 'fields': {'visibleCol': ref}})
+                    # visibleCol dit QUOI afficher ; sans cette formule d'affichage, Grist montre le numéro de la ligne
+                    affiche.append(['SetDisplayFormula', t['table_id'], None, colrefs[t['table_id']].get(c['id']), f"${c['id']}.{o['reference_show_column_id']}"])
         if maj:
             g.appel('PATCH', f'/docs/{doc}/tables/{t["table_id"]}/columns', {'columns': maj})
+            g.appel('POST', f'/docs/{doc}/apply', affiche)
 
     print('5. Suppression de la table vide « Table1 » et fuseau horaire')
     g.appel('POST', f'/docs/{doc}/apply', [['RemoveTable', 'Table1'], ['UpdateRecord', '_grist_DocInfo', 1, {'timezone': a.fuseau}]])
