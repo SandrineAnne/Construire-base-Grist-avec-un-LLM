@@ -17,7 +17,12 @@ SKILL = pathlib.Path(__file__).resolve().parent.parent / 'construire-base-grist'
 
 def lancer(dossier, *reponses):
     """Réponses tapées une à une ; se termine toujours par 0 (Quitter)."""
-    r = subprocess.run(['cmd', '/c', str(dossier / 'lanceurs' / 'assistant-donnees.bat')], input=('\r\n'.join([*map(str, reponses), '0', '']) ).encode('utf-8'), capture_output=True, timeout=240)
+    entree = dossier / 'reponses.txt'; entree.write_bytes('\r\n'.join([*map(str, reponses), '0', '']).encode('utf-8'))
+    with open(entree, 'rb') as f:
+        try:
+            r = subprocess.run(['cmd', '/c', str(dossier / 'lanceurs' / 'assistant-donnees.bat')], stdin=f, capture_output=True, timeout=60)
+        except subprocess.TimeoutExpired as e:
+            pytest.fail('le lanceur ne rend pas la main : ' + (e.stdout or b'').decode('utf-8', 'replace')[:3000])
     t = (r.stdout + r.stderr).decode('utf-8', 'replace')
     assert r.returncode == 0 and 'Traceback' not in t and 'Python 3 est introuvable' not in t and 'UnicodeEncodeError' not in t, t
     return t

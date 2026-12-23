@@ -7,6 +7,7 @@ cd /d "%~dp0..\scripts"
 set PY=py
 where py >nul 2>nul || set PY=python
 %PY% --version >nul 2>nul || (echo Python 3 est introuvable. Demandez son installation au service informatique. & pause & exit /b 1)
+set VIDES=0
 :menu
 echo.
 echo === Assistant de reprise des donnees (Grist) ===
@@ -22,6 +23,8 @@ echo 9. Preparer le fond de carte d'un departement (widgets indicateurs, statist
 echo 0. Quitter
 set C=
 set /p C=Votre choix : 
+if not defined C (set /a VIDES+=1) else (set VIDES=0)
+if %VIDES% geq 5 exit /b 0
 if "%C%"=="0" exit /b 0
 if "%C%"=="1" goto un
 if "%C%"=="2" goto deux

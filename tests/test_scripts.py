@@ -509,3 +509,10 @@ class TestDepot:
         entete = (RACINE / 'SKILL.md').read_text(encoding='utf-8').split('---')[1]
         description = next(l for l in entete.splitlines() if l.startswith('description:'))
         assert len(description) - len('description: ') <= 1024 and 'name: construire-base-grist' in entete
+
+
+def test_lanceurs_fins_de_ligne():
+    """Un .bat en fins de ligne Unix se perd dans ses « goto » ; un .command en fins de ligne Windows ne démarre pas."""
+    b = (RACINE / 'lanceurs' / 'assistant-donnees.bat').read_bytes()
+    assert b.count(b'\n') == b.count(b'\r\n') > 50 and b.isascii()
+    assert b'\r' not in (RACINE / 'lanceurs' / 'assistant-donnees.command').read_bytes()

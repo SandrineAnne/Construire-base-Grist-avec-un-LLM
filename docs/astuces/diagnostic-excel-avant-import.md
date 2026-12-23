@@ -12,7 +12,7 @@ L'**Atelier Excel** les repère et corrige une copie. C'est un seul fichier, [`a
 | 1. Nettoyer le classeur | Atelier Excel, « Diagnostic » (ou « Import CSV » si c'est l'export d'un logiciel) |
 | 2. Trouver les cases obligatoires vides | Atelier Excel, « Avant envoi » |
 | 3. Mettre à plat : une ligne par chose, grilles converties | la skill (étape 7 : modèles d'import, `convertir_grille.py`) |
-| 4. Vérifier par rapport à la base : listes de choix, références, lignes déjà présentes | le Comparateur Grist et Excel, ou `preparer_import.py` |
+| 4. Vérifier par rapport à la base : listes de choix, références, lignes déjà présentes | base neuve, une ou plusieurs tables : « Préparer un import Grist » (ou `preparer_import.py`) ; table déjà remplie : le Comparateur Grist et Excel |
 | 5. Importer dans Grist | la skill (étape 7) |
 | 6. Vérifier que rien ne s'est perdu | exporter la table Grist en Excel, puis Atelier Excel, « Comparer », avec le fichier importé |
 

@@ -1,5 +1,7 @@
 # Modéliser la base : du besoin aux tables
 
+> Une base proche existe peut-être déjà : subventions, aides, relation avec les communes, achats et stock, contrôles, ateliers, conventions, prêts, véhicules, planning (`bases-types.md`). L'adapter est plus sûr que partir de zéro.
+
 ## Les cinq rôles de table
 | Rôle | Ce que c'est | Exemples | Particularités |
 |---|---|---|---|

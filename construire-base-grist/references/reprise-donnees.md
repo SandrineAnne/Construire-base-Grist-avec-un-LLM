@@ -55,8 +55,8 @@ Accompagner l'agent (guide `assets/reprise/guide-import-tableurs-modele.md`) :
 - ne pas viser zéro à tout prix : une valeur laissée sans réponse sera rouge dans Grist, facile à retrouver ; l'important est qu'aucune ne passe par inattention ;
 - faire trancher les vrais cas nouveaux (une catégorie qui manque) par le référent, qui l'ajoute à la base avant de relancer.
 
-## 2 ter. Sans Python : les deux outils du navigateur
-Quand Python ne peut pas être installé sur le poste, ou pour **verser un classeur Excel dans une table qui existe déjà** (reprise d'un historique, fichier tenu en parallèle) : deux pages HTML autonomes, dans `assets/outils-navigateur/`. Elles s'ouvrent par un double-clic, fonctionnent sans connexion (la page interdit toute requête réseau) et ne modifient jamais les fichiers d'origine.
+## 2 ter. Sans Python : les trois outils du navigateur
+Quand Python ne peut pas être installé sur le poste, ou pour **verser un classeur Excel dans une table qui existe déjà** (reprise d'un historique, fichier tenu en parallèle) : trois pages HTML autonomes, dans `assets/outils-navigateur/`. Elles s'ouvrent par un double-clic, fonctionnent sans connexion (la page interdit toute requête réseau) et ne modifient jamais les fichiers d'origine.
 
 **1. Préparer le classeur : `atelier-excel.html`**
 Six outils dans une page. Aucun ne modifie l'original ; aucun ne connaît la base Grist (c'est le rôle du Comparateur).
@@ -69,7 +69,16 @@ Six outils dans une page. Aucun ne modifie l'original ; aucun ne connaît la bas
 | « Le fichier est trop lourd » | **Allègement**, puis **Découpe** si besoin | L'allègement montre ce qui pèse et ne touche aucune valeur ; la découpe (lignes, valeur d'une colonne, mois) produit des valeurs sans formules |
 | « Est-ce que tout est bien passé dans Grist ? » | **Comparer** | Voir « Contrôler avec l'utilisateur » plus bas |
 
-**2. Comparer au modèle et préparer l'import : `comparateur-grist-excel.html`**
+**2. Remplir une base neuve, toutes les tables ensemble : `preparer-import-grist.html`**
+Mêmes règles que `preparer_import.py` (un test compare les deux, valeur par valeur) :
+1. déposer la base (.grist), puis tous les fichiers en une fois : un CSV ou une feuille Excel par table, reconnue à son nom ; la ligne des titres est trouvée seule ;
+2. contrôler : dates, nombres, cases à cocher, choix et noms écrits autrement sont remis en forme ; un lien vers une autre table est cherché dans **le fichier de cette table**, même si la base est encore vide ;
+3. choisir une fois chaque valeur douteuse (« Retenir toutes les propositions » quand elles sont bonnes) et, au besoin, la ou les deux colonnes qui rendent une ligne unique ;
+4. télécharger `import_pret.zip` : un CSV numéroté par table, dans l'ordre d'import, `preparation.md` (aucune donnée : c'est lui que l'assistant peut lire), `a_corriger.csv` et `correspondances.csv` (à redéposer la fois suivante pour reprendre ses choix).
+
+Il ne regarde pas les lignes déjà dans la base : pour compléter une table remplie, prendre le Comparateur.
+
+**3. Compléter une table déjà remplie : `comparateur-grist-excel.html`**
 | Étape | Ce que fait l'agent | Ce que fait l'outil |
 |---|---|---|
 | Fichiers | Télécharge le document depuis Grist (« Télécharger le document », fichier .grist) et dépose le classeur ; coche les onglets ; indique la ligne des titres | Propose la table dont les colonnes ressemblent le plus aux titres d'Excel |

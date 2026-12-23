@@ -18,6 +18,7 @@ jobs:
   windows:
     # Le lanceur à double-cliquer et les scripts sur données, comme sur un poste d'agent.
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
