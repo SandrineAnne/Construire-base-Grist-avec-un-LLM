@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: EUPL-1.2
+/* Visite guidée « ? Prise en main ». Les étapes ne visent que des éléments toujours présents à l'écran. */
+(function (racine) {
+  'use strict';
+  const I = racine.APP_IDENTITE || {};
+  racine.PriseEnMain.init({
+    appli: 'atelier-excel', nom: 'Atelier Excel', version: racine.APP_VERSION,
+    bouton: '#barre', referent: I.referent, suppleant: I.suppleant, lienDoc: I.lienDoc, signalement: I.signalement,
+    dateVersion: racine.APP_DATE_VERSION, peremptionMois: 12,
+    confidentialite: 'Le classeur est lu dans votre navigateur et reste sur votre ordinateur : il n’est envoyé à aucun service.',
+    accueil: {
+      intro: 'Six outils : diagnostiquer un classeur, l’alléger, réparer un import CSV, découper un gros fichier, vérifier avant envoi, ou comparer deux fichiers.',
+      duree: '2 minutes',
+      idees: [
+        { titre: 'Votre fichier n’est jamais modifié', texte: 'Vous téléchargez une copie corrigée, au nom du fichier suivi de « _corrigé ».' },
+        { titre: 'Vous décidez', texte: 'Les corrections « à valider » ne sont pas cochées d’office.' },
+        { titre: 'Le reste, vous le faites dans Excel', texte: 'L’outil liste précisément les cellules à reprendre à la main.' },
+      ],
+    },
+    etapes: [
+      { titre: 'Bienvenue', texte: '<p>Flèches du clavier pour avancer, Échap pour quitter.</p>' },
+      { cible: 'tuiles', avant: () => racine.DX.outils.ouvrir('accueil'), titre: 'Choisir un outil', texte: '<p>Une tuile par outil. Les onglets au-dessus permettent d’en changer à tout moment.</p>' },
+      { cible: 'depot', avant: () => racine.DX.outils.ouvrir('diagnostic'), titre: 'Déposer le classeur', texte: '<p>Glissez un fichier .xlsx ou .xlsm ici, ou utilisez « Choisir un fichier ». Il reste sur votre ordinateur.</p>' },
+      { cible: 'etapes', avant: () => racine.DX.outils.ouvrir('diagnostic'), titre: 'Les sept étapes', texte: '<p>Analyse, propositions, correction, vérification, comparaison, liste à faire dans Excel, export. Chaque étape s’ouvre quand la précédente est faite.</p>' },
+      { cible: 'depot-allegement', avant: () => racine.DX.outils.ouvrir('allegement'), titre: 'Alléger un fichier lourd', texte: '<p>Déposez le fichier : l’outil montre ce qui pèse. Vous cochez, puis « Alléger une copie ».</p>' },
+      { cible: 'depot-csv', avant: () => racine.DX.outils.ouvrir('csv'), titre: 'Réparer un import CSV', texte: '<p>Déposez le fichier, vérifiez le type de chaque colonne, puis « Créer le classeur ».</p>' },
+      { cible: 'depot-decoupe', avant: () => racine.DX.outils.ouvrir('decoupe'), titre: 'Découper un gros fichier', texte: '<p>Déposez le fichier, vérifiez la ligne des titres, choisissez comment découper (lignes, colonne ou mois), puis « Découper ».</p>' },
+      { cible: 'depot-validation', avant: () => racine.DX.outils.ouvrir('validation'), titre: 'Vérifier avant envoi', texte: '<p>Déposez le fichier, cochez les champs obligatoires, indiquez les colonnes courriel ou SIRET, puis « Contrôler ».</p>' },
+      { cible: 'depot-comparaison', avant: () => racine.DX.outils.ouvrir('comparaison'), titre: 'Comparer deux fichiers', texte: '<p>Choisissez l’ancien puis le nouveau, vérifiez la colonne repère, puis « Comparer ».</p>' },
+      { cible: 'aide', titre: 'Besoin d’aide ?', texte: '<p>Ce bouton relance la visite et ouvre le guide complet, imprimable.</p>' },
+    ],
+    guide: [
+      { titre: 'L’essentiel', intro: 'Une page pour tout comprendre.', html: '<ol><li>Déposer le classeur.</li><li>Lire l’analyse et choisir les corrections.</li><li>Appliquer, puis lire la deuxième vérification et la comparaison.</li><li>Faire dans Excel ce que l’outil liste.</li><li>Télécharger la copie corrigée.</li></ol>' },
+      { titre: 'Ce qui est contrôlé', intro: 'Les familles de problèmes.', html: '<ul><li><b>Fichier et structure</b> : lignes ou cellules dans le désordre, styles invalides, fusions qui se chevauchent, tableaux Excel.</li><li><b>Liens et noms</b> : liens vers d’autres classeurs, noms cassés.</li><li><b>Nettoyage</b> : accents cassés, espaces, lignes en double, mot écrit de plusieurs façons, numéros de téléphone, tableau resté dans une seule colonne. Les doublons et les écritures différentes se cochent un par un. Une ligne en double n’est supprimée par l’outil que sur une feuille sans formules, fusions ni commentaires.</li><li><b>En-têtes</b> : titres vides, en double, ou qui sont des nombres.</li><li><b>Types et formats</b> : nombres ou dates écrits en texte, formats différents dans une colonne.</li><li><b>Formules</b> : erreurs, références cassées, formule écrasée par une valeur, références circulaires.</li><li><b>Données manquantes et doublons</b>.</li></ul>' },
+      { titre: 'Alléger un fichier lourd', intro: 'On montre, vous cochez.', html: '<ol><li>Déposer le classeur dans « Allègement ».</li><li>Lire « Ce qui pèse ».</li><li>Cocher les feuilles à nettoyer, les onglets à retirer ou les images à réduire.</li><li>« Alléger une copie », puis ouvrir la copie dans Excel. Gardez l’original.</li></ol><p>Un onglet utilisé par une formule, un graphique ou un nom défini ne peut pas être retiré.</p>' },
+      { titre: 'Réparer un import CSV', intro: 'Un vrai classeur à partir d’un fichier texte.', html: '<ol><li>Déposer le fichier dans « Import CSV ».</li><li>Vérifier le séparateur, les titres et le type de chaque colonne.</li><li>« Créer le classeur », puis le télécharger, le diagnostiquer ou le découper.</li></ol><p>En cas de doute, une valeur reste du texte : codes à zéro initial, longs numéros, années sur deux chiffres.</p>' },
+      { titre: 'Découper un gros fichier', intro: 'Par lignes, par valeur ou par mois.', html: '<ol><li>Ouvrir l’onglet « Découpe » et déposer le classeur.</li><li>Choisir l’onglet à découper et vérifier la ligne des titres.</li><li>Choisir le mode : nombre de lignes, valeur d’une colonne (client, région…) ou mois.</li><li>Pour une colonne : « Voir les fichiers produits », puis vérifier les écritures réunies (Orléans, ORLEANS).</li><li>Lire ce que la découpe change, puis « Découper ».</li><li>L’outil relit les fichiers produits et compare les valeurs avec la source.</li><li>Télécharger le ZIP, extraire les fichiers, en ouvrir un dans Excel.</li></ol><p>Les fichiers produits contiennent des valeurs : les formules, mises en forme conditionnelles, listes déroulantes, graphiques, commentaires et macros ne sont pas repris.</p>' },
+      { titre: 'Vérifier avant envoi', intro: 'Les anomalies, avec leur motif.', html: '<ol><li>Déposer le classeur dans « Avant envoi ».</li><li>Choisir l’onglet et vérifier la ligne des titres.</li><li>Cocher les champs obligatoires, indiquer les colonnes courriel ou SIRET.</li><li>« Contrôler », puis télécharger la copie annotée (cases rouges et motif en bout de ligne) ou la liste.</li></ol><p>Seule la forme est contrôlée : l’outil ne sait pas si une adresse ou un établissement existe.</p>' },
+      { titre: 'Comparer deux fichiers', intro: 'Ce qui a changé entre deux versions.', html: '<ol><li>Dans « Comparer », choisir l’ancien fichier puis le nouveau.</li><li>Vérifier l’onglet et la ligne des titres de chacun.</li><li>Choisir la colonne qui identifie chaque ligne (numéro, SIRET, courriel) si elle existe.</li><li>« Comparer », puis télécharger le rapport.</li></ol><p>Les lignes sont rapprochées par leur contenu, pas par leur numéro. La mise en forme n’est pas comparée.</p>' },
+      { titre: 'Avant et après Grist', intro: 'Quel outil à quel moment.', html: '<ul><li><b>Avant l’import</b>, sur le tableur d’origine : « Diagnostic » pour le nettoyer, « Avant envoi » pour trouver les cases obligatoires vides, « Import CSV » si l’export d’un logiciel s’ouvre mal.</li><li><b>Après l’import</b> : exportez la table Grist en Excel, puis « Comparer » avec le fichier importé. Aucune ligne supprimée ni modifiée : rien ne s’est perdu.</li><li><b>Pour savoir ce qui a bougé</b> : « Comparer » deux exports de la même table faits à deux dates.</li><li><b>Pour ajouter un classeur à une table Grist qui contient déjà des lignes</b>, prenez plutôt le Comparateur Grist et Excel.</li></ul>' },
+      { titre: 'Questions fréquentes', intro: 'Les cas qui reviennent.', html: '<details><summary>Mon fichier est-il modifié ?</summary><p>Non. L’outil travaille sur une copie en mémoire et vous téléchargez un nouveau fichier.</p></details><details><summary>Mon .xls est refusé</summary><p>Ouvrez-le dans Excel, puis « Enregistrer sous » au format .xlsx.</p></details><details><summary>Mon fichier est protégé par mot de passe</summary><p>Retirez la protection dans Excel, enregistrez, puis redéposez-le.</p></details><details><summary>Que veut dire « à valider » ?</summary><p>La correction change une valeur d’une façon qui demande votre accord (par exemple une date ambiguë). Elle n’est pas cochée d’office.</p></details>' },
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);

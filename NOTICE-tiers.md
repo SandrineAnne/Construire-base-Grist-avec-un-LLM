@@ -11,7 +11,7 @@ La skill elle-même est sous EUPL 1.2 (voir `LICENSE`). Les widgets n'embarquent
 | Tuiles OpenStreetMap (`tile.openstreetmap.org`) | widget `carte-etiquettes.html` | Données ODbL ; politique d'usage des tuiles de l'OSMF | Mention obligatoire « © les contributeurs d'OpenStreetMap » ; usage modéré, non adapté à un trafic important |
 | SheetJS Community Edition 0.20.3 | `comparateur-grist-excel.html` | Apache 2.0 | Embarqué (lecture et écriture des classeurs) ; empreinte vérifiée à l'assemblage |
 | sql.js 1.12.0 (SQLite compilé en WebAssembly) | `comparateur-grist-excel.html` | MIT (SQLite : domaine public) | Embarqué (lecture du document .grist) ; empreinte vérifiée à l'assemblage |
-| JSZip 3.10 | `diagnostic-excel.html` | MIT ou GPLv3 au choix (utilisé sous MIT) | Embarqué (lecture et réécriture du classeur) |
+| JSZip 3.10.2 | `atelier-excel.html` | MIT ou GPLv3 au choix (utilisé sous MIT) | Embarqué (lecture et réécriture du classeur) ; empreinte vérifiée à l'assemblage |
 | openpyxl | scripts de lecture Excel | MIT | Installé sur le poste (`requirements.txt`) |
 | Playwright | `tester_widget.py` (tests uniquement) | Apache 2.0 | Facultatif |
 

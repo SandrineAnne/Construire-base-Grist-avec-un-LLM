@@ -1,0 +1,194 @@
+{
+ "_commentaire": "Sans « organisation », la page Accessibilité ne publie aucune déclaration. Une administration ajoute : organisation, logo (image en data:), logoAlt, contact {formulaire, adresse, telephone, propreAlOutil}, schema {url, planUrl, etat, planEtat}, dateDeclaration, technologies, environnementTest, outilsTest, pages, et audit {taux, date, auditeur} si elle en a fait un.",
+ "appli": "Atelier Excel",
+ "audit": null,
+ "selecteurs": {
+  "zoom": "body > header, body > main, body > footer",
+  "defilement": ".defile, .a11y-defile"
+ },
+ "tests": {
+  "referentiel": [
+   "RGAA 4.1.2, version en vigueur (niveaux A et AA des WCAG 2.1).",
+   "Au-delà de l’obligation actuelle : les boutons de réglages mesurent au moins 44 px de haut."
+  ],
+  "resume": "Contrôle automatique axe-core 4.14.1 (règles WCAG 2.1 A et AA) sur 96 états d’écran, dans Chromium : 1200 px et 320 px de large, affichage normal, contraste renforcé et texte à 150 %. Un outil automatique ne détecte qu’une partie des défauts : ce résultat ne vaut pas conformité. Aucun lecteur d’écran n’a été essayé.",
+  "resultats": [
+   {
+    "ecran": "Fenêtre d’accueil",
+    "large": "0",
+    "etroit": "0"
+   },
+   {
+    "ecran": "Page d’accueil",
+    "large": "0",
+    "etroit": "0"
+   },
+   {
+    "ecran": "Diagnostic (3 écrans)",
+    "large": "0",
+    "etroit": "0"
+   },
+   {
+    "ecran": "Allègement",
+    "large": "0",
+    "etroit": "0"
+   },
+   {
+    "ecran": "Import CSV (2 écrans)",
+    "large": "0",
+    "etroit": "0"
+   },
+   {
+    "ecran": "Découpe",
+    "large": "0",
+    "etroit": "0"
+   },
+   {
+    "ecran": "Avant envoi (2 écrans)",
+    "large": "0",
+    "etroit": "0"
+   },
+   {
+    "ecran": "Comparer (2 écrans)",
+    "large": "0",
+    "etroit": "0"
+   },
+   {
+    "ecran": "Page Accessibilité (3 vues)",
+    "large": "0",
+    "etroit": "0"
+   },
+   {
+    "ecran": "Réglages dépliés",
+    "large": "0",
+    "etroit": "0"
+   }
+  ],
+  "themes": [
+   {
+    "n": 1,
+    "theme": "Images",
+    "statut": "Traité, à confirmer par audit",
+    "fait": "Aucune image. Pictogrammes décoratifs masqués aux lecteurs d’écran.",
+    "verifier": "Si un logo est ajouté : pertinence de son alternative."
+   },
+   {
+    "n": 2,
+    "theme": "Cadres",
+    "statut": "Non applicable",
+    "fait": "Aucun cadre.",
+    "verifier": "Rien à vérifier."
+   },
+   {
+    "n": 3,
+    "theme": "Couleurs",
+    "statut": "Traité, à confirmer par audit",
+    "fait": "Aucun texte sous 4,5:1 détecté. Champs et boutons bordés de bleu foncé. Contraste renforcé disponible.",
+    "verifier": "Filets gris des tuiles et des encadrés ; information jamais portée par la seule couleur."
+   },
+   {
+    "n": 4,
+    "theme": "Multimédia",
+    "statut": "Non applicable",
+    "fait": "Ni son ni vidéo dans l’application.",
+    "verifier": "Rien à vérifier."
+   },
+   {
+    "n": 5,
+    "theme": "Tableaux",
+    "statut": "Traité, à confirmer par audit",
+    "fait": "Les tableaux affichés pendant les essais ont un titre et des en-têtes.",
+    "verifier": "Association des en-têtes et pertinence des titres au lecteur d’écran."
+   },
+   {
+    "n": 6,
+    "theme": "Liens",
+    "statut": "Traité, à confirmer par audit",
+    "fait": "Intitulés explicites ; l’ouverture d’une nouvelle fenêtre est annoncée.",
+    "verifier": "Relecture des intitulés."
+   },
+   {
+    "n": 7,
+    "theme": "Scripts",
+    "statut": "Point de vigilance",
+    "fait": "Pilotage au clavier, onglets avec les flèches, messages déclarés comme tels, bouton « Accessibilité » qui annonce s’il est déplié et se referme avec Échap, focus replacé.",
+    "verifier": "Restitution par un lecteur d’écran : jamais essayée. C’est le principal risque."
+   },
+   {
+    "n": 8,
+    "theme": "Éléments obligatoires",
+    "statut": "Traité, à confirmer par audit",
+    "fait": "Langue et titre de page déclarés, un seul titre principal.",
+    "verifier": "Validité du code (validateur du W3C) ; le titre de page ne change pas quand on change d’outil."
+   },
+   {
+    "n": 9,
+    "theme": "Structuration",
+    "statut": "Traité, à confirmer par audit",
+    "fait": "En-tête, contenu, pied de page, titres hiérarchisés, listes.",
+    "verifier": "Hiérarchie des titres au lecteur d’écran."
+   },
+   {
+    "n": 10,
+    "theme": "Présentation",
+    "statut": "Traité, à confirmer par audit",
+    "fait": "Pas de défilement horizontal à 320 px, texte jusqu’à 150 %, espacement du texte augmenté sans coupure détectée, focus visible.",
+    "verifier": "Zoom du navigateur à 200 % par une personne ; contenus masqués."
+   },
+   {
+    "n": 11,
+    "theme": "Formulaires",
+    "statut": "Traité, à confirmer par audit",
+    "fait": "Champs étiquetés ; une saisie refusée est reliée à son champ.",
+    "verifier": "Clarté des messages pour un utilisateur."
+   },
+   {
+    "n": 12,
+    "theme": "Navigation",
+    "statut": "Point de vigilance",
+    "fait": "Lien « Aller au contenu », onglets, ordre de tabulation, aucun piège au clavier constaté.",
+    "verifier": "Application à écran unique sans plan du site ni recherche : à faire apprécier par l’auditeur."
+   },
+   {
+    "n": 13,
+    "theme": "Consultation",
+    "statut": "Point de vigilance",
+    "fait": "Aucune limite de temps ; bouton de choix de fichier en alternative au glisser-déposer.",
+    "verifier": "Accessibilité des classeurs Excel produits : non vérifiée."
+   }
+  ],
+  "aides": [
+   {
+    "situation": "Basse vision, fatigue visuelle",
+    "aide": "Bouton « Accessibilité » en haut à droite : texte plus grand (125 %, 150 %), contraste renforcé. Zoom du navigateur."
+   },
+   {
+    "situation": "Gêne à la lumière",
+    "aide": "Contraste renforcé (fond noir)."
+   },
+   {
+    "situation": "Difficulté à lire",
+    "aide": "Lecture vocale (bouton « Accessibilité »), si une voix française est installée sur le poste."
+   },
+   {
+    "situation": "Pas de souris",
+    "aide": "Tout au clavier ; lien « Aller au contenu »."
+   },
+   {
+    "situation": "Cécité",
+    "aide": "Lecteur d’écran du poste (NVDA, JAWS) : jamais essayé avec cette application."
+   },
+   {
+    "situation": "Gêne aux animations",
+    "aide": "Le réglage système « réduire les animations » est respecté."
+   }
+  ],
+  "essaiHumain": "Non réalisé. À faire par une personne, sur le poste et le navigateur réellement utilisés :",
+  "prochaines": [
+   "Faire l’essai de cinq minutes, avec le lecteur d’écran NVDA.",
+   "Essayer la lecture vocale sur chaque type de poste visé, réseau coupé.",
+   "Avant toute diffusion par une administration : audit RGAA par une personne formée, puis déclaration propre à cette administration."
+  ],
+  "version": "0.9.1"
+ }
+}

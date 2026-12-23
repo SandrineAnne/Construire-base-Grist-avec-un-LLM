@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: EUPL-1.2
-"""Outils du navigateur (dossier outils-navigateur/) : Diagnostic de classeur Excel et Comparateur Grist et Excel.
+"""Outils du navigateur (dossier outils-navigateur/)  : Atelier Excel et Comparateur Grist et Excel.
 - les fichiers livrés dans la skill sont à jour de leurs sources ;
 - les bibliothèques embarquées sont vérifiées par empreinte ;
 - aucune connexion possible (politique de sécurité), aucune valeur d'un fichier exécutée ;
@@ -14,7 +14,7 @@ import pytest
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 ON = RACINE / 'outils-navigateur'
 LIVRES = RACINE / 'construire-base-grist' / 'assets' / 'outils-navigateur'
-OUTILS = {'diagnostic-excel': 'diagnostic-excel.html', 'comparateur-grist-excel': 'comparateur-grist-excel.html'}
+OUTILS = {'atelier-excel': 'atelier-excel.html', 'comparateur-grist-excel': 'comparateur-grist-excel.html'}
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
 
@@ -41,10 +41,10 @@ def test_empreinte_refusee(tmp_path):
 
 
 def test_identite_refuse_les_caracteres_dangereux(tmp_path):
-    ident = json.loads((ON / 'diagnostic-excel' / 'identite-neutre.json').read_text(encoding='utf-8'))
+    ident = json.loads((ON / 'atelier-excel' / 'identite-neutre.json').read_text(encoding='utf-8'))
     ident['REFERENT'] = "x'; alert(1); '"
     (tmp_path / 'id.json').write_text(json.dumps(ident), encoding='utf-8')
-    r = assembler('diagnostic-excel', tmp_path / 'id.json', tmp_path / 'o.html')
+    r = assembler('atelier-excel', tmp_path / 'id.json', tmp_path / 'o.html')
     assert r.returncode != 0
 
 
@@ -64,7 +64,8 @@ openpyxl = pytest.importorskip('openpyxl')
 @pytest.fixture(scope='module')
 def fictifs(tmp_path_factory):
     import outils_navigateur_fictifs
-    return outils_navigateur_fictifs.fabriquer(tmp_path_factory.mktemp('fictifs'))
+    d = outils_navigateur_fictifs.fabriquer(tmp_path_factory.mktemp('fictifs'))
+    return outils_navigateur_fictifs.fabriquer_atelier(d)
 
 
 def ouvrir(p, moteur, fichier, appli, version):
@@ -186,16 +187,135 @@ def test_comparateur_generique(fictifs, tmp_path):
     assert a['Familles'] == 'Chauffage, Ventilation'
 
 
-@pytest.mark.parametrize('moteur', ['chromium', 'firefox'])
-def test_diagnostic(fictifs, moteur):
-    with pw.sync_playwright() as p:
-        nav, pg, journal = ouvrir(p, moteur, 'diagnostic-excel.html', 'diagnostic-excel', version('diagnostic-excel'))
-        assert 'version ' + version('diagnostic-excel') in pg.text_content('.identite')
-        pg.set_input_files('#fichier', str(fictifs / 'ateliers-fictifs.xlsx'))
-        pg.wait_for_timeout(800)
+def test_atelier_sans_declaration_d_accessibilite_inventee():
+    """L'outil public n'appartient à aucune organisation : pas de déclaration, pas d'audit, et des contrôles datés de la version livrée."""
+    c = json.loads((ON / 'atelier-excel' / 'accessibilite.json').read_text(encoding='utf-8'))
+    assert 'organisation' not in c and not c['audit'] and 'contact' not in c
+    assert c['tests']['version'] == version('atelier-excel'), 'refaire les contrôles d’accessibilité de cette version, puis mettre à jour accessibilite.json'
+
+
+def ouvrir_atelier(p, moteur, onglet):
+    nav, pg, journal = ouvrir(p, moteur, 'atelier-excel.html', 'atelier-excel', version('atelier-excel'))
+    pg.click('#onglet-' + onglet)
+    return nav, pg, journal
+
+
+def telecharger(pg, selecteur, chemin):
+    with pg.expect_download() as d:
+        pg.locator(selecteur).first.click()
+    d.value.save_as(chemin)
+    return chemin
+
+
+def analyser(pg, fichier):
+    pg.set_input_files('#fichier', str(fichier))
+    pg.wait_for_selector('.constat, #resultat-analyse button.principal', timeout=30000)
+    if not pg.locator('.constat').count():
         pg.locator('#resultat-analyse button.principal').first.click()
-        pg.wait_for_selector('.constat', timeout=30000)
-        assert pg.locator('.constat').count() > 0
+    pg.wait_for_selector('.constat', timeout=30000)
+    return pg.evaluate("() => DX.app.etat.analyse.constats.map(c => c.code)")
+
+
+@pytest.mark.parametrize('moteur', ['chromium', 'firefox'])
+def test_atelier_diagnostic(fictifs, moteur, tmp_path):
+    with pw.sync_playwright() as p:
+        nav, pg, journal = ouvrir_atelier(p, moteur, 'diagnostic')
+        assert 'version ' + version('atelier-excel') in pg.text_content('.identite')
+        codes = analyser(pg, fictifs / 'atelier-sale.xlsx')
+        for c in ('ACCENTS-CASSES', 'LIGNE-EN-DOUBLE', 'VARIANTES', 'TEL-FORMAT', 'DATE-EN-TEXTE', 'ESPACES-PARASITES'):
+            assert any(x.startswith(c) for x in codes), c
+        pg.evaluate("() => DX.app.aller(2)"); pg.locator('#propositions button', has_text='Tout cocher').first.click()
+        pg.evaluate("() => DX.app.aller(3)"); pg.click('#btn-appliquer'); pg.wait_for_function("() => DX.app.etat.corrige", timeout=30000)
+        pg.evaluate("() => DX.app.aller(7)")
+        f = telecharger(pg, '#resultat-export button.principal', tmp_path / 'corrige.xlsx')
+        assert pg.evaluate('() => window.__xss') is None, 'une valeur du classeur a été exécutée'
+        nav.close()
+    assert not journal, journal
+    ws = openpyxl.load_workbook(f)['Suivi']
+    assert ws['B2'].value == 'Collège fictif' and ws['D2'].value == '02 61 91 12 56' and ws['E2'].value.month == 3 and ws['F2'].value == 1234.5
+    assert ws['I3'].value == '=F3*2', 'formule perdue'
+
+
+def test_atelier_doublons_et_colonne_calculee(tmp_path):
+    """Deux lignes identiques avec un total calculé (=B2*2, =B3*2) sont un doublon ; un compteur ou un cumul n'en est pas un."""
+    def classeur(nom, formules):
+        """Résultats des formules écrits dans le fichier, comme le fait Excel."""
+        wb = openpyxl.Workbook(); ws = wb.active; ws.append(['Nom', 'Montant', 'Calcul'])
+        for i in range(2, 8): ws.append(['Mairie' if i in (4, 5) else f'Site {i}', 7 if i in (4, 5) else i * 10, formules[i][0]])
+        wb.save(tmp_path / 'x.xlsx')
+        import zipfile
+        with zipfile.ZipFile(tmp_path / 'x.xlsx') as e, zipfile.ZipFile(tmp_path / nom, 'w', zipfile.ZIP_DEFLATED) as s:
+            for n in e.namelist():
+                b = e.read(n)
+                if n == 'xl/worksheets/sheet1.xml':
+                    t = b.decode()
+                    for i in range(2, 8):
+                        f = formules[i][0][1:]; assert f'<f>{f}</f><v' in t
+                        for v in ('<v></v>', '<v/>', '<v />'): t = t.replace(f'<f>{f}</f>{v}', f'<f>{f}</f><v>{formules[i][1]}</v>')
+                    b = t.encode()
+                s.writestr(n, b)
+        return tmp_path / nom
+    double = classeur('double.xlsx', {i: (f'=B{i}*2', 14 if i in (4, 5) else i * 20) for i in range(2, 8)})
+    compteur = classeur('compteur.xlsx', {i: (f'=ROW(B{i})-1', i - 1) for i in range(2, 8)})
+    with pw.sync_playwright() as p:
+        nav, pg, journal = ouvrir_atelier(p, 'chromium', 'diagnostic')
+        assert any(c.startswith('LIGNE-EN-DOUBLE') for c in analyser(pg, double))
+        nav.close()
+        nav, pg, journal2 = ouvrir_atelier(p, 'chromium', 'diagnostic')
+        pg.set_input_files('#fichier', str(compteur)); pg.wait_for_function("() => DX.app.etat.analyse", timeout=20000)
+        assert not any(c.startswith('LIGNE-EN-DOUBLE') for c in pg.evaluate("() => DX.app.etat.analyse.constats.map(c => c.code)"))
+        nav.close()
+    assert not journal and not journal2
+
+
+@pytest.mark.parametrize('moteur', ['chromium', 'firefox'])
+def test_atelier_csv(fictifs, moteur, tmp_path):
+    import zipfile
+    with pw.sync_playwright() as p:
+        nav, pg, journal = ouvrir_atelier(p, moteur, 'csv')
+        pg.set_input_files('#c-fichier', str(fictifs / 'atelier-export.csv')); pg.wait_for_selector('#c-convertir'); pg.click('#c-convertir'); pg.wait_for_selector('#c-telecharger')
+        f = telecharger(pg, '#c-telecharger', tmp_path / 'csv.xlsx')
+        nav.close()
+    assert not journal, journal
+    ws = openpyxl.load_workbook(f).active
+    assert ws['A2'].value == '001' and ws['B2'].value == '01004', 'zéro initial perdu'
+    assert (ws['C2'].value.day, ws['C2'].value.month) == (3, 4) and ws['D2'].value == 1234.5 and ws['E2'].value == 'a;b' and ws['E4'].value == 'été'
+    assert '<f>' not in zipfile.ZipFile(f).read('xl/worksheets/sheet1.xml').decode(), 'une valeur est devenue une formule'
+
+
+@pytest.mark.parametrize('moteur', ['chromium', 'firefox'])
+def test_atelier_alleger_et_decouper(fictifs, moteur, tmp_path):
+    import io
+    import zipfile
+    with pw.sync_playwright() as p:
+        nav, pg, journal = ouvrir_atelier(p, moteur, 'allegement')
+        pg.set_input_files('#a-fichier', str(fictifs / 'atelier-lourd.xlsx')); pg.wait_for_selector('#a-alleger', timeout=30000)
+        for c in pg.locator('#a-analyse input[type=checkbox]').all(): c.check()
+        pg.click('#a-alleger'); pg.wait_for_selector('#a-telecharger', timeout=60000)
+        leger = telecharger(pg, '#a-telecharger', tmp_path / 'leger.xlsx')
+        pg.click('#onglet-decoupe'); pg.set_input_files('#d-fichier', str(fictifs / 'atelier-gros.xlsx')); pg.wait_for_selector('#btn-decouper')
+        pg.check('input[name=d-mode][value=valeur]'); pg.select_option('#d-colonne', '2'); pg.click('#d-lister'); pg.wait_for_selector('#d-verifie'); pg.check('#d-verifie')
+        pg.click('#btn-decouper'); pg.wait_for_selector('#btn-zip', timeout=60000)
+        z = zipfile.ZipFile(telecharger(pg, '#btn-zip', tmp_path / 'decoupe.zip'))
+        nav.close()
+    assert not journal, journal
+    wb = openpyxl.load_workbook(leger)
+    assert wb.sheetnames == ['Data'] and wb['Data']['C200'].value == 300 and leger.stat().st_size * 3 < (fictifs / 'atelier-lourd.xlsx').stat().st_size
+    n = [openpyxl.load_workbook(io.BytesIO(z.read(x))).active.max_row - 1 for x in z.namelist()]
+    assert sorted(n) == [250, 250, 500], 'lignes perdues, ou « Gien » et « GIEN » séparés'
+
+
+@pytest.mark.parametrize('moteur', ['chromium', 'firefox'])
+def test_atelier_avant_envoi_et_comparer(fictifs, moteur):
+    with pw.sync_playwright() as p:
+        nav, pg, journal = ouvrir_atelier(p, moteur, 'validation')
+        pg.set_input_files('#v-fichier', str(fictifs / 'atelier-sale.xlsx')); pg.wait_for_selector('#v-controler'); pg.click('#v-controler'); pg.wait_for_selector('#v-titre-resultat')
+        t = pg.inner_text('#v-resultat'); assert 'clé de contrôle' in t and '@' in t
+        pg.click('#onglet-comparaison'); pg.set_input_files('#k-fichier-a', str(fictifs / 'atelier-avant.xlsx'))
+        pg.wait_for_function("() => /avant/.test(document.querySelector('#k-nom-a').textContent) && !document.querySelector('#k-fichier-b').disabled")
+        pg.set_input_files('#k-fichier-b', str(fictifs / 'atelier-apres.xlsx')); pg.wait_for_selector('#k-comparer'); pg.click('#k-comparer'); pg.wait_for_selector('#k-titre-resultat')
+        assert pg.inner_text('#k-titre-resultat').startswith('1 modifiée(s), 1 ajoutée(s), 1 supprimée(s)')
+        d = pg.inner_text('#k-resultat'); assert 'C020' in d and 'C010' in d and 'C999' in d
         assert pg.evaluate('() => window.__xss') is None
         nav.close()
     assert not journal, journal

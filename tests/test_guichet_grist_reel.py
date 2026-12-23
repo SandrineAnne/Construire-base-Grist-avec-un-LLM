@@ -47,6 +47,17 @@ def lignes(doc, table):
     return [dict(r['fields'], id=r['id']) for r in api('GET', f'/api/docs/{doc}/tables/{table}/records')['records']]
 
 
+def fermer_visite(pg):
+    """Un compte neuf voit la visite d'accueil de Grist : son voile couvre la page et empêche de cliquer dans le widget."""
+    croix = pg.locator('.test-onboarding-close')
+    try:
+        croix.wait_for(timeout=4000)
+    except pw.TimeoutError:
+        return
+    croix.click()
+    croix.wait_for(state='detached', timeout=4000)
+
+
 def jour(a, m, j):
     return int(datetime.datetime(a, m, j, tzinfo=datetime.timezone.utc).timestamp())
 
@@ -112,6 +123,7 @@ def test_guichet_dans_un_vrai_grist(tmp_path):
             pg.on('pageerror', lambda e: erreurs.append(str(e)))
             pg.goto(BASE + '/login', wait_until='networkidle')
             pg.goto(f'{BASE}/o/docs/doc/{doc}/p/{vue}', wait_until='networkidle')
+            fermer_visite(pg)
             g = cadre(pg, '.action[data-action="importer"]')
             assert g.inner_text('#pied').strip().endswith('Ctrl+Z'), g.inner_text('#pied')            # aucune table ni colonne absente
             assert g.inner_text('.chiffre[data-aller="suivre"] b') == '1'

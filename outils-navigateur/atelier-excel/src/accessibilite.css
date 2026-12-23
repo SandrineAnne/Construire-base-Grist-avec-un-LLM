@@ -1,0 +1,54 @@
+/* Module d’accessibilité 1.2.0 : bouton Accessibilité et logo, réglages, page Accessibilité, contraste renforcé. Couleur modifiable : --rl-principal. */
+:root{--rl-principal:var(--bleu-fonce,#1f3a5f);--rl-ligne:#c9cede}
+.a11y-panneau,.a11y-reglages{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;align-items:center}
+.a11y-coin{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px 16px;margin-left:auto}
+.a11y-panneau{flex-basis:100%;justify-content:flex-end;border-top:1px solid var(--rl-ligne);padding-top:8px}
+.a11y-lien{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;color:var(--rl-principal);font-weight:700}
+.a11y-btn{font:inherit;font-weight:700;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:6px 12px;border:2px solid var(--rl-principal);border-radius:6px;background:#fff;color:var(--rl-principal);cursor:pointer;text-decoration:none}
+.a11y-btn[aria-pressed="true"],.a11y-btn.actif{background:var(--rl-principal);color:#fff}
+.a11y-btn:focus-visible,.a11y-lien:focus-visible,.a11y-vue a:focus-visible,.a11y-rubriques a:focus-visible,[data-a11y-mention] a:focus-visible,.a11y-defile:focus-visible,[data-a11y-defile]:focus-visible{outline:3px solid var(--rl-principal);outline-offset:3px}
+.a11y-evitement{position:absolute;left:-9999px;top:0}
+.a11y-evitement:focus{left:8px;top:8px;z-index:3000;background:#fff;color:var(--rl-principal);padding:10px 14px;border:3px solid var(--rl-principal)}
+.a11y-annonce{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;margin:0}
+.a11y-note{border:1px solid var(--rl-ligne);border-left:6px solid var(--rl-principal);padding:8px 12px;margin:8px 0}
+.a11y-note[hidden],#a11y-page[hidden]{display:none}
+[data-a11y-mention] a{display:inline-block;padding:4px 0;color:var(--rl-principal)}
+html.a11y-page-ouverte main>:not(#a11y-page){display:none!important}
+#a11y-page li{margin-bottom:.4em}
+#a11y-page li a{display:inline-block;min-height:24px;line-height:24px}
+.a11y-appli{font-size:1rem;margin:.5em 0}
+.a11y-rubriques{display:flex;flex-wrap:wrap;gap:6px;border-bottom:2px solid var(--rl-principal);margin:12px 0}
+.a11y-rubriques a{display:inline-block;padding:10px 14px;color:var(--rl-principal);font-weight:700}
+.a11y-rubriques a[aria-current="page"]{background:var(--rl-principal);color:#fff;border-radius:6px 6px 0 0}
+.a11y-vue a{color:var(--rl-principal)}
+.a11y-rubriques a[aria-current="page"]:focus-visible{color:#fff}
+.a11y-logo{display:block;max-width:min(207px,100%);height:auto;margin:10px 0}
+.a11y-logo.a11y-logo-bandeau{height:64px;width:auto;max-width:100%;object-fit:contain;margin:0}
+.a11y-panneau[hidden],.a11y-btn[hidden]{display:none}
+:where(label,select,input,textarea){max-width:100%;min-width:0}
+.a11y-defile{overflow-x:auto}
+.a11y-vue table{border-collapse:collapse;width:100%;margin:8px 0}
+.a11y-vue caption{text-align:left;font-weight:700;padding:6px 0}
+.a11y-vue th,.a11y-vue td{border:1px solid var(--rl-ligne);padding:6px 8px;text-align:left;vertical-align:top;min-width:6rem}
+.a11y-vue dt{font-weight:700;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media print{.a11y-panneau,.a11y-reglages,.a11y-evitement,.a11y-rubriques,.a11y-coin button,#a11y-page button{display:none!important}}
+
+/* Contraste renforcé : fond noir, texte blanc, actions en jaune, sélection en inverse, focus cyan. */
+html.a11y-contraste,html.a11y-contraste body{background:#000!important;color:#fff!important}
+html.a11y-contraste body>:is(header,main,footer,dialog),html.a11y-contraste body>:is(header,main,footer,dialog) *:not(img){background-color:#000!important;color:#fff!important;border-color:#fff!important;box-shadow:none!important;text-shadow:none!important}
+html.a11y-contraste body>:is(header,main,footer,dialog) :is(a,button,summary,label.bouton,[role="tab"]):not(#_),html.a11y-contraste body>:is(header,main,footer,dialog) :is(a,button,summary,label.bouton,[role="tab"]):not(#_) *{color:#ff0!important}
+html.a11y-contraste body>:is(header,main,footer,dialog) :is(button,label.bouton,.a11y-btn):not(#_){border-color:#ff0!important}
+html.a11y-contraste :is([aria-selected="true"],[aria-pressed="true"],[aria-current="page"],[aria-current="step"],.a11y-btn.actif):not(#_):not(#__),html.a11y-contraste :is([aria-selected="true"],[aria-pressed="true"],[aria-current="page"],[aria-current="step"],.a11y-btn.actif):not(#_):not(#__) *{background-color:#ff0!important;color:#000!important;border-color:#ff0!important}
+html.a11y-contraste :disabled:not(#_):not(#__),html.a11y-contraste :disabled:not(#_):not(#__) *{color:#c8c8c8!important;opacity:1!important}
+html.a11y-contraste :disabled:not(#_):not(#__){border-style:dashed!important;border-color:#c8c8c8!important}
+html.a11y-contraste :focus-visible:not(#_){outline:3px solid #0ff!important;outline-offset:2px}
+html.a11y-contraste img.a11y-logo{background:#fff!important;padding:6px}
+/* Module de prise en main, s'il est présent */
+html.a11y-contraste.a11y-contraste{--pem-fond:#000;--pem-surface:#000;--pem-texte:#fff;--pem-texte-2:#fff;--pem-discret:#fff;--pem-fonce:#ff0;--pem-sur-fonce:#000;--pem-ligne:#fff;--pem-ligne-forte:#fff;--pem-accent:#ff0;--pem-focus:#0ff}
+/* Champ de fichier masqué : le focus clavier doit se voir sur le bouton qui le remplace */
+label:has(+input[type="file"]:focus-visible),label:has(>input[type="file"]:focus-visible){outline:3px solid var(--rl-principal);outline-offset:3px}
+html.a11y-contraste label:has(+input[type="file"]:focus-visible):not(#_),html.a11y-contraste label:has(>input[type="file"]:focus-visible):not(#_){outline:3px solid #0ff!important}
+/* Texte plus grand dans les fenêtres ajoutées à la fin de la page : on agrandit leur contenu, pas leur position */
+html[data-a11y-taille="125"] :is(body>dialog,.pem-fenetre,.pem-bulle,.pem-guide-tete,.pem-guide-nav,.pem-guide-corps)>*{zoom:1.25}
+html[data-a11y-taille="150"] :is(body>dialog,.pem-fenetre,.pem-bulle,.pem-guide-tete,.pem-guide-nav,.pem-guide-corps)>*{zoom:1.5}

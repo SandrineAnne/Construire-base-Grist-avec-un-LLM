@@ -18,7 +18,7 @@ Usage :
 
 Étapes : création du document, des tables (dans l'ordre), des colonnes de second passage, choix de la
 colonne affichée pour chaque référence, suppression de la table vide « Table1 », saisie des données.
-Bibliothèque standard Python uniquement. Testé en simulation et contre un serveur simulé : vérifier le
+Bibliothèque standard Python uniquement. Testé contre un vrai Grist (1.7.23) : vérifier tout de même le
 résultat dans Grist (en particulier l'affichage des références) lors du premier usage.
 """
 import argparse
@@ -158,8 +158,8 @@ def main() -> int:
             cle_t = cles.get(t['table_id'])
             ids[t['table_id']] = {l.get(cle_t): r['id'] for l, r in zip(lignes, rep.get('records', [])) if cle_t}
             print(f'   {t["table_id"]} : {len(records)} ligne(s)')
-    print(f'\nTerminé. Ouvrir le document {doc} dans Grist : vérifier l\'affichage des références, régler la langue (Paramètres du document)')
-    print('et créer les pages (non créées par l\'API : une par table utile, plus les pages métier de la fiche de cadrage).')
+    print(f'\nTerminé. Ouvrir le document {doc} dans Grist : vérifier l\'affichage des références, régler la langue (Paramètres du document).')
+    print('Grist a créé une page par table : les renommer, les ranger, retirer du menu celles qui ne servent pas, puis ajouter les pages métier de la fiche de cadrage.')
     return 0
 
 

@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 2.15.0 — 2026-12-23
+- **Atelier Excel** (0.9.1, skill 1.14.0), qui **remplace `diagnostic-excel.html`** : toutes les fonctions du Diagnostic y sont, plus cinq outils (allègement, import CSV, découpe, vérification avant envoi, comparaison de deux fichiers) et le nettoyage des accents, téléphones, doublons et écritures différentes. Réglages d'accessibilité (texte plus grand, contraste renforcé, lecture vocale locale). Sources séparées, JSZip 3.10.2 officiel vérifié par empreinte, politique de sécurité resserrée.
+- Nouvel usage : **vérifier après l'import** que rien ne s'est perdu, en comparant l'export de la table Grist avec le fichier d'origine.
+- Corrigé : deux lignes identiques n'étaient pas signalées comme doublon dès que le tableau contenait une colonne calculée.
+- **Chaîne complète éprouvée sur un vrai Grist** (1.7.23) : nouveau test `tests/test_chaine_grist_reel.py` (création par l'API, préparation, import, report d'évolutions, comparaison). `tests/test_guichet_grist_reel.py` ferme la visite d'accueil que Grist montre aux comptes neufs.
+- `creer_base_grist.py` : le message final ne demande plus de créer des pages que Grist a déjà créées.
+- Astuce sur la préparation d'un classeur réécrite : l'outil est fourni, le prompt pour le faire fabriquer est retiré. `PUBLIER.md` : numéros de version à jour, vérifier que le fichier `.skill` est bien joint.
+
 ## 2.14.0 — 2026-12-15
 - **Outils du navigateur** (skill 1.13.0), pour reprendre des données Excel sans Python : deux pages autonomes, hors ligne, livrées dans `construire-base-grist/assets/outils-navigateur/`, sources dans `outils-navigateur/`.
   - **Diagnostic Excel** (0.2.0) : nettoie un classeur quelconque, corrections « sûres » ou « à valider », deuxième vérification, comparaison avant / après, copie corrigée.

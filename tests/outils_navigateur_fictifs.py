@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: EUPL-1.2
 """Fabrique des documents .grist et des classeurs Excel ENTIÈREMENT FICTIFS pour tester les outils du navigateur
-(diagnostic Excel, comparateur Grist et Excel). Aucune donnée réelle."""
+(Atelier Excel, comparateur Grist et Excel). Aucune donnée réelle."""
 import sqlite3, json, datetime as dt, pathlib, os
 from openpyxl import Workbook
 
@@ -111,3 +111,48 @@ def fabriquer(ICI):
     ws['C3'].number_format = 'DD/MM/YYYY'
     wb.save(ICI / 'equipements-fictifs.xlsx')
     return ICI
+
+
+def fabriquer_atelier(D):
+    """Classeurs piégés pour l'Atelier Excel : valeurs mal saisies, CSV Windows, fichier alourdi, gros fichier, deux versions.
+    Numéros de téléphone de la tranche réservée aux œuvres de fiction (02 61 91)."""
+    from openpyxl.styles import PatternFill
+    D = pathlib.Path(D)
+    # 1. classeur sale : accents cassés, téléphones, doublons, variantes, dates texte, HTML
+    wb = Workbook(); ws = wb.active; ws.title = 'Suivi'
+    ws.append(['Code', 'Nom', 'Commune', 'Téléphone', 'Date', 'Montant', 'SIRET', 'Courriel'])
+    L = [
+     ['A01', 'CollÃ¨ge fictif', 'Orléans', 261911256, '12/03/2024', '1 234,50', '73282932000074', 'a.b@exemple.fr'],
+     ['A02', 'Gymnase  Nord ', 'ORLEANS', '02.61.91.12.57', dt.date(2024, 3, 14), 45.5, '73282932000075', 'sans-arobase.fr'],
+     ['A03', '<img src=x onerror=window.__xss=1>', 'Orléans', '+33 2 61 91 12 58', dt.date(2024, 4, 2), 12, '732829320', 'x@y'],
+     ['A04', 'Mairie', 'Orléans', '0261911259', dt.date(2024, 5, 2), 7, '73282932000074', 'c@exemple.fr'],
+     ['A04', 'Mairie', 'Orléans', '0261911259', dt.date(2024, 5, 2), 7, '73282932000074', 'c@exemple.fr'],
+     ['A05', 'Halle', 'Gien', '0261', dt.date(2024, 6, 2), 9, None, None],
+    ]
+    for r in L: ws.append(r)
+    ws['I1'] = 'Total'
+    for i in range(2, 8): ws.cell(i, 9).value = f'=F{i}*2'
+    wb.save(D / 'atelier-sale.xlsx')
+    # 2. CSV piégé
+    (D / 'atelier-export.csv').write_bytes(('Code;Insee;Date;Montant;Note\n' '001;01004;03/04/2024;1 234,50;"a;b"\n' '002;45234;25/12/2024;12,00;=CMD()\n' '003;45000;31/01/2025;5,10;été\n').encode('cp1252'))
+    # 3. lourd : lignes vides mises en forme
+    wb = Workbook(); ws = wb.active; ws.title = 'Data'
+    for i in range(1, 201): ws.append([i, f'nom {i}', i * 1.5])
+    f = PatternFill('solid', fgColor='FFFF00')
+    for i in range(400, 6000):
+        for c in range(1, 12): ws.cell(i, c).fill = f
+    wb.create_sheet('Vide'); s = wb.create_sheet('Ancien'); s['A1'] = 'x'; s.sheet_state = 'hidden'
+    wb.save(D / 'atelier-lourd.xlsx')
+    # 4. gros fichier à découper
+    wb = Workbook(); ws = wb.active; ws.title = 'Lignes'; ws.append(['Id', 'Commune', 'Date', 'Valeur'])
+    for i in range(1, 1001): ws.append([i, ['Gien', 'GIEN', 'Olivet', None][i % 4], dt.date(2024, 1 + i % 12, 3), i / 3])
+    wb.save(D / 'atelier-gros.xlsx')
+    # 5. deux versions
+    for nom, mod in (('avant', 0), ('apres', 1)):
+        wb = Workbook(); ws = wb.active; ws.append(['Code', 'Nom', 'Montant'])
+        for i in range(1, 51):
+            if mod and i == 10: continue
+            ws.append([f'C{i:03d}', f'Nom {i}', i * 10 + (5 if mod and i == 20 else 0)])
+        if mod: ws.insert_rows(3); [ws.cell(3, k + 1, v) for k, v in enumerate(['C999', 'Nouveau', 1])]
+        wb.save(D / f'atelier-{nom}.xlsx')
+    return D
