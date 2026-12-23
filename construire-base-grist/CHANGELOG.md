@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.14.0 — 2026-12-23
+- **`assets/outils-navigateur/atelier-excel.html`** (0.9.1) remplace `diagnostic-excel.html` et en reprend toutes les fonctions : diagnostic, allègement, import CSV, découpe, vérification avant envoi, comparaison de deux fichiers.
+- Étape 7 et `references/reprise-donnees.md` : quel outil pour quelle demande ; contrôle après import en comparant l'export de la table au fichier d'origine.
+- `creer_base_grist.py`, `importer_grist.py`, `reporter_evolutions.py` éprouvés sur un vrai Grist (1.7.23) ; message final de `creer_base_grist.py` corrigé.
+- `comparateur-grist-excel.html` 7.0.1 : l'aide renvoie à l'Atelier Excel.
+
 ## 1.13.0 — 2026-12-15
 - **`assets/outils-navigateur/`** (nouveau) : deux outils en un seul fichier HTML, sans installation ni connexion, pour reprendre des données Excel quand Python n'est pas disponible.
   - `diagnostic-excel.html` (0.2.0) : diagnostic et correction d'un classeur quelconque (structure, liens, titres, types, formats, formules, valeurs manquantes, doublons), copie corrigée, liste à faire dans Excel.

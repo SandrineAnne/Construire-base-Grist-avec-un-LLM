@@ -7,8 +7,8 @@
   "CONTACT": "à compléter par votre organisation",
   "LIEN_DOC": "",
   "SIGNALEMENT": "",
-  "VERSION": "0.2.0",
-  "DATE_VERSION": "2026-12-15",
+  "VERSION": "0.9.1",
+  "DATE_VERSION": "2026-12-23",
   "CSS_CHARTE": "--bleu-fonce:#1f3a5f; --turquoise:#5b9bd5; --saumon:#c0504d; --jaune:#e6a700;",
   "CSS_PEM": "--pem-accent:#5b9bd5; --pem-fonce:#1f3a5f; --pem-alerte:#e6a700; --pem-as-fonce:#1f3a5f; --pem-as-bord:#e6a700;"
 }

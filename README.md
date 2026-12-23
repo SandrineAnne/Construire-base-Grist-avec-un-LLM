@@ -120,7 +120,22 @@ Les données réelles sont rarement propres. Sur votre poste, les outils remette
 
 ![Outil de reprise, essai à blanc sur une ancienne base fictive : chiffres clés, points à corriger et à vérifier avec leurs références, fichiers d'import dans l'ordre](docs/images/reprise-rapport-essai-a-blanc.png)
 
-**Sans Python, dans le navigateur.** Deux pages qui s'ouvrent par un double-clic, sans installation ni connexion : le **Diagnostic Excel** nettoie le classeur (titres en double, dates écrites en texte, formules cassées, doublons…), puis le **Comparateur Grist et Excel** le confronte au document Grist : colonnes reliées par leur titre ou à la main, valeurs vérifiées contre les listes de choix et les tables liées, lignes déjà présentes repérées, une décision par valeur douteuse, et un classeur prêt à importer avec la trace de chaque correction.
+**Sans Python, dans le navigateur.** Deux pages qui s'ouvrent par un double-clic, sans installation ni connexion. L'**Atelier Excel** réunit six outils pour préparer un tableur, puis pour vérifier après coup que rien ne s'est perdu. Le **Comparateur Grist et Excel** confronte le classeur au document Grist : colonnes reliées par leur titre ou à la main, valeurs vérifiées contre les listes de choix et les tables liées, lignes déjà présentes repérées, une décision par valeur douteuse, et un classeur prêt à importer avec la trace de chaque correction.
+
+![Accueil de l'Atelier Excel : six tuiles, diagnostiquer un classeur, faire maigrir un fichier lourd, réparer un import CSV, découper un gros fichier, vérifier avant envoi, comparer deux fichiers](docs/images/atelier-accueil.png)
+
+| À quel moment | Outil de l'Atelier | Ce que cela évite |
+|---|---|---|
+| Avant l'import | **Diagnostiquer** : accents cassés, espaces, doublons, dates et nombres écrits en texte, formules cassées | des valeurs rouges ou perdues dans Grist |
+| Avant l'import | **Vérifier avant envoi** : cases obligatoires vides, courriels et SIRET mal formés | découvrir les manques une fois la base en service |
+| Export d'un logiciel qui s'ouvre mal | **Réparer un import CSV** | des codes sans leur zéro initial, jour et mois inversés |
+| Fichier trop lourd | **Alléger**, **Découper** | un envoi ou un import refusé |
+| Après l'import | **Comparer** l'export de la table Grist avec le fichier d'origine | croire que tout est passé alors qu'il manque des lignes |
+
+<details><summary>Voir une comparaison : ce qui a changé entre deux exports de la même table</summary>
+
+![Comparaison de deux exports fictifs d'une table Grist : deux cellules modifiées, une ligne ajoutée, une ligne supprimée, avec la valeur avant et après](docs/images/atelier-comparer.png)
+</details>
 
 ![Comparateur Grist et Excel sur des fichiers fictifs : synthèse avec colonnes reliées, valeurs hors liste ou référentiel, valeurs de type incorrect, lignes déjà dans Grist et alertes](docs/images/comparateur-synthese.png)
 
@@ -142,7 +157,7 @@ Méthode : [`references/reprise-donnees.md`](construire-base-grist/references/re
 | « Saisir sans passer par les tables » | `formulaire-saisie.html` |
 | « La fiche complète d'un site » | `fiche-selection.html` |
 | « Tirer les anomalies des rapports PDF » | `analyseur-pdf.html` |
-| « Mon fichier Excel est abîmé » (avant toute reprise) | `outils-navigateur/diagnostic-excel.html` |
+| « Mon fichier Excel est abîmé, trop lourd, mal importé », « est-ce que tout est bien passé dans Grist ? » | `outils-navigateur/atelier-excel.html` |
 | « Verser mon Excel dans la table existante, sans doublons » | `outils-navigateur/comparateur-grist-excel.html` |
 
 Détail et réglages : [`references/widgets.md`](construire-base-grist/references/widgets.md).
@@ -168,7 +183,7 @@ Un défaut qui n'apparaît qu'avec les vraies données se décrit sans les valeu
 Ensuite, il suffit de dire : « Je voudrais remplacer notre fichier Excel de suivi par une base Grist. »
 
 ## Astuces
-- **Faire diagnostiquer un classeur Excel avant de l'importer** : un prompt prêt à l'emploi pour faire fabriquer par votre assistant un outil local (un fichier HTML, sans Python ni installation) qui repère lignes masquées, filtres, totaux, formules en erreur, liens, dates « 1904 » et types mal saisis, corrige une copie et prouve qu'aucune valeur n'a été perdue. À utiliser avant l'étape de reprise des données : [`docs/astuces/diagnostic-excel-avant-import.md`](docs/astuces/diagnostic-excel-avant-import.md).
+- **Préparer un classeur Excel avant de l'importer** : dans quel ordre utiliser les outils, et ce que chacun ne fait pas : [`docs/astuces/diagnostic-excel-avant-import.md`](docs/astuces/diagnostic-excel-avant-import.md).
 
 ## Données et confidentialité
 - Prototype : **uniquement des données fictives**, dans Grist en ligne ou dans un document de test de l'instance.
@@ -200,7 +215,7 @@ Ensuite, il suffit de dire : « Je voudrais remplacer notre fichier Excel de sui
 | `preparer_territoire.py` | fond de carte d'un département pour les widgets indicateurs, statistiques et carte des séances (communes, population, intercommunalités, découpages de l'organisation ; données publiques) |
 | `reporter_evolutions.py` | reporter dans la base en service les évolutions faites sur une copie sans données (structure contre structure, sauvegarde, simulation, inventaire avant et après, rien n'est supprimé ni renommé) |
 
-**Outils du navigateur** (`construire-base-grist/assets/outils-navigateur/`, sources dans `outils-navigateur/`) : `diagnostic-excel.html` (nettoyer un classeur) et `comparateur-grist-excel.html` (comparer un classeur à un document .grist et préparer l'import) ; un seul fichier HTML chacun, sans installation, sans connexion. Assemblage à l'identité d'une organisation : `outils-navigateur/assembler_outil.py`.
+**Outils du navigateur** (`construire-base-grist/assets/outils-navigateur/`, sources dans `outils-navigateur/`) : `atelier-excel.html` (nettoyer, alléger, découper, vérifier, comparer des tableurs) et `comparateur-grist-excel.html` (comparer un classeur à un document .grist et préparer l'import) ; un seul fichier HTML chacun, sans installation, sans connexion. Assemblage à l'identité d'une organisation : `outils-navigateur/assembler_outil.py`.
 
 **Lanceurs à double-cliquer** : `construire-base-grist/lanceurs/assistant-donnees.command` (Mac, Linux ; sinon `bash assistant-donnees.command`) et `assistant-donnees.bat` (Windows).
 
@@ -209,8 +224,8 @@ Python 3.9 ou plus ; `openpyxl` (tableurs), `python-docx` et `pypdf` (documents)
 ### Tests
 - `python3 -m pytest tests/ -q` : cas normaux, cas limites, confidentialité, non-régression, sécurité des widgets (valeurs, libellés et couleurs piégés), relance d'une analyse sans doublon, guichet sans doublon (même chose écrite autrement, double clic, deux enregistrements simultanés), guichet complet, pages intégrées, reprise des données, indicateurs (trois tables différentes, chiffres recalculés, réglages relus), statistiques, planning d'équipe (aucun doublon, saisies simultanées réunies, annulation, base « en texte »), report des évolutions, outils du navigateur (fichiers livrés à jour, empreintes, scénarios complets sur Chromium et Firefox, valeur piégée jamais exécutée, fichier produit sans formule).
 - `python3 tests/verifier.py` : parcours complet, dont les widgets sur Chromium, Firefox et WebKit.
-- `tests/test_guichet_grist_reel.py` : le guichet dans un vrai Grist de test (import d'un classeur Excel, saisie, suivi, fiche) ; sauté sans les variables `GRIST_URL` et `GRIST_CLE`. Passé par l'auteur le 06/12/2026 sur un Grist auto-hébergé, avec Chromium.
-- Non testé contre un vrai serveur : `creer_base_grist.py` et `importer_grist.py` (serveur simulé). Lanceur Windows non éprouvé en intégration continue.
+- Contre un **vrai Grist** de test, sautés sans les variables `GRIST_URL` et `GRIST_CLE` : `tests/test_guichet_grist_reel.py` (le guichet : import d'un classeur Excel, saisie, suivi, fiche) et `tests/test_chaine_grist_reel.py` (création de la base, préparation et import de fichiers mal tenus, report d'une évolution sans perte, comparaison de l'export avec le fichier d'origine). Passés le 23/12/2026 sur Grist 1.7.23 auto-hébergé, avec Chromium.
+- Lanceur Windows non éprouvé en intégration continue.
 
 ### Sécurité
 - Les widgets échappent toutes les valeurs affichées, y compris les nombres (Grist accepte du texte dans une colonne numérique) ; une couleur venant des données n'est acceptée qu'en code hexadécimal.

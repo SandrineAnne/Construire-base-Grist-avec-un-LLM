@@ -338,8 +338,8 @@ footer.pied{border-top:1px solid var(--ligne);padding:12px 20px;font-size:.85rem
 <script>
 (function (racine) {
   'use strict';
-  racine.APP_VERSION = '7.0.0';
-  racine.APP_DATE_VERSION = '2026-12-15';
+  racine.APP_VERSION = '7.0.1';
+  racine.APP_DATE_VERSION = '2026-12-23';
   racine.APP_IDENTITE = { referent: 'à désigner par votre organisation', suppleant: 'à désigner', lienDoc: '', signalement: '' };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
@@ -1861,7 +1861,7 @@ else if (typeof exports === 'object'){
     const bloc = (titre, items) => { d.appendChild(h('h3', { text: titre })); d.appendChild(h('ul', null, items.map(t => h('li', { text: t })))); };
     bloc('À quoi sert l’outil', ['Avant d’importer un classeur Excel dans une table Grist existante : vérifier que les colonnes se correspondent, que les valeurs respectent les listes de choix et les tables liées, et repérer les lignes déjà présentes.', 'Préparer un fichier propre à importer, avec la trace de chaque correction.']);
     bloc('Confidentialité', ['La page fonctionne sans connexion : les fichiers sont lus par votre navigateur, en mémoire, et rien n’est envoyé (la page interdit toute connexion).', 'Fermez l’onglet et tout est effacé. Les fichiers exportés contiennent vos données : rangez-les et supprimez-les comme les fichiers sources.', 'Un réglage enregistré (.json) ne contient aucune donnée : il peut être partagé.']);
-    bloc('Fichiers attendus', ['Grist : le document téléchargé au format .grist (menu de partage du document, « Télécharger le document »). Un export Excel ou CSV ne convient pas.', 'Excel : un classeur .xlsx, .xlsm, .xls ou .ods. Ce sont les valeurs enregistrées qui sont lues (résultats des formules compris). Avant, le Diagnostic de classeur Excel peut le nettoyer.']);
+    bloc('Fichiers attendus', ['Grist : le document téléchargé au format .grist (menu de partage du document, « Télécharger le document »). Un export Excel ou CSV ne convient pas.', 'Excel : un classeur .xlsx, .xlsm, .xls ou .ods. Ce sont les valeurs enregistrées qui sont lues (résultats des formules compris). Avant, l’Atelier Excel peut le nettoyer.']);
     bloc('Ce qui est contrôlé', ['Colonnes : rapprochées par leur titre (accents, casse et ponctuation ignorés) ; vous pouvez changer chaque correspondance. Colonnes calculées, colonnes Excel sans équivalent, séries numérotées (« Participant 1 … 10 »).', 'Valeurs : comparées aux choix de la colonne ou aux valeurs de la table liée ; dates, nombres et cases à cocher convertis ou signalés.', 'Lignes (si vous choisissez une clé) : doublons, lignes déjà dans Grist et leurs écarts, lignes absentes.', 'Contrôles du réglage : règles propres à un métier (champs obligatoires, valeurs périmées, séries, couples de valeurs).']);
     bloc('Limites', ['Le contrôle des tables liées n’a de sens que si le document Grist contient ces tables remplies.', 'Le rapprochement des lignes est exact sur la clé (à la casse et aux accents près) : choisissez des colonnes fiables.', 'Les dates écrites en texte sont lues jour/mois/année.']);
     return d;

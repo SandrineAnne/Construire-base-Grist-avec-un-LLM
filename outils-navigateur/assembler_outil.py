@@ -2,7 +2,7 @@
 """Assemble un outil « navigateur » (un seul fichier HTML, sans connexion) à partir de son modèle et d'un fichier d'identité.
 
 Usage :
-  python3 assembler_outil.py diagnostic-excel/modele.html diagnostic-excel/identite-neutre.json -o dist/diagnostic-excel.html
+  python3 assembler_outil.py atelier-excel/modele.html atelier-excel/identite-neutre.json -o dist/atelier-excel.html
   python3 assembler_outil.py comparateur-grist-excel/modele.html mon-identite.json -o dist/comparateur-grist-excel.html
 
 Le modèle contient :

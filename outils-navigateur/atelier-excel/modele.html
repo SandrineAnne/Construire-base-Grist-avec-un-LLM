@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Atelier Excel — {{ORGANISATION}}</title>
+  <style>
+/* Charte : couleurs fournies par le fichier d'identité (identite-*.json). Bleu foncé pour le texte et les contours,
+ * les autres couleurs seulement en filets et en repères (jamais en texte : contraste insuffisant sur blanc). */
+:root{
+  {{CSS_CHARTE}}
+  --blanc:#fff; --texte:#1d2433; --discret:#4d556a; --ligne:#d9dee8; --surface:#fff; color-scheme:light;
+}
+{{INCLURE:src/atelier.css}}
+  </style>
+  <style data-module="prise-en-main">
+{{INCLURE:../../construire-base-grist/assets/prise-en-main/prise-en-main.css}}
+:root{ {{CSS_PEM}} }
+  </style>
+  <style data-module="accessibilite">
+{{INCLURE:src/accessibilite.css}}
+  </style>
+</head>
+<body>
+  <header class="entete">
+    <div class="titre"><h1>Atelier Excel</h1>
+    <p class="identite">{{ORGANISATION}} · version <span id="v"></span> du <span id="dv"></span> · référent : {{REFERENT}}</p></div>
+    <div class="barre" id="barre"></div>
+  </header>
+
+  <main id="contenu">
+    <div class="outils" role="tablist" aria-label="Choisir l’outil" data-tuto="outils">
+      <button type="button" role="tab" id="onglet-accueil" aria-controls="outil-accueil" aria-selected="true">Accueil</button>
+      <button type="button" role="tab" id="onglet-diagnostic" aria-controls="outil-diagnostic" aria-selected="false" tabindex="-1">Diagnostic</button>
+      <button type="button" role="tab" id="onglet-allegement" aria-controls="outil-allegement" aria-selected="false" tabindex="-1">Allègement</button>
+      <button type="button" role="tab" id="onglet-csv" aria-controls="outil-csv" aria-selected="false" tabindex="-1">Import CSV</button>
+      <button type="button" role="tab" id="onglet-decoupe" aria-controls="outil-decoupe" aria-selected="false" tabindex="-1">Découpe</button>
+      <button type="button" role="tab" id="onglet-validation" aria-controls="outil-validation" aria-selected="false" tabindex="-1">Avant envoi</button>
+      <button type="button" role="tab" id="onglet-comparaison" aria-controls="outil-comparaison" aria-selected="false" tabindex="-1">Comparer</button>
+    </div>
+
+    <div id="outil-accueil" role="tabpanel" aria-labelledby="onglet-accueil">
+      <h2>Que voulez-vous faire ?</h2>
+      <p class="aide-etape">Tout se passe dans votre navigateur : aucun fichier n’est envoyé, et vos originaux ne sont jamais modifiés.</p>
+      <ul class="tuiles" data-tuto="tuiles">
+        <li><button type="button" class="tuile t-diagnostic" data-outil="diagnostic">
+          <span class="tuile-type">Vérifier et réparer</span><span class="tuile-titre">Diagnostiquer un classeur</span>
+          <span class="tuile-texte">Contrôle et nettoie : accents, espaces, doublons, dates, liens cassés, formules. Vous cochez, il corrige une copie.</span>
+          <span class="tuile-format">.xlsx, .xlsm</span></button></li>
+        <li><button type="button" class="tuile t-allegement" data-outil="allegement">
+          <span class="tuile-type">Alléger</span><span class="tuile-titre">Faire maigrir un fichier lourd</span>
+          <span class="tuile-texte">Montre ce qui pèse (lignes vides mises en forme, images, onglets masqués). Vous cochez, il retire sur une copie.</span>
+          <span class="tuile-format">.xlsx, .xlsm</span></button></li>
+        <li><button type="button" class="tuile t-csv" data-outil="csv">
+          <span class="tuile-type">Importer</span><span class="tuile-titre">Réparer un import CSV</span>
+          <span class="tuile-texte">Tout sur une colonne, accents cassés : en fait un vrai classeur, sans perdre les zéros de tête ni inverser jour et mois.</span>
+          <span class="tuile-format">.csv, .txt, .tsv</span></button></li>
+        <li><button type="button" class="tuile t-decoupe" data-outil="decoupe">
+          <span class="tuile-type">Découper</span><span class="tuile-titre">Découper un gros fichier</span>
+          <span class="tuile-texte">Par nombre de lignes, par client ou région, ou par mois. Titres répétés, valeurs contrôlées, sans formules.</span>
+          <span class="tuile-format">.xlsx, .xlsm</span></button></li>
+        <li><button type="button" class="tuile t-validation" data-outil="validation">
+          <span class="tuile-type">Contrôler</span><span class="tuile-titre">Vérifier avant envoi</span>
+          <span class="tuile-texte">Champs obligatoires, courriels, SIRET, erreurs de formule. Chaque anomalie avec son motif, sur une copie.</span>
+          <span class="tuile-format">.xlsx, .xlsm</span></button></li>
+        <li><button type="button" class="tuile t-comparaison" data-outil="comparaison">
+          <span class="tuile-type">Comparer</span><span class="tuile-titre">Comparer deux fichiers</span>
+          <span class="tuile-texte">Cellules modifiées, lignes ajoutées et supprimées entre un ancien et un nouveau fichier. Rapport à télécharger.</span>
+          <span class="tuile-format">.xlsx, .xlsm</span></button></li>
+      </ul>
+    </div>
+
+    <div id="outil-diagnostic" role="tabpanel" aria-labelledby="onglet-diagnostic" hidden>
+    <section aria-labelledby="titre-depot">
+      <h2 id="titre-depot" class="sr">Choisir le fichier</h2>
+      <div class="depot" id="depot" data-tuto="depot">
+        <p><strong>Déposez ici un classeur Excel (.xlsx ou .xlsm)</strong></p>
+        <p>ou</p>
+        <p><label class="bouton principal" for="fichier">Choisir un fichier…</label>
+          <input type="file" id="fichier" class="sr" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></p>
+        <p class="confidentialite">Le fichier est lu dans votre navigateur et reste sur votre ordinateur : rien n’est envoyé ailleurs. Votre fichier d’origine n’est jamais modifié ; l’outil produit une copie corrigée que vous téléchargez.</p>
+      </div>
+      <div id="erreur" role="alert" hidden></div>
+      <p id="statut" role="status" aria-live="polite"></p>
+    </section>
+
+    <nav class="etapes" aria-label="Étapes du diagnostic" data-tuto="etapes">
+      <ol id="liste-etapes"></ol>
+    </nav>
+
+    <section class="panneau" id="etape-1" data-etape="1" aria-labelledby="h-1">
+      <h2 id="h-1" tabindex="-1">1. Analyse du fichier</h2>
+      <p class="aide-etape">Déposez un classeur : l’outil cherche tout ce qui peut l’abîmer (structure, liens, titres de colonnes, types, formats, formules, données manquantes).</p>
+      <div id="resultat-analyse"></div>
+    </section>
+
+    <section class="panneau" id="etape-2" data-etape="2" aria-labelledby="h-2" hidden>
+      <h2 id="h-2" tabindex="-1">2. Propositions de correction</h2>
+      <p class="aide-etape">Choisissez ce que vous voulez nettoyer. Les corrections « sûres » sont cochées ; celles « à valider » attendent votre accord. Les doublons et les écritures différentes se cochent un par un : deux lignes identiques peuvent être voulues.</p>
+      <div id="propositions"></div>
+    </section>
+
+    <section class="panneau" id="etape-3" data-etape="3" aria-labelledby="h-3" hidden>
+      <h2 id="h-3" tabindex="-1">3. Correction automatique</h2>
+      <p id="resume-choix" class="aide-etape"></p>
+      <div class="actions"><button type="button" class="principal" id="btn-appliquer">Appliquer les corrections cochées</button></div>
+      <div id="resultat-correction"></div>
+    </section>
+
+    <section class="panneau" id="etape-4" data-etape="4" aria-labelledby="h-4" hidden>
+      <h2 id="h-4" tabindex="-1">4. Deuxième vérification</h2>
+      <div id="resultat-verification"></div>
+    </section>
+
+    <section class="panneau" id="etape-5" data-etape="5" aria-labelledby="h-5" hidden>
+      <h2 id="h-5" tabindex="-1">5. Comparaison avant / après</h2>
+      <div id="resultat-comparaison"></div>
+    </section>
+
+    <section class="panneau" id="etape-6" data-etape="6" aria-labelledby="h-6" hidden>
+      <h2 id="h-6" tabindex="-1">6. Corrections à faire directement dans Excel</h2>
+      <div id="resultat-afaire"></div>
+    </section>
+
+    <section class="panneau" id="etape-7" data-etape="7" aria-labelledby="h-7" hidden>
+      <h2 id="h-7" tabindex="-1">7. Export du nouveau fichier Excel</h2>
+      <div id="resultat-export"></div>
+    </section>
+    </div>
+
+    <div id="outil-allegement" role="tabpanel" aria-labelledby="onglet-allegement" hidden>
+      <h2>Faire maigrir un fichier lourd</h2>
+      <p class="aide-etape">L’outil montre ce qui pèse. Rien n’est retiré sans que vous l’ayez coché, et l’original reste intact.</p>
+      <div class="depot" id="a-depot" data-tuto="depot-allegement">
+        <p><strong>Déposez ici le classeur à alléger (.xlsx ou .xlsm)</strong></p>
+        <p>ou</p>
+        <p><label class="bouton principal" for="a-fichier">Choisir un fichier…</label>
+          <input type="file" id="a-fichier" class="sr" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></p>
+        <p class="confidentialite">Le fichier est lu dans votre navigateur et reste sur votre ordinateur. Il n’est jamais modifié.</p>
+      </div>
+      <div id="a-erreur" class="alerte" role="alert" hidden></div>
+      <p id="a-statut" class="statut" role="status" aria-live="polite"></p>
+      <div id="a-analyse"></div>
+      <div id="a-resultat"></div>
+    </div>
+
+    <div id="outil-csv" role="tabpanel" aria-labelledby="onglet-csv" hidden>
+      <h2>Réparer un import CSV</h2>
+      <p class="aide-etape">L’outil reconnaît l’encodage et le séparateur, propose un type par colonne, puis crée un classeur. En cas de doute, la valeur reste du texte.</p>
+      <div class="depot" id="c-depot" data-tuto="depot-csv">
+        <p><strong>Déposez ici le fichier à importer (.csv, .txt ou .tsv)</strong></p>
+        <p>ou</p>
+        <p><label class="bouton principal" for="c-fichier">Choisir un fichier…</label>
+          <input type="file" id="c-fichier" class="sr" accept=".csv,.txt,.tsv,text/csv,text/plain"></p>
+        <p class="confidentialite">Le fichier est lu dans votre navigateur et reste sur votre ordinateur. Il n’est jamais modifié.</p>
+      </div>
+      <div id="c-erreur" class="alerte" role="alert" hidden></div>
+      <p id="c-statut" class="statut" role="status" aria-live="polite"></p>
+      <div id="c-reglages"></div>
+      <div id="c-resultat"></div>
+    </div>
+
+    <div id="outil-decoupe" role="tabpanel" aria-labelledby="onglet-decoupe" hidden>
+      <h2>Découper un gros fichier en plusieurs</h2>
+      <p class="aide-etape">Une feuille est découpée en plusieurs fichiers : par nombre de lignes, par valeur d’une colonne (client, région…) ou par mois. Les titres sont répétés dans chacun. Les fichiers produits contiennent des valeurs (plus de formules).</p>
+      <div class="depot" id="d-depot" data-tuto="depot-decoupe">
+        <p><strong>Déposez ici le classeur à découper (.xlsx ou .xlsm)</strong></p>
+        <p>ou</p>
+        <p><label class="bouton principal" for="d-fichier">Choisir un fichier…</label>
+          <input type="file" id="d-fichier" class="sr" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></p>
+        <p class="confidentialite">Le fichier est lu dans votre navigateur et reste sur votre ordinateur. Il n’est jamais modifié.</p>
+      </div>
+      <div id="d-erreur" class="alerte" role="alert" hidden></div>
+      <p id="d-statut" class="statut" role="status" aria-live="polite"></p>
+      <div id="d-reglages"></div>
+      <div id="d-resultat"></div>
+    </div>
+
+    <div id="outil-validation" role="tabpanel" aria-labelledby="onglet-validation" hidden>
+      <h2>Vérifier un fichier avant de l’envoyer</h2>
+      <p class="aide-etape">Désignez les champs obligatoires et les formats attendus. L’outil liste les anomalies avec leur motif. Il ne corrige rien : vos valeurs restent telles quelles.</p>
+      <div class="depot" id="v-depot" data-tuto="depot-validation">
+        <p><strong>Déposez ici le classeur à vérifier (.xlsx ou .xlsm)</strong></p>
+        <p>ou</p>
+        <p><label class="bouton principal" for="v-fichier">Choisir un fichier…</label>
+          <input type="file" id="v-fichier" class="sr" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></p>
+        <p class="confidentialite">Le fichier est lu dans votre navigateur et reste sur votre ordinateur. Il n’est jamais modifié.</p>
+      </div>
+      <div id="v-erreur" class="alerte" role="alert" hidden></div>
+      <p id="v-statut" class="statut" role="status" aria-live="polite"></p>
+      <div id="v-reglages"></div>
+      <div id="v-resultat"></div>
+    </div>
+
+    <div id="outil-comparaison" role="tabpanel" aria-labelledby="onglet-comparaison" hidden>
+      <h2>Comparer deux fichiers</h2>
+      <p class="aide-etape">Choisissez l’ancien et le nouveau. L’outil liste ce qui a changé. Les deux fichiers restent sur votre ordinateur et ne sont pas modifiés.</p>
+      <div class="deux-depots">
+        <div class="depot" id="k-depot-a" data-tuto="depot-comparaison">
+          <p><strong>Ancien fichier (avant)</strong></p>
+          <p>Déposez-le ici, ou</p>
+          <p><label class="bouton principal" for="k-fichier-a">Choisir l’ancien fichier…</label>
+            <input type="file" id="k-fichier-a" class="sr" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></p>
+          <p class="confidentialite" id="k-nom-a">Aucun fichier choisi.</p>
+        </div>
+        <div class="depot" id="k-depot-b">
+          <p><strong>Nouveau fichier (après)</strong></p>
+          <p>Déposez-le ici, ou</p>
+          <p><label class="bouton principal" for="k-fichier-b">Choisir le nouveau fichier…</label>
+            <input type="file" id="k-fichier-b" class="sr" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></p>
+          <p class="confidentialite" id="k-nom-b">Aucun fichier choisi.</p>
+        </div>
+      </div>
+      <div id="k-erreur" class="alerte" role="alert" hidden></div>
+      <p id="k-statut" class="statut" role="status" aria-live="polite"></p>
+      <div id="k-reglages"></div>
+      <div id="k-resultat"></div>
+    </div>
+  </main>
+
+  <footer class="pied">
+    <p>Les résultats sont des propositions à vérifier : l’outil aide, c’est vous qui décidez. Il n’a pas été testé dans toutes les versions d’Excel : ouvrez la copie corrigée et contrôlez-la avant de l’utiliser.</p>
+    <p data-a11y-mention><strong>Accessibilité : non conforme</strong></p>
+    <details><summary>Composant libre embarqué</summary><p>JSZip 3.10.2 (licence MIT) pour ouvrir et refermer les classeurs. Outil distribué sous licence EUPL 1.2. Un défaut rencontré ? Contact : {{CONTACT}}.</p></details>
+  </footer>
+
+  <script>
+    window.APP_VERSION = '{{VERSION}}'; window.APP_DATE_VERSION = '{{DATE_VERSION}}';
+    window.APP_IDENTITE = { referent: '{{REFERENT}}', suppleant: '{{SUPPLEANT}}', lienDoc: '{{LIEN_DOC}}', signalement: '{{SIGNALEMENT}}' };
+  </script>
+  <script>{{INCLURE:vendor/jszip.min.js}}</script>
+  <script>{{INCLURE:src/config.js}}</script>
+  <script>{{INCLURE:src/xml.js}}</script>
+  <script>{{INCLURE:src/valeurs.js}}</script>
+  <script>{{INCLURE:src/formules-references.js}}</script>
+  <script>{{INCLURE:src/lecture.js}}</script>
+  <script>{{INCLURE:src/base.js}}</script>
+  <script>{{INCLURE:src/controle-structure.js}}</script>
+  <script>{{INCLURE:src/controle-donnees.js}}</script>
+  <script>{{INCLURE:src/controle-formules.js}}</script>
+  <script>{{INCLURE:src/analyse.js}}</script>
+  <script>{{INCLURE:src/correction.js}}</script>
+  <script>{{INCLURE:src/comparaison-avant-apres.js}}</script>
+  <script>{{INCLURE:src/interface.js}}</script>
+  <script>{{INCLURE:src/ecran-diagnostic.js}}</script>
+  <script>{{INCLURE:src/decoupe.js}}</script>
+  <script>{{INCLURE:src/ecran-decoupe.js}}</script>
+  <script>{{INCLURE:src/csv.js}}</script>
+  <script>{{INCLURE:src/ecran-csv.js}}</script>
+  <script>{{INCLURE:src/allegement.js}}</script>
+  <script>{{INCLURE:src/ecran-allegement.js}}</script>
+  <script>{{INCLURE:src/nettoyage.js}}</script>
+  <script>{{INCLURE:src/avant-envoi.js}}</script>
+  <script>{{INCLURE:src/ecran-avant-envoi.js}}</script>
+  <script>{{INCLURE:src/comparer.js}}</script>
+  <script>{{INCLURE:src/ecran-comparer.js}}</script>
+  <script data-module="prise-en-main">{{INCLURE:../../construire-base-grist/assets/prise-en-main/prise-en-main.js}}</script>
+  <script>{{INCLURE:src/visite.js}}</script>
+  <script type="application/json" id="accessibilite-config">{{INCLURE:accessibilite.json}}</script>
+  <script data-module="accessibilite">{{INCLURE:src/accessibilite.js}}</script>
+</body>
+</html>

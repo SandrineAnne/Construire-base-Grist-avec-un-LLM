@@ -1,10 +1,10 @@
-# Outils du navigateur : Diagnostic Excel et Comparateur Grist et Excel
+# Outils du navigateur : Atelier Excel et Comparateur Grist et Excel
 
 Deux outils pour préparer des données Excel **sans rien installer** : chacun est un seul fichier HTML qui s'ouvre par un double-clic, fonctionne sans connexion (la page interdit toute requête réseau) et ne modifie jamais les fichiers d'origine. Les fichiers prêts à l'emploi sont dans la skill : `construire-base-grist/assets/outils-navigateur/`. Ce dossier-ci contient leurs **sources** et de quoi les **assembler** à l'identité d'une organisation.
 
 | Outil | À quoi il sert |
 |---|---|
-| `diagnostic-excel.html` | Nettoyer un classeur Excel quelconque : structure abîmée (ce qui fait « réparer » le fichier par Excel), liens externes, titres vides ou en double, nombres et dates écrits en texte, formats mélangés, formules en erreur ou écrasées, références circulaires, valeurs manquantes, doublons. Corrections « sûres » ou « à valider », deuxième vérification, comparaison avant / après, liste de ce qui reste à faire dans Excel, copie corrigée. |
+| `atelier-excel.html` | Préparer un tableur, puis vérifier le résultat. Six outils : **Diagnostic** (structure abîmée, accents, espaces, doublons, dates et nombres en texte, formules cassées ; corrections « sûres » ou « à valider », copie corrigée), **Allègement**, **Import CSV**, **Découpe** (lignes, valeur d'une colonne, mois), **Avant envoi** (champs obligatoires, courriels, SIRET), **Comparer** deux fichiers. |
 | `comparateur-grist-excel.html` | Avant de verser un classeur dans une table Grist existante : relier les colonnes (par leur titre ou à la main), confronter les valeurs aux listes de choix et aux tables liées, convertir dates, nombres et cases à cocher, repérer doublons et lignes déjà présentes (clé), appliquer les contrôles d'un métier, puis télécharger un classeur prêt à importer, avec sa traçabilité. |
 
 Le mode d'emploi pour l'agent et l'assistant est dans `construire-base-grist/references/reprise-donnees.md` (section « Sans Python »).
@@ -13,8 +13,11 @@ Le mode d'emploi pour l'agent et l'assistant est dans `construire-base-grist/ref
 ```
 outils-navigateur/
   assembler_outil.py            assemble un modèle et une identité en un fichier HTML autonome
-  diagnostic-excel/
-    modele.html                 page complète (moteur et JSZip inclus), balises {{…}} pour l'identité
+  atelier-excel/
+    modele.html                 page, et inclusions
+    accessibilite.json          résultats des contrôles ; déclaration à compléter par l'organisation
+    src/                        un cœur sans écran par outil (csv.js, decoupe.js…) et son écran (ecran-csv.js…)
+    vendor/                     JSZip 3.10.2 et EMPREINTES.sha256
     identite-neutre.json        identité de la version publique
   comparateur-grist-excel/
     modele.html                 page, styles, et inclusions
@@ -32,9 +35,12 @@ Les deux outils reprennent le module de prise en main et les compléments pour n
 2. Assembler :
 ```bash
 python3 outils-navigateur/assembler_outil.py outils-navigateur/comparateur-grist-excel/modele.html identite-mon-organisation.json -o Comparateur_Grist_Excel.html
-python3 outils-navigateur/assembler_outil.py outils-navigateur/diagnostic-excel/modele.html identite-mon-organisation.json -o Diagnostic_Excel.html
+python3 outils-navigateur/assembler_outil.py outils-navigateur/atelier-excel/modele.html identite-mon-organisation.json -o Atelier_Excel.html
 ```
 Le script vérifie l'empreinte de chaque bibliothèque embarquée et refuse une valeur d'identité qui contiendrait du code. Pour mettre à jour les fichiers livrés dans la skill, assembler avec `identite-neutre.json` vers `construire-base-grist/assets/outils-navigateur/` (un test vérifie qu'ils sont à jour).
+
+### Accessibilité de l'Atelier Excel
+La version publique affiche « non conforme » et ne publie aucune déclaration : elle dit à qui revient de l'établir. Une administration qui diffuse l'outil complète `atelier-excel/accessibilite.json` (`organisation`, `logo`, `logoAlt`, `contact`, `schema`, `dateDeclaration`, et `audit` si elle en a fait un), puis réassemble. La mention de conformité est calculée à partir de l'audit, valable trois ans ; elle ne se déclare pas à la main. À chaque nouvelle version, refaire les contrôles et mettre à jour `tests.version` : un test le vérifie, et la page prévient si les contrôles sont plus anciens que l'outil.
 
 ## Ajouter un réglage métier
 Un réglage ne contient que des noms de tables et de colonnes et des règles, jamais de données. Le plus simple : régler les colonnes et la clé à l'écran, puis « Enregistrer le réglage ». Pour l'offrir à tous, l'ajouter à `src/profils.js` (règles `obligatoire`, `perime`, `serie`, `couple`), ajouter le cas au test et réassembler.
@@ -51,8 +57,10 @@ Un réglage ne contient que des noms de tables et de colonnes et des règles, ja
 `python3 -m pytest tests/test_outils_navigateur.py -q` : fichiers livrés à jour, empreintes, identité piégée refusée, aucune connexion possible, scénarios complets sur des fichiers fictifs fabriqués par `tests/outils_navigateur_fictifs.py` (Chromium et Firefox ; valeur piégée jamais exécutée ; fichier produit sans formule ; réglage sans donnée).
 
 ## Historique
+- Atelier Excel 0.9.1 (2026-12-23) : remplace le Diagnostic Excel, dont il reprend toutes les fonctions, et ajoute cinq outils. Corrigé : deux lignes identiques n'étaient pas signalées comme doublon quand le tableau contenait une colonne calculée.
+- Comparateur 7.0.1 (2026-12-23) : l'aide renvoie à l'Atelier Excel.
 - Comparateur 7.0.0 (2026-12-15) : version générique d'un comparateur écrit pour une base d'ateliers numériques (versions 1 à 6) ; SheetJS passé de 0.18.5 (failles connues à la lecture de fichiers piégés : CVE-2023-30533, CVE-2024-22363) à 0.20.3 ; exports CSV neutralisés ; correspondance des colonnes modifiable, clé au choix, réglages, prise en main.
-- Diagnostic 0.2.0 (2026-12-15) : identité réglable (nom, référent, contact, couleurs) ; moteur inchangé depuis la 0.1.6.
+- Diagnostic 0.2.0 (2026-12-15) : première version publique, intégrée depuis à l'Atelier Excel.
 
 ## Composants embarqués
-SheetJS Community Edition 0.20.3 (Apache 2.0), sql.js 1.12.0 (MIT, SQLite dans le domaine public), JSZip 3.10 (MIT ou GPLv3 au choix, utilisé sous MIT). Voir `NOTICE-tiers.md`.
+SheetJS Community Edition 0.20.3 (Apache 2.0), sql.js 1.12.0 (MIT, SQLite dans le domaine public), JSZip 3.10.2 (MIT ou GPLv3 au choix, utilisé sous MIT). Voir `NOTICE-tiers.md`.

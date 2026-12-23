@@ -58,8 +58,16 @@ Accompagner l'agent (guide `assets/reprise/guide-import-tableurs-modele.md`) :
 ## 2 ter. Sans Python : les deux outils du navigateur
 Quand Python ne peut pas être installé sur le poste, ou pour **verser un classeur Excel dans une table qui existe déjà** (reprise d'un historique, fichier tenu en parallèle) : deux pages HTML autonomes, dans `assets/outils-navigateur/`. Elles s'ouvrent par un double-clic, fonctionnent sans connexion (la page interdit toute requête réseau) et ne modifient jamais les fichiers d'origine.
 
-**1. Nettoyer le classeur : `diagnostic-excel.html`**
-Sept étapes : analyse, propositions, correction, deuxième vérification, comparaison avant / après, liste à faire dans Excel, export d'une copie corrigée. Il repère ce qui fait « réparer » ou refuser un classeur par Excel, les liens vers d'autres classeurs, les titres vides ou en double, les nombres et dates écrits en texte, les formats mélangés, les formules en erreur ou écrasées par une valeur, les références circulaires, les valeurs manquantes et les doublons. Seules les corrections « sûres » (une seule lecture possible) sont cochées d'office ; le total des nombres est rapproché avant / après.
+**1. Préparer le classeur : `atelier-excel.html`**
+Six outils dans une page. Aucun ne modifie l'original ; aucun ne connaît la base Grist (c'est le rôle du Comparateur).
+
+| Ce que dit l'agent | Outil | À savoir |
+|---|---|---|
+| « Excel le répare », « il y a des doublons, des dates bizarres » | **Diagnostic** | Analyse, propositions, correction, deuxième vérification, comparaison avant / après, liste à faire dans Excel, export. Seules les corrections « sûres » (une seule lecture possible) sont cochées d'office ; doublons et écritures différentes se valident un par un ; le total des nombres est rapproché |
+| « Est-ce qu'il manque quelque chose ? » | **Avant envoi** | Cases obligatoires vides, courriels et SIRET mal formés, erreurs de formule ; copie annotée ou liste. Contrôle la forme, pas l'existence |
+| « Tout est dans une seule colonne », « les accents sont cassés » (export d'un logiciel) | **Import CSV** | Encodage et séparateur reconnus ; en cas de doute la valeur reste du texte : les codes gardent leur zéro initial |
+| « Le fichier est trop lourd » | **Allègement**, puis **Découpe** si besoin | L'allègement montre ce qui pèse et ne touche aucune valeur ; la découpe (lignes, valeur d'une colonne, mois) produit des valeurs sans formules |
+| « Est-ce que tout est bien passé dans Grist ? » | **Comparer** | Voir « Contrôler avec l'utilisateur » plus bas |
 
 **2. Comparer au modèle et préparer l'import : `comparateur-grist-excel.html`**
 | Étape | Ce que fait l'agent | Ce que fait l'outil |
@@ -99,6 +107,7 @@ Le classeur produit contient la feuille `Import_<table>` (titres de Grist, sans 
 - Tester : textes fictifs écrits comme les vrais (fautes de frappe comprises), clés stables à la relecture, une ligne relevée qui remplace la ligne reprise puis la rend en disparaissant.
 
 ## 4. Contrôler avec l'utilisateur
+- **rien ne s'est perdu** : exporter la table Grist en Excel (menu ⋯ de la vue), puis l'ouvrir dans l'Atelier Excel, outil « Comparer », avec le fichier importé comme ancien fichier ; choisir la colonne repère (numéro, code). Attendu : aucune ligne supprimée, aucune cellule modifiée. L'agent donne seulement les nombres affichés. Si les titres diffèrent (libellés de Grist), les aligner d'abord dans la copie ;
 - 3 enregistrements pris au hasard comparés avec la source ;
 - les pages de synthèse et de tableau de bord donnent des ordres de grandeur plausibles ;
 - les pages d'alerte (retards, à traiter) contiennent ce qu'on attend ;

@@ -29,7 +29,8 @@ Chaque besoin courant a son modèle de widget, déjà protégé et testé ; on n
 | « Le bilan de nos ateliers pour les élus » | `statistiques.html`, `carte-seances.html` |
 | « Voir nos sites sur une carte » | `carte-etiquettes.html` |
 | « Saisir sans passer par les tables », « la fiche d'un site », « les anomalies des rapports PDF » | `formulaire-saisie.html`, `fiche-selection.html`, `analyseur-pdf.html` (exemples complets d'un suivi d'équipements, à réécrire) |
-| « Mon fichier Excel est abîmé », « verser mon Excel dans la table existante » | `assets/outils-navigateur/diagnostic-excel.html`, `comparateur-grist-excel.html` (pages autonomes, hors de Grist) |
+| « Mon fichier Excel est abîmé, trop lourd, mal importé », « est-ce que tout est passé ? » | `assets/outils-navigateur/atelier-excel.html` (page autonome, hors de Grist) |
+| « Verser mon Excel dans la table existante » | `assets/outils-navigateur/comparateur-grist-excel.html` (page autonome, hors de Grist) |
 
 Détail : [`references/widgets.md`](references/widgets.md). Exemples de structure : `assets/exemples/schema-exemple.json` (suivi d'équipements) et `assets/exemples/schema-planning-equipe.json` (planning d'équipe, avec un classeur Excel fictif à convertir).
 
@@ -45,8 +46,10 @@ Vous avez déjà une base Grist, devenue difficile à utiliser (une table de 135
 
 ## Sans Python : deux outils dans le navigateur
 Pas de Python sur le poste, ou un classeur Excel à verser dans une table qui existe déjà ? Deux pages, dans `assets/outils-navigateur/`, qui s'ouvrent par un double-clic, sans installation ni connexion, et ne modifient jamais vos fichiers :
-- **`diagnostic-excel.html`** nettoie le classeur : ce qui fait « réparer » le fichier par Excel, titres vides ou en double, nombres et dates écrits en texte, formules cassées ou écrasées, doublons ; il corrige ce qui est sûr, vous laisse valider le reste et liste ce qui se fait à la main ;
+- **`atelier-excel.html`** réunit six outils : *diagnostiquer* et nettoyer un classeur (accents cassés, espaces, doublons, dates et nombres écrits en texte, formules cassées), *vérifier avant envoi* (cases obligatoires, courriels, SIRET), *réparer un import CSV*, *alléger*, *découper*, et *comparer deux fichiers*. Ce dernier sert surtout après l'import : l'export de la table Grist, comparé au fichier d'origine, dit ce qui manque ou diffère ;
 - **`comparateur-grist-excel.html`** le confronte au document Grist (.grist) : colonnes reliées par leur titre ou à la main, valeurs vérifiées contre les listes de choix et les tables liées, dates, nombres et cases à cocher, doublons et lignes déjà présentes (clé), contrôles propres au métier ; une décision par valeur douteuse, puis un classeur prêt à importer, avec la trace de chaque correction. Un **réglage** enregistré (sans aucune donnée) retient tout cela pour la fois suivante.
+
+![Accueil de l'Atelier Excel : six tuiles, une par outil](../docs/images/atelier-accueil.png)
 
 ![Comparateur Grist et Excel sur des fichiers fictifs : synthèse avec colonnes reliées, valeurs hors liste ou référentiel, valeurs de type incorrect, lignes déjà dans Grist et alertes](../docs/images/comparateur-synthese.png)
 
@@ -86,7 +89,7 @@ Méthode : [`references/refonte-base-existante.md`](references/refonte-base-exis
 | `preparer_territoire.py` | Fond de carte d'un département (ou d'un fichier GeoJSON) pour les widgets indicateurs, statistiques et carte des séances : communes, population, intercommunalités, vos découpages ; données publiques, aucune donnée de la base |
 | `reporter_evolutions.py` | Reporter dans la base en service les évolutions faites par l'assistant sur une copie sans données : plan sans données, sauvegarde, simulation, contrôle avant et après ; ne supprime ni ne renomme rien |
 
-**Outils du navigateur** (`assets/outils-navigateur/`) : `diagnostic-excel.html` et `comparateur-grist-excel.html`, un seul fichier HTML chacun, sans installation ni connexion ; leurs sources et l'assemblage à l'identité d'une organisation sont dans le dossier `outils-navigateur/` du dépôt.
+**Outils du navigateur** (`assets/outils-navigateur/`) : `atelier-excel.html` et `comparateur-grist-excel.html`, un seul fichier HTML chacun, sans installation ni connexion ; leurs sources et l'assemblage à l'identité d'une organisation sont dans le dossier `outils-navigateur/` du dépôt.
 
 **Lanceurs à double-cliquer** : `lanceurs/assistant-donnees.command` (Mac, Linux) et `lanceurs/assistant-donnees.bat` (Windows). Sur Mac, si le double-clic est refusé : clic droit > Ouvrir, ou dans un terminal `bash lanceurs/assistant-donnees.command`.
 
