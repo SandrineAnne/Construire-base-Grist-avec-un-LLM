@@ -15,6 +15,13 @@ Née d'un cas réel dans une collectivité : une trentaine de fichiers Excel de 
 - **Une base rigoureuse pour celles et ceux qui la gèrent** : une structure propre (une information à un seul endroit, des calculs à la place des saisies), des données reprises avec contrôle, des évolutions reportées avec sauvegarde, simulation et contrôle avant et après.
 - **Vos données restent chez vous** : l'assistant construit avec des données fictives et ne lit que les messages des outils, qui ne contiennent aucun nom.
 
+## Dix bases à ouvrir tout de suite
+Subventions, aides aux étudiants et professionnels de santé, relation avec les communes (**un CRM**), achats-stock-budget (**un petit ERP**), bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules. Données inventées, code complet fourni.
+
+[![Six des dix bases : aides aux étudiants et professionnels de santé, subventions, relation avec les communes, achats-stock-budget, bâtiments, planning d'équipe](docs/images/bases-pretes.png)](docs/demonstrations.md)
+
+**[Les essayer, voir toutes les possibilités, prendre le code →](docs/demonstrations.md)** Cinq minutes suffisent : télécharger un fichier, l'importer dans Grist, cliquer. La page dit aussi ce que ces bases ne remplacent pas (comptabilité, paie, facturation légale).
+
 ## Comment ça se passe
 | Étape | Ce que vous faites | Ce que fait l'assistant |
 |---|---|---|
@@ -120,7 +127,7 @@ Les données réelles sont rarement propres. Sur votre poste, les outils remette
 
 ![Outil de reprise, essai à blanc sur une ancienne base fictive : chiffres clés, points à corriger et à vérifier avec leurs références, fichiers d'import dans l'ordre](docs/images/reprise-rapport-essai-a-blanc.png)
 
-**Sans Python, dans le navigateur.** Deux pages qui s'ouvrent par un double-clic, sans installation ni connexion. L'**Atelier Excel** réunit six outils pour préparer un tableur, puis pour vérifier après coup que rien ne s'est perdu. Le **Comparateur Grist et Excel** confronte le classeur au document Grist : colonnes reliées par leur titre ou à la main, valeurs vérifiées contre les listes de choix et les tables liées, lignes déjà présentes repérées, une décision par valeur douteuse, et un classeur prêt à importer avec la trace de chaque correction.
+**Sans Python, dans le navigateur.** Trois pages qui s'ouvrent par un double-clic, sans installation ni connexion. **Préparer un import Grist** remplit une base neuve : toutes les tables sont contrôlées ensemble, les liens entre elles compris, et ressortent numérotées dans l'ordre d'import. L'**Atelier Excel** réunit six outils pour préparer un tableur, puis pour vérifier après coup que rien ne s'est perdu. Le **Comparateur Grist et Excel** confronte le classeur au document Grist : colonnes reliées par leur titre ou à la main, valeurs vérifiées contre les listes de choix et les tables liées, lignes déjà présentes repérées, une décision par valeur douteuse, et un classeur prêt à importer avec la trace de chaque correction.
 
 ![Accueil de l'Atelier Excel : six tuiles, diagnostiquer un classeur, faire maigrir un fichier lourd, réparer un import CSV, découper un gros fichier, vérifier avant envoi, comparer deux fichiers](docs/images/atelier-accueil.png)
 
@@ -135,6 +142,11 @@ Les données réelles sont rarement propres. Sur votre poste, les outils remette
 <details><summary>Voir une comparaison : ce qui a changé entre deux exports de la même table</summary>
 
 ![Comparaison de deux exports fictifs d'une table Grist : deux cellules modifiées, une ligne ajoutée, une ligne supprimée, avec la valeur avant et après](docs/images/atelier-comparer.png)
+</details>
+
+<details><summary>Voir la préparation d'un import de plusieurs tables</summary>
+
+![Préparer un import Grist sur des fichiers fictifs : deux tables reconnues, points à décider, valeurs à rapprocher avec une proposition, ce qu'il faut regarder et où](docs/images/preparer-import.png)
 </details>
 
 ![Comparateur Grist et Excel sur des fichiers fictifs : synthèse avec colonnes reliées, valeurs hors liste ou référentiel, valeurs de type incorrect, lignes déjà dans Grist et alertes](docs/images/comparateur-synthese.png)
@@ -158,6 +170,7 @@ Méthode : [`references/reprise-donnees.md`](construire-base-grist/references/re
 | « La fiche complète d'un site » | `fiche-selection.html` |
 | « Tirer les anomalies des rapports PDF » | `analyseur-pdf.html` |
 | « Mon fichier Excel est abîmé, trop lourd, mal importé », « est-ce que tout est bien passé dans Grist ? » | `outils-navigateur/atelier-excel.html` |
+| « Remplir ma base neuve avec mes fichiers », plusieurs tables liées | `outils-navigateur/preparer-import-grist.html` |
 | « Verser mon Excel dans la table existante, sans doublons » | `outils-navigateur/comparateur-grist-excel.html` |
 
 Détail et réglages : [`references/widgets.md`](construire-base-grist/references/widgets.md).
@@ -180,7 +193,7 @@ Un défaut qui n'apparaît qu'avec les vraies données se décrit sans les valeu
 | Agents de code (Codex, Aider, Claude Code…) | lire `AGENTS.md` à la racine |
 | Sans assistant | suivre `SKILL.md` ; lancer les outils avec les menus de `lanceurs/` |
 
-Ensuite, il suffit de dire : « Je voudrais remplacer notre fichier Excel de suivi par une base Grist. »
+Ensuite, il suffit de dire : « Je voudrais remplacer notre fichier Excel de suivi par une base Grist », ou « Pars de la base subventions et adapte-la à mon service ».
 
 ## Astuces
 - **Préparer un classeur Excel avant de l'importer** : dans quel ordre utiliser les outils, et ce que chacun ne fait pas : [`docs/astuces/diagnostic-excel-avant-import.md`](docs/astuces/diagnostic-excel-avant-import.md).
@@ -201,7 +214,9 @@ Ensuite, il suffit de dire : « Je voudrais remplacer notre fichier Excel de sui
 | `analyser_documents.py` | fiches, formulaires, mails, arborescences de dossiers |
 | `analyser_formats.py` | JSON, XML, structure SQL, ODS |
 | `valider_schema.py` | contrôles du modèle et plan de création |
-| `creer_base_grist.py` | construction par l'API (simulation, certificat interne, fuseau) |
+| `fabriquer_base.py` | base complète à partir d'un seul fichier : tables, formules, couleurs, guichet, tableaux de bord, menu, données fictives ; `--controle` sans réseau |
+| `fiche_utilisateur.py` | fiche d'une page pour les utilisateurs de la base, modifiable et imprimable |
+| `creer_base_grist.py` | construction des tables par l'API (simulation, certificat interne, fuseau) |
 | `tester_widget.py` | test d'un widget dans un Grist simulé qui garde les écritures ; plusieurs navigateurs |
 | `inspecter_grist.py` | contenu d'un .grist et, avant partage : historique, adresses de courriel, langue et fuseau |
 | `modeles_import.py` | fichiers d'import vides et valeurs acceptées, à partir du modèle |
@@ -215,7 +230,7 @@ Ensuite, il suffit de dire : « Je voudrais remplacer notre fichier Excel de sui
 | `preparer_territoire.py` | fond de carte d'un département pour les widgets indicateurs, statistiques et carte des séances (communes, population, intercommunalités, découpages de l'organisation ; données publiques) |
 | `reporter_evolutions.py` | reporter dans la base en service les évolutions faites sur une copie sans données (structure contre structure, sauvegarde, simulation, inventaire avant et après, rien n'est supprimé ni renommé) |
 
-**Outils du navigateur** (`construire-base-grist/assets/outils-navigateur/`, sources dans `outils-navigateur/`) : `atelier-excel.html` (nettoyer, alléger, découper, vérifier, comparer des tableurs) et `comparateur-grist-excel.html` (comparer un classeur à un document .grist et préparer l'import) ; un seul fichier HTML chacun, sans installation, sans connexion. Assemblage à l'identité d'une organisation : `outils-navigateur/assembler_outil.py`.
+**Outils du navigateur** (`construire-base-grist/assets/outils-navigateur/`, sources dans `outils-navigateur/`) : `atelier-excel.html` (nettoyer, alléger, découper, vérifier, comparer des tableurs), `preparer-import-grist.html` (contrôler toutes les tables d'une base neuve, mêmes règles que `preparer_import.py`) et `comparateur-grist-excel.html` (comparer un classeur à un document .grist et préparer l'import) ; un seul fichier HTML chacun, sans installation, sans connexion. Assemblage à l'identité d'une organisation : `outils-navigateur/assembler_outil.py`.
 
 **Lanceurs à double-cliquer** : `construire-base-grist/lanceurs/assistant-donnees.command` (Mac, Linux ; sinon `bash assistant-donnees.command`) et `assistant-donnees.bat` (Windows).
 
@@ -224,7 +239,7 @@ Python 3.9 ou plus ; `openpyxl` (tableurs), `python-docx` et `pypdf` (documents)
 ### Tests
 - `python3 -m pytest tests/ -q` : cas normaux, cas limites, confidentialité, non-régression, sécurité des widgets (valeurs, libellés et couleurs piégés), relance d'une analyse sans doublon, guichet sans doublon (même chose écrite autrement, double clic, deux enregistrements simultanés), guichet complet, pages intégrées, reprise des données, indicateurs (trois tables différentes, chiffres recalculés, réglages relus), statistiques, planning d'équipe (aucun doublon, saisies simultanées réunies, annulation, base « en texte »), report des évolutions, outils du navigateur (fichiers livrés à jour, empreintes, scénarios complets sur Chromium et Firefox, valeur piégée jamais exécutée, fichier produit sans formule).
 - `python3 tests/verifier.py` : parcours complet, dont les widgets sur Chromium, Firefox et WebKit.
-- Contre un **vrai Grist** de test, sautés sans les variables `GRIST_URL` et `GRIST_CLE` : `tests/test_guichet_grist_reel.py` (le guichet : import d'un classeur Excel, saisie, suivi, fiche) et `tests/test_chaine_grist_reel.py` (création de la base, préparation et import de fichiers mal tenus, report d'une évolution sans perte, comparaison de l'export avec le fichier d'origine). Passés le 23/12/2026 sur Grist 1.7.23 auto-hébergé, avec Chromium.
+- Contre un **vrai Grist** de test, sautés sans les variables `GRIST_URL` et `GRIST_CLE` : `tests/test_guichet_grist_reel.py` (le guichet : import d'un classeur Excel, saisie, suivi, fiche) `tests/test_bases_types_grist_reel.py` (les dix bases fabriquées, puis essayées comme par un visiteur ; variables `GRIST_ESPACE` et `GRIST_ETAT` en plus) et `tests/test_chaine_grist_reel.py` (création de la base, préparation et import de fichiers mal tenus, report d'une évolution sans perte, comparaison de l'export avec le fichier d'origine). Passés le 23/12/2026 sur Grist 1.7.23 auto-hébergé, avec Chromium.
 - Lanceur Windows non éprouvé en intégration continue.
 
 ### Sécurité

@@ -3,9 +3,11 @@
 On répond au menu comme un agent : fichiers glissés dans la fenêtre (chemin entre guillemets), dossier dont le nom contient
 des espaces et des accents. Aucune option qui demande une clé ou le réseau."""
 import pathlib
+import re
 import shutil
-import subprocess
 import sys
+import threading
+import time
 
 import pytest
 
@@ -16,15 +18,38 @@ SKILL = pathlib.Path(__file__).resolve().parent.parent / 'construire-base-grist'
 
 
 def lancer(dossier, *reponses):
-    """Réponses tapées une à une ; se termine toujours par 0 (Quitter)."""
-    entree = dossier / 'reponses.txt'; entree.write_bytes('\r\n'.join([*map(str, reponses), '0', '']).encode('utf-8'))
-    with open(entree, 'rb') as f:
+    """Une vraie console (ConPTY) : chaque réponse est tapée quand le lanceur attend, comme par un agent ; finit par 0 (Quitter).
+    Un fichier redirigé ne conviendrait pas : cmd lit mal les accents hors d'une console."""
+    winpty = pytest.importorskip('winpty')
+    p = winpty.PtyProcess.spawn(['cmd', '/c', str(dossier / 'lanceurs' / 'assistant-donnees.bat')], dimensions=(200, 400))
+    lu = []
+
+    def lire():
         try:
-            r = subprocess.run(['cmd', '/c', str(dossier / 'lanceurs' / 'assistant-donnees.bat')], stdin=f, capture_output=True, timeout=60)
-        except subprocess.TimeoutExpired as e:
-            pytest.fail('le lanceur ne rend pas la main : ' + (e.stdout or b'').decode('utf-8', 'replace')[:3000])
-    t = (r.stdout + r.stderr).decode('utf-8', 'replace')
-    assert r.returncode == 0 and 'Traceback' not in t and 'Python 3 est introuvable' not in t and 'UnicodeEncodeError' not in t, t
+            while True:
+                lu.append(p.read(4096))
+        except (EOFError, OSError):
+            pass
+    threading.Thread(target=lire, daemon=True).start()
+    ecran = lambda: re.sub(r'\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(\x07|\x1b\\)', '', ''.join(lu))
+    for r in [*map(str, reponses), '0']:
+        stable, avant = 0, None
+        for _ in range(600):                                                    # 60 s au plus par réponse
+            time.sleep(0.1); t = ecran()
+            stable = stable + 1 if t == avant else 0; avant = t
+            if stable >= 8 and t.rstrip().endswith((':', '?', '(oui/non)')):
+                break
+        else:
+            p.terminate(force=True); pytest.fail('le lanceur n’attend pas de réponse : ' + ecran()[-3000:])
+        p.write(r + '\r')
+    for _ in range(100):
+        if not p.isalive():
+            break
+        time.sleep(0.1)
+    else:
+        p.terminate(force=True); pytest.fail('le lanceur ne se ferme pas : ' + ecran()[-3000:])
+    t = ecran()
+    assert 'Traceback' not in t and 'Python 3 est introuvable' not in t and 'UnicodeEncodeError' not in t and 'syntax' not in t, t
     return t
 
 
@@ -43,7 +68,7 @@ def poste(tmp_path, request):
 
 def test_menu_et_choix_inconnu(poste):
     t = lancer(poste / 'skill', 'z')
-    assert 'Assistant de reprise' in t and 'Choix inconnu' in t
+    assert 'Assistant de reprise' in t and t.count('Choix inconnu') == 1, t
 
 
 def test_preparer_controler_inspecter(poste):
