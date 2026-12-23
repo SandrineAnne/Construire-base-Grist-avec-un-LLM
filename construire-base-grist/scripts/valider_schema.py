@@ -11,7 +11,8 @@ Format du schéma (voir assets/exemples/schema-exemple.json) :
        {"id": "Nom", "libelle": "Nom du site", "type": "Text", "cle": true},
        {"id": "Typologie", "type": "Choice", "choix": ["Collège", "Bureau"]},
        {"id": "Site", "type": "Ref:Sites"},
-       {"id": "Statut", "type": "Choice", "choix": ["En retard", "À jour"], "formule": "..."}
+       {"id": "Statut", "type": "Choice", "choix": ["En retard", "À jour"], "formule": "...",
+        "couleurs": {"En retard": "rouge", "À jour": "vert"}}
     ]}
   ],
   "pages": [{"nom": "Échéances dépassées", "table": "Suivi", "affichage": "table"}]
@@ -35,6 +36,7 @@ from collections import defaultdict
 
 TYPES = {'Text', 'Numeric', 'Int', 'Bool', 'Date', 'DateTime', 'Choice', 'ChoiceList', 'Attachments'}
 ROLES = {'referentiel', 'objet', 'evenement', 'suivi', 'alerte', 'document'}
+COULEURS = ('rouge', 'orange', 'jaune', 'vert', 'bleu', 'gris')
 RESERVES = {'id', 'manualSort', 'group', 'count'}
 RE_TABLE = re.compile(r'^[A-Z][A-Za-z0-9_]*$')
 RE_COLONNE = re.compile(r'^[A-Za-z][A-Za-z0-9_]*$')
@@ -87,6 +89,9 @@ def main() -> int:
                 erreurs.append(f'{tid}.{cid} : type « {typ} » inconnu.')
             if typ in ('Choice', 'ChoiceList') and not c.get('choix'):
                 erreurs.append(f'{tid}.{cid} : liste de choix vide.')
+            for v, teinte in (c.get('couleurs') or {}).items():
+                if v not in (c.get('choix') or []) or teinte not in COULEURS:
+                    erreurs.append(f'{tid}.{cid} : couleur « {v} : {teinte} » (valeur absente des choix, ou teinte inconnue : {", ".join(COULEURS)}).')
             m = re.match(r'^(.*?)_?((?:19|20)\d{2}|\d{1,2})$', cid)
             if m and m.group(1):
                 racines[m.group(1)].append(cid)
@@ -161,6 +166,10 @@ def main() -> int:
                     o['type'] = typ
                 if c.get('choix'):
                     o['choices'] = c['choix']
+                    if c.get('couleurs'):
+                        o['couleurs'] = c['couleurs']
+                if c.get('unite'):
+                    o['unite'] = c['unite']
                 if c.get('formule'):
                     o.update({'formula': c['formule'], 'formula_type': 'regular'})
                 if c.get('description'):

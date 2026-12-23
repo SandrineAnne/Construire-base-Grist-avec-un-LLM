@@ -1,0 +1,1141 @@
+{
+ "base": "Relation avec les communes et partenaires (démo)",
+ "resume": "Un CRM de collectivité : fiche à 360°, contacts, visites, demandes avec délai de réponse, projets par étape et relances.",
+ "a_essayer": [
+  "« Voir une organisation », puis cliquer sur un contact : les fiches s’enchaînent",
+  "Le chiffre « sans échange depuis 6 mois »",
+  "Tableau de bord des projets : le montant par étape"
+ ],
+ "mots_cles": ["crm", "commune", "partenaire", "maire", "demande", "relance", "projet", "contact"],
+ "tables": [
+  {
+   "id": "Themes",
+   "role": "referentiel",
+   "libelle": "Thèmes et délais",
+   "description": "",
+   "colonnes": [{"id": "Libelle", "libelle": "Thème", "type": "Text", "cle": true}, {"id": "Delai_jours", "libelle": "Délai de réponse (jours)", "type": "Int"}]
+  },
+  {
+   "id": "Organisations",
+   "role": "objet",
+   "libelle": "Organisations",
+   "description": "Communes, intercommunalités, associations, entreprises.",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Nom", "type": "Text", "cle": true},
+    {"id": "Type", "libelle": "Type", "type": "Choice", "choix": ["Commune", "Intercommunalité", "Association", "Entreprise", "Service de l’État"]},
+    {"id": "Commune", "libelle": "Commune", "type": "Text"},
+    {
+     "id": "Dernier_echange",
+     "libelle": "Dernier échange",
+     "type": "Date",
+     "formule": "max([e.Le for e in Echanges.lookupRecords(Organisation=$id) if e.Le], default=None)"
+    },
+    {
+     "id": "Montant_projets",
+     "libelle": "Projets accompagnés",
+     "type": "Numeric",
+     "unite": "€",
+     "formule": "SUM(p.Montant for p in Projets.lookupRecords(Organisation=$id) if p.Etape in (\"Accord\", \"En cours\", \"Terminé\"))"
+    },
+    {
+     "id": "Demandes_ouvertes",
+     "libelle": "Demandes ouvertes",
+     "type": "Int",
+     "formule": "len([d for d in Demandes.lookupRecords(Organisation=$id) if d.Statut in (\"À traiter\", \"En cours\")])"
+    },
+    {
+     "id": "Relation",
+     "libelle": "Relation",
+     "type": "Choice",
+     "choix": ["Suivie", "À recontacter", "Aucun échange"],
+     "couleurs": {"Suivie": "vert", "À recontacter": "orange", "Aucun échange": "gris"},
+     "formule": "\"Aucun échange\" if not $Dernier_echange else (\"À recontacter\" if (TODAY() - $Dernier_echange).days > 180 else \"Suivie\")"
+    }
+   ]
+  },
+  {
+   "id": "Contacts",
+   "role": "objet",
+   "libelle": "Contacts",
+   "description": "",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Nom", "type": "Text", "cle": true},
+    {"id": "Organisation", "libelle": "Organisation", "type": "Ref:Organisations"},
+    {"id": "Fonction", "libelle": "Fonction", "type": "Choice", "choix": ["Maire", "Adjoint", "Secrétaire de mairie", "Technicien", "Président", "Autre"]},
+    {"id": "Telephone", "libelle": "Téléphone professionnel", "type": "Text"},
+    {"id": "Courriel", "libelle": "Courriel professionnel", "type": "Text"}
+   ]
+  },
+  {
+   "id": "Demandes",
+   "role": "evenement",
+   "libelle": "Demandes",
+   "description": "Questions et sollicitations, avec leur délai de réponse.",
+   "colonnes": [
+    {"id": "Libelle", "libelle": "Demande", "type": "Text", "cle": true, "formule": "\"%s · %s\" % ($Organisation.Nom, $Objet or \"\")"},
+    {"id": "Organisation", "libelle": "Organisation", "type": "Ref:Organisations"},
+    {"id": "Theme", "libelle": "Thème", "type": "Ref:Themes"},
+    {"id": "Objet", "libelle": "Objet", "type": "Text"},
+    {"id": "Recue_le", "libelle": "Reçue le", "type": "Date"},
+    {"id": "Statut", "libelle": "Statut", "type": "Choice", "choix": ["À traiter", "En cours", "Répondu", "Sans suite"]},
+    {"id": "Suite", "libelle": "Suite donnée", "type": "Text"},
+    {"id": "Close_le", "libelle": "Close le", "type": "Date"},
+    {
+     "id": "Repondre_avant",
+     "libelle": "Répondre avant",
+     "type": "Date",
+     "formule": "$Recue_le + datetime.timedelta(days=$Theme.Delai_jours or 15) if $Recue_le else None"
+    },
+    {"id": "Delai_reel", "libelle": "Délai réel (jours)", "type": "Int", "formule": "($Close_le - $Recue_le).days if $Close_le and $Recue_le else None"},
+    {
+     "id": "Situation",
+     "libelle": "Situation",
+     "type": "Choice",
+     "choix": ["En retard", "Dans les temps", "Close"],
+     "couleurs": {"En retard": "rouge", "Dans les temps": "bleu", "Close": "vert"},
+     "formule": "\"Close\" if $Statut in (\"Répondu\", \"Sans suite\") else (\"En retard\" if $Repondre_avant and $Repondre_avant < TODAY() else \"Dans les temps\")"
+    }
+   ]
+  },
+  {
+   "id": "Projets",
+   "role": "objet",
+   "libelle": "Projets accompagnés",
+   "description": "De l’idée à la fin, étape par étape.",
+   "colonnes": [
+    {"id": "Intitule", "libelle": "Projet", "type": "Text", "cle": true},
+    {"id": "Organisation", "libelle": "Organisation", "type": "Ref:Organisations"},
+    {"id": "Theme", "libelle": "Thème", "type": "Ref:Themes"},
+    {
+     "id": "Etape",
+     "libelle": "Étape",
+     "type": "Choice",
+     "choix": ["Idée", "À l’étude", "Proposition envoyée", "Accord", "En cours", "Terminé", "Abandonné"],
+     "couleurs": {"Idée": "gris", "À l’étude": "jaune", "Proposition envoyée": "orange", "Accord": "bleu", "En cours": "bleu", "Terminé": "vert", "Abandonné": "gris"}
+    },
+    {"id": "Montant", "libelle": "Montant estimé", "type": "Numeric", "unite": "€"},
+    {"id": "Echeance", "libelle": "Échéance", "type": "Date"},
+    {"id": "Suite", "libelle": "Suite donnée", "type": "Text"},
+    {"id": "Clos_le", "libelle": "Clos le", "type": "Date"}
+   ]
+  },
+  {
+   "id": "Echanges",
+   "role": "evenement",
+   "libelle": "Échanges et relances",
+   "description": "",
+   "colonnes": [
+    {"id": "Objet", "libelle": "Compte rendu", "type": "Text", "cle": true},
+    {"id": "Organisation", "libelle": "Organisation", "type": "Ref:Organisations"},
+    {"id": "Contact", "libelle": "Avec", "type": "Ref:Contacts"},
+    {"id": "Le", "libelle": "Le", "type": "Date"},
+    {"id": "Canal", "libelle": "Canal", "type": "Choice", "choix": ["Téléphone", "Visite", "Réunion", "Courriel"]},
+    {"id": "Relance_le", "libelle": "Relancer le", "type": "Date"},
+    {"id": "Suivi", "libelle": "Suivi", "type": "Choice", "choix": ["Ouvert", "Fait"]},
+    {"id": "Suite", "libelle": "Suite donnée", "type": "Text"},
+    {
+     "id": "Situation",
+     "libelle": "Situation",
+     "type": "Choice",
+     "choix": ["À relancer", "Relance prévue", "Fait", "Sans relance"],
+     "couleurs": {"À relancer": "rouge", "Relance prévue": "bleu", "Fait": "vert", "Sans relance": "gris"},
+     "formule": "\"Sans relance\" if not $Relance_le else (\"Fait\" if $Suivi == \"Fait\" else (\"À relancer\" if $Relance_le <= TODAY() else \"Relance prévue\"))"
+    }
+   ]
+  }
+ ],
+ "widgets": [
+  {
+   "page": "Guichet unique",
+   "modele": "guichet.html",
+   "table": "Organisations",
+   "config": {
+    "titre": "Guichet unique",
+    "sousTitre": "Communes et partenaires : contacts, visites, demandes, projets et relances, avec une fiche à 360°.",
+    "recherche": "Une commune, un contact, ou une action (« demande », « relancer »)…",
+    "affichage": {"Organisations": "Nom", "Contacts": "Nom", "Projets": "Intitule", "Themes": "Libelle", "Demandes": "Libelle"},
+    "alias": {},
+    "aide": {
+     "appli": "guichet-relation-communes",
+     "referent": "le référent de la base",
+     "confidentialite": "Le guichet lit et écrit dans cette base Grist avec le compte et les droits de la personne connectée. L’aide et l’assistant ne lisent aucune donnée et n’envoient rien.",
+     "synonymes": [["commune", "mairie", "maire"], ["demande", "question", "sollicitation"], ["visite", "rendez-vous", "réunion"], ["relancer", "rappeler"]],
+     "questions": [
+      {
+       "q": "Quelles communes n’ont pas été contactées depuis longtemps ?",
+       "variantes": ["communes oubliées", "sans nouvelles"],
+       "r": "<p>Le chiffre « sans échange depuis 6 mois » les compte ; la carte du tableau de bord montre où elles sont.</p>",
+       "ouvrir": "voir"
+      }
+     ]
+    },
+    "groupes": [
+     ["Consulter", ["voir", "voir-contact"]],
+     ["Saisir", ["demande", "echange", "projet", "contact", "organisation"]],
+     ["Suivre", ["repondre", "relancer", "avancer"]],
+     ["Reprendre des fichiers Excel", ["importer", "dossier"]]
+    ],
+    "debut": {
+     "intro": "Inutile de connaître les tableaux de la base : partir de ce qui arrive, le guichet ouvre la bonne page.",
+     "situations": [
+      {"quand": "Un maire appelle : que s’est-il passé avec sa commune ?", "action": "voir"},
+      {"quand": "Une commune pose une question ou demande un appui", "action": "demande"},
+      {"quand": "Une visite ou un rendez-vous vient d’avoir lieu", "action": "echange"},
+      {"quand": "Un projet se dessine", "action": "projet"},
+      {"quand": "Tout cela existe déjà dans un fichier Excel", "action": "importer"}
+     ],
+     "lexique": [
+      {"mot": "Demande", "sens": "Une question ou une sollicitation qui attend une réponse, avec un délai."},
+      {"mot": "Échange", "sens": "Une trace : appel, visite, réunion, avec une relance éventuelle."},
+      {"mot": "Projet", "sens": "Un accompagnement dans la durée, de l’idée à la fin."}
+     ]
+    },
+    "chiffres": [
+     {
+      "libelle": "demande(s) en retard de réponse",
+      "table": "Demandes",
+      "action": "repondre",
+      "si": {"col": "Situation", "egal": "En retard"},
+      "alerte": true
+     },
+     {"libelle": "relance(s) à faire", "table": "Echanges", "action": "relancer", "si": {"col": "Situation", "egal": "À relancer"}, "alerte": true},
+     {
+      "libelle": "organisation(s) sans échange depuis 6 mois",
+      "table": "Organisations",
+      "action": "voir",
+      "si": {"col": "Relation", "egal": "À recontacter"},
+      "alerte": true
+     },
+     {"libelle": "projet(s) en cours", "table": "Projets", "action": "avancer", "si": {"col": "Etape", "egal": "En cours"}}
+    ],
+    "tableur": [
+     {"avant": "J’avais un répertoire dans un fichier", "action": "voir"},
+     {"avant": "Je notais mes visites dans un document", "action": "echange"},
+     {"avant": "Je suivais les questions des communes par courriel", "action": "repondre"}
+    ],
+    "actions": [
+     {
+      "id": "voir",
+      "type": "voir",
+      "icone": "🔎",
+      "libelle": "Voir une organisation",
+      "aide": "Contacts, demandes, projets et échanges sur une seule page.",
+      "intro": "Tout ce que la base sait, sur une seule page. Un nom souligné ouvre sa propre fiche.",
+      "mots": "consulter fiche commune mairie partenaire",
+      "table": "Organisations",
+      "chercher": ["Nom", "Commune"],
+      "parcourir": "Type",
+      "fiche": [
+       {"col": "Nom", "libelle": "Nom"},
+       {"col": "Type", "libelle": "Type"},
+       {"col": "Commune", "libelle": "Commune"},
+       {"col": "Relation", "libelle": "Relation"},
+       {"col": "Dernier_echange", "libelle": "Dernier échange", "type": "date"},
+       {"col": "Montant_projets", "libelle": "Projets accompagnés", "type": "nombre", "unite": "€"}
+      ],
+      "rubriques": [
+       {
+        "titre": "Demandes",
+        "table": "Demandes",
+        "lien": "Organisation",
+        "actions": ["demande", "repondre"],
+        "colonnes": [{"col": "Objet", "libelle": "Objet"}, {"col": "Recue_le", "libelle": "Reçue le", "type": "date"}, {"col": "Situation", "libelle": "Situation"}],
+        "tri": {"col": "Recue_le", "sens": "desc"},
+        "compter": {"si": {"col": "Situation", "egal": "En retard"}, "libelle": "en retard"}
+       },
+       {
+        "titre": "Projets",
+        "table": "Projets",
+        "lien": "Organisation",
+        "actions": ["projet", "avancer"],
+        "colonnes": [
+         {"col": "Intitule", "libelle": "Projet"},
+         {"col": "Etape", "libelle": "Étape"},
+         {"col": "Montant", "libelle": "Montant", "type": "nombre", "unite": "€"},
+         {"col": "Echeance", "libelle": "Échéance", "type": "date"}
+        ]
+       },
+       {
+        "titre": "Échanges",
+        "table": "Echanges",
+        "lien": "Organisation",
+        "actions": ["echange", "relancer"],
+        "colonnes": [
+         {"col": "Le", "libelle": "Le", "type": "date"},
+         {"col": "Canal", "libelle": "Canal"},
+         {"col": "Objet", "libelle": "Objet"},
+         {"col": "Contact", "libelle": "Avec", "table": "Contacts"},
+         {"col": "Situation", "libelle": "Situation"}
+        ],
+        "tri": {"col": "Le", "sens": "desc"}
+       },
+       {
+        "titre": "Contacts",
+        "table": "Contacts",
+        "lien": "Organisation",
+        "actions": ["contact"],
+        "colonnes": [
+         {"col": "Nom", "libelle": "Nom"},
+         {"col": "Fonction", "libelle": "Fonction"},
+         {"col": "Telephone", "libelle": "Téléphone"},
+         {"col": "Courriel", "libelle": "Courriel"}
+        ]
+       }
+      ]
+     },
+     {
+      "id": "voir-contact",
+      "type": "voir",
+      "icone": "👤",
+      "libelle": "Voir un contact",
+      "aide": "Ses coordonnées et les échanges avec lui.",
+      "intro": "Tout ce que la base sait, sur une seule page. Un nom souligné ouvre sa propre fiche.",
+      "mots": "consulter fiche maire élu interlocuteur",
+      "table": "Contacts",
+      "chercher": ["Nom", "Fonction"],
+      "parcourir": "Fonction",
+      "fiche": [
+       {"col": "Nom", "libelle": "Nom"},
+       {"col": "Fonction", "libelle": "Fonction"},
+       {"col": "Organisation", "libelle": "Organisation", "table": "Organisations"},
+       {"col": "Telephone", "libelle": "Téléphone"},
+       {"col": "Courriel", "libelle": "Courriel"}
+      ],
+      "rubriques": [
+       {
+        "titre": "Échanges",
+        "table": "Echanges",
+        "lien": "Contact",
+        "actions": ["echange"],
+        "colonnes": [{"col": "Le", "libelle": "Le", "type": "date"}, {"col": "Canal", "libelle": "Canal"}, {"col": "Objet", "libelle": "Objet"}],
+        "tri": {"col": "Le", "sens": "desc"}
+       }
+      ]
+     },
+     {
+      "id": "demande",
+      "icone": "📩",
+      "libelle": "Enregistrer une demande",
+      "aide": "Une question ou une sollicitation d’une commune.",
+      "unite": "une demande",
+      "table": "Demandes",
+      "intro": "Une question ou une sollicitation d’une commune.",
+      "champs": [
+       {
+        "col": "Organisation",
+        "libelle": "Organisation",
+        "type": "ref",
+        "table": "Organisations",
+        "oblig": true,
+        "garder": true,
+        "syn": ["commune", "demandeur"]
+       },
+       {"col": "Theme", "libelle": "Thème", "type": "ref", "table": "Themes", "oblig": true, "syn": ["catégorie", "domaine"]},
+       {"col": "Objet", "libelle": "Objet", "type": "long", "oblig": true, "syn": ["demande", "question"]},
+       {"col": "Recue_le", "libelle": "Reçue le", "type": "date", "oblig": true, "def": "aujourdhui", "syn": ["date"]}
+      ],
+      "cle": ["Organisation", "Objet"],
+      "fixes": {"Statut": "À traiter"},
+      "semblable": {"col": "Objet", "avec": ["Organisation"]}
+     },
+     {
+      "id": "echange",
+      "icone": "💬",
+      "libelle": "Noter un échange",
+      "aide": "Appel, visite, réunion, courriel.",
+      "unite": "un échange",
+      "table": "Echanges",
+      "intro": "Appel, visite, réunion, courriel.",
+      "champs": [
+       {"col": "Organisation", "libelle": "Organisation", "type": "ref", "table": "Organisations", "oblig": true, "garder": true, "syn": ["commune"]},
+       {
+        "col": "Contact",
+        "libelle": "Avec",
+        "type": "ref",
+        "table": "Contacts",
+        "filtre": {"col": "Organisation", "par": "Organisation"},
+        "syn": ["interlocuteur", "contact"]
+       },
+       {"col": "Le", "libelle": "Le", "type": "date", "oblig": true, "def": "aujourdhui", "syn": ["date"]},
+       {"col": "Canal", "libelle": "Canal", "type": "choix", "choix": ["Téléphone", "Visite", "Réunion", "Courriel"], "syn": ["type"]},
+       {"col": "Objet", "libelle": "Compte rendu", "type": "long", "oblig": true, "syn": ["sujet", "commentaire"]},
+       {"col": "Relance_le", "libelle": "Relancer le", "type": "date", "syn": ["relance"]}
+      ],
+      "cle": ["Organisation", "Le", "Objet"],
+      "fixes": {"Suivi": "Ouvert"}
+     },
+     {
+      "id": "projet",
+      "icone": "💡",
+      "libelle": "Ouvrir un projet",
+      "aide": "Un accompagnement dans la durée.",
+      "unite": "un projet",
+      "table": "Projets",
+      "intro": "Un accompagnement dans la durée.",
+      "champs": [
+       {
+        "col": "Organisation",
+        "libelle": "Organisation",
+        "type": "ref",
+        "table": "Organisations",
+        "oblig": true,
+        "garder": true,
+        "syn": ["commune", "porteur"]
+       },
+       {"col": "Intitule", "libelle": "Projet", "type": "texte", "oblig": true, "syn": ["intitulé", "nom"]},
+       {"col": "Theme", "libelle": "Thème", "type": "ref", "table": "Themes"},
+       {"col": "Montant", "libelle": "Montant estimé", "type": "nombre", "unite": "€", "syn": ["coût", "budget"]},
+       {"col": "Echeance", "libelle": "Échéance", "type": "date", "syn": ["date prévue"]}
+      ],
+      "cle": ["Organisation", "Intitule"],
+      "fixes": {"Etape": "Idée"},
+      "semblable": {"col": "Intitule", "avec": ["Organisation"]}
+     },
+     {
+      "id": "contact",
+      "icone": "📇",
+      "libelle": "Ajouter un contact",
+      "aide": "Élu, secrétaire de mairie, technicien.",
+      "unite": "un contact",
+      "table": "Contacts",
+      "intro": "Élu, secrétaire de mairie, technicien.",
+      "champs": [
+       {"col": "Organisation", "libelle": "Organisation", "type": "ref", "table": "Organisations", "oblig": true, "garder": true},
+       {"col": "Nom", "libelle": "Nom", "type": "texte", "oblig": true},
+       {"col": "Fonction", "libelle": "Fonction", "type": "choix", "choix": ["Maire", "Adjoint", "Secrétaire de mairie", "Technicien", "Président", "Autre"]},
+       {"col": "Telephone", "libelle": "Téléphone professionnel", "type": "texte", "syn": ["tel"]},
+       {"col": "Courriel", "libelle": "Courriel professionnel", "type": "texte", "syn": ["mail"]}
+      ],
+      "cle": ["Organisation", "Nom"]
+     },
+     {
+      "id": "organisation",
+      "icone": "🏢",
+      "libelle": "Ajouter une organisation",
+      "aide": "Commune, intercommunalité, association, entreprise.",
+      "unite": "une organisation",
+      "table": "Organisations",
+      "intro": "Commune, intercommunalité, association, entreprise.",
+      "champs": [
+       {"col": "Nom", "libelle": "Nom", "type": "texte", "oblig": true},
+       {
+        "col": "Type",
+        "libelle": "Type",
+        "type": "choix",
+        "choix": ["Commune", "Intercommunalité", "Association", "Entreprise", "Service de l’État"],
+        "oblig": true
+       },
+       {"col": "Commune", "libelle": "Commune", "type": "texte"}
+      ],
+      "cle": ["Nom"],
+      "semblable": {"col": "Nom", "avec": []}
+     },
+     {
+      "id": "repondre",
+      "type": "suivre",
+      "icone": "✅",
+      "libelle": "Répondre aux demandes",
+      "aide": "Les demandes qui attendent une réponse.",
+      "intro": "Les demandes qui attendent une réponse. Changer le statut ou noter la suite, puis enregistrer la ligne.",
+      "table": "Demandes",
+      "texte": "Libelle",
+      "etiquette": "Situation",
+      "date": "Recue_le",
+      "par": {"table": "Organisations", "col": "Organisation", "libelle": "Organisation"},
+      "statut": {"col": "Statut", "libelle": "Statut", "choix": ["À traiter", "En cours", "Répondu", "Sans suite"], "clos": ["Répondu", "Sans suite"]},
+      "suite": {"col": "Suite", "libelle": "Suite donnée"},
+      "dateClos": "Close_le"
+     },
+     {
+      "id": "relancer",
+      "type": "suivre",
+      "icone": "☎",
+      "libelle": "Faire les relances",
+      "aide": "Les échanges qui appellent une suite.",
+      "intro": "Les échanges qui appellent une suite. Changer le statut ou noter la suite, puis enregistrer la ligne.",
+      "table": "Echanges",
+      "texte": "Objet",
+      "etiquette": "Situation",
+      "date": "Relance_le",
+      "par": {"table": "Organisations", "col": "Organisation", "libelle": "Organisation"},
+      "statut": {"col": "Suivi", "libelle": "Statut", "choix": ["Ouvert", "Fait"], "clos": ["Fait"]},
+      "suite": {"col": "Suite", "libelle": "Suite donnée"}
+     },
+     {
+      "id": "avancer",
+      "type": "suivre",
+      "icone": "📈",
+      "libelle": "Faire avancer les projets",
+      "aide": "De l’idée à la fin.",
+      "intro": "De l’idée à la fin. Changer le statut ou noter la suite, puis enregistrer la ligne.",
+      "table": "Projets",
+      "texte": "Intitule",
+      "etiquette": "Etape",
+      "date": "Echeance",
+      "par": {"table": "Organisations", "col": "Organisation", "libelle": "Organisation"},
+      "statut": {
+       "col": "Etape",
+       "libelle": "Statut",
+       "choix": ["Idée", "À l’étude", "Proposition envoyée", "Accord", "En cours", "Terminé", "Abandonné"],
+       "clos": ["Terminé", "Abandonné"]
+      },
+      "suite": {"col": "Suite", "libelle": "Suite donnée"},
+      "dateClos": "Clos_le"
+     },
+     {
+      "id": "importer",
+      "type": "importer",
+      "icone": "📥",
+      "libelle": "Importer un fichier Excel",
+      "aide": "Le fichier tel qu’il est (.xlsx, CSV) ou des cellules copiées-collées : rien à ressaisir.",
+      "intro": "Le guichet retrouve la ligne des titres, propose où va chaque colonne, puis montre ce qui sera écrit avant d’écrire.",
+      "mots": "excel fichier csv reprendre coller",
+      "cibles": ["organisation", "contact", "demande"],
+      "memoire": {"table": "Modeles_import", "titres": "Titres", "cible": "Cible", "correspondance": "Correspondance"}
+     },
+     {
+      "id": "dossier",
+      "type": "dossier",
+      "icone": "📁",
+      "libelle": "Importer un dossier entier",
+      "aide": "Tous les tableurs d’un dossier : ce qui est sûr est importé d’un coup, le reste est proposé.",
+      "intro": "Pour reprendre d’un coup ce qui existe déjà dans des fichiers. Le bilan s’affiche avant d’importer.",
+      "mots": "dossier répertoire tous fichiers excel reprise",
+      "importer": "importer",
+      "journal": {
+       "table": "Imports",
+       "date": "Date_import",
+       "fichier": "Fichier",
+       "chemin": "Dossier",
+       "empreinte": "Empreinte",
+       "bilan": "Bilan",
+       "verifie": "Verifie"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "page": "Tableau de bord des demandes",
+   "modele": "indicateurs.html",
+   "table": "Demandes",
+   "config": {
+    "titre": "Demandes des communes et partenaires",
+    "organisation": "Organisation · service",
+    "source": "base Grist, données fictives",
+    "objet": {"un": "demande", "des": "demandes"},
+    "colonnes": {"commune": "Organisation.Commune", "date": "Recue_le", "echeance": "Repondre_avant", "libelle": "Libelle", "lat": false, "lon": false},
+    "dimensions": ["Theme", "Situation", "Organisation.Type"],
+    "mesures": [{"col": "Delai_reel", "l": "Délai réel de réponse", "agg": "moyenne", "unite": "jours"}],
+    "alertes": [{"l": "En retard", "col": "Situation", "valeurs": ["En retard"]}],
+    "personnes": false
+   }
+  },
+  {
+   "page": "Tableau de bord des projets",
+   "modele": "indicateurs.html",
+   "table": "Projets",
+   "config": {
+    "titre": "Projets accompagnés",
+    "organisation": "Organisation · service",
+    "source": "base Grist, données fictives",
+    "objet": {"un": "projet", "des": "projets"},
+    "colonnes": {"commune": "Organisation.Commune", "date": false, "echeance": "Echeance", "libelle": "Intitule", "lat": false, "lon": false},
+    "dimensions": ["Etape", "Theme", "Organisation.Type"],
+    "mesures": [{"col": "Montant", "l": "Montant des projets", "agg": "somme", "unite": "€"}],
+    "personnes": false
+   }
+  }
+ ],
+ "menu": {"premier": ["Organisations", "Demandes", "Projets", "Echanges"]},
+ "donnees_fictives": {
+  "Themes": [
+   {"Libelle": "Voirie et sécurité", "Delai_jours": 15},
+   {"Libelle": "Urbanisme", "Delai_jours": 21},
+   {"Libelle": "Financements", "Delai_jours": 10},
+   {"Libelle": "Numérique", "Delai_jours": 7},
+   {"Libelle": "Marchés publics", "Delai_jours": 10}
+  ],
+  "Organisations": [
+   {"Nom": "Commune de Le Fonlisac (démo)", "Commune": "Le Fonlisac", "Type": "Commune"},
+   {"Nom": "Commune de Chabruac-en-Bocage (démo)", "Commune": "Chabruac-en-Bocage", "Type": "Commune"},
+   {"Nom": "Commune de Préprécourt (démo)", "Commune": "Préprécourt", "Type": "Commune"},
+   {"Nom": "Commune de Montnayac-la-Forêt (démo)", "Commune": "Montnayac-la-Forêt", "Type": "Commune"},
+   {"Nom": "Commune de Sainte-Préfony-les-Prés (démo)", "Commune": "Sainte-Préfony-les-Prés", "Type": "Commune"},
+   {"Nom": "Commune de Les Villis-le-Haut (démo)", "Commune": "Les Villis-le-Haut", "Type": "Commune"},
+   {"Nom": "Commune de Chavent (démo)", "Commune": "Chavent", "Type": "Commune"},
+   {"Nom": "Commune de Le Prébruy-les-Prés (démo)", "Commune": "Le Prébruy-les-Prés", "Type": "Commune"},
+   {"Nom": "Commune de La Lisval-en-Bocage (démo)", "Commune": "La Lisval-en-Bocage", "Type": "Commune"},
+   {"Nom": "Commune de Les Courventières (démo)", "Commune": "Les Courventières", "Type": "Commune"},
+   {"Nom": "Communauté de communes du Val Fictif (démo)", "Commune": "Les Morcour", "Type": "Intercommunalité"},
+   {"Nom": "Agglomération de Démoville (démo)", "Commune": "Les Chalisy-sur-Lièvre", "Type": "Intercommunalité"},
+   {"Nom": "Fédération des foyers ruraux (démo)", "Commune": "Le Fonlisac", "Type": "Association"},
+   {"Nom": "Entreprise Bois et Forêt (démo)", "Commune": "Montnayac-la-Forêt", "Type": "Entreprise"}
+  ],
+  "Contacts": [
+   {"Nom": "Paul N. (démo)", "Organisation": 1, "Fonction": "Maire", "Telephone": "02 61 91 01 00", "Courriel": "contact00@exemple.fr"},
+   {"Nom": "Emma V. (démo)", "Organisation": 2, "Fonction": "Secrétaire de mairie", "Telephone": "02 61 91 01 01", "Courriel": "contact01@exemple.fr"},
+   {"Nom": "Yanis G. (démo)", "Organisation": 3, "Fonction": "Adjoint", "Telephone": "02 61 91 01 02", "Courriel": "contact02@exemple.fr"},
+   {"Nom": "Chloé R. (démo)", "Organisation": 4, "Fonction": "Technicien", "Telephone": "02 61 91 01 03", "Courriel": "contact03@exemple.fr"},
+   {"Nom": "Tom C. (démo)", "Organisation": 5, "Fonction": "Maire", "Telephone": "02 61 91 01 04", "Courriel": "contact04@exemple.fr"},
+   {"Nom": "Manon M. (démo)", "Organisation": 6, "Fonction": "Secrétaire de mairie", "Telephone": "02 61 91 01 05", "Courriel": "contact05@exemple.fr"},
+   {"Nom": "Adam T. (démo)", "Organisation": 7, "Fonction": "Adjoint", "Telephone": "02 61 91 01 06", "Courriel": "contact06@exemple.fr"},
+   {"Nom": "Zoé F. (démo)", "Organisation": 8, "Fonction": "Technicien", "Telephone": "02 61 91 01 07", "Courriel": "contact07@exemple.fr"},
+   {"Nom": "Jules P. (démo)", "Organisation": 9, "Fonction": "Maire", "Telephone": "02 61 91 01 08", "Courriel": "contact08@exemple.fr"},
+   {"Nom": "Léna B. (démo)", "Organisation": 10, "Fonction": "Secrétaire de mairie", "Telephone": "02 61 91 01 09", "Courriel": "contact09@exemple.fr"},
+   {"Nom": "Noé L. (démo)", "Organisation": 11, "Fonction": "Adjoint", "Telephone": "02 61 91 01 10", "Courriel": "contact10@exemple.fr"},
+   {"Nom": "Maya S. (démo)", "Organisation": 12, "Fonction": "Technicien", "Telephone": "02 61 91 01 11", "Courriel": "contact11@exemple.fr"},
+   {"Nom": "Théo D. (démo)", "Organisation": 13, "Fonction": "Maire", "Telephone": "02 61 91 01 12", "Courriel": "contact12@exemple.fr"},
+   {"Nom": "Alice N. (démo)", "Organisation": 14, "Fonction": "Secrétaire de mairie", "Telephone": "02 61 91 01 13", "Courriel": "contact13@exemple.fr"},
+   {"Nom": "Karim V. (démo)", "Organisation": 1, "Fonction": "Adjoint", "Telephone": "02 61 91 01 14", "Courriel": "contact14@exemple.fr"},
+   {"Nom": "Rose G. (démo)", "Organisation": 2, "Fonction": "Technicien", "Telephone": "02 61 91 01 15", "Courriel": "contact15@exemple.fr"},
+   {"Nom": "Victor R. (démo)", "Organisation": 3, "Fonction": "Maire", "Telephone": "02 61 91 01 16", "Courriel": "contact16@exemple.fr"},
+   {"Nom": "Camille C. (démo)", "Organisation": 4, "Fonction": "Secrétaire de mairie", "Telephone": "02 61 91 01 17", "Courriel": "contact17@exemple.fr"},
+   {"Nom": "Louis M. (démo)", "Organisation": 5, "Fonction": "Adjoint", "Telephone": "02 61 91 01 18", "Courriel": "contact18@exemple.fr"},
+   {"Nom": "Inès T. (démo)", "Organisation": 6, "Fonction": "Technicien", "Telephone": "02 61 91 01 19", "Courriel": "contact19@exemple.fr"}
+  ],
+  "Demandes": [
+   {"Organisation": 1, "Theme": 1, "Objet": "Sécuriser la traversée du bourg", "Recue_le": "J-1", "Statut": "À traiter", "Close_le": "", "Suite": ""},
+   {"Organisation": 6, "Theme": 2, "Objet": "Quelles aides pour l’école ?", "Recue_le": "J-10", "Statut": "En cours", "Close_le": "", "Suite": ""},
+   {
+    "Organisation": 11,
+    "Theme": 3,
+    "Objet": "Avis sur une déclaration préalable",
+    "Recue_le": "J-19",
+    "Statut": "Répondu",
+    "Close_le": "J-10",
+    "Suite": ""
+   },
+   {"Organisation": 2, "Theme": 4, "Objet": "Installer le wifi en mairie", "Recue_le": "J-28", "Statut": "À traiter", "Close_le": "", "Suite": ""},
+   {"Organisation": 7, "Theme": 5, "Objet": "Relire un cahier des charges", "Recue_le": "J-37", "Statut": "En cours", "Close_le": "", "Suite": ""},
+   {"Organisation": 12, "Theme": 1, "Objet": "Signalisation du carrefour", "Recue_le": "J-46", "Statut": "Répondu", "Close_le": "J-34", "Suite": ""},
+   {"Organisation": 3, "Theme": 2, "Objet": "Rénover la salle des fêtes", "Recue_le": "J-55", "Statut": "À traiter", "Close_le": "", "Suite": ""},
+   {
+    "Organisation": 8,
+    "Theme": 3,
+    "Objet": "Sécuriser la traversée du bourg (suite)",
+    "Recue_le": "J-64",
+    "Statut": "En cours",
+    "Close_le": "",
+    "Suite": ""
+   },
+   {
+    "Organisation": 13,
+    "Theme": 4,
+    "Objet": "Quelles aides pour l’école ? (suite)",
+    "Recue_le": "J-73",
+    "Statut": "Répondu",
+    "Close_le": "J-58",
+    "Suite": ""
+   },
+   {
+    "Organisation": 4,
+    "Theme": 5,
+    "Objet": "Avis sur une déclaration préalable (suite)",
+    "Recue_le": "J-82",
+    "Statut": "Répondu",
+    "Close_le": "J-66",
+    "Suite": ""
+   },
+   {
+    "Organisation": 9,
+    "Theme": 1,
+    "Objet": "Installer le wifi en mairie (suite)",
+    "Recue_le": "J-91",
+    "Statut": "Répondu",
+    "Close_le": "J-74",
+    "Suite": ""
+   },
+   {
+    "Organisation": 14,
+    "Theme": 2,
+    "Objet": "Relire un cahier des charges (suite)",
+    "Recue_le": "J-100",
+    "Statut": "Répondu",
+    "Close_le": "J-93",
+    "Suite": ""
+   },
+   {
+    "Organisation": 5,
+    "Theme": 3,
+    "Objet": "Signalisation du carrefour (suite)",
+    "Recue_le": "J-109",
+    "Statut": "Répondu",
+    "Close_le": "J-101",
+    "Suite": ""
+   },
+   {
+    "Organisation": 10,
+    "Theme": 4,
+    "Objet": "Rénover la salle des fêtes (suite)",
+    "Recue_le": "J-118",
+    "Statut": "Répondu",
+    "Close_le": "J-109",
+    "Suite": ""
+   },
+   {
+    "Organisation": 1,
+    "Theme": 5,
+    "Objet": "Sécuriser la traversée du bourg (suite) bis",
+    "Recue_le": "J-127",
+    "Statut": "Répondu",
+    "Close_le": "J-117",
+    "Suite": ""
+   },
+   {
+    "Organisation": 6,
+    "Theme": 1,
+    "Objet": "Quelles aides pour l’école ? (suite) bis",
+    "Recue_le": "J-136",
+    "Statut": "Répondu",
+    "Close_le": "J-125",
+    "Suite": ""
+   },
+   {
+    "Organisation": 11,
+    "Theme": 2,
+    "Objet": "Avis sur une déclaration préalable (suite) bis",
+    "Recue_le": "J-145",
+    "Statut": "Répondu",
+    "Close_le": "J-133",
+    "Suite": ""
+   },
+   {
+    "Organisation": 2,
+    "Theme": 3,
+    "Objet": "Installer le wifi en mairie (suite) bis",
+    "Recue_le": "J-154",
+    "Statut": "Répondu",
+    "Close_le": "J-141",
+    "Suite": ""
+   },
+   {
+    "Organisation": 7,
+    "Theme": 4,
+    "Objet": "Relire un cahier des charges (suite) bis",
+    "Recue_le": "J-163",
+    "Statut": "Répondu",
+    "Close_le": "J-149",
+    "Suite": ""
+   },
+   {
+    "Organisation": 12,
+    "Theme": 5,
+    "Objet": "Signalisation du carrefour (suite) bis",
+    "Recue_le": "J-172",
+    "Statut": "Répondu",
+    "Close_le": "J-157",
+    "Suite": ""
+   },
+   {
+    "Organisation": 3,
+    "Theme": 1,
+    "Objet": "Rénover la salle des fêtes (suite) bis",
+    "Recue_le": "J-181",
+    "Statut": "Répondu",
+    "Close_le": "J-165",
+    "Suite": ""
+   },
+   {
+    "Organisation": 8,
+    "Theme": 2,
+    "Objet": "Sécuriser la traversée du bourg (suite) bis",
+    "Recue_le": "J-190",
+    "Statut": "Répondu",
+    "Close_le": "J-173",
+    "Suite": ""
+   },
+   {
+    "Organisation": 13,
+    "Theme": 3,
+    "Objet": "Quelles aides pour l’école ? (suite) bis",
+    "Recue_le": "J-199",
+    "Statut": "Répondu",
+    "Close_le": "J-192",
+    "Suite": ""
+   },
+   {
+    "Organisation": 4,
+    "Theme": 4,
+    "Objet": "Avis sur une déclaration préalable (suite) bis",
+    "Recue_le": "J-208",
+    "Statut": "Répondu",
+    "Close_le": "J-200",
+    "Suite": ""
+   },
+   {
+    "Organisation": 9,
+    "Theme": 5,
+    "Objet": "Installer le wifi en mairie (suite) bis",
+    "Recue_le": "J-217",
+    "Statut": "Répondu",
+    "Close_le": "J-208",
+    "Suite": ""
+   },
+   {
+    "Organisation": 14,
+    "Theme": 1,
+    "Objet": "Relire un cahier des charges (suite) bis",
+    "Recue_le": "J-226",
+    "Statut": "Répondu",
+    "Close_le": "J-216",
+    "Suite": ""
+   },
+   {
+    "Organisation": 5,
+    "Theme": 2,
+    "Objet": "Signalisation du carrefour (suite) bis",
+    "Recue_le": "J-235",
+    "Statut": "Répondu",
+    "Close_le": "J-224",
+    "Suite": ""
+   },
+   {
+    "Organisation": 10,
+    "Theme": 3,
+    "Objet": "Rénover la salle des fêtes (suite) bis",
+    "Recue_le": "J-244",
+    "Statut": "Répondu",
+    "Close_le": "J-232",
+    "Suite": ""
+   }
+  ],
+  "Projets": [
+   {"Intitule": "Tiers-lieu du bourg", "Organisation": 1, "Theme": 1, "Etape": "Idée", "Montant": 12000, "Echeance": "J-40", "Suite": "", "Clos_le": ""},
+   {
+    "Intitule": "Rénovation de l’école",
+    "Organisation": 4,
+    "Theme": 2,
+    "Etape": "À l’étude",
+    "Montant": 45000,
+    "Echeance": "J-12",
+    "Suite": "",
+    "Clos_le": ""
+   },
+   {
+    "Intitule": "Voie douce entre villages",
+    "Organisation": 7,
+    "Theme": 3,
+    "Etape": "Proposition envoyée",
+    "Montant": 230000,
+    "Echeance": "J+16",
+    "Suite": "",
+    "Clos_le": ""
+   },
+   {
+    "Intitule": "Archivage numérique",
+    "Organisation": 10,
+    "Theme": 4,
+    "Etape": "Accord",
+    "Montant": 8000,
+    "Echeance": "J+44",
+    "Suite": "",
+    "Clos_le": ""
+   },
+   {
+    "Intitule": "Réseau de chaleur bois",
+    "Organisation": 13,
+    "Theme": 5,
+    "Etape": "En cours",
+    "Montant": 95000,
+    "Echeance": "J+72",
+    "Suite": "",
+    "Clos_le": ""
+   },
+   {
+    "Intitule": "Aire de covoiturage",
+    "Organisation": 2,
+    "Theme": 1,
+    "Etape": "Terminé",
+    "Montant": 12000,
+    "Echeance": "J+100",
+    "Suite": "",
+    "Clos_le": "J-10"
+   },
+   {
+    "Intitule": "Marché de producteurs",
+    "Organisation": 5,
+    "Theme": 2,
+    "Etape": "Abandonné",
+    "Montant": 45000,
+    "Echeance": "J+128",
+    "Suite": "",
+    "Clos_le": "J-10"
+   },
+   {
+    "Intitule": "Bibliothèque partagée",
+    "Organisation": 8,
+    "Theme": 3,
+    "Etape": "Idée",
+    "Montant": 230000,
+    "Echeance": "J+156",
+    "Suite": "",
+    "Clos_le": ""
+   },
+   {
+    "Intitule": "Éclairage public économe",
+    "Organisation": 11,
+    "Theme": 4,
+    "Etape": "À l’étude",
+    "Montant": 8000,
+    "Echeance": "J+184",
+    "Suite": "",
+    "Clos_le": ""
+   },
+   {
+    "Intitule": "Maison des associations",
+    "Organisation": 14,
+    "Theme": 5,
+    "Etape": "Proposition envoyée",
+    "Montant": 95000,
+    "Echeance": "J+212",
+    "Suite": "",
+    "Clos_le": ""
+   },
+   {"Intitule": "Sentier du moulin", "Organisation": 3, "Theme": 1, "Etape": "Accord", "Montant": 12000, "Echeance": "J+240", "Suite": "", "Clos_le": ""},
+   {"Intitule": "Cantine locale", "Organisation": 6, "Theme": 2, "Etape": "En cours", "Montant": 45000, "Echeance": "J+268", "Suite": "", "Clos_le": ""}
+  ],
+  "Echanges": [
+   {
+    "Organisation": 1,
+    "Contact": 1,
+    "Le": "J-2",
+    "Canal": "Visite",
+    "Objet": "Point sur les travaux en cours n° 1",
+    "Relance_le": "J+20",
+    "Suivi": "Ouvert",
+    "Suite": ""
+   },
+   {
+    "Organisation": 4,
+    "Contact": 4,
+    "Le": "J-15",
+    "Canal": "Téléphone",
+    "Objet": "Présentation des aides n° 2",
+    "Relance_le": "",
+    "Suivi": "Fait",
+    "Suite": ""
+   },
+   {
+    "Organisation": 7,
+    "Contact": 7,
+    "Le": "J-28",
+    "Canal": "Réunion",
+    "Objet": "Préparation du dossier n° 3",
+    "Relance_le": "",
+    "Suivi": "Ouvert",
+    "Suite": ""
+   },
+   {
+    "Organisation": 10,
+    "Contact": 10,
+    "Le": "J-41",
+    "Canal": "Courriel",
+    "Objet": "Bilan de l’année n° 4",
+    "Relance_le": "J-19",
+    "Suivi": "Fait",
+    "Suite": ""
+   },
+   {
+    "Organisation": 2,
+    "Contact": 2,
+    "Le": "J-254",
+    "Canal": "Visite",
+    "Objet": "Point sur les travaux en cours n° 5",
+    "Relance_le": "",
+    "Suivi": "Ouvert",
+    "Suite": ""
+   },
+   {
+    "Organisation": 5,
+    "Contact": 5,
+    "Le": "J-67",
+    "Canal": "Téléphone",
+    "Objet": "Présentation des aides n° 6",
+    "Relance_le": "",
+    "Suivi": "Fait",
+    "Suite": ""
+   },
+   {
+    "Organisation": 8,
+    "Contact": 8,
+    "Le": "J-80",
+    "Canal": "Réunion",
+    "Objet": "Préparation du dossier n° 7",
+    "Relance_le": "J-58",
+    "Suivi": "Ouvert",
+    "Suite": ""
+   },
+   {
+    "Organisation": 11,
+    "Contact": 11,
+    "Le": "J-93",
+    "Canal": "Courriel",
+    "Objet": "Bilan de l’année n° 8",
+    "Relance_le": "",
+    "Suivi": "Fait",
+    "Suite": ""
+   },
+   {
+    "Organisation": 3,
+    "Contact": 3,
+    "Le": "J-106",
+    "Canal": "Visite",
+    "Objet": "Point sur les travaux en cours n° 9",
+    "Relance_le": "",
+    "Suivi": "Ouvert",
+    "Suite": ""
+   },
+   {
+    "Organisation": 6,
+    "Contact": 6,
+    "Le": "J-319",
+    "Canal": "Téléphone",
+    "Objet": "Présentation des aides n° 10",
+    "Relance_le": "J-97",
+    "Suivi": "Fait",
+    "Suite": ""
+   },
+   {
+    "Organisation": 9,
+    "Contact": 9,
+    "Le": "J-132",
+    "Canal": "Réunion",
+    "Objet": "Préparation du dossier n° 11",
+    "Relance_le": "",
+    "Suivi": "Ouvert",
+    "Suite": ""
+   },
+   {
+    "Organisation": 1,
+    "Contact": 1,
+    "Le": "J-145",
+    "Canal": "Courriel",
+    "Objet": "Bilan de l’année n° 12",
+    "Relance_le": "",
+    "Suivi": "Fait",
+    "Suite": ""
+   },
+   {
+    "Organisation": 4,
+    "Contact": 4,
+    "Le": "J-158",
+    "Canal": "Visite",
+    "Objet": "Point sur les travaux en cours n° 13",
+    "Relance_le": "J-136",
+    "Suivi": "Ouvert",
+    "Suite": ""
+   },
+   {
+    "Organisation": 7,
+    "Contact": 7,
+    "Le": "J-171",
+    "Canal": "Téléphone",
+    "Objet": "Présentation des aides n° 14",
+    "Relance_le": "",
+    "Suivi": "Fait",
+    "Suite": ""
+   },
+   {
+    "Organisation": 10,
+    "Contact": 10,
+    "Le": "J-184",
+    "Canal": "Réunion",
+    "Objet": "Préparation du dossier n° 15",
+    "Relance_le": "",
+    "Suivi": "Ouvert",
+    "Suite": ""
+   },
+   {
+    "Organisation": 2,
+    "Contact": 2,
+    "Le": "J-397",
+    "Canal": "Courriel",
+    "Objet": "Bilan de l’année n° 16",
+    "Relance_le": "J-175",
+    "Suivi": "Fait",
+    "Suite": ""
+   },
+   {
+    "Organisation": 5,
+    "Contact": 5,
+    "Le": "J-210",
+    "Canal": "Visite",
+    "Objet": "Point sur les travaux en cours n° 17",
+    "Relance_le": "",
+    "Suivi": "Ouvert",
+    "Suite": ""
+   },
+   {
+    "Organisation": 8,
+    "Contact": 8,
+    "Le": "J-223",
+    "Canal": "Téléphone",
+    "Objet": "Présentation des aides n° 18",
+    "Relance_le": "",
+    "Suivi": "Fait",
+    "Suite": ""
+   },
+   {
+    "Organisation": 11,
+    "Contact": 11,
+    "Le": "J-236",
+    "Canal": "Réunion",
+    "Objet": "Préparation du dossier n° 19",
+    "Relance_le": "J-214",
+    "Suivi": "Ouvert",
+    "Suite": ""
+   },
+   {
+    "Organisation": 3,
+    "Contact": 3,
+    "Le": "J-249",
+    "Canal": "Courriel",
+    "Objet": "Bilan de l’année n° 20",
+    "Relance_le": "",
+    "Suivi": "Fait",
+    "Suite": ""
+   },
+   {
+    "Organisation": 6,
+    "Contact": 6,
+    "Le": "J-462",
+    "Canal": "Visite",
+    "Objet": "Point sur les travaux en cours n° 21",
+    "Relance_le": "",
+    "Suivi": "Ouvert",
+    "Suite": ""
+   },
+   {
+    "Organisation": 9,
+    "Contact": 9,
+    "Le": "J-275",
+    "Canal": "Téléphone",
+    "Objet": "Présentation des aides n° 22",
+    "Relance_le": "J-253",
+    "Suivi": "Fait",
+    "Suite": ""
+   },
+   {
+    "Organisation": 1,
+    "Contact": 1,
+    "Le": "J-288",
+    "Canal": "Réunion",
+    "Objet": "Préparation du dossier n° 23",
+    "Relance_le": "",
+    "Suivi": "Ouvert",
+    "Suite": ""
+   },
+   {
+    "Organisation": 4,
+    "Contact": 4,
+    "Le": "J-301",
+    "Canal": "Courriel",
+    "Objet": "Bilan de l’année n° 24",
+    "Relance_le": "",
+    "Suivi": "Fait",
+    "Suite": ""
+   }
+  ]
+ }
+}

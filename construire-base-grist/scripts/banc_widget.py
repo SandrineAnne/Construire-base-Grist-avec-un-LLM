@@ -8,7 +8,7 @@ Usage :
 
 Complète tester_widget.py pour les widgets de fiche et de statistiques :
   - onRecord reçoit l'enregistrement COMPLET de la ligne choisie (dates en objets Date, comme dans Grist) ;
-  - onRecords avec ou sans keepEncoded (références en identifiants, dates en secondes) ;
+  - onRecords avec ou sans keepEncoded et expandRefs, dans les formes relevées sur un vrai Grist (tableau de references/widgets.md) ;
   - fetchTable, setCursorPos (la fiche suit la ligne choisie), onOptions, applyUserActions (tout ou rien,
     colonne inconnue refusée) ; après une écriture, les rappels onRecord / onRecords sont relancés.
 Étapes, dans l'ordre : un sélecteur CSS à cliquer, « js:code » à exécuter dans la page,
@@ -34,11 +34,13 @@ _spec.loader.exec_module(tw)
 
 SIMULATION = r'''
 window.TABLE=%s; window.LIGNE=%d;
-function rec(t,id,enc){const T0=T[t],i=T0.id.indexOf(id);if(i<0)return null;const r={};Object.keys(T0).forEach(c=>{let v=T0[c][i];const ty=(TY[t]||{})[c]||'';
- if(!enc&&ty==='Date'&&typeof v==='number')v=new Date(v*1000);r[c]=v});return r;}
-function __rappel(){__rs.forEach(([cb,o])=>setTimeout(()=>cb(T[TABLE].id.map(id=>rec(TABLE,id,o&&o.keepEncoded))),10));__r.forEach(cb=>setTimeout(()=>cb(rec(TABLE,LIGNE,false)),10));}
+function nomLie(t,id){const L=T[t],i=L?L.id.indexOf(id):-1;if(i<0)return '';const c=Object.keys(L).find(c=>(TY[t]||{})[c]==='Text')||Object.keys(L).find(c=>typeof L[c][i]==='string');return c?L[c][i]:''}
+function rec(t,id,enc,brut){const T0=T[t],i=T0.id.indexOf(id);if(i<0)return null;const r={};Object.keys(T0).forEach(c=>{let v=T0[c][i];const ty=(TY[t]||{})[c]||'';
+ if(/^Ref:/.test(ty))v=!brut?nomLie(ty.slice(4),v):v?(enc?['R',ty.slice(4),v]:{tableId:ty.slice(4),rowId:v}):0;
+ if(ty==='Date'&&typeof v==='number')v=enc?['d',v]:new Date(v*1000);r[c]=v});return r;}
+function __rappel(){__rs.forEach(([cb,o])=>setTimeout(()=>cb(T[TABLE].id.map(id=>rec(TABLE,id,o&&o.keepEncoded,o&&o.expandRefs===false))),10));__r.forEach(cb=>setTimeout(()=>cb(rec(TABLE,LIGNE,false)),10));}
 try{localStorage.setItem('guichet-unique-pem-vu','1')}catch(e){};window.grist={ready(){},onRecord(cb){__r.push(cb);setTimeout(()=>cb(rec(TABLE,LIGNE,false)),50)},
- onRecords(cb,o){__rs.push([cb,o]);setTimeout(()=>cb(T[TABLE].id.map(id=>rec(TABLE,id,o&&o.keepEncoded))),50)},
+ onRecords(cb,o){__rs.push([cb,o]);setTimeout(()=>cb(T[TABLE].id.map(id=>rec(TABLE,id,o&&o.keepEncoded,o&&o.expandRefs===false))),50)},
  onOptions(cb){setTimeout(()=>cb(__opt,{accessLevel:'full'}),20)},setOptions:async()=>{},setOption:async()=>{},
  setCursorPos:async(p)=>{LIGNE=p.rowId;__r.forEach(cb=>setTimeout(()=>cb(rec(TABLE,LIGNE,false)),10))},
  selectedTable:{getTableId:async()=>TABLE},

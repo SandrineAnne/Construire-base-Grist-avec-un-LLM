@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 2.16.0 — 2026-12-23
+- **Dix bases prêtes à ouvrir** (skill 1.15.0), données fictives, en `.grist` à importer et en `.json` à reproduire ou adapter : aides aux étudiants et professionnels de santé, subventions, relation avec les communes (CRM), achats-stock-budget (petit ERP), bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules. Vitrine de toutes les possibilités, avec les limites : `docs/demonstrations.md`.
+- **`fabriquer_base.py`** : une base complète (tables, formules, couleurs, guichet, tableaux de bord, menu, données) à partir d'un seul fichier ; `--controle` sans réseau. **`fiche_utilisateur.py`** : la fiche d'une page à remettre aux agents.
+- **« Préparer un import Grist »** (1.0.0), troisième outil du navigateur : contrôler toutes les tables d'une base neuve sans installer Python.
+- **Skill raccourcie de moitié** : démarrage en cinq minutes, le détail dans les références.
+- Guichet 2.3.0 : champs numériques, une fiche par table, noms cliquables d'une fiche à l'autre.
+- **Corrigé, à reprendre dans les bases déjà installées** :
+  - `creer_base_grist.py` : les colonnes de lien affichaient un **numéro** au lieu du nom dans un vrai Grist ;
+  - `indicateurs.html` : les colonnes prises dans une table liée (« Site › Commune », thème) restaient vides dans un vrai Grist (« 0 commune concernée ») ;
+  - lanceur Windows : fins de ligne Unix, et menu sans fin si la saisie est coupée ;
+  - `preparer_import.py` : « nan » et « 1e5 » ne sont plus pris pour des nombres.
+- Les Grist simulés des tests envoient désormais les références sous les formes relevées sur un vrai Grist. Lanceur Windows essayé dans une vraie console en intégration continue.
+
 ## 2.15.0 — 2026-12-23
 - **Atelier Excel** (0.9.1, skill 1.14.0), qui **remplace `diagnostic-excel.html`** : toutes les fonctions du Diagnostic y sont, plus cinq outils (allègement, import CSV, découpe, vérification avant envoi, comparaison de deux fichiers) et le nettoyage des accents, téléphones, doublons et écritures différentes. Réglages d'accessibilité (texte plus grand, contraste renforcé, lecture vocale locale). Sources séparées, JSZip 3.10.2 officiel vérifié par empreinte, politique de sécurité resserrée.
 - Nouvel usage : **vérifier après l'import** que rien ne s'est perdu, en comparant l'export de la table Grist avec le fichier d'origine.

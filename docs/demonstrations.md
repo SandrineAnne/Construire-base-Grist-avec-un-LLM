@@ -1,0 +1,118 @@
+# Démonstrations : tout ce qu'on peut faire avec Grist, à essayer soi-même
+
+Dix bases complètes, pensées pour des collectivités. Communes, organismes, personnes et montants sont **inventés**. Chaque base se télécharge, s'ouvre dans Grist et se manipule sans risque ; son code complet est fourni pour la reproduire ou en faire la vôtre.
+
+![Six des dix bases : aides aux étudiants et professionnels de santé, subventions, relation avec les communes, achats-stock-budget, bâtiments, planning d'équipe](images/bases-pretes.png)
+
+## Essayer en cinq minutes
+1. Télécharger un fichier `.grist` dans le tableau ci-dessous.
+2. Dans Grist (gratuit sur [docs.getgrist.com](https://docs.getgrist.com), ou l'instance de votre organisation) : **Ajouter > Importer un document**, choisir le fichier.
+3. La base s'ouvre sur sa page d'entrée. Suivre la colonne « Essayer ».
+
+| Base | Essayer | Fichiers |
+|---|---|---|
+| **Aides aux étudiants et professionnels de santé**<br>Bourses, aides à l’installation, forfaits kilométriques et projets santé : de la demande au dernier versement, avec l’engagement de service et les enveloppes. | • Guichet, « Voir une personne » : la fiche à 360° avec ses aides, ses versements et ses contacts<br>• Guichet, « Faire les versements » : les échéances en retard remontent toutes seules<br>• « Nouvelle demande de bourse » : la même demande deux fois de suite est refusée | [Télécharger la base](../construire-base-grist/assets/bases-types/sante-etudiants-professionnels.grist?raw=true)<br>[Voir le code](../construire-base-grist/assets/bases-types/sante-etudiants-professionnels.json) |
+| **Subventions, de la demande au bilan**<br>Demandes, instruction, commission, décisions, acomptes, soldes et bilans, avec les enveloppes par politique. | • « Enregistrer une décision » : le dossier change de situation tout seul<br>• « Voir un organisme » : toutes ses aides, année après année<br>• Tableau de bord, onglet « Cartes » : montants par commune ou intercommunalité | [Télécharger la base](../construire-base-grist/assets/bases-types/subventions.grist?raw=true)<br>[Voir le code](../construire-base-grist/assets/bases-types/subventions.json) |
+| **Relation avec les communes et partenaires**<br>Un CRM de collectivité : fiche à 360°, contacts, visites, demandes avec délai de réponse, projets par étape et relances. | • « Voir une organisation », puis cliquer sur un contact : les fiches s’enchaînent<br>• Le chiffre « sans échange depuis 6 mois »<br>• Tableau de bord des projets : le montant par étape | [Télécharger la base](../construire-base-grist/assets/bases-types/relation-communes.grist?raw=true)<br>[Voir le code](../construire-base-grist/assets/bases-types/relation-communes.json) |
+| **Achats, stock et budget**<br>Une petite gestion intégrée : la commande validée engage le budget, la réception remplit le stock, la facture est rapprochée de la commande. | • « Demander un achat », puis « Valider et réceptionner » : le budget et le stock bougent<br>• « Voir un article » : stock réel, commandes et sorties<br>• « Contrôler et payer les factures » : l’écart avec la commande est signalé | [Télécharger la base](../construire-base-grist/assets/bases-types/achats-stock-budget.grist?raw=true)<br>[Voir le code](../construire-base-grist/assets/bases-types/achats-stock-budget.json) |
+| **Bâtiments : maintenance et sécurité**<br>La démo la plus complète : guichet, tableau de bord, cartes, fiche de commission, lecture de rapports PDF et saisie de terrain. | • « Importer un fichier Excel » au guichet, avec un tableur inventé<br>• Page « Lire un rapport PDF » : un rapport fictif est déjà joint<br>• Page « Carte des sites » : couleur selon l’état des contrôles | [Télécharger la base](../construire-base-grist/assets/bases-types/batiments-maintenance.grist?raw=true)<br>[Voir le code](../construire-base-grist/assets/bases-types/batiments-maintenance.json) |
+| **Ateliers et permanences**<br>Séances, inscriptions, présences, salles à réserver et personnes prioritaires, avec statistiques, cartes et PDF pour les élus. | • « Noter les présences » : la séance passée non pointée apparaît<br>• Page « Statistiques et cartes » : zones blanches, bassin d’origine, puis PDF A4 paysage<br>• Page « Carte des séances » : filtres de dates, d’intervenant et de thème | [Télécharger la base](../construire-base-grist/assets/bases-types/ateliers-permanences.grist?raw=true)<br>[Voir le code](../construire-base-grist/assets/bases-types/ateliers-permanences.json) |
+| **Planning d’équipe**<br>Le tableau Excel où chacun colorie ses jours, remplacé : présents par équipe, effectif minimum, soldes, saisie en trois temps. | • Onglet « Poser des jours » : trois temps, solde annoncé avant d’enregistrer<br>• La grille : effectif présent en rouge sous le minimum<br>• Tableau de bord : taux d’absence et jours en tension | [Télécharger la base](../construire-base-grist/assets/bases-types/planning-equipe.grist?raw=true)<br>[Voir le code](../construire-base-grist/assets/bases-types/planning-equipe.json) |
+| **Conventions et contrats**<br>Ne plus découvrir une tacite reconduction trop tard : préavis calculés, alertes et rendez-vous. | • Le chiffre « préavis à décider »<br>• « Voir un partenaire », puis cliquer sur une convention<br>• Tableau de bord : les échéances à venir | [Télécharger la base](../construire-base-grist/assets/bases-types/conventions-contrats.grist?raw=true)<br>[Voir le code](../construire-base-grist/assets/bases-types/conventions-contrats.json) |
+| **Prêt de matériel**<br>Barnums, tables, sonorisation : réservations, sorties, retours en retard et disponibilité réelle. | • « Enregistrer un prêt » de 50 tables alors qu’il y en a 40 : l’alerte s’affiche<br>• « Sortir et rendre » : les retards en premier | [Télécharger la base](../construire-base-grist/assets/bases-types/pret-materiel.grist?raw=true)<br>[Voir le code](../construire-base-grist/assets/bases-types/pret-materiel.json) |
+| **Parc de véhicules**<br>Contrôles techniques, entretiens, coûts et problèmes signalés par les conducteurs. | • « Signaler un problème », puis « Régler les problèmes »<br>• « Voir un véhicule » : prochain contrôle technique calculé | [Télécharger la base](../construire-base-grist/assets/bases-types/parc-vehicules.grist?raw=true)<br>[Voir le code](../construire-base-grist/assets/bases-types/parc-vehicules.json) |
+
+Les dates sont calculées le jour de la fabrication : avec le temps, la démonstration affiche de plus en plus de retards. La refabriquer (voir plus bas) les remet au jour.
+
+## Un vrai CRM, un vrai petit ERP
+### Relation avec les communes et partenaires (CRM)
+Une fiche par organisation avec **tout ce qui s'y rattache** : contacts, demandes, projets, échanges. Chaque nom ouvre sa propre fiche. Les délais de réponse se calculent selon le thème, les relances remontent seules, une commune sans échange depuis six mois est signalée, les projets avancent par étape avec leur montant.
+
+![Fiche d'une commune fictive : ses demandes, dont une en retard, ses projets, ses échanges et ses contacts, avec le bouton de l'action utile dans chaque rubrique](images/base-crm-fiche.png)
+
+### Achats, stock et budget (ERP)
+Une seule chaîne : **demande → validation → budget engagé → réception → stock → facture rapprochée**. Rien n'est saisi deux fois. Valider une commande diminue le disponible, la recevoir augmente le stock, une facture différente de sa commande est signalée.
+
+![Fiche d'une ligne de budget fictive : voté 1 800 €, engagé 1 680 €, disponible 120 €, situation « Presque épuisé », et les commandes qui la composent](images/base-erp-budget.png)
+
+### Aides aux étudiants et professionnels de santé
+Bourses, aides à l'installation, forfaits kilométriques, projets : de la demande au dernier versement, avec l'engagement de service et l'enveloppe de chaque dispositif.
+
+![Fiche d'une étudiante fictive : université, filière, total accordé, reste à verser, engagement de service, aides, versements et contacts](images/base-sante-fiche.png)
+
+### Subventions
+Demande, instruction, commission, décision, acomptes, bilan à réclamer. La situation du dossier se calcule seule ; les montants se lisent par commune, canton ou intercommunalité.
+
+![Carte des dossiers de subvention par intercommunalité d'un territoire fictif, avec le classement](images/base-subventions-carte.png)
+
+### Ce qu'il ne faut pas lui demander
+Dit avant de commencer, pour éviter les déceptions :
+- **pas de comptabilité, de paie ni de facture à valeur légale**, pas de signature électronique ni de télétransmission. La base prépare et suit ; le logiciel financier reste le logiciel financier ;
+- **un statut n'est pas un visa** : qui peut le changer se règle par les droits d'accès de Grist, à poser et à tester ;
+- **les courriels automatiques** demandent un outil à côté ou les automatisations de Grist, selon la version ;
+- **le volume** : à l'aise jusqu'à quelques dizaines de milliers de lignes par base ;
+- **les données sensibles** passent d'abord par le délégué à la protection des données.
+
+## Toutes les possibilités, et où les voir
+| Possibilité | Où la voir | Où cliquer |
+|---|---|---|
+| **Entrer** | | |
+| Une seule page d'entrée, dans les mots du métier | toutes sauf le planning | « Guichet unique » |
+| Accueil du nouvel arrivant, lexique, visite guidée | idem | « Nouveau dans l'équipe ? », « ? Prise en main » |
+| Aide qui répond avec les mots de l'agent, sans IA ni connexion | idem | « Une question ? » |
+| Recherche dans toutes les fiches à la fois | `relation-communes` | le champ sous le titre |
+| Chiffres du jour qui mènent à l'action | toutes sauf le planning | les nombres en haut du guichet |
+| **Consulter** | | |
+| Fiche à 360°, d'un nom à l'autre | `relation-communes`, `sante-…` | « Voir une organisation », puis un contact |
+| Fiche de préparation en une page | `batiments-maintenance` | « Préparer une commission de sécurité » |
+| Imprimer ou enregistrer une fiche | toutes sauf le planning | « Imprimer » sur une fiche |
+| **Saisir** | | |
+| Court formulaire, valeurs proposées, nombres « 1 234,50 € » | `achats-stock-budget` | « Demander un achat » |
+| Doublon refusé, même écrit autrement ou à deux en même temps | `sante-…` | la même bourse deux fois |
+| Faire avancer un dossier, date posée toute seule | `subventions`, `sante-…` | « Faire avancer les dossiers », « Faire les versements » |
+| Poser ses congés en trois temps, solde annoncé | `planning-equipe` | « Poser des jours » |
+| Saisie de terrain, pièces jointes | `batiments-maintenance` | « Saisie de terrain » |
+| **Calculer, alerter** | | |
+| Situation, échéance et retard calculés, en couleur | toutes | colonnes « Situation », « Alerte » |
+| Enveloppe suivie, dépassement signalé | `subventions`, `sante-…`, `achats-…` | « Dispositifs et enveloppes », « Budget » |
+| Stock et disponibilité réelle | `achats-stock-budget`, `pret-materiel` | « Stock », « Matériel » |
+| Préavis avant tacite reconduction | `conventions-contrats` | « Décider des échéances » |
+| Effectif minimum, en rouge | `planning-equipe` | la grille |
+| **Piloter** | | |
+| Tableau de bord qui lit seul la structure de la table | huit bases | « Tableau de bord », onglet « Réglages » |
+| Cartes par commune, canton, intercommunalité | `subventions` | onglet « Cartes » |
+| Zones blanches, bassin d'origine, PDF A4 pour les élus | `ateliers-permanences` | « Statistiques et cartes » |
+| Carte de lieux, noms lisibles, couleur selon l'état | `batiments-maintenance` | « Carte des sites » |
+| Carte filtrée par dates, thème, intervenant | `ateliers-permanences` | « Carte des séances » |
+| **Reprendre l'existant** | | |
+| Importer un fichier Excel tel qu'il est | toutes sauf le planning | « Importer un fichier Excel » |
+| Importer un dossier entier de tableurs | idem | « Importer un dossier entier » |
+| Lire un rapport PDF et en tirer les anomalies | `batiments-maintenance` | « Lire un rapport PDF » (rapport fictif joint) |
+| Préparer toutes les tables d'un coup, sans rien installer | hors de Grist | [`preparer-import-grist.html`](../construire-base-grist/assets/outils-navigateur/) |
+| Nettoyer, alléger, découper, comparer des tableurs | hors de Grist | [`atelier-excel.html`](../construire-base-grist/assets/outils-navigateur/) |
+| Compléter une table déjà remplie | hors de Grist | [`comparateur-grist-excel.html`](../construire-base-grist/assets/outils-navigateur/) |
+| **Faire vivre** | | |
+| Refondre une base existante sans perdre une fonction | méthode | [`refonte-base-existante.md`](../construire-base-grist/references/refonte-base-existante.md) |
+| Reporter une évolution sans perdre une ligne | méthode et outil | [`maintenance-base-en-service.md`](../construire-base-grist/references/maintenance-base-en-service.md) |
+| Fiche d'une page pour les utilisateurs | toutes | `fiche_utilisateur.py` |
+
+![Carte de sites fictifs : la couleur dit si un contrôle est en retard, un rapport manquant, ou si tout est à jour](images/base-batiments-carte.png)
+
+**La fiche remise aux agents** sort du même fichier que la base : ce qui arrive et où cliquer, ce que disent les couleurs, trois réflexes, qui appeler. Une page A4, modifiable dans le navigateur.
+
+![Fiche d'une page pour les utilisateurs de la base santé](images/fiche-utilisateur.png)
+
+## Le code complet
+Chaque base tient dans un seul fichier `.json` lisible : tables, formules, couleurs, guichet, tableaux de bord, menu et données fictives. Un script le transforme en base.
+
+```bash
+cd construire-base-grist/scripts
+python3 fabriquer_base.py ../assets/bases-types/subventions.json --controle          # vérifie le fichier, sans rien envoyer
+
+export GRIST_API_KEY=…        # Windows : set GRIST_API_KEY=…      Grist > Profil > Clé d'API ; ne la donner à personne
+python3 fabriquer_base.py ../assets/bases-types/subventions.json --serveur https://docs.getgrist.com --espace 12345
+```
+
+Pour en faire votre base : copier le `.json`, changer les tables et les mots, contrôler, fabriquer. Ou plus simplement, avec la skill, dire à l'assistant : *« Pars de la base subventions et adapte-la aux aides à la vie associative de ma commune. »*
+
+Mode d'emploi détaillé : [`references/bases-types.md`](../construire-base-grist/references/bases-types.md).

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: EUPL-1.2
-"""Outils du navigateur (dossier outils-navigateur/)  : Atelier Excel et Comparateur Grist et Excel.
+"""Outils du navigateur (dossier outils-navigateur/)  : Atelier Excel, Comparateur Grist et Excel, Préparer un import Grist.
 - les fichiers livrés dans la skill sont à jour de leurs sources ;
 - les bibliothèques embarquées sont vérifiées par empreinte ;
 - aucune connexion possible (politique de sécurité), aucune valeur d'un fichier exécutée ;
@@ -14,7 +14,8 @@ import pytest
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 ON = RACINE / 'outils-navigateur'
 LIVRES = RACINE / 'construire-base-grist' / 'assets' / 'outils-navigateur'
-OUTILS = {'atelier-excel': 'atelier-excel.html', 'comparateur-grist-excel': 'comparateur-grist-excel.html'}
+OUTILS = {'atelier-excel': 'atelier-excel.html', 'comparateur-grist-excel': 'comparateur-grist-excel.html',
+          'preparer-import': 'preparer-import-grist.html'}
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
 

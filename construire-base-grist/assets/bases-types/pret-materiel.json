@@ -1,0 +1,630 @@
+{
+ "base": "Prêt de matériel (démo)",
+ "resume": "Barnums, tables, sonorisation : réservations, sorties, retours en retard et disponibilité réelle.",
+ "a_essayer": ["« Enregistrer un prêt » de 50 tables alors qu’il y en a 40 : l’alerte s’affiche", "« Sortir et rendre » : les retards en premier"],
+ "mots_cles": ["prêt", "matériel", "réservation", "association", "stock"],
+ "tables": [
+  {
+   "id": "Emprunteurs",
+   "role": "objet",
+   "libelle": "Emprunteurs",
+   "description": "",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Nom", "type": "Text", "cle": true},
+    {"id": "Commune", "libelle": "Commune", "type": "Text"},
+    {
+     "id": "Retards",
+     "libelle": "Retards",
+     "type": "Int",
+     "formule": "len([p for p in Prets.lookupRecords(Emprunteur=$id) if p.Situation == \"En retard\"])"
+    }
+   ]
+  },
+  {
+   "id": "Materiels",
+   "role": "objet",
+   "libelle": "Matériel",
+   "description": "Ce qui est disponible aujourd’hui.",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Matériel", "type": "Text", "cle": true},
+    {"id": "Categorie", "libelle": "Catégorie", "type": "Choice", "choix": ["Réception", "Son et image", "Exposition", "Sécurité"]},
+    {"id": "Quantite", "libelle": "En tout", "type": "Int"},
+    {"id": "Sortis", "libelle": "Sortis", "type": "Int", "formule": "SUM(p.Quantite for p in Prets.lookupRecords(Materiel=$id) if p.Statut == \"Sorti\")"},
+    {"id": "Disponibles", "libelle": "Disponibles", "type": "Int", "formule": "($Quantite or 0) - $Sortis"},
+    {
+     "id": "Alerte",
+     "libelle": "Alerte",
+     "type": "Choice",
+     "choix": ["Trop prêté", "Tout est sorti", "Disponible"],
+     "couleurs": {"Trop prêté": "rouge", "Tout est sorti": "orange", "Disponible": "vert"},
+     "formule": "\"Trop prêté\" if $Disponibles < 0 else (\"Tout est sorti\" if $Disponibles == 0 else \"Disponible\")"
+    }
+   ]
+  },
+  {
+   "id": "Prets",
+   "role": "evenement",
+   "libelle": "Prêts",
+   "description": "",
+   "colonnes": [
+    {"id": "Libelle", "libelle": "Prêt", "type": "Text", "cle": true, "formule": "\"%s × %s · %s\" % ($Quantite or 0, $Materiel.Nom, $Emprunteur.Nom)"},
+    {"id": "Emprunteur", "libelle": "Emprunteur", "type": "Ref:Emprunteurs"},
+    {"id": "Materiel", "libelle": "Matériel", "type": "Ref:Materiels"},
+    {"id": "Quantite", "libelle": "Quantité", "type": "Int"},
+    {"id": "Sortie_le", "libelle": "Sortie le", "type": "Date"},
+    {"id": "Retour_prevu", "libelle": "Retour prévu le", "type": "Date"},
+    {"id": "Statut", "libelle": "Statut", "type": "Choice", "choix": ["Réservé", "Sorti", "Rendu"]},
+    {"id": "Rendu_le", "libelle": "Rendu le", "type": "Date"},
+    {"id": "Suite", "libelle": "État au retour", "type": "Text"},
+    {
+     "id": "Situation",
+     "libelle": "Situation",
+     "type": "Choice",
+     "choix": ["En retard", "Sorti", "Réservé", "Rendu"],
+     "couleurs": {"En retard": "rouge", "Sorti": "orange", "Réservé": "bleu", "Rendu": "vert"},
+     "formule": "\"En retard\" if $Statut == \"Sorti\" and $Retour_prevu and $Retour_prevu < TODAY() else $Statut"
+    }
+   ]
+  }
+ ],
+ "widgets": [
+  {
+   "page": "Guichet unique",
+   "modele": "guichet.html",
+   "table": "Prets",
+   "config": {
+    "titre": "Guichet unique",
+    "sousTitre": "Réserver, sortir, rendre : le matériel prêté aux communes et associations.",
+    "recherche": "Un matériel, un emprunteur, ou une action…",
+    "affichage": {"Materiels": "Nom", "Emprunteurs": "Nom", "Prets": "Libelle"},
+    "alias": {},
+    "aide": {
+     "appli": "guichet-pret-materiel",
+     "referent": "le référent de la base",
+     "confidentialite": "Le guichet lit et écrit dans cette base Grist avec le compte et les droits de la personne connectée. L’aide et l’assistant ne lisent aucune donnée et n’envoient rien.",
+     "synonymes": [["prêter", "emprunter", "réserver"], ["rendre", "retour", "restituer"]],
+     "questions": []
+    },
+    "groupes": [
+     ["Consulter", ["voir", "voir-emprunteur"]],
+     ["Saisir", ["preter", "materiel", "emprunteur"]],
+     ["Suivre", ["rendre"]],
+     ["Reprendre des fichiers Excel", ["importer", "dossier"]]
+    ],
+    "debut": {
+     "intro": "Inutile de connaître les tableaux de la base : partir de ce qui arrive, le guichet ouvre la bonne page.",
+     "situations": [
+      {"quand": "Une association veut réserver", "action": "preter"},
+      {"quand": "Le matériel revient", "action": "rendre"},
+      {"quand": "Est-ce disponible ?", "action": "voir"},
+      {"quand": "Tout cela existe déjà dans un fichier Excel", "action": "importer"}
+     ],
+     "lexique": [{"mot": "Réservé", "sens": "Promis à une date, encore au dépôt."}, {"mot": "Sorti", "sens": "Chez l’emprunteur."}]
+    },
+    "chiffres": [
+     {"libelle": "prêt(s) en retard", "table": "Prets", "action": "rendre", "si": {"col": "Situation", "egal": "En retard"}, "alerte": true},
+     {
+      "libelle": "matériel(s) prêté(s) au-delà du stock",
+      "table": "Materiels",
+      "action": "voir",
+      "si": {"col": "Alerte", "egal": "Trop prêté"},
+      "alerte": true
+     },
+     {"libelle": "sortie(s) dans les 7 jours", "table": "Prets", "action": "rendre", "si": {"col": "Sortie_le", "dansJours": 7}}
+    ],
+    "tableur": [{"avant": "J’avais un cahier de prêt", "action": "preter"}],
+    "actions": [
+     {
+      "id": "voir",
+      "type": "voir",
+      "icone": "📦",
+      "libelle": "Voir un matériel",
+      "aide": "Disponible aujourd’hui et prêts en cours.",
+      "intro": "Tout ce que la base sait, sur une seule page. Un nom souligné ouvre sa propre fiche.",
+      "mots": "consulter fiche ",
+      "table": "Materiels",
+      "chercher": ["Nom", "Categorie"],
+      "parcourir": "Categorie",
+      "fiche": [
+       {"col": "Nom", "libelle": "Matériel"},
+       {"col": "Categorie", "libelle": "Catégorie"},
+       {"col": "Quantite", "libelle": "En tout", "type": "nombre"},
+       {"col": "Sortis", "libelle": "Sortis", "type": "nombre"},
+       {"col": "Disponibles", "libelle": "Disponibles", "type": "nombre"}
+      ],
+      "rubriques": [
+       {
+        "titre": "Prêts",
+        "table": "Prets",
+        "lien": "Materiel",
+        "actions": ["preter", "rendre"],
+        "colonnes": [
+         {"col": "Emprunteur", "libelle": "Emprunteur", "table": "Emprunteurs"},
+         {"col": "Quantite", "libelle": "Quantité", "type": "nombre"},
+         {"col": "Sortie_le", "libelle": "Sortie", "type": "date"},
+         {"col": "Retour_prevu", "libelle": "Retour prévu", "type": "date"},
+         {"col": "Situation", "libelle": "Situation"}
+        ],
+        "tri": {"col": "Sortie_le", "sens": "desc"}
+       }
+      ]
+     },
+     {
+      "id": "voir-emprunteur",
+      "type": "voir",
+      "icone": "🏢",
+      "libelle": "Voir un emprunteur",
+      "aide": "Ses prêts, passés et en cours.",
+      "intro": "Tout ce que la base sait, sur une seule page. Un nom souligné ouvre sa propre fiche.",
+      "mots": "consulter fiche ",
+      "table": "Emprunteurs",
+      "chercher": ["Nom", "Commune"],
+      "parcourir": null,
+      "fiche": [{"col": "Nom", "libelle": "Nom"}, {"col": "Commune", "libelle": "Commune"}, {"col": "Retards", "libelle": "Retards", "type": "nombre"}],
+      "rubriques": [
+       {
+        "titre": "Prêts",
+        "table": "Prets",
+        "lien": "Emprunteur",
+        "actions": ["preter"],
+        "colonnes": [
+         {"col": "Materiel", "libelle": "Matériel", "table": "Materiels"},
+         {"col": "Quantite", "libelle": "Quantité", "type": "nombre"},
+         {"col": "Situation", "libelle": "Situation"}
+        ],
+        "tri": {"col": "Sortie_le", "sens": "desc"}
+       }
+      ]
+     },
+     {
+      "id": "preter",
+      "icone": "🤝",
+      "libelle": "Enregistrer un prêt",
+      "aide": "Réservation ou sortie immédiate.",
+      "unite": "un prêt",
+      "table": "Prets",
+      "intro": "Réservation ou sortie immédiate.",
+      "champs": [
+       {"col": "Emprunteur", "libelle": "Emprunteur", "type": "ref", "table": "Emprunteurs", "oblig": true, "garder": true},
+       {"col": "Materiel", "libelle": "Matériel", "type": "ref", "table": "Materiels", "oblig": true, "syn": ["article"]},
+       {"col": "Quantite", "libelle": "Quantité", "type": "nombre", "oblig": true, "syn": ["nombre"]},
+       {"col": "Sortie_le", "libelle": "Sortie le", "type": "date", "oblig": true, "def": "aujourdhui"},
+       {"col": "Retour_prevu", "libelle": "Retour prévu le", "type": "date", "oblig": true, "syn": ["retour"]},
+       {"col": "Statut", "libelle": "Statut", "type": "choix", "choix": ["Réservé", "Sorti"], "oblig": true}
+      ],
+      "cle": ["Emprunteur", "Materiel", "Sortie_le"]
+     },
+     {
+      "id": "materiel",
+      "icone": "🔧",
+      "libelle": "Ajouter un matériel",
+      "aide": "",
+      "unite": "un matériel",
+      "table": "Materiels",
+      "intro": "",
+      "champs": [
+       {"col": "Nom", "libelle": "Nom", "type": "texte", "oblig": true},
+       {"col": "Categorie", "libelle": "Catégorie", "type": "choix", "choix": ["Réception", "Son et image", "Exposition", "Sécurité"]},
+       {"col": "Quantite", "libelle": "Quantité", "type": "nombre", "oblig": true}
+      ],
+      "cle": ["Nom"],
+      "semblable": {"col": "Nom", "avec": []}
+     },
+     {
+      "id": "emprunteur",
+      "icone": "🏢",
+      "libelle": "Ajouter un emprunteur",
+      "aide": "Commune, association, service.",
+      "unite": "un emprunteur",
+      "table": "Emprunteurs",
+      "intro": "Commune, association, service.",
+      "champs": [{"col": "Nom", "libelle": "Nom", "type": "texte", "oblig": true}, {"col": "Commune", "libelle": "Commune", "type": "texte"}],
+      "cle": ["Nom"],
+      "semblable": {"col": "Nom", "avec": []}
+     },
+     {
+      "id": "rendre",
+      "type": "suivre",
+      "icone": "✅",
+      "libelle": "Sortir et rendre",
+      "aide": "De la réservation au retour.",
+      "intro": "De la réservation au retour. Changer le statut ou noter la suite, puis enregistrer la ligne.",
+      "table": "Prets",
+      "texte": "Libelle",
+      "etiquette": "Situation",
+      "date": "Retour_prevu",
+      "par": {"table": "Emprunteurs", "col": "Emprunteur", "libelle": "Emprunteur"},
+      "statut": {"col": "Statut", "libelle": "Statut", "choix": ["Réservé", "Sorti", "Rendu"], "clos": ["Rendu"]},
+      "suite": {"col": "Suite", "libelle": "Suite donnée"},
+      "dateClos": "Rendu_le"
+     },
+     {
+      "id": "importer",
+      "type": "importer",
+      "icone": "📥",
+      "libelle": "Importer un fichier Excel",
+      "aide": "Le fichier tel qu’il est (.xlsx, CSV) ou des cellules copiées-collées : rien à ressaisir.",
+      "intro": "Le guichet retrouve la ligne des titres, propose où va chaque colonne, puis montre ce qui sera écrit avant d’écrire.",
+      "mots": "excel fichier csv reprendre coller",
+      "cibles": ["materiel", "emprunteur", "preter"],
+      "memoire": {"table": "Modeles_import", "titres": "Titres", "cible": "Cible", "correspondance": "Correspondance"}
+     },
+     {
+      "id": "dossier",
+      "type": "dossier",
+      "icone": "📁",
+      "libelle": "Importer un dossier entier",
+      "aide": "Tous les tableurs d’un dossier : ce qui est sûr est importé d’un coup, le reste est proposé.",
+      "intro": "Pour reprendre d’un coup ce qui existe déjà dans des fichiers. Le bilan s’affiche avant d’importer.",
+      "mots": "dossier répertoire tous fichiers excel reprise",
+      "importer": "importer",
+      "journal": {
+       "table": "Imports",
+       "date": "Date_import",
+       "fichier": "Fichier",
+       "chemin": "Dossier",
+       "empreinte": "Empreinte",
+       "bilan": "Bilan",
+       "verifie": "Verifie"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "page": "Tableau de bord",
+   "modele": "indicateurs.html",
+   "table": "Prets",
+   "config": {
+    "titre": "Prêts de matériel",
+    "organisation": "Organisation · service",
+    "source": "base Grist, données fictives",
+    "objet": {"un": "prêt", "des": "prêts"},
+    "colonnes": {"commune": "Emprunteur.Commune", "date": "Sortie_le", "echeance": "Retour_prevu", "libelle": "Libelle", "lat": false, "lon": false},
+    "dimensions": ["Situation", "Materiel", "Materiel.Categorie"],
+    "mesures": [{"col": "Quantite", "l": "Quantités prêtées", "agg": "somme"}],
+    "alertes": [{"l": "En retard", "col": "Situation", "valeurs": ["En retard"]}],
+    "personnes": false
+   }
+  }
+ ],
+ "menu": {"premier": ["Materiels", "Prets"]},
+ "donnees_fictives": {
+  "Emprunteurs": [
+   {"Nom": "Comité des fêtes (démo)", "Commune": "Le Fonlisac"},
+   {"Nom": "Commune de Chavent (démo)", "Commune": "Chabruac-en-Bocage"},
+   {"Nom": "Club de handball (démo)", "Commune": "Préprécourt"},
+   {"Nom": "École des Prés (démo)", "Commune": "Montnayac-la-Forêt"},
+   {"Nom": "Amicale des anciens (démo)", "Commune": "Sainte-Préfony-les-Prés"},
+   {"Nom": "Festival des Lumières (démo)", "Commune": "Les Villis-le-Haut"},
+   {"Nom": "Commune des Morcour (démo)", "Commune": "Chavent"}
+  ],
+  "Materiels": [
+   {"Nom": "Barnum 3 x 6 m", "Categorie": "Réception", "Quantite": 6},
+   {"Nom": "Table pliante", "Categorie": "Réception", "Quantite": 40},
+   {"Nom": "Chaise", "Categorie": "Réception", "Quantite": 200},
+   {"Nom": "Sonorisation portable", "Categorie": "Son et image", "Quantite": 3},
+   {"Nom": "Vidéoprojecteur", "Categorie": "Son et image", "Quantite": 4},
+   {"Nom": "Grille d’exposition", "Categorie": "Exposition", "Quantite": 30},
+   {"Nom": "Barrière de sécurité", "Categorie": "Sécurité", "Quantite": 60}
+  ],
+  "Prets": [
+   {
+    "Emprunteur": 1,
+    "Materiel": 1,
+    "Quantite": 2,
+    "Sortie_le": "J-260",
+    "Retour_prevu": "J-256",
+    "Statut": "Rendu",
+    "Rendu_le": "J-255",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 4,
+    "Materiel": 2,
+    "Quantite": 10,
+    "Sortie_le": "J-252",
+    "Retour_prevu": "J-248",
+    "Statut": "Rendu",
+    "Rendu_le": "J-247",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 7,
+    "Materiel": 3,
+    "Quantite": 50,
+    "Sortie_le": "J-244",
+    "Retour_prevu": "J-240",
+    "Statut": "Rendu",
+    "Rendu_le": "J-239",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 3,
+    "Materiel": 4,
+    "Quantite": 1,
+    "Sortie_le": "J-236",
+    "Retour_prevu": "J-232",
+    "Statut": "Rendu",
+    "Rendu_le": "J-231",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 6,
+    "Materiel": 5,
+    "Quantite": 1,
+    "Sortie_le": "J-228",
+    "Retour_prevu": "J-224",
+    "Statut": "Rendu",
+    "Rendu_le": "J-223",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 2,
+    "Materiel": 6,
+    "Quantite": 8,
+    "Sortie_le": "J-220",
+    "Retour_prevu": "J-216",
+    "Statut": "Rendu",
+    "Rendu_le": "J-215",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 5,
+    "Materiel": 7,
+    "Quantite": 15,
+    "Sortie_le": "J-212",
+    "Retour_prevu": "J-208",
+    "Statut": "Rendu",
+    "Rendu_le": "J-207",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 1,
+    "Materiel": 1,
+    "Quantite": 2,
+    "Sortie_le": "J-204",
+    "Retour_prevu": "J-200",
+    "Statut": "Rendu",
+    "Rendu_le": "J-199",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 4,
+    "Materiel": 2,
+    "Quantite": 10,
+    "Sortie_le": "J-196",
+    "Retour_prevu": "J-192",
+    "Statut": "Rendu",
+    "Rendu_le": "J-191",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 7,
+    "Materiel": 3,
+    "Quantite": 50,
+    "Sortie_le": "J-188",
+    "Retour_prevu": "J-184",
+    "Statut": "Rendu",
+    "Rendu_le": "J-183",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 3,
+    "Materiel": 4,
+    "Quantite": 1,
+    "Sortie_le": "J-180",
+    "Retour_prevu": "J-176",
+    "Statut": "Rendu",
+    "Rendu_le": "J-175",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 6,
+    "Materiel": 5,
+    "Quantite": 1,
+    "Sortie_le": "J-172",
+    "Retour_prevu": "J-168",
+    "Statut": "Rendu",
+    "Rendu_le": "J-167",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 2,
+    "Materiel": 6,
+    "Quantite": 8,
+    "Sortie_le": "J-164",
+    "Retour_prevu": "J-160",
+    "Statut": "Rendu",
+    "Rendu_le": "J-159",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 5,
+    "Materiel": 7,
+    "Quantite": 15,
+    "Sortie_le": "J-156",
+    "Retour_prevu": "J-152",
+    "Statut": "Rendu",
+    "Rendu_le": "J-151",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 1,
+    "Materiel": 1,
+    "Quantite": 2,
+    "Sortie_le": "J-148",
+    "Retour_prevu": "J-144",
+    "Statut": "Rendu",
+    "Rendu_le": "J-143",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 4,
+    "Materiel": 2,
+    "Quantite": 10,
+    "Sortie_le": "J-140",
+    "Retour_prevu": "J-136",
+    "Statut": "Rendu",
+    "Rendu_le": "J-135",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 7,
+    "Materiel": 3,
+    "Quantite": 50,
+    "Sortie_le": "J-132",
+    "Retour_prevu": "J-128",
+    "Statut": "Rendu",
+    "Rendu_le": "J-127",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 3,
+    "Materiel": 4,
+    "Quantite": 1,
+    "Sortie_le": "J-124",
+    "Retour_prevu": "J-120",
+    "Statut": "Rendu",
+    "Rendu_le": "J-119",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 6,
+    "Materiel": 5,
+    "Quantite": 1,
+    "Sortie_le": "J-116",
+    "Retour_prevu": "J-112",
+    "Statut": "Rendu",
+    "Rendu_le": "J-111",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 2,
+    "Materiel": 6,
+    "Quantite": 8,
+    "Sortie_le": "J-108",
+    "Retour_prevu": "J-104",
+    "Statut": "Rendu",
+    "Rendu_le": "J-103",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 5,
+    "Materiel": 7,
+    "Quantite": 15,
+    "Sortie_le": "J-100",
+    "Retour_prevu": "J-96",
+    "Statut": "Rendu",
+    "Rendu_le": "J-95",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 1,
+    "Materiel": 1,
+    "Quantite": 2,
+    "Sortie_le": "J-92",
+    "Retour_prevu": "J-88",
+    "Statut": "Rendu",
+    "Rendu_le": "J-87",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 4,
+    "Materiel": 2,
+    "Quantite": 10,
+    "Sortie_le": "J-84",
+    "Retour_prevu": "J-80",
+    "Statut": "Rendu",
+    "Rendu_le": "J-79",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 7,
+    "Materiel": 3,
+    "Quantite": 50,
+    "Sortie_le": "J-76",
+    "Retour_prevu": "J-72",
+    "Statut": "Rendu",
+    "Rendu_le": "J-71",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 3,
+    "Materiel": 4,
+    "Quantite": 1,
+    "Sortie_le": "J-68",
+    "Retour_prevu": "J-64",
+    "Statut": "Rendu",
+    "Rendu_le": "J-63",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 6,
+    "Materiel": 5,
+    "Quantite": 1,
+    "Sortie_le": "J-60",
+    "Retour_prevu": "J-56",
+    "Statut": "Rendu",
+    "Rendu_le": "J-55",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 2,
+    "Materiel": 6,
+    "Quantite": 8,
+    "Sortie_le": "J-52",
+    "Retour_prevu": "J-48",
+    "Statut": "Rendu",
+    "Rendu_le": "J-47",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 5,
+    "Materiel": 7,
+    "Quantite": 15,
+    "Sortie_le": "J-44",
+    "Retour_prevu": "J-40",
+    "Statut": "Rendu",
+    "Rendu_le": "J-39",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 1,
+    "Materiel": 1,
+    "Quantite": 2,
+    "Sortie_le": "J-36",
+    "Retour_prevu": "J-32",
+    "Statut": "Rendu",
+    "Rendu_le": "J-31",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 4,
+    "Materiel": 2,
+    "Quantite": 10,
+    "Sortie_le": "J-28",
+    "Retour_prevu": "J-24",
+    "Statut": "Rendu",
+    "Rendu_le": "J-23",
+    "Suite": "Bon état"
+   },
+   {
+    "Emprunteur": 7,
+    "Materiel": 3,
+    "Quantite": 50,
+    "Sortie_le": "J-20",
+    "Retour_prevu": "J-16",
+    "Statut": "Rendu",
+    "Rendu_le": "J-15",
+    "Suite": "Bon état"
+   },
+   {"Emprunteur": 3, "Materiel": 4, "Quantite": 1, "Sortie_le": "J-12", "Retour_prevu": "J-8", "Statut": "Sorti", "Rendu_le": "", "Suite": ""},
+   {"Emprunteur": 6, "Materiel": 5, "Quantite": 1, "Sortie_le": "J-4", "Retour_prevu": "J+0", "Statut": "Réservé", "Rendu_le": "", "Suite": ""},
+   {"Emprunteur": 2, "Materiel": 6, "Quantite": 8, "Sortie_le": "J+4", "Retour_prevu": "J+8", "Statut": "Sorti", "Rendu_le": "", "Suite": ""},
+   {"Emprunteur": 5, "Materiel": 7, "Quantite": 15, "Sortie_le": "J+12", "Retour_prevu": "J+16", "Statut": "Réservé", "Rendu_le": "", "Suite": ""},
+   {"Emprunteur": 1, "Materiel": 1, "Quantite": 2, "Sortie_le": "J+20", "Retour_prevu": "J+24", "Statut": "Réservé", "Rendu_le": "", "Suite": ""},
+   {"Emprunteur": 4, "Materiel": 2, "Quantite": 10, "Sortie_le": "J+28", "Retour_prevu": "J+32", "Statut": "Réservé", "Rendu_le": "", "Suite": ""}
+  ]
+ }
+}

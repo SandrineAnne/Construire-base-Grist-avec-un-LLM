@@ -1,0 +1,1663 @@
+{
+ "base": "Bâtiments : maintenance et sécurité (démo)",
+ "resume": "La démo la plus complète : guichet, tableau de bord, cartes, fiche de commission, lecture de rapports PDF et saisie de terrain.",
+ "a_essayer": [
+  "« Importer un fichier Excel » au guichet, avec un tableur inventé",
+  "Page « Lire un rapport PDF » : un rapport fictif est déjà joint",
+  "Page « Carte des sites » : couleur selon l’état des contrôles",
+  "Page « Préparer une commission de sécurité » : la fiche d’un site en une page"
+ ],
+ "mots_cles": ["maintenance", "bâtiment", "équipement", "contrôle", "sécurité", "anomalie", "rapport"],
+ "tables": [
+  {
+   "id": "Familles",
+   "role": "referentiel",
+   "libelle": "Familles d’équipements",
+   "description": "",
+   "colonnes": [
+    {"id": "Libelle", "libelle": "Famille", "type": "Text", "cle": true},
+    {"id": "Periodicite_mois", "libelle": "Périodicité (mois)", "type": "Int", "description": "Valeur d’exemple, à valider avant usage"},
+    {"id": "Penalite_jour", "libelle": "Pénalité par jour de retard", "type": "Numeric", "unite": "€", "description": "Valeur d’exemple"}
+   ]
+  },
+  {
+   "id": "Mainteneurs",
+   "role": "referentiel",
+   "libelle": "Mainteneurs",
+   "description": "",
+   "colonnes": [{"id": "Nom", "libelle": "Nom", "type": "Text", "cle": true}]
+  },
+  {
+   "id": "Sites",
+   "role": "objet",
+   "libelle": "Sites",
+   "description": "Les bâtiments suivis, avec leurs compteurs.",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Site", "type": "Text", "cle": true},
+    {
+     "id": "Typologie",
+     "libelle": "Typologie",
+     "type": "Choice",
+     "choix": ["Collège", "Équipement culturel", "Équipement sportif", "Bâtiment technique", "Accueil du public"]
+    },
+    {"id": "Commune", "libelle": "Commune", "type": "Text"},
+    {"id": "Latitude", "libelle": "Latitude", "type": "Numeric"},
+    {"id": "Longitude", "libelle": "Longitude", "type": "Numeric"},
+    {"id": "Type_ERP", "libelle": "Type ERP", "type": "Text"},
+    {"id": "Categorie_ERP", "libelle": "Catégorie ERP", "type": "Text"},
+    {"id": "Derniere_commission", "libelle": "Dernière commission", "type": "Date"},
+    {
+     "id": "Avis_commission",
+     "libelle": "Avis",
+     "type": "Choice",
+     "choix": ["Favorable", "Défavorable"],
+     "couleurs": {"Favorable": "vert", "Défavorable": "rouge"}
+    },
+    {"id": "Prochaine_commission", "libelle": "Prochaine commission", "type": "Date"},
+    {"id": "Autres_noms", "libelle": "Autres noms", "type": "Text"},
+    {"id": "Nb_equipements", "libelle": "Équipements", "type": "Int", "formule": "len(Equipements.lookupRecords(Site=$id))"},
+    {
+     "id": "Nb_familles_en_retard",
+     "libelle": "Familles en retard",
+     "type": "Int",
+     "formule": "len([s for s in Suivi.lookupRecords(Site=$id) if s.Statut == \"En retard\"])"
+    },
+    {
+     "id": "Nb_rapports_manquants",
+     "libelle": "Rapports manquants",
+     "type": "Int",
+     "formule": "len([c for c in Controles.lookupRecords(Site=$id) if c.Statut_rapport == \"Manquant\"])"
+    },
+    {
+     "id": "Nb_anomalies_ouvertes",
+     "libelle": "Anomalies ouvertes",
+     "type": "Int",
+     "formule": "len([a for a in Anomalies.lookupRecords(Site=$id) if a.Statut != \"Levée\"])"
+    }
+   ]
+  },
+  {
+   "id": "Equipements",
+   "role": "objet",
+   "libelle": "Équipements",
+   "description": "L’inventaire.",
+   "colonnes": [
+    {"id": "Repere", "libelle": "Repère", "type": "Text", "cle": true},
+    {"id": "Site", "libelle": "Site", "type": "Ref:Sites"},
+    {"id": "Famille", "libelle": "Famille", "type": "Ref:Familles"},
+    {"id": "Type_equipement", "libelle": "Type", "type": "Text"},
+    {"id": "Localisation", "libelle": "Localisation", "type": "Text"},
+    {
+     "id": "Etat",
+     "libelle": "État",
+     "type": "Choice",
+     "choix": ["En service", "Hors service", "À vérifier"],
+     "couleurs": {"En service": "vert", "Hors service": "rouge", "À vérifier": "orange"}
+    },
+    {
+     "id": "Rapprochement",
+     "libelle": "Comparaison avec le mainteneur",
+     "type": "Choice",
+     "choix": [
+      "Conforme à l'inventaire du mainteneur",
+      "Absent de l'inventaire du mainteneur",
+      "Inexistant sur site",
+      "Caractéristiques différentes (ex. motorisé vs manuel)",
+      "Non comparé"
+     ]
+    },
+    {"id": "Num_mainteneur", "libelle": "N° du mainteneur", "type": "Text"},
+    {"id": "Motorisation", "libelle": "Motorisation", "type": "Text"},
+    {"id": "Date_installation", "libelle": "Installé le", "type": "Date"},
+    {"id": "Date_releve", "libelle": "Relevé le", "type": "Date"},
+    {"id": "Source", "libelle": "Source", "type": "Text"},
+    {"id": "Sous_contrat", "libelle": "Sous contrat", "type": "Bool"},
+    {"id": "Observations", "libelle": "Observations", "type": "Text"}
+   ]
+  },
+  {
+   "id": "Controles",
+   "role": "evenement",
+   "libelle": "Contrôles",
+   "description": "Les passages des prestataires et leurs rapports.",
+   "colonnes": [
+    {
+     "id": "Libelle",
+     "libelle": "Contrôle",
+     "type": "Text",
+     "cle": true,
+     "formule": "\"%s · %s · %s\" % ($Site.Nom, $Famille.Libelle, $Date_visite.strftime(\"%d/%m/%Y\") if $Date_visite else \"sans date\")"
+    },
+    {"id": "Site", "libelle": "Site", "type": "Ref:Sites"},
+    {"id": "Famille", "libelle": "Famille", "type": "Ref:Familles"},
+    {"id": "Date_visite", "libelle": "Date du contrôle", "type": "Date"},
+    {"id": "Type_intervention", "libelle": "Type d’intervention", "type": "Text"},
+    {"id": "Mainteneur", "libelle": "Mainteneur", "type": "Ref:Mainteneurs"},
+    {"id": "Resultat", "libelle": "Résultat", "type": "Text"},
+    {"id": "Nb_controles", "libelle": "Équipements contrôlés", "type": "Int"},
+    {"id": "Date_reception", "libelle": "Rapport reçu le", "type": "Date"},
+    {"id": "Rapport", "libelle": "Rapport (PDF)", "type": "Attachments"},
+    {
+     "id": "Statut_rapport",
+     "libelle": "Rapport reçu ?",
+     "type": "Choice",
+     "choix": ["Reçu", "Manquant"],
+     "couleurs": {"Reçu": "vert", "Manquant": "orange"},
+     "formule": "\"Reçu\" if $Rapport or $Date_reception else \"Manquant\""
+    },
+    {"id": "Observations", "libelle": "Observations", "type": "Text"}
+   ]
+  },
+  {
+   "id": "Suivi",
+   "role": "suivi",
+   "libelle": "Échéances de contrôle",
+   "description": "Une ligne par site et par famille : tout y est calculé.",
+   "colonnes": [
+    {"id": "Libelle", "libelle": "Échéance (libellé)", "type": "Text", "cle": true, "formule": "\"%s · %s\" % ($Site.Nom, $Famille.Libelle)"},
+    {"id": "Site", "libelle": "Site", "type": "Ref:Sites"},
+    {"id": "Famille", "libelle": "Famille", "type": "Ref:Familles"},
+    {
+     "id": "Dernier_controle",
+     "libelle": "Dernier contrôle",
+     "type": "Date",
+     "formule": "max([c.Date_visite for c in Controles.lookupRecords(Site=$Site, Famille=$Famille) if c.Date_visite], default=None)"
+    },
+    {
+     "id": "Dernier_intervenant",
+     "libelle": "Dernier mainteneur",
+     "type": "Text",
+     "formule": "c = sorted([c for c in Controles.lookupRecords(Site=$Site, Famille=$Famille) if c.Date_visite], key=lambda c: c.Date_visite)\nreturn c[-1].Mainteneur.Nom if c else \"\""
+    },
+    {
+     "id": "Echeance_retenue",
+     "libelle": "Prochaine échéance",
+     "type": "Date",
+     "formule": "DATEADD($Dernier_controle, months=$Famille.Periodicite_mois) if $Dernier_controle and $Famille.Periodicite_mois else None"
+    },
+    {
+     "id": "Jours_retard",
+     "libelle": "Jours de retard",
+     "type": "Int",
+     "formule": "max(0, (TODAY() - $Echeance_retenue).days) if $Echeance_retenue else 0"
+    },
+    {
+     "id": "Statut",
+     "libelle": "Statut",
+     "type": "Choice",
+     "choix": ["En retard", "Échéance sous 60 jours", "À jour", "Jamais contrôlé"],
+     "couleurs": {"En retard": "rouge", "Échéance sous 60 jours": "orange", "À jour": "vert", "Jamais contrôlé": "gris"},
+     "formule": "if not $Dernier_controle:\n  return \"Jamais contrôlé\"\nif not $Echeance_retenue:\n  return \"À jour\"\nr = ($Echeance_retenue - TODAY()).days\nreturn \"En retard\" if r < 0 else (\"Échéance sous 60 jours\" if r <= 60 else \"À jour\")"
+    },
+    {"id": "Penalite_estimee", "libelle": "Pénalité estimée", "type": "Numeric", "unite": "€", "formule": "$Jours_retard * ($Famille.Penalite_jour or 0)"},
+    {
+     "id": "Rapports_manquants",
+     "libelle": "Rapports manquants",
+     "type": "Int",
+     "formule": "len([c for c in Controles.lookupRecords(Site=$Site, Famille=$Famille) if c.Statut_rapport == \"Manquant\"])"
+    },
+    {
+     "id": "Anomalies_ouvertes",
+     "libelle": "Anomalies ouvertes",
+     "type": "Int",
+     "formule": "len([a for a in Anomalies.lookupRecords(Site=$Site, Famille=$Famille) if a.Statut != \"Levée\"])"
+    }
+   ]
+  },
+  {
+   "id": "Anomalies",
+   "role": "alerte",
+   "libelle": "Anomalies",
+   "description": "Les défauts à faire réparer.",
+   "colonnes": [
+    {"id": "Description", "libelle": "Description", "type": "Text", "cle": true},
+    {"id": "Site", "libelle": "Site", "type": "Ref:Sites"},
+    {"id": "Famille", "libelle": "Famille", "type": "Ref:Familles"},
+    {"id": "Equipement", "libelle": "Équipement", "type": "Ref:Equipements"},
+    {"id": "Controle", "libelle": "Contrôle d’origine", "type": "Ref:Controles"},
+    {
+     "id": "Gravite",
+     "libelle": "Gravité",
+     "type": "Choice",
+     "choix": ["Critique", "Majeure", "Mineure"],
+     "couleurs": {"Critique": "rouge", "Majeure": "orange", "Mineure": "gris"}
+    },
+    {"id": "Date_constat", "libelle": "Constatée le", "type": "Date"},
+    {
+     "id": "Statut",
+     "libelle": "Statut",
+     "type": "Choice",
+     "choix": ["Ouverte", "En cours", "Demandée au mainteneur", "Levée"],
+     "couleurs": {"Ouverte": "rouge", "En cours": "orange", "Demandée au mainteneur": "bleu", "Levée": "vert"}
+    },
+    {"id": "Suite", "libelle": "Suite donnée", "type": "Text"},
+    {"id": "Date_levee", "libelle": "Levée le", "type": "Date"}
+   ]
+  }
+ ],
+ "widgets": [
+  {
+   "page": "Guichet unique",
+   "modele": "guichet.html",
+   "table": "Sites",
+   "config": {
+    "titre": "Guichet unique",
+    "sousTitre": "Sites, équipements, contrôles, rapports et anomalies : tout le suivi au même endroit.",
+    "recherche": "Un site, une commune, ou une action (« anomalie », « contrôle »)…",
+    "affichage": {"Sites": "Nom", "Familles": "Libelle", "Equipements": "Repere", "Controles": "Libelle", "Anomalies": "Description", "Mainteneurs": "Nom"},
+    "alias": {"Sites": "Autres_noms"},
+    "aide": {
+     "appli": "guichet-batiments-maintenance",
+     "referent": "le référent de la base",
+     "confidentialite": "Le guichet lit et écrit dans cette base Grist avec le compte et les droits de la personne connectée. L’aide et l’assistant ne lisent aucune donnée et n’envoient rien.",
+     "synonymes": [
+      ["anomalie", "défaut", "panne"],
+      ["contrôle", "visite", "passage", "vérification"],
+      ["site", "bâtiment", "établissement"],
+      ["lever", "réparé", "clore"]
+     ],
+     "questions": [
+      {
+       "q": "Comment joindre le rapport du prestataire ?",
+       "variantes": ["ajouter le pdf"],
+       "r": "<p>Dans l’action, champ « Rapport (PDF) » : choisir le fichier sur le poste.</p>",
+       "ouvrir": "controle"
+      }
+     ]
+    },
+    "groupes": [
+     ["Consulter", ["voir"]],
+     ["Saisir", ["controle", "anomalie", "equipement", "site"]],
+     ["Suivre", ["suivre"]],
+     ["Reprendre des fichiers Excel", ["importer", "dossier"]]
+    ],
+    "debut": {
+     "intro": "Inutile de connaître les tableaux de la base : partir de ce qui arrive, le guichet ouvre la bonne page.",
+     "situations": [
+      {"quand": "On demande où en est un site", "action": "voir"},
+      {"quand": "Un prestataire est passé, ou a envoyé son rapport", "action": "controle"},
+      {"quand": "Un défaut est constaté", "action": "anomalie"},
+      {"quand": "Un défaut est réparé", "action": "suivre"},
+      {"quand": "Tout cela existe déjà dans un fichier Excel", "action": "importer"}
+     ],
+     "lexique": [
+      {"mot": "Site", "sens": "Un bâtiment suivi."},
+      {"mot": "Famille", "sens": "Un type d’équipement contrôlé selon la même périodicité."},
+      {"mot": "Contrôle", "sens": "Le passage d’un prestataire, avec son rapport."},
+      {"mot": "Anomalie", "sens": "Un défaut à faire réparer ; « levée » quand c’est fait."}
+     ]
+    },
+    "chiffres": [
+     {"libelle": "contrôle(s) en retard", "table": "Suivi", "action": "voir", "si": {"col": "Statut", "egal": "En retard"}, "alerte": true},
+     {"libelle": "anomalie(s) à faire lever", "table": "Anomalies", "action": "suivre", "si": {"col": "Statut", "hors": ["Levée"]}, "alerte": true},
+     {"libelle": "rapport(s) manquant(s)", "table": "Controles", "action": "controle", "si": {"col": "Statut_rapport", "egal": "Manquant"}},
+     {"libelle": "site(s) suivi(s)", "table": "Sites", "action": "voir"}
+    ],
+    "tableur": [
+     {"avant": "J’ouvrais le classeur du site", "action": "voir"},
+     {"avant": "Je coloriais une ligne en rouge pour un défaut", "action": "anomalie"},
+     {"avant": "Je notais la date de passage du prestataire", "action": "controle"}
+    ],
+    "actions": [
+     {
+      "id": "voir",
+      "type": "voir",
+      "icone": "🔎",
+      "libelle": "Voir un site",
+      "aide": "Fiche d’identité, échéances, équipements, contrôles, anomalies.",
+      "intro": "Tout ce que la base sait, sur une seule page. Un nom souligné ouvre sa propre fiche.",
+      "mots": "consulter fiche bâtiment collège",
+      "table": "Sites",
+      "chercher": ["Nom", "Commune"],
+      "parcourir": "Typologie",
+      "fiche": [
+       {"col": "Nom", "libelle": "Nom"},
+       {"col": "Typologie", "libelle": "Typologie"},
+       {"col": "Commune", "libelle": "Commune"},
+       {"col": "Type_ERP", "libelle": "Type ERP"},
+       {"col": "Prochaine_commission", "libelle": "Prochaine commission", "type": "date"},
+       {"col": "Avis_commission", "libelle": "Dernier avis"}
+      ],
+      "rubriques": [
+       {
+        "titre": "Échéances",
+        "table": "Suivi",
+        "lien": "Site",
+        "actions": ["controle"],
+        "colonnes": [
+         {"col": "Famille", "libelle": "Famille", "table": "Familles"},
+         {"col": "Dernier_controle", "libelle": "Dernier contrôle", "type": "date"},
+         {"col": "Echeance_retenue", "libelle": "Échéance", "type": "date"},
+         {"col": "Statut", "libelle": "Statut"}
+        ],
+        "compter": {"si": {"col": "Statut", "egal": "En retard"}, "libelle": "en retard"}
+       },
+       {
+        "titre": "Équipements",
+        "table": "Equipements",
+        "lien": "Site",
+        "actions": ["equipement"],
+        "colonnes": [
+         {"col": "Repere", "libelle": "Repère"},
+         {"col": "Famille", "libelle": "Famille", "table": "Familles"},
+         {"col": "Localisation", "libelle": "Où"},
+         {"col": "Etat", "libelle": "État"}
+        ]
+       },
+       {
+        "titre": "Contrôles",
+        "table": "Controles",
+        "lien": "Site",
+        "actions": ["controle"],
+        "colonnes": [
+         {"col": "Date_visite", "libelle": "Date", "type": "date"},
+         {"col": "Famille", "libelle": "Famille", "table": "Familles"},
+         {"col": "Type_intervention", "libelle": "Type"},
+         {"col": "Statut_rapport", "libelle": "Rapport"}
+        ],
+        "tri": {"col": "Date_visite", "sens": "desc"}
+       },
+       {
+        "titre": "Anomalies",
+        "table": "Anomalies",
+        "lien": "Site",
+        "actions": ["anomalie", "suivre"],
+        "colonnes": [
+         {"col": "Gravite", "libelle": "Gravité"},
+         {"col": "Description", "libelle": "Description"},
+         {"col": "Statut", "libelle": "Statut"},
+         {"col": "Date_constat", "libelle": "Constat", "type": "date"}
+        ],
+        "tri": {"col": "Date_constat", "sens": "desc"},
+        "compter": {"si": {"col": "Statut", "hors": ["Levée"]}, "libelle": "à lever"}
+       }
+      ]
+     },
+     {
+      "id": "controle",
+      "icone": "📄",
+      "libelle": "Enregistrer un contrôle",
+      "aide": "Le passage d’un prestataire, avec son rapport.",
+      "unite": "un contrôle",
+      "table": "Controles",
+      "intro": "Le passage d’un prestataire, avec son rapport.",
+      "champs": [
+       {"col": "Site", "libelle": "Site", "type": "ref", "table": "Sites", "oblig": true, "garder": true, "syn": ["établissement", "bâtiment", "collège"]},
+       {
+        "col": "Famille",
+        "libelle": "Famille",
+        "type": "ref",
+        "table": "Familles",
+        "oblig": true,
+        "garder": true,
+        "syn": ["type", "catégorie", "lot", "prestation"]
+       },
+       {
+        "col": "Date_visite",
+        "libelle": "Date du contrôle",
+        "type": "date",
+        "oblig": true,
+        "def": "aujourdhui",
+        "syn": ["date", "date de passage", "dernière visite"]
+       },
+       {
+        "col": "Type_intervention",
+        "libelle": "Type d’intervention",
+        "type": "choix",
+        "choix": [
+         "Maintenance préventive",
+         "Vérification périodique réglementaire",
+         "Contrôle bureau de contrôle",
+         "Maintenance corrective / dépannage",
+         "Levée de réserves"
+        ],
+        "syn": ["type", "nature"]
+       },
+       {"col": "Mainteneur", "libelle": "Mainteneur", "type": "ref", "table": "Mainteneurs", "syn": ["prestataire", "société"]},
+       {"col": "Rapport", "libelle": "Rapport (PDF)", "type": "fichier", "accepte": "application/pdf"}
+      ],
+      "cle": ["Site", "Famille", "Date_visite"],
+      "proche": {"col": "Date_visite", "jours": 15, "avec": ["Site", "Famille"]}
+     },
+     {
+      "id": "anomalie",
+      "icone": "⚠",
+      "libelle": "Signaler une anomalie",
+      "aide": "Un défaut constaté sur un équipement.",
+      "unite": "une anomalie",
+      "table": "Anomalies",
+      "intro": "Un défaut constaté sur un équipement.",
+      "champs": [
+       {"col": "Site", "libelle": "Site", "type": "ref", "table": "Sites", "oblig": true, "garder": true, "syn": ["établissement", "bâtiment", "collège"]},
+       {
+        "col": "Equipement",
+        "libelle": "Équipement",
+        "type": "ref",
+        "table": "Equipements",
+        "filtre": {"col": "Site", "par": "Site"},
+        "syn": ["repère", "matériel"]
+       },
+       {"col": "Gravite", "libelle": "Gravité", "type": "choix", "choix": ["Critique", "Majeure", "Mineure"], "oblig": true, "syn": ["priorité", "niveau"]},
+       {"col": "Description", "libelle": "Description", "type": "long", "oblig": true, "syn": ["défaut", "observation", "constat", "problème"]},
+       {"col": "Date_constat", "libelle": "Date du constat", "type": "date", "def": "aujourdhui", "syn": ["date"]}
+      ],
+      "cle": ["Site", "Equipement", "Description"],
+      "fixes": {"Statut": "Ouverte"},
+      "deduire": {"Famille": {"depuis": "Equipement", "col": "Famille"}},
+      "semblable": {"col": "Description", "avec": ["Site"]},
+      "reste": "Suite"
+     },
+     {
+      "id": "equipement",
+      "icone": "🚪",
+      "libelle": "Ajouter un équipement",
+      "aide": "Une porte, un extincteur, un ascenseur…",
+      "unite": "un équipement",
+      "table": "Equipements",
+      "intro": "Une porte, un extincteur, un ascenseur…",
+      "champs": [
+       {"col": "Site", "libelle": "Site", "type": "ref", "table": "Sites", "oblig": true, "garder": true, "syn": ["établissement", "bâtiment", "collège"]},
+       {
+        "col": "Famille",
+        "libelle": "Famille",
+        "type": "ref",
+        "table": "Familles",
+        "oblig": true,
+        "garder": true,
+        "syn": ["type", "catégorie", "lot", "prestation"]
+       },
+       {
+        "col": "Repere",
+        "libelle": "Repère",
+        "type": "texte",
+        "oblig": true,
+        "aide": "Tel qu’il est écrit sur l’étiquette ou le plan.",
+        "syn": ["n°", "numéro", "référence"]
+       },
+       {"col": "Localisation", "libelle": "Localisation", "type": "texte", "syn": ["emplacement", "lieu"]}
+      ],
+      "cle": ["Site", "Repere"]
+     },
+     {
+      "id": "site",
+      "icone": "🏢",
+      "libelle": "Ajouter un site",
+      "aide": "Un bâtiment suivi.",
+      "unite": "un site",
+      "table": "Sites",
+      "intro": "Un bâtiment suivi.",
+      "champs": [
+       {"col": "Nom", "libelle": "Nom du site", "type": "texte", "oblig": true, "syn": ["site", "établissement"]},
+       {"col": "Commune", "libelle": "Commune", "type": "texte", "syn": ["ville"]}
+      ],
+      "cle": ["Nom", "Commune"],
+      "semblable": {"col": "Nom", "avec": []}
+     },
+     {
+      "id": "suivre",
+      "type": "suivre",
+      "icone": "✅",
+      "libelle": "Suivre et lever les anomalies",
+      "aide": "Les défauts qui ne sont pas encore réparés.",
+      "intro": "Les défauts qui ne sont pas encore réparés. Changer le statut ou noter la suite, puis enregistrer la ligne.",
+      "table": "Anomalies",
+      "texte": "Description",
+      "etiquette": "Gravite",
+      "date": "Date_constat",
+      "par": {"table": "Sites", "col": "Site", "libelle": "Site"},
+      "statut": {"col": "Statut", "libelle": "Statut", "choix": ["Ouverte", "En cours", "Demandée au mainteneur", "Levée"], "clos": ["Levée"]},
+      "suite": {"col": "Suite", "libelle": "Suite donnée"},
+      "dateClos": "Date_levee"
+     },
+     {
+      "id": "importer",
+      "type": "importer",
+      "icone": "📥",
+      "libelle": "Importer un fichier Excel",
+      "aide": "Le fichier tel qu’il est (.xlsx, CSV) ou des cellules copiées-collées : rien à ressaisir.",
+      "intro": "Le guichet retrouve la ligne des titres, propose où va chaque colonne, puis montre ce qui sera écrit avant d’écrire.",
+      "mots": "excel fichier csv reprendre coller",
+      "cibles": ["equipement", "controle", "anomalie", "site"],
+      "memoire": {"table": "Modeles_import", "titres": "Titres", "cible": "Cible", "correspondance": "Correspondance"}
+     },
+     {
+      "id": "dossier",
+      "type": "dossier",
+      "icone": "📁",
+      "libelle": "Importer un dossier entier",
+      "aide": "Tous les tableurs d’un dossier : ce qui est sûr est importé d’un coup, le reste est proposé.",
+      "intro": "Pour reprendre d’un coup ce qui existe déjà dans des fichiers. Le bilan s’affiche avant d’importer.",
+      "mots": "dossier répertoire tous fichiers excel reprise",
+      "importer": "importer",
+      "journal": {
+       "table": "Imports",
+       "date": "Date_import",
+       "fichier": "Fichier",
+       "chemin": "Dossier",
+       "empreinte": "Empreinte",
+       "bilan": "Bilan",
+       "verifie": "Verifie"
+      }
+     }
+    ]
+   }
+  },
+  {"page": "Tableau de bord", "modele": "tableau-de-bord.html", "table": "Sites"},
+  {
+   "page": "Échéances et cartes",
+   "modele": "indicateurs.html",
+   "table": "Suivi",
+   "config": {
+    "titre": "Échéances de contrôle",
+    "organisation": "Organisation · service",
+    "source": "base Grist, données fictives",
+    "objet": {"un": "échéance", "des": "échéances"},
+    "colonnes": {
+     "commune": "Site.Commune",
+     "date": "Dernier_controle",
+     "echeance": "Echeance_retenue",
+     "libelle": "Libelle",
+     "lat": "Site.Latitude",
+     "lon": "Site.Longitude"
+    },
+    "dimensions": ["Statut", "Famille", "Site.Typologie"],
+    "mesures": [
+     {"col": "Penalite_estimee", "l": "Pénalités estimées", "agg": "somme", "unite": "€"},
+     {"col": "Jours_retard", "l": "Jours de retard", "agg": "moyenne", "unite": "jours"}
+    ],
+    "alertes": [{"l": "En retard", "col": "Statut", "valeurs": ["En retard"]}, {"l": "Jamais contrôlé", "col": "Statut", "valeurs": ["Jamais contrôlé"]}],
+    "personnes": false
+   }
+  },
+  {"page": "Carte des sites", "modele": "carte-etiquettes.html", "table": "Sites"},
+  {"page": "Préparer une commission de sécurité", "modele": "fiche-selection.html", "table": "Sites"},
+  {"page": "Lire un rapport PDF", "modele": "analyseur-pdf.html", "table": "Controles"},
+  {"page": "Saisie de terrain", "modele": "formulaire-saisie.html", "table": "Equipements"}
+ ],
+ "menu": {"premier": ["Suivi", "Anomalies"]},
+ "donnees_fictives": {
+  "Familles": [
+   {"Libelle": "Portes et portails automatiques", "Periodicite_mois": 6, "Penalite_jour": 50},
+   {"Libelle": "Ascenseurs", "Periodicite_mois": 2, "Penalite_jour": 80},
+   {"Libelle": "Extincteurs", "Periodicite_mois": 12, "Penalite_jour": 20},
+   {"Libelle": "Désenfumage", "Periodicite_mois": 12, "Penalite_jour": 30}
+  ],
+  "Mainteneurs": [{"Nom": "Mainteneur Alpha (démo)"}, {"Nom": "Mainteneur Bêta (démo)"}],
+  "Sites": [
+   {
+    "Nom": "Collège des Tilleuls (démo)",
+    "Commune": "Le Fonlisac",
+    "Typologie": "Collège",
+    "Latitude": 47.3027,
+    "Longitude": 2.1066,
+    "Type_ERP": "R",
+    "Categorie_ERP": "3",
+    "Derniere_commission": "J-700",
+    "Avis_commission": "Favorable",
+    "Prochaine_commission": "J+20",
+    "Autres_noms": ""
+   },
+   {
+    "Nom": "Collège des Chênes (démo)",
+    "Commune": "Chabruac-en-Bocage",
+    "Typologie": "Collège",
+    "Latitude": 47.0421,
+    "Longitude": 2.5504,
+    "Type_ERP": "R",
+    "Categorie_ERP": "4",
+    "Derniere_commission": "J-640",
+    "Avis_commission": "Favorable",
+    "Prochaine_commission": "J+65",
+    "Autres_noms": ""
+   },
+   {
+    "Nom": "Médiathèque du Val (démo)",
+    "Commune": "Préprécourt",
+    "Typologie": "Équipement culturel",
+    "Latitude": 47.347,
+    "Longitude": 2.0018,
+    "Type_ERP": "S",
+    "Categorie_ERP": "5",
+    "Derniere_commission": "J-580",
+    "Avis_commission": "Favorable",
+    "Prochaine_commission": "J+110",
+    "Autres_noms": ""
+   },
+   {
+    "Nom": "Centre technique de Chavent (démo)",
+    "Commune": "Chavent",
+    "Typologie": "Bâtiment technique",
+    "Latitude": 46.7391,
+    "Longitude": 1.9997,
+    "Type_ERP": "W",
+    "Categorie_ERP": "3",
+    "Derniere_commission": "J-520",
+    "Avis_commission": "Favorable",
+    "Prochaine_commission": "J+155",
+    "Autres_noms": ""
+   },
+   {
+    "Nom": "Maison des services des Morcour (démo)",
+    "Commune": "Les Morcour",
+    "Typologie": "Accueil du public",
+    "Latitude": 47.0468,
+    "Longitude": 2.3338,
+    "Type_ERP": "W",
+    "Categorie_ERP": "4",
+    "Derniere_commission": "J-460",
+    "Avis_commission": "Favorable",
+    "Prochaine_commission": "J+200",
+    "Autres_noms": ""
+   },
+   {
+    "Nom": "Gymnase des Prés (démo)",
+    "Commune": "Sainte-Préfony-les-Prés",
+    "Typologie": "Équipement sportif",
+    "Latitude": 47.0422,
+    "Longitude": 1.6707,
+    "Type_ERP": "X",
+    "Categorie_ERP": "5",
+    "Derniere_commission": "J-400",
+    "Avis_commission": "Défavorable",
+    "Prochaine_commission": "J+245",
+    "Autres_noms": ""
+   },
+   {
+    "Nom": "Archives du Bocage (démo)",
+    "Commune": "La Lisval-en-Bocage",
+    "Typologie": "Équipement culturel",
+    "Latitude": 46.8281,
+    "Longitude": 2.4403,
+    "Type_ERP": "S",
+    "Categorie_ERP": "3",
+    "Derniere_commission": "J-340",
+    "Avis_commission": "Favorable",
+    "Prochaine_commission": "J+290",
+    "Autres_noms": ""
+   },
+   {
+    "Nom": "Collège de la Forêt (démo)",
+    "Commune": "Montnayac-la-Forêt",
+    "Typologie": "Collège",
+    "Latitude": 46.8272,
+    "Longitude": 1.5634,
+    "Type_ERP": "R",
+    "Categorie_ERP": "4",
+    "Derniere_commission": "J-280",
+    "Avis_commission": "Favorable",
+    "Prochaine_commission": "J+335",
+    "Autres_noms": ""
+   }
+  ],
+  "Equipements": [
+   {
+    "Site": 1,
+    "Famille": 1,
+    "Repere": "P1",
+    "Type_equipement": "Porte sectionnelle",
+    "Localisation": "Façade avant",
+    "Etat": "À vérifier",
+    "Rapprochement": "Absent de l'inventaire du mainteneur",
+    "Date_releve": "J-90",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 1,
+    "Famille": 2,
+    "Repere": "ASC-1",
+    "Type_equipement": "Ascenseur 630 kg",
+    "Localisation": "Façade avant",
+    "Etat": "À vérifier",
+    "Rapprochement": "Absent de l'inventaire du mainteneur",
+    "Date_releve": "J-90",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 1,
+    "Famille": 2,
+    "Repere": "ASC-2",
+    "Type_equipement": "Ascenseur 630 kg",
+    "Localisation": "Hall",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-90",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 1,
+    "Famille": 3,
+    "Repere": "EXT-1",
+    "Type_equipement": "Extincteur à eau 6 L",
+    "Localisation": "Façade avant",
+    "Etat": "À vérifier",
+    "Rapprochement": "Absent de l'inventaire du mainteneur",
+    "Date_releve": "J-90",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 1,
+    "Famille": 3,
+    "Repere": "EXT-2",
+    "Type_equipement": "Extincteur à eau 6 L",
+    "Localisation": "Hall",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-90",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 1,
+    "Famille": 3,
+    "Repere": "EXT-3",
+    "Type_equipement": "Extincteur à eau 6 L",
+    "Localisation": "Couloir du 1er étage",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-90",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 1,
+    "Famille": 4,
+    "Repere": "DF-1",
+    "Type_equipement": "Exutoire de toiture",
+    "Localisation": "Façade avant",
+    "Etat": "À vérifier",
+    "Rapprochement": "Absent de l'inventaire du mainteneur",
+    "Date_releve": "J-90",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 2,
+    "Famille": 1,
+    "Repere": "P4",
+    "Type_equipement": "Porte sectionnelle",
+    "Localisation": "Hall",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-83",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 2,
+    "Famille": 1,
+    "Repere": "P5",
+    "Type_equipement": "Porte sectionnelle",
+    "Localisation": "Couloir du 1er étage",
+    "Etat": "En service",
+    "Rapprochement": "Inexistant sur site",
+    "Date_releve": "J-83",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 2,
+    "Famille": 2,
+    "Repere": "ASC-4",
+    "Type_equipement": "Ascenseur 630 kg",
+    "Localisation": "Hall",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-83",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 2,
+    "Famille": 2,
+    "Repere": "ASC-5",
+    "Type_equipement": "Ascenseur 630 kg",
+    "Localisation": "Couloir du 1er étage",
+    "Etat": "En service",
+    "Rapprochement": "Inexistant sur site",
+    "Date_releve": "J-83",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 2,
+    "Famille": 2,
+    "Repere": "ASC-6",
+    "Type_equipement": "Ascenseur 630 kg",
+    "Localisation": "Escalier nord",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-83",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 2,
+    "Famille": 3,
+    "Repere": "EXT-4",
+    "Type_equipement": "Extincteur à eau 6 L",
+    "Localisation": "Hall",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-83",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 3,
+    "Famille": 1,
+    "Repere": "P7",
+    "Type_equipement": "Porte sectionnelle",
+    "Localisation": "Couloir du 1er étage",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-76",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 3,
+    "Famille": 1,
+    "Repere": "P8",
+    "Type_equipement": "Porte sectionnelle",
+    "Localisation": "Escalier nord",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-76",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 3,
+    "Famille": 1,
+    "Repere": "P9",
+    "Type_equipement": "Porte sectionnelle",
+    "Localisation": "Façade avant",
+    "Etat": "En service",
+    "Rapprochement": "Caractéristiques différentes (ex. motorisé vs manuel)",
+    "Date_releve": "J-76",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 3,
+    "Famille": 2,
+    "Repere": "ASC-7",
+    "Type_equipement": "Ascenseur 630 kg",
+    "Localisation": "Couloir du 1er étage",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-76",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 3,
+    "Famille": 4,
+    "Repere": "DF-7",
+    "Type_equipement": "Exutoire de toiture",
+    "Localisation": "Couloir du 1er étage",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-76",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 3,
+    "Famille": 4,
+    "Repere": "DF-8",
+    "Type_equipement": "Exutoire de toiture",
+    "Localisation": "Escalier nord",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-76",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 3,
+    "Famille": 4,
+    "Repere": "DF-9",
+    "Type_equipement": "Exutoire de toiture",
+    "Localisation": "Façade avant",
+    "Etat": "En service",
+    "Rapprochement": "Caractéristiques différentes (ex. motorisé vs manuel)",
+    "Date_releve": "J-76",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 4,
+    "Famille": 1,
+    "Repere": "P10",
+    "Type_equipement": "Porte sectionnelle",
+    "Localisation": "Escalier nord",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-69",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 4,
+    "Famille": 3,
+    "Repere": "EXT-10",
+    "Type_equipement": "Extincteur à eau 6 L",
+    "Localisation": "Escalier nord",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-69",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 4,
+    "Famille": 3,
+    "Repere": "EXT-11",
+    "Type_equipement": "Extincteur à eau 6 L",
+    "Localisation": "Façade avant",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-69",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 4,
+    "Famille": 3,
+    "Repere": "EXT-12",
+    "Type_equipement": "Extincteur à eau 6 L",
+    "Localisation": "Hall",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-69",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 4,
+    "Famille": 4,
+    "Repere": "DF-10",
+    "Type_equipement": "Exutoire de toiture",
+    "Localisation": "Escalier nord",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-69",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 5,
+    "Famille": 2,
+    "Repere": "ASC-13",
+    "Type_equipement": "Ascenseur 630 kg",
+    "Localisation": "Façade avant",
+    "Etat": "En service",
+    "Rapprochement": "Inexistant sur site",
+    "Date_releve": "J-62",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 5,
+    "Famille": 2,
+    "Repere": "ASC-14",
+    "Type_equipement": "Ascenseur 630 kg",
+    "Localisation": "Hall",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-62",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 5,
+    "Famille": 2,
+    "Repere": "ASC-15",
+    "Type_equipement": "Ascenseur 630 kg",
+    "Localisation": "Couloir du 1er étage",
+    "Etat": "À vérifier",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-62",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 5,
+    "Famille": 3,
+    "Repere": "EXT-13",
+    "Type_equipement": "Extincteur à eau 6 L",
+    "Localisation": "Façade avant",
+    "Etat": "En service",
+    "Rapprochement": "Inexistant sur site",
+    "Date_releve": "J-62",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 5,
+    "Famille": 4,
+    "Repere": "DF-13",
+    "Type_equipement": "Exutoire de toiture",
+    "Localisation": "Façade avant",
+    "Etat": "En service",
+    "Rapprochement": "Inexistant sur site",
+    "Date_releve": "J-62",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 5,
+    "Famille": 4,
+    "Repere": "DF-14",
+    "Type_equipement": "Exutoire de toiture",
+    "Localisation": "Hall",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-62",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 6,
+    "Famille": 1,
+    "Repere": "P16",
+    "Type_equipement": "Porte sectionnelle",
+    "Localisation": "Hall",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-55",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 6,
+    "Famille": 1,
+    "Repere": "P17",
+    "Type_equipement": "Porte sectionnelle",
+    "Localisation": "Couloir du 1er étage",
+    "Etat": "À vérifier",
+    "Rapprochement": "Caractéristiques différentes (ex. motorisé vs manuel)",
+    "Date_releve": "J-55",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 6,
+    "Famille": 1,
+    "Repere": "P18",
+    "Type_equipement": "Porte sectionnelle",
+    "Localisation": "Escalier nord",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-55",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 6,
+    "Famille": 2,
+    "Repere": "ASC-16",
+    "Type_equipement": "Ascenseur 630 kg",
+    "Localisation": "Hall",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-55",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 6,
+    "Famille": 3,
+    "Repere": "EXT-16",
+    "Type_equipement": "Extincteur à eau 6 L",
+    "Localisation": "Hall",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-55",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 6,
+    "Famille": 3,
+    "Repere": "EXT-17",
+    "Type_equipement": "Extincteur à eau 6 L",
+    "Localisation": "Couloir du 1er étage",
+    "Etat": "À vérifier",
+    "Rapprochement": "Caractéristiques différentes (ex. motorisé vs manuel)",
+    "Date_releve": "J-55",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 6,
+    "Famille": 4,
+    "Repere": "DF-16",
+    "Type_equipement": "Exutoire de toiture",
+    "Localisation": "Hall",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-55",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 6,
+    "Famille": 4,
+    "Repere": "DF-17",
+    "Type_equipement": "Exutoire de toiture",
+    "Localisation": "Couloir du 1er étage",
+    "Etat": "À vérifier",
+    "Rapprochement": "Caractéristiques différentes (ex. motorisé vs manuel)",
+    "Date_releve": "J-55",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 6,
+    "Famille": 4,
+    "Repere": "DF-18",
+    "Type_equipement": "Exutoire de toiture",
+    "Localisation": "Escalier nord",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-55",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 7,
+    "Famille": 1,
+    "Repere": "P19",
+    "Type_equipement": "Porte sectionnelle",
+    "Localisation": "Couloir du 1er étage",
+    "Etat": "À vérifier",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-48",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 7,
+    "Famille": 2,
+    "Repere": "ASC-19",
+    "Type_equipement": "Ascenseur 630 kg",
+    "Localisation": "Couloir du 1er étage",
+    "Etat": "À vérifier",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-48",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 7,
+    "Famille": 2,
+    "Repere": "ASC-20",
+    "Type_equipement": "Ascenseur 630 kg",
+    "Localisation": "Escalier nord",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-48",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 7,
+    "Famille": 3,
+    "Repere": "EXT-19",
+    "Type_equipement": "Extincteur à eau 6 L",
+    "Localisation": "Couloir du 1er étage",
+    "Etat": "À vérifier",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-48",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 7,
+    "Famille": 3,
+    "Repere": "EXT-20",
+    "Type_equipement": "Extincteur à eau 6 L",
+    "Localisation": "Escalier nord",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-48",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 7,
+    "Famille": 3,
+    "Repere": "EXT-21",
+    "Type_equipement": "Extincteur à eau 6 L",
+    "Localisation": "Façade avant",
+    "Etat": "En service",
+    "Rapprochement": "Absent de l'inventaire du mainteneur",
+    "Date_releve": "J-48",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 8,
+    "Famille": 1,
+    "Repere": "P22",
+    "Type_equipement": "Porte sectionnelle",
+    "Localisation": "Escalier nord",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-41",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 8,
+    "Famille": 1,
+    "Repere": "P23",
+    "Type_equipement": "Porte sectionnelle",
+    "Localisation": "Façade avant",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-41",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 8,
+    "Famille": 2,
+    "Repere": "ASC-22",
+    "Type_equipement": "Ascenseur 630 kg",
+    "Localisation": "Escalier nord",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-41",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 8,
+    "Famille": 2,
+    "Repere": "ASC-23",
+    "Type_equipement": "Ascenseur 630 kg",
+    "Localisation": "Façade avant",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-41",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 8,
+    "Famille": 2,
+    "Repere": "ASC-24",
+    "Type_equipement": "Ascenseur 630 kg",
+    "Localisation": "Hall",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-41",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 8,
+    "Famille": 4,
+    "Repere": "DF-22",
+    "Type_equipement": "Exutoire de toiture",
+    "Localisation": "Escalier nord",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-41",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   },
+   {
+    "Site": 8,
+    "Famille": 4,
+    "Repere": "DF-23",
+    "Type_equipement": "Exutoire de toiture",
+    "Localisation": "Façade avant",
+    "Etat": "En service",
+    "Rapprochement": "Conforme à l'inventaire du mainteneur",
+    "Date_releve": "J-41",
+    "Source": "Relevé terrain",
+    "Sous_contrat": true
+   }
+  ],
+  "Controles": [
+   {
+    "Site": 1,
+    "Famille": 1,
+    "Date_visite": "J-210",
+    "Type_intervention": "Maintenance préventive",
+    "Mainteneur": 1,
+    "Resultat": "Conforme avec réserves",
+    "Rapport": "fichier:../exemples/rapport-fictif-portes.pdf",
+    "Observations": ""
+   },
+   {
+    "Site": 1,
+    "Famille": 2,
+    "Date_visite": "J-95",
+    "Type_intervention": "Maintenance préventive",
+    "Mainteneur": 2,
+    "Resultat": "Conforme",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 1,
+    "Famille": 3,
+    "Date_visite": "J-250",
+    "Type_intervention": "Vérification périodique réglementaire",
+    "Mainteneur": 1,
+    "Resultat": "Conforme",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 1,
+    "Famille": 4,
+    "Date_visite": "J-400",
+    "Type_intervention": "Vérification périodique réglementaire",
+    "Mainteneur": 2,
+    "Resultat": "Conforme avec réserves",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 2,
+    "Famille": 1,
+    "Date_visite": "J-193",
+    "Type_intervention": "Maintenance préventive",
+    "Mainteneur": 1,
+    "Resultat": "Conforme",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 2,
+    "Famille": 2,
+    "Date_visite": "J-78",
+    "Type_intervention": "Maintenance préventive",
+    "Mainteneur": 2,
+    "Resultat": "Conforme",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 2,
+    "Famille": 3,
+    "Date_visite": "J-233",
+    "Type_intervention": "Vérification périodique réglementaire",
+    "Mainteneur": 1,
+    "Resultat": "Conforme avec réserves",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 3,
+    "Famille": 1,
+    "Date_visite": "J-176",
+    "Type_intervention": "Maintenance préventive",
+    "Mainteneur": 1,
+    "Resultat": "Conforme",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 3,
+    "Famille": 2,
+    "Date_visite": "J-61",
+    "Type_intervention": "Maintenance préventive",
+    "Mainteneur": 2,
+    "Resultat": "Conforme avec réserves",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 3,
+    "Famille": 4,
+    "Date_visite": "J-366",
+    "Type_intervention": "Vérification périodique réglementaire",
+    "Mainteneur": 2,
+    "Resultat": "Conforme",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 4,
+    "Famille": 3,
+    "Date_visite": "J-199",
+    "Type_intervention": "Vérification périodique réglementaire",
+    "Mainteneur": 1,
+    "Resultat": "Conforme",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 4,
+    "Famille": 4,
+    "Date_visite": "J-349",
+    "Type_intervention": "Vérification périodique réglementaire",
+    "Mainteneur": 2,
+    "Resultat": "Conforme avec réserves",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 5,
+    "Famille": 2,
+    "Date_visite": "J-27",
+    "Type_intervention": "Maintenance préventive",
+    "Mainteneur": 2,
+    "Resultat": "Conforme",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 5,
+    "Famille": 3,
+    "Date_visite": "J-182",
+    "Type_intervention": "Vérification périodique réglementaire",
+    "Mainteneur": 1,
+    "Resultat": "Conforme avec réserves",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 5,
+    "Famille": 4,
+    "Date_visite": "J-332",
+    "Type_intervention": "Vérification périodique réglementaire",
+    "Mainteneur": 2,
+    "Resultat": "Conforme",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 6,
+    "Famille": 1,
+    "Date_visite": "J-125",
+    "Type_intervention": "Maintenance préventive",
+    "Mainteneur": 1,
+    "Resultat": "Conforme",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 6,
+    "Famille": 2,
+    "Date_visite": "J-10",
+    "Type_intervention": "Maintenance préventive",
+    "Mainteneur": 2,
+    "Resultat": "Conforme avec réserves",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 6,
+    "Famille": 3,
+    "Date_visite": "J-165",
+    "Type_intervention": "Vérification périodique réglementaire",
+    "Mainteneur": 1,
+    "Resultat": "Conforme",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 7,
+    "Famille": 1,
+    "Date_visite": "J-108",
+    "Type_intervention": "Maintenance préventive",
+    "Mainteneur": 1,
+    "Resultat": "Conforme avec réserves",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 7,
+    "Famille": 3,
+    "Date_visite": "J-148",
+    "Type_intervention": "Vérification périodique réglementaire",
+    "Mainteneur": 1,
+    "Resultat": "Conforme",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 8,
+    "Famille": 1,
+    "Date_visite": "J-91",
+    "Type_intervention": "Maintenance préventive",
+    "Mainteneur": 1,
+    "Resultat": "Conforme",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 8,
+    "Famille": 2,
+    "Date_visite": "J+24",
+    "Type_intervention": "Maintenance préventive",
+    "Mainteneur": 2,
+    "Resultat": "Conforme",
+    "Rapport": "",
+    "Observations": ""
+   },
+   {
+    "Site": 8,
+    "Famille": 4,
+    "Date_visite": "J-281",
+    "Type_intervention": "Vérification périodique réglementaire",
+    "Mainteneur": 2,
+    "Resultat": "Conforme",
+    "Rapport": "",
+    "Observations": ""
+   }
+  ],
+  "Suivi": [
+   {"Site": 1, "Famille": 1},
+   {"Site": 1, "Famille": 2},
+   {"Site": 1, "Famille": 3},
+   {"Site": 1, "Famille": 4},
+   {"Site": 2, "Famille": 1},
+   {"Site": 2, "Famille": 2},
+   {"Site": 2, "Famille": 3},
+   {"Site": 3, "Famille": 1},
+   {"Site": 3, "Famille": 2},
+   {"Site": 3, "Famille": 4},
+   {"Site": 4, "Famille": 1},
+   {"Site": 4, "Famille": 3},
+   {"Site": 4, "Famille": 4},
+   {"Site": 5, "Famille": 2},
+   {"Site": 5, "Famille": 3},
+   {"Site": 5, "Famille": 4},
+   {"Site": 6, "Famille": 1},
+   {"Site": 6, "Famille": 2},
+   {"Site": 6, "Famille": 3},
+   {"Site": 6, "Famille": 4},
+   {"Site": 7, "Famille": 1},
+   {"Site": 7, "Famille": 2},
+   {"Site": 7, "Famille": 3},
+   {"Site": 8, "Famille": 1},
+   {"Site": 8, "Famille": 2},
+   {"Site": 8, "Famille": 4}
+  ],
+  "Anomalies": [
+   {
+    "Description": "Bord palpeur inopérant sur le portail principal",
+    "Site": 1,
+    "Famille": 1,
+    "Equipement": 0,
+    "Gravite": "Majeure",
+    "Date_constat": "J-40",
+    "Statut": "Ouverte",
+    "Suite": ""
+   },
+   {
+    "Description": "Porte palière qui se referme trop vite",
+    "Site": 2,
+    "Famille": 2,
+    "Equipement": 0,
+    "Gravite": "Critique",
+    "Date_constat": "J-12",
+    "Statut": "Demandée au mainteneur",
+    "Suite": "Demande envoyée"
+   },
+   {
+    "Description": "Extincteur manquant dans le couloir",
+    "Site": 3,
+    "Famille": 3,
+    "Equipement": 0,
+    "Gravite": "Majeure",
+    "Date_constat": "J-25",
+    "Statut": "En cours",
+    "Suite": "Remplacement commandé"
+   },
+   {
+    "Description": "Commande de désenfumage difficile d’accès",
+    "Site": 5,
+    "Famille": 4,
+    "Equipement": 0,
+    "Gravite": "Mineure",
+    "Date_constat": "J-80",
+    "Statut": "Levée",
+    "Suite": "Armoire déplacée"
+   },
+   {
+    "Description": "Éclairage de cabine défaillant",
+    "Site": 4,
+    "Famille": 2,
+    "Equipement": 0,
+    "Gravite": "Mineure",
+    "Date_constat": "J-9",
+    "Statut": "Ouverte",
+    "Suite": ""
+   },
+   {
+    "Description": "Plomb de sécurité absent",
+    "Site": 6,
+    "Famille": 3,
+    "Equipement": 0,
+    "Gravite": "Mineure",
+    "Date_constat": "J-60",
+    "Statut": "Levée",
+    "Suite": "Plomb remis"
+   },
+   {
+    "Description": "Cellule de sécurité masquée",
+    "Site": 8,
+    "Famille": 1,
+    "Equipement": 0,
+    "Gravite": "Critique",
+    "Date_constat": "J-3",
+    "Statut": "Ouverte",
+    "Suite": ""
+   }
+  ]
+ }
+}

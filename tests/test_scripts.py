@@ -467,6 +467,8 @@ class TestCreerBaseGrist:
         assert any(p.endswith('/tables/Sites/columns') and m == 'POST' for m, p, c, _ in j)     # second passage
         assert any(m == 'PATCH' and c['columns'][0]['fields'] == {'visibleCol': 7} for m, p, c, _ in j)
         assert any(isinstance(c, list) and ['RemoveTable', 'Table1'] in c for m, p, c, _ in j)
+        # sans formule d'affichage, Grist montre le numéro de la ligne au lieu du nom
+        assert any(isinstance(c, list) and any(x[0] == 'SetDisplayFormula' and x[1] == 'Equipements' and x[4] == '$Site.Nom' for x in c) for m, p, c, _ in j)
         assert any(isinstance(c, list) and ['UpdateRecord', '_grist_DocInfo', 1, {'timezone': 'Europe/Paris'}] in c for m, p, c, _ in j)   # fuseau du document
         ligne = next(c for m, p, c, _ in j if p.endswith('/tables/Equipements/records'))['records'][0]['fields']
         assert ligne['Site'] == 51 and ligne['Famille'] == 50        # références résolues par la colonne clé
@@ -507,3 +509,10 @@ class TestDepot:
         entete = (RACINE / 'SKILL.md').read_text(encoding='utf-8').split('---')[1]
         description = next(l for l in entete.splitlines() if l.startswith('description:'))
         assert len(description) - len('description: ') <= 1024 and 'name: construire-base-grist' in entete
+
+
+def test_lanceurs_fins_de_ligne():
+    """Un .bat en fins de ligne Unix se perd dans ses « goto » ; un .command en fins de ligne Windows ne démarre pas."""
+    b = (RACINE / 'lanceurs' / 'assistant-donnees.bat').read_bytes()
+    assert b.count(b'\n') == b.count(b'\r\n') > 50 and b.isascii()
+    assert b'\r' not in (RACINE / 'lanceurs' / 'assistant-donnees.command').read_bytes()

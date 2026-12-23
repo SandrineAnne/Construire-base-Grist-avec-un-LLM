@@ -1,0 +1,5 @@
+# Un .bat en fins de ligne Unix perd ses étiquettes (goto) sous Windows : octets gardés tels quels, CRLF vérifié par un test.
+*.bat -text
+*.command text eol=lf
+*.sh text eol=lf
+*.grist binary

@@ -1,0 +1,63 @@
+# Dix bases prêtes à ouvrir, à reproduire, à adapter
+
+Chaque base de `assets/bases-types/` existe en deux fichiers :
+- **`.grist`** : la base complète, à importer dans Grist (tables, calculs, guichet, tableaux de bord, données fictives). Aucune clé, aucune commande ;
+- **`.json`** : tout ce qui sert à la fabriquer. `scripts/fabriquer_base.py` la reconstruit à l'identique ; on le modifie pour sa propre base.
+
+Les communes, organismes, personnes et montants sont inventés.
+
+## Laquelle
+| Base | Pour | Mots de l'agent |
+|---|---|---|
+| `sante-etudiants-professionnels` | bourses, aides à l'installation, forfaits, projets santé ; versements, engagement de service, enveloppes | étudiant, médecin, bourse, démographie médicale |
+| `subventions` | demande, instruction, commission, décision, acomptes, bilan ; enveloppes par politique | association, aide aux communes, commission |
+| `relation-communes` | **relation usagers et partenaires (CRM)** : organisations, contacts, demandes avec délai, projets par étape, relances | CRM, maire, partenaire, relance, suivi des demandes |
+| `achats-stock-budget` | **petite gestion intégrée (ERP)** : commande → budget engagé → réception → stock → facture rapprochée | ERP, achat, magasin, fournisseur, crédits |
+| `batiments-maintenance` | la plus complète : sites, équipements, contrôles, anomalies ; sept pages, dont cartes, fiche de commission et lecture d'un rapport PDF | contrôle, sécurité, patrimoine, mainteneur |
+| `ateliers-permanences` | séances, inscriptions, présences, salles ; statistiques, cartes et PDF pour les élus | atelier, médiation, permanence |
+| `planning-equipe` | qui est là quand, effectif minimum, soldes | congés, télétravail, planning |
+| `conventions-contrats` | préavis à décider, échéances, rendez-vous de suivi | convention, bail, tacite reconduction |
+| `pret-materiel` | réservations, sorties, retours en retard, disponibilité | barnum, prêt, association |
+| `parc-vehicules` | contrôles techniques, entretiens, coûts, problèmes signalés | flotte, garage |
+
+Un besoin qui n'y est pas se rapproche presque toujours de l'une d'elles : *des dossiers qu'on instruit* → `subventions` ; *des gens ou des organismes qu'on suit* → `relation-communes` ; *des choses qu'on contrôle* → `batiments-maintenance` ; *des quantités qui entrent et sortent* → `achats-stock-budget` ; *des dates à ne pas manquer* → `conventions-contrats`.
+
+## Montrer
+1. Remettre le `.grist`. Dans Grist : page d'accueil, **Ajouter** (ou « Nouveau ») > **Importer un document**, choisir le fichier.
+2. La base s'ouvre sur le guichet. La page « Pour aller plus loin » dit quoi essayer.
+3. Les dates ont été calculées le jour où le fichier a été fabriqué : plus il est ancien, plus il montre de retards. Pour des dates du jour, refabriquer.
+4. Si Grist refuse le fichier parce qu'il vient d'une version plus récente (fichiers faits avec Grist 1.7.23), fabriquer la base sur l'instance avec le script.
+
+## Reproduire
+```bash
+export GRIST_API_KEY=…        # Windows : set GRIST_API_KEY=…   (dans Grist : Profil > Clé d'API ; ne jamais la coller dans une conversation)
+python3 scripts/fabriquer_base.py assets/bases-types/subventions.json --serveur https://docs.getgrist.com --espace 12345
+```
+L'espace est le numéro qui suit `/ws/` dans l'adresse de l'espace de travail. `--sans-donnees` ne garde que la structure et les listes ; `--sortie base.grist` télécharge le résultat sans historique ; `--nom` le renomme. Le script finit par vérifier qu'aucune formule n'est en erreur et que chaque lien affiche un nom.
+
+## Adapter à un autre besoin
+1. **Copier** le `.json` le plus proche (les chemins des pièces jointes sont relatifs au fichier).
+2. **Tables** : même format que `valider_schema.py`. En plus : `couleurs` sur une liste de choix (`rouge`, `orange`, `jaune`, `vert`, `bleu`, `gris`) et `unite` sur un nombre (`"€"`).
+3. **Guichet** : `widgets[0].config`. Réécrire d'abord les situations du nouvel arrivant et les libellés, puis les actions (`guichet.md`).
+4. **Données fictives** : dates relatives (`"J-12"`, `"S+1.3"` pour le mercredi de la semaine prochaine), références par numéro de ligne ou par libellé. Prévoir au moins un cas en retard, un manquant, un dépassé, un à jour.
+5. **Contrôler**, sans réseau ni clé : `python3 scripts/fabriquer_base.py ma-base.json --controle`. Il dit quelle action vise une colonne absente, quel choix n'existe pas, quelle date est illisible.
+6. **Fabriquer, essayer**, puis poursuivre à l'étape 6 du déroulé (`SKILL.md`). La fiche des utilisateurs sort du même fichier : `python3 scripts/fiche_utilisateur.py ma-base.json -o fiche.html`.
+
+Avec les vraies données : fabriquer avec `--sans-donnees`, dans l'instance de l'organisation, puis reprise des données (`reprise-donnees.md`). Les listes de réglage gardent leurs valeurs de démonstration : les relire.
+
+## CRM, ERP : ce qui est vrai, ce qui ne l'est pas
+À dire **avant** de se lancer.
+
+**Oui** : une base Grist bien construite tient le suivi complet d'une activité, avec les mécanismes de ces logiciels. Fiche à 360° dont chaque nom s'ouvre ; historique des échanges, relances, délais de réponse ; circuit demande → validation → engagement → réception → facture ; stock calculé ; enveloppes et alertes ; tableaux de bord et cartes ; droits par profil ; pièces jointes ; historique des modifications ; API pour échanger avec d'autres outils.
+
+**Non** :
+- pas de **comptabilité** publique ni générale, de paie, de facturation à valeur légale, de signature électronique, de télétransmission : ces fonctions restent dans les logiciels agréés. La base prépare et suit ; elle ne remplace pas le logiciel financier, et ses montants engagés n'ont pas valeur d'engagement comptable ;
+- pas de **circuit de validation infalsifiable** : un statut est une cellule. Qui peut le changer se règle par les droits d'accès de Grist, à faire poser et tester ;
+- pas de **courriels automatiques** sans un outil à côté (automatisations de Grist selon la version, ou service informatique) ;
+- **volume** : à l'aise jusqu'à quelques dizaines de milliers de lignes par document. Au-delà, archiver par année ou choisir un autre outil ;
+- **données sensibles** (santé, social) : avis du délégué à la protection des données avant toute vraie donnée, quelle que soit la qualité de la base.
+
+**Quand prendre un logiciel du marché** : obligation réglementaire, plusieurs centaines d'utilisateurs simultanés, interfaces temps réel avec les finances ou les ressources humaines. La base reste alors un excellent cahier des charges : un prototype que le métier a essayé.
+
+## Pour qui maintient ce dépôt
+Après toute modification d'un `.json` ou d'un modèle de widget, refabriquer les `.grist` sur un Grist de test (`--sortie assets/bases-types/NOM.grist --supprimer`) : `tests/test_bases_types.py` refuse un fichier en retard sur ses sources. Avant une version : `tests/test_bases_types_grist_reel.py`.

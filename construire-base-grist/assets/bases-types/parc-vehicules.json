@@ -1,0 +1,397 @@
+{
+ "base": "Parc de véhicules (démo)",
+ "resume": "Contrôles techniques, entretiens, coûts et problèmes signalés par les conducteurs.",
+ "a_essayer": ["« Signaler un problème », puis « Régler les problèmes »", "« Voir un véhicule » : prochain contrôle technique calculé"],
+ "mots_cles": ["véhicule", "parc", "garage", "contrôle technique", "entretien", "flotte"],
+ "tables": [
+  {
+   "id": "Types",
+   "role": "referentiel",
+   "libelle": "Types de véhicules",
+   "description": "",
+   "colonnes": [
+    {"id": "Libelle", "libelle": "Type", "type": "Text", "cle": true},
+    {
+     "id": "Premier_CT_mois",
+     "libelle": "Premier contrôle (mois)",
+     "type": "Int",
+     "description": "À vérifier selon la réglementation applicable au type de véhicule"
+    },
+    {"id": "Periode_CT_mois", "libelle": "Puis tous les (mois)", "type": "Int"}
+   ]
+  },
+  {
+   "id": "Vehicules",
+   "role": "objet",
+   "libelle": "Véhicules",
+   "description": "Le parc, avec ses échéances.",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Véhicule", "type": "Text", "cle": true},
+    {"id": "Type", "libelle": "Type", "type": "Ref:Types"},
+    {"id": "Service", "libelle": "Service", "type": "Choice", "choix": ["Bâtiments", "Routes", "Culture", "Numérique", "Moyens généraux"]},
+    {
+     "id": "Energie",
+     "libelle": "Énergie",
+     "type": "Choice",
+     "choix": ["Électrique", "Essence", "Diesel"],
+     "couleurs": {"Électrique": "vert", "Essence": "gris", "Diesel": "gris"}
+    },
+    {"id": "Mise_en_service", "libelle": "Mise en service", "type": "Date"},
+    {"id": "Km", "libelle": "Kilométrage", "type": "Int", "formule": "max([i.Km for i in Interventions.lookupRecords(Vehicule=$id) if i.Km], default=0)"},
+    {
+     "id": "Dernier_CT",
+     "libelle": "Dernier contrôle technique",
+     "type": "Date",
+     "formule": "max([i.Le for i in Interventions.lookupRecords(Vehicule=$id, Nature=\"Contrôle technique\") if i.Le], default=None)"
+    },
+    {
+     "id": "Prochain_CT",
+     "libelle": "Prochain contrôle technique",
+     "type": "Date",
+     "formule": "DATEADD($Dernier_CT, months=$Type.Periode_CT_mois) if $Dernier_CT and $Type.Periode_CT_mois else (DATEADD($Mise_en_service, months=$Type.Premier_CT_mois) if $Mise_en_service and $Type.Premier_CT_mois else None)"
+    },
+    {
+     "id": "Cout_total",
+     "libelle": "Coût d’entretien",
+     "type": "Numeric",
+     "unite": "€",
+     "formule": "SUM(i.Cout for i in Interventions.lookupRecords(Vehicule=$id))"
+    },
+    {
+     "id": "Problemes",
+     "libelle": "Problèmes ouverts",
+     "type": "Int",
+     "formule": "len([s for s in Signalements.lookupRecords(Vehicule=$id) if s.Statut != \"Réglé\"])"
+    },
+    {
+     "id": "Situation",
+     "libelle": "Situation",
+     "type": "Choice",
+     "choix": ["Contrôle technique à prendre", "Problème signalé", "En ordre"],
+     "couleurs": {"Contrôle technique à prendre": "rouge", "Problème signalé": "orange", "En ordre": "vert"},
+     "formule": "\"Contrôle technique à prendre\" if $Prochain_CT and ($Prochain_CT - TODAY()).days <= 45 else (\"Problème signalé\" if $Problemes else \"En ordre\")"
+    }
+   ]
+  },
+  {
+   "id": "Interventions",
+   "role": "evenement",
+   "libelle": "Interventions",
+   "description": "",
+   "colonnes": [
+    {"id": "Libelle", "libelle": "Intervention", "type": "Text", "cle": true, "formule": "\"%s · %s\" % ($Nature or \"\", $Vehicule.Nom)"},
+    {"id": "Vehicule", "libelle": "Véhicule", "type": "Ref:Vehicules"},
+    {"id": "Nature", "libelle": "Nature", "type": "Choice", "choix": ["Contrôle technique", "Révision", "Réparation", "Pneus"]},
+    {"id": "Le", "libelle": "Le", "type": "Date"},
+    {"id": "Km", "libelle": "Kilométrage", "type": "Int"},
+    {"id": "Cout", "libelle": "Coût", "type": "Numeric", "unite": "€"}
+   ]
+  },
+  {
+   "id": "Signalements",
+   "role": "alerte",
+   "libelle": "Problèmes signalés",
+   "description": "",
+   "colonnes": [
+    {"id": "Description", "libelle": "Description", "type": "Text", "cle": true},
+    {"id": "Vehicule", "libelle": "Véhicule", "type": "Ref:Vehicules"},
+    {"id": "Le", "libelle": "Le", "type": "Date"},
+    {
+     "id": "Statut",
+     "libelle": "Statut",
+     "type": "Choice",
+     "choix": ["Ouvert", "Au garage", "Réglé"],
+     "couleurs": {"Ouvert": "rouge", "Au garage": "orange", "Réglé": "vert"}
+    },
+    {"id": "Regle_le", "libelle": "Réglé le", "type": "Date"},
+    {"id": "Suite", "libelle": "Suite donnée", "type": "Text"}
+   ]
+  }
+ ],
+ "widgets": [
+  {
+   "page": "Guichet unique",
+   "modele": "guichet.html",
+   "table": "Vehicules",
+   "config": {
+    "titre": "Guichet unique",
+    "sousTitre": "Véhicules, contrôles techniques, entretiens, kilométrages et problèmes signalés.",
+    "recherche": "Un véhicule, un service, ou une action…",
+    "affichage": {"Vehicules": "Nom", "Types": "Libelle", "Interventions": "Libelle"},
+    "alias": {},
+    "aide": {
+     "appli": "guichet-parc-vehicules",
+     "referent": "le référent de la base",
+     "confidentialite": "Le guichet lit et écrit dans cette base Grist avec le compte et les droits de la personne connectée. L’aide et l’assistant ne lisent aucune donnée et n’envoient rien.",
+     "synonymes": [["véhicule", "voiture", "camion"], ["garage", "réparation", "entretien"]],
+     "questions": []
+    },
+    "groupes": [
+     ["Consulter", ["voir"]],
+     ["Saisir", ["signaler", "intervention", "vehicule"]],
+     ["Suivre", ["suivre"]],
+     ["Reprendre des fichiers Excel", ["importer", "dossier"]]
+    ],
+    "debut": {
+     "intro": "Inutile de connaître les tableaux de la base : partir de ce qui arrive, le guichet ouvre la bonne page.",
+     "situations": [
+      {"quand": "Un conducteur signale un problème", "action": "signaler"},
+      {"quand": "Le véhicule revient du garage", "action": "intervention"},
+      {"quand": "Le problème est réglé", "action": "suivre"},
+      {"quand": "Tout cela existe déjà dans un fichier Excel", "action": "importer"}
+     ],
+     "lexique": [{"mot": "Contrôle technique", "sens": "La visite obligatoire ; la périodicité se règle dans la table des types."}]
+    },
+    "chiffres": [
+     {
+      "libelle": "contrôle(s) technique(s) dépassé(s) ou proches",
+      "table": "Vehicules",
+      "action": "voir",
+      "si": {"col": "Situation", "egal": "Contrôle technique à prendre"},
+      "alerte": true
+     },
+     {"libelle": "problème(s) ouvert(s)", "table": "Signalements", "action": "suivre", "si": {"col": "Statut", "hors": ["Réglé"]}, "alerte": true},
+     {"libelle": "véhicule(s)", "table": "Vehicules", "action": "voir"}
+    ],
+    "tableur": [{"avant": "J’avais une fiche par véhicule", "action": "voir"}],
+    "actions": [
+     {
+      "id": "voir",
+      "type": "voir",
+      "icone": "🚗",
+      "libelle": "Voir un véhicule",
+      "aide": "Kilométrage, échéances, interventions, problèmes.",
+      "intro": "Tout ce que la base sait, sur une seule page. Un nom souligné ouvre sa propre fiche.",
+      "mots": "consulter fiche ",
+      "table": "Vehicules",
+      "chercher": ["Nom", "Service"],
+      "parcourir": "Service",
+      "fiche": [
+       {"col": "Nom", "libelle": "Véhicule"},
+       {"col": "Type", "libelle": "Type", "table": "Types"},
+       {"col": "Service", "libelle": "Service"},
+       {"col": "Energie", "libelle": "Énergie"},
+       {"col": "Mise_en_service", "libelle": "Mise en service", "type": "date"},
+       {"col": "Km", "libelle": "Kilométrage", "type": "nombre", "unite": "km"},
+       {"col": "Prochain_CT", "libelle": "Prochain contrôle technique", "type": "date"},
+       {"col": "Cout_total", "libelle": "Coût d’entretien", "type": "nombre", "unite": "€"}
+      ],
+      "rubriques": [
+       {
+        "titre": "Interventions",
+        "table": "Interventions",
+        "lien": "Vehicule",
+        "actions": ["intervention"],
+        "colonnes": [
+         {"col": "Le", "libelle": "Le", "type": "date"},
+         {"col": "Nature", "libelle": "Nature"},
+         {"col": "Km", "libelle": "Kilométrage", "type": "nombre"},
+         {"col": "Cout", "libelle": "Coût", "type": "nombre", "unite": "€"}
+        ],
+        "tri": {"col": "Le", "sens": "desc"}
+       },
+       {
+        "titre": "Problèmes",
+        "table": "Signalements",
+        "lien": "Vehicule",
+        "actions": ["signaler", "suivre"],
+        "colonnes": [{"col": "Le", "libelle": "Le", "type": "date"}, {"col": "Description", "libelle": "Description"}, {"col": "Statut", "libelle": "Statut"}],
+        "tri": {"col": "Le", "sens": "desc"},
+        "compter": {"si": {"col": "Statut", "hors": ["Réglé"]}, "libelle": "à régler"}
+       }
+      ]
+     },
+     {
+      "id": "signaler",
+      "icone": "⚠",
+      "libelle": "Signaler un problème",
+      "aide": "Voyant, choc, bruit…",
+      "unite": "un problème",
+      "table": "Signalements",
+      "intro": "Voyant, choc, bruit…",
+      "champs": [
+       {"col": "Vehicule", "libelle": "Véhicule", "type": "ref", "table": "Vehicules", "oblig": true, "garder": true},
+       {"col": "Description", "libelle": "Description", "type": "long", "oblig": true},
+       {"col": "Le", "libelle": "Le", "type": "date", "oblig": true, "def": "aujourdhui"}
+      ],
+      "cle": ["Vehicule", "Description"],
+      "fixes": {"Statut": "Ouvert"}
+     },
+     {
+      "id": "intervention",
+      "icone": "🔧",
+      "libelle": "Enregistrer une intervention",
+      "aide": "Contrôle technique, révision, réparation, pneus.",
+      "unite": "une intervention",
+      "table": "Interventions",
+      "intro": "Contrôle technique, révision, réparation, pneus.",
+      "champs": [
+       {"col": "Vehicule", "libelle": "Véhicule", "type": "ref", "table": "Vehicules", "oblig": true, "garder": true, "syn": ["immatriculation"]},
+       {"col": "Nature", "libelle": "Nature", "type": "choix", "choix": ["Contrôle technique", "Révision", "Réparation", "Pneus"], "oblig": true},
+       {"col": "Le", "libelle": "Le", "type": "date", "oblig": true, "def": "aujourdhui", "syn": ["date"]},
+       {"col": "Km", "libelle": "Kilométrage", "type": "nombre", "unite": "km", "syn": ["km", "compteur"]},
+       {"col": "Cout", "libelle": "Coût", "type": "nombre", "unite": "€", "syn": ["montant"]}
+      ],
+      "cle": ["Vehicule", "Nature", "Le"]
+     },
+     {
+      "id": "vehicule",
+      "icone": "🚚",
+      "libelle": "Ajouter un véhicule",
+      "aide": "",
+      "unite": "un véhicule",
+      "table": "Vehicules",
+      "intro": "",
+      "champs": [
+       {"col": "Nom", "libelle": "Véhicule (immatriculation)", "type": "texte", "oblig": true},
+       {"col": "Type", "libelle": "Type", "type": "ref", "table": "Types", "oblig": true},
+       {"col": "Service", "libelle": "Service", "type": "choix", "choix": ["Bâtiments", "Routes", "Culture", "Numérique", "Moyens généraux"]},
+       {"col": "Energie", "libelle": "Énergie", "type": "choix", "choix": ["Électrique", "Essence", "Diesel"]},
+       {"col": "Mise_en_service", "libelle": "Mise en service", "type": "date", "oblig": true}
+      ],
+      "cle": ["Nom"]
+     },
+     {
+      "id": "suivre",
+      "type": "suivre",
+      "icone": "✅",
+      "libelle": "Régler les problèmes",
+      "aide": "Les problèmes signalés et pas encore réglés.",
+      "intro": "Les problèmes signalés et pas encore réglés. Changer le statut ou noter la suite, puis enregistrer la ligne.",
+      "table": "Signalements",
+      "texte": "Description",
+      "etiquette": "Statut",
+      "date": "Le",
+      "par": {"table": "Vehicules", "col": "Vehicule", "libelle": "Véhicule"},
+      "statut": {"col": "Statut", "libelle": "Statut", "choix": ["Ouvert", "Au garage", "Réglé"], "clos": ["Réglé"]},
+      "suite": {"col": "Suite", "libelle": "Suite donnée"},
+      "dateClos": "Regle_le"
+     },
+     {
+      "id": "importer",
+      "type": "importer",
+      "icone": "📥",
+      "libelle": "Importer un fichier Excel",
+      "aide": "Le fichier tel qu’il est (.xlsx, CSV) ou des cellules copiées-collées : rien à ressaisir.",
+      "intro": "Le guichet retrouve la ligne des titres, propose où va chaque colonne, puis montre ce qui sera écrit avant d’écrire.",
+      "mots": "excel fichier csv reprendre coller",
+      "cibles": ["vehicule", "intervention"],
+      "memoire": {"table": "Modeles_import", "titres": "Titres", "cible": "Cible", "correspondance": "Correspondance"}
+     },
+     {
+      "id": "dossier",
+      "type": "dossier",
+      "icone": "📁",
+      "libelle": "Importer un dossier entier",
+      "aide": "Tous les tableurs d’un dossier : ce qui est sûr est importé d’un coup, le reste est proposé.",
+      "intro": "Pour reprendre d’un coup ce qui existe déjà dans des fichiers. Le bilan s’affiche avant d’importer.",
+      "mots": "dossier répertoire tous fichiers excel reprise",
+      "importer": "importer",
+      "journal": {
+       "table": "Imports",
+       "date": "Date_import",
+       "fichier": "Fichier",
+       "chemin": "Dossier",
+       "empreinte": "Empreinte",
+       "bilan": "Bilan",
+       "verifie": "Verifie"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "page": "Tableau de bord",
+   "modele": "indicateurs.html",
+   "table": "Vehicules",
+   "config": {
+    "titre": "Parc de véhicules",
+    "organisation": "Organisation · service",
+    "source": "base Grist, données fictives",
+    "objet": {"un": "véhicule", "des": "véhicules"},
+    "colonnes": {"commune": false, "date": "Mise_en_service", "echeance": "Prochain_CT", "libelle": "Nom", "lat": false, "lon": false},
+    "dimensions": ["Situation", "Service", "Energie", "Type"],
+    "mesures": [{"col": "Cout_total", "l": "Coût d’entretien", "agg": "somme", "unite": "€"}, {"col": "Km", "l": "Kilométrage", "agg": "moyenne", "unite": "km"}],
+    "alertes": [{"l": "Contrôle technique à prendre", "col": "Situation", "valeurs": ["Contrôle technique à prendre"]}],
+    "personnes": false,
+    "couverture": false
+   }
+  }
+ ],
+ "menu": {"premier": ["Vehicules", "Interventions"]},
+ "donnees_fictives": {
+  "Types": [
+   {"Libelle": "Citadine", "Premier_CT_mois": 48, "Periode_CT_mois": 24},
+   {"Libelle": "Utilitaire", "Premier_CT_mois": 48, "Periode_CT_mois": 24},
+   {"Libelle": "Berline", "Premier_CT_mois": 48, "Periode_CT_mois": 24},
+   {"Libelle": "Fourgon", "Premier_CT_mois": 48, "Periode_CT_mois": 24}
+  ],
+  "Vehicules": [
+   {"Nom": "DEMO-001", "Type": 1, "Service": "Bâtiments", "Energie": "Électrique", "Mise_en_service": "J-400"},
+   {"Nom": "DEMO-002", "Type": 2, "Service": "Routes", "Energie": "Essence", "Mise_en_service": "J-530"},
+   {"Nom": "DEMO-003", "Type": 3, "Service": "Culture", "Energie": "Diesel", "Mise_en_service": "J-660"},
+   {"Nom": "DEMO-004", "Type": 4, "Service": "Numérique", "Energie": "Électrique", "Mise_en_service": "J-790"},
+   {"Nom": "DEMO-005", "Type": 1, "Service": "Moyens généraux", "Energie": "Essence", "Mise_en_service": "J-920"},
+   {"Nom": "DEMO-006", "Type": 2, "Service": "Bâtiments", "Energie": "Diesel", "Mise_en_service": "J-1050"},
+   {"Nom": "DEMO-007", "Type": 3, "Service": "Routes", "Energie": "Électrique", "Mise_en_service": "J-1180"},
+   {"Nom": "DEMO-008", "Type": 4, "Service": "Culture", "Energie": "Essence", "Mise_en_service": "J-1310"},
+   {"Nom": "DEMO-009", "Type": 1, "Service": "Numérique", "Energie": "Diesel", "Mise_en_service": "J-1440"},
+   {"Nom": "DEMO-010", "Type": 2, "Service": "Moyens généraux", "Energie": "Électrique", "Mise_en_service": "J-1570"},
+   {"Nom": "DEMO-011", "Type": 3, "Service": "Bâtiments", "Energie": "Essence", "Mise_en_service": "J-1700"},
+   {"Nom": "DEMO-012", "Type": 4, "Service": "Routes", "Energie": "Diesel", "Mise_en_service": "J-1830"},
+   {"Nom": "DEMO-013", "Type": 1, "Service": "Culture", "Energie": "Électrique", "Mise_en_service": "J-1960"},
+   {"Nom": "DEMO-014", "Type": 2, "Service": "Numérique", "Energie": "Essence", "Mise_en_service": "J-2090"}
+  ],
+  "Interventions": [
+   {"Vehicule": 1, "Nature": "Révision", "Le": "J-420", "Km": 9000, "Cout": 190},
+   {"Vehicule": 2, "Nature": "Contrôle technique", "Le": "J-411", "Km": 13460, "Cout": 85},
+   {"Vehicule": 3, "Nature": "Pneus", "Le": "J-402", "Km": 17920, "Cout": 420},
+   {"Vehicule": 4, "Nature": "Réparation", "Le": "J-393", "Km": 22380, "Cout": 310},
+   {"Vehicule": 5, "Nature": "Révision", "Le": "J-384", "Km": 26840, "Cout": 190},
+   {"Vehicule": 6, "Nature": "Contrôle technique", "Le": "J-375", "Km": 31300, "Cout": 85},
+   {"Vehicule": 7, "Nature": "Pneus", "Le": "J-366", "Km": 35760, "Cout": 420},
+   {"Vehicule": 8, "Nature": "Réparation", "Le": "J-357", "Km": 40220, "Cout": 310},
+   {"Vehicule": 9, "Nature": "Révision", "Le": "J-348", "Km": 44680, "Cout": 190},
+   {"Vehicule": 10, "Nature": "Contrôle technique", "Le": "J-339", "Km": 49140, "Cout": 85},
+   {"Vehicule": 11, "Nature": "Pneus", "Le": "J-330", "Km": 53600, "Cout": 420},
+   {"Vehicule": 12, "Nature": "Réparation", "Le": "J-321", "Km": 58060, "Cout": 310},
+   {"Vehicule": 13, "Nature": "Révision", "Le": "J-312", "Km": 62520, "Cout": 190},
+   {"Vehicule": 14, "Nature": "Contrôle technique", "Le": "J-303", "Km": 66980, "Cout": 85},
+   {"Vehicule": 1, "Nature": "Réparation", "Le": "J-294", "Km": 12640, "Cout": 310},
+   {"Vehicule": 2, "Nature": "Révision", "Le": "J-285", "Km": 17100, "Cout": 190},
+   {"Vehicule": 3, "Nature": "Contrôle technique", "Le": "J-276", "Km": 21560, "Cout": 85},
+   {"Vehicule": 4, "Nature": "Pneus", "Le": "J-267", "Km": 26020, "Cout": 420},
+   {"Vehicule": 5, "Nature": "Réparation", "Le": "J-258", "Km": 30480, "Cout": 310},
+   {"Vehicule": 6, "Nature": "Révision", "Le": "J-249", "Km": 34940, "Cout": 190},
+   {"Vehicule": 7, "Nature": "Contrôle technique", "Le": "J-240", "Km": 39400, "Cout": 85},
+   {"Vehicule": 8, "Nature": "Pneus", "Le": "J-231", "Km": 43860, "Cout": 420},
+   {"Vehicule": 9, "Nature": "Réparation", "Le": "J-222", "Km": 48320, "Cout": 310},
+   {"Vehicule": 10, "Nature": "Révision", "Le": "J-213", "Km": 52780, "Cout": 190},
+   {"Vehicule": 11, "Nature": "Contrôle technique", "Le": "J-204", "Km": 57240, "Cout": 85},
+   {"Vehicule": 12, "Nature": "Pneus", "Le": "J-195", "Km": 61700, "Cout": 420},
+   {"Vehicule": 13, "Nature": "Réparation", "Le": "J-186", "Km": 66160, "Cout": 310},
+   {"Vehicule": 14, "Nature": "Révision", "Le": "J-177", "Km": 70620, "Cout": 190},
+   {"Vehicule": 1, "Nature": "Pneus", "Le": "J-168", "Km": 16280, "Cout": 420},
+   {"Vehicule": 2, "Nature": "Réparation", "Le": "J-159", "Km": 20740, "Cout": 310},
+   {"Vehicule": 3, "Nature": "Révision", "Le": "J-150", "Km": 25200, "Cout": 190},
+   {"Vehicule": 4, "Nature": "Contrôle technique", "Le": "J-141", "Km": 29660, "Cout": 85},
+   {"Vehicule": 5, "Nature": "Pneus", "Le": "J-132", "Km": 34120, "Cout": 420},
+   {"Vehicule": 6, "Nature": "Réparation", "Le": "J-123", "Km": 38580, "Cout": 310},
+   {"Vehicule": 7, "Nature": "Révision", "Le": "J-114", "Km": 43040, "Cout": 190},
+   {"Vehicule": 8, "Nature": "Contrôle technique", "Le": "J-105", "Km": 47500, "Cout": 85},
+   {"Vehicule": 9, "Nature": "Pneus", "Le": "J-96", "Km": 51960, "Cout": 420},
+   {"Vehicule": 10, "Nature": "Réparation", "Le": "J-87", "Km": 56420, "Cout": 310},
+   {"Vehicule": 11, "Nature": "Révision", "Le": "J-78", "Km": 60880, "Cout": 190},
+   {"Vehicule": 12, "Nature": "Contrôle technique", "Le": "J-69", "Km": 65340, "Cout": 85},
+   {"Vehicule": 13, "Nature": "Pneus", "Le": "J-60", "Km": 69800, "Cout": 420},
+   {"Vehicule": 14, "Nature": "Réparation", "Le": "J-51", "Km": 74260, "Cout": 310},
+   {"Vehicule": 1, "Nature": "Contrôle technique", "Le": "J-42", "Km": 19920, "Cout": 85},
+   {"Vehicule": 2, "Nature": "Pneus", "Le": "J-33", "Km": 24380, "Cout": 420}
+  ],
+  "Signalements": [
+   {"Description": "Voyant de pression des pneus", "Vehicule": 3, "Le": "J-4", "Statut": "Ouvert", "Suite": "", "Regle_le": ""},
+   {"Description": "Rétroviseur cassé", "Vehicule": 7, "Le": "J-12", "Statut": "Au garage", "Suite": "", "Regle_le": ""},
+   {"Description": "Bruit au freinage", "Vehicule": 11, "Le": "J-1", "Statut": "Ouvert", "Suite": "", "Regle_le": ""}
+  ]
+ }
+}

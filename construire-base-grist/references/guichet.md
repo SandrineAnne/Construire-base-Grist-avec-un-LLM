@@ -14,6 +14,9 @@ L'idée revient souvent : « une seule table où l'on saisit tout ». Elle ne ti
 | aucun contrôle des doublons au moment de la saisie | doublon refusé ou signalé avant d'écrire |
 | une correction faite dans la vraie table n'y remonte pas | ce qu'on voit est la base elle-même |
 
+## Voir des guichets complets
+Neuf des dix bases de `assets/bases-types/` ont le leur, réglé pour un métier : partir du plus proche (`bases-types.md`).
+
 ## Quand le proposer
 - dès que la base dépasse six ou sept pages, ou que plusieurs personnes saisissent de temps en temps ;
 - quand d'autres utilisateurs viendront plus tard (agents sur le terrain, techniciens qui signalent un problème) ;
@@ -40,11 +43,15 @@ Consigner les réponses dans une fiche de besoin, avec deux dessins : le parcour
 Chaque action a aussi : `icone`, `libelle`, `aide` (une ligne sur la tuile), `intro` (une phrase une fois l'action ouverte), `mots` (pour la recherche). Les textes de l'accueil : `groupes` (tuiles rangées par intention), `debut` (situations du métier → action, lexique), `chiffres` (chacun ouvre l'action qui le fait baisser), `tableur` (« Je faisais ça dans mon tableur »).
 
 Une action qui **ajoute** déclare :
-- `table` et `champs` (texte, texte long, date, choix, liste tirée d'une table, fichier) ; `oblig`, `def: 'aujourdhui'`, `filtre` (ex. les équipements du site choisi), `garder` (la valeur reste pour la saisie suivante) ;
+- `table` et `champs` (texte, texte long, date, nombre, choix, liste tirée d'une table, fichier) ; `oblig`, `def: 'aujourdhui'`, `filtre` (ex. les équipements du site choisi), `garder` (la valeur reste pour la saisie suivante) ;
 - `fixes` (ex. Statut « Ouverte ») et `deduire` (ex. la famille recopiée depuis l'équipement choisi) ;
 - `cle` : les colonnes qui, ensemble, désignent **la même chose** pour le métier. Exemples : équipement = site + repère ; contrôle = site + famille + date ; anomalie = site + équipement + texte ; commission = site + date. C'est le choix le plus important : le valider avec l'utilisateur ;
 - `proche` (même chose à quelques jours près) et `semblable` (texte très ressemblant) : une **confirmation** est demandée, jamais un refus ;
 - pour l'import : `unite` (ce qu'est une ligne : « un équipement »), `syn` sur chaque champ (les autres titres que cette colonne porte dans les tableurs du service) et `reste` (colonne de commentaire qui reçoit les colonnes du tableur sans équivalent).
+- un champ `nombre` accepte « 1 234,50 € » et écrit un vrai nombre ; `unite: '€'` à l'affichage. Une saisie illisible est expliquée et bloque l'enregistrement.
+
+**Plusieurs actions `voir`**, une par table (un organisme, un contact, un projet) : le guichet retient l'objet en cours de chacune, et tout nom qui a sa fiche devient cliquable dans les autres. C'est ce qui fait la fiche à 360° d'un CRM. Pour un lien sur une colonne de `fiche` ou de `rubriques`, y déclarer `table` ; la première colonne d'une rubrique ouvre la fiche de la ligne si sa table a une action `voir`.
+
 Les colonnes absentes de la base sont ignorées et signalées en bas de page : le modèle fonctionne sur une base qui n'a pas toutes les colonnes de l'exemple.
 
 Pour aller plus loin que le modèle :

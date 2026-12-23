@@ -1,10 +1,11 @@
-# Outils du navigateur : Atelier Excel et Comparateur Grist et Excel
+# Outils du navigateur : Atelier Excel, Préparer un import Grist, Comparateur Grist et Excel
 
-Deux outils pour préparer des données Excel **sans rien installer** : chacun est un seul fichier HTML qui s'ouvre par un double-clic, fonctionne sans connexion (la page interdit toute requête réseau) et ne modifie jamais les fichiers d'origine. Les fichiers prêts à l'emploi sont dans la skill : `construire-base-grist/assets/outils-navigateur/`. Ce dossier-ci contient leurs **sources** et de quoi les **assembler** à l'identité d'une organisation.
+Trois outils pour préparer des données Excel **sans rien installer** : chacun est un seul fichier HTML qui s'ouvre par un double-clic, fonctionne sans connexion (la page interdit toute requête réseau) et ne modifie jamais les fichiers d'origine. Les fichiers prêts à l'emploi sont dans la skill : `construire-base-grist/assets/outils-navigateur/`. Ce dossier-ci contient leurs **sources** et de quoi les **assembler** à l'identité d'une organisation.
 
 | Outil | À quoi il sert |
 |---|---|
 | `atelier-excel.html` | Préparer un tableur, puis vérifier le résultat. Six outils : **Diagnostic** (structure abîmée, accents, espaces, doublons, dates et nombres en texte, formules cassées ; corrections « sûres » ou « à valider », copie corrigée), **Allègement**, **Import CSV**, **Découpe** (lignes, valeur d'une colonne, mois), **Avant envoi** (champs obligatoires, courriels, SIRET), **Comparer** deux fichiers. |
+| `preparer-import-grist.html` | Remplir une base Grist neuve, toutes les tables ensemble : chaque fichier CSV ou feuille Excel est relié à sa table, dates, nombres, choix et liens entre tables sont contrôlés avec les mêmes règles que `scripts/preparer_import.py`, puis chaque table ressort en CSV numéroté dans l'ordre d'import. |
 | `comparateur-grist-excel.html` | Avant de verser un classeur dans une table Grist existante : relier les colonnes (par leur titre ou à la main), confronter les valeurs aux listes de choix et aux tables liées, convertir dates, nombres et cases à cocher, repérer doublons et lignes déjà présentes (clé), appliquer les contrôles d'un métier, puis télécharger un classeur prêt à importer, avec sa traçabilité. |
 
 Le mode d'emploi pour l'agent et l'assistant est dans `construire-base-grist/references/reprise-donnees.md` (section « Sans Python »).
@@ -27,8 +28,13 @@ outils-navigateur/
     src/visite.js               visite guidée « ? Prise en main »
     vendor/                     SheetJS CE 0.20.3, sql.js 1.12.0, et EMPREINTES.sha256
     identite-neutre.json
+  preparer-import/
+    modele.html                 reprend les bibliothèques des deux autres outils
+    src/coeur.js                mêmes règles que scripts/preparer_import.py : changer l'un, c'est changer l'autre
+    src/ecran.js, src/visite.js
+    identite-neutre.json
 ```
-Les deux outils reprennent le module de prise en main et les compléments pour navigateurs anciens de la skill (`construire-base-grist/assets/prise-en-main/`, `construire-base-grist/assets/complements-navigateurs.js`).
+Les trois outils reprennent le module de prise en main et les compléments pour navigateurs anciens de la skill (`construire-base-grist/assets/prise-en-main/`, `construire-base-grist/assets/complements-navigateurs.js`).
 
 ## Assembler à l'identité de votre organisation
 1. Copier `identite-neutre.json` en `identite-mon-organisation.json` et remplir : nom de l'organisation, référent, suppléant, contact, lien vers la documentation et vers le signalement des problèmes (facultatifs), couleurs. Pas de guillemet droit, d'apostrophe droite ni de chevron dans les textes : utiliser l'apostrophe typographique ’.
@@ -54,9 +60,10 @@ Un réglage ne contient que des noms de tables et de colonnes et des règles, ja
 - Les choix faits à la main dans la correspondance des colonnes et la clé sont gardés quand on change la ligne des titres ou les onglets.
 
 ## Tests
-`python3 -m pytest tests/test_outils_navigateur.py -q` : fichiers livrés à jour, empreintes, identité piégée refusée, aucune connexion possible, scénarios complets sur des fichiers fictifs fabriqués par `tests/outils_navigateur_fictifs.py` (Chromium et Firefox ; valeur piégée jamais exécutée ; fichier produit sans formule ; réglage sans donnée).
+`python3 -m pytest tests/test_outils_navigateur.py -q` : fichiers livrés à jour, empreintes, identité piégée refusée, aucune connexion possible, scénarios complets sur des fichiers fictifs fabriqués par `tests/outils_navigateur_fictifs.py` (Chromium et Firefox ; valeur piégée jamais exécutée ; fichier produit sans formule ; réglage sans donnée). `tests/test_preparer_import_navigateur.py` compare « Préparer un import » au script Python, fichier par fichier et valeur par valeur.
 
 ## Historique
+- Préparer un import Grist 1.0.0 (2026-12-23) : première version.
 - Atelier Excel 0.9.1 (2026-12-23) : remplace le Diagnostic Excel, dont il reprend toutes les fonctions, et ajoute cinq outils. Corrigé : deux lignes identiques n'étaient pas signalées comme doublon quand le tableau contenait une colonne calculée.
 - Comparateur 7.0.1 (2026-12-23) : l'aide renvoie à l'Atelier Excel.
 - Comparateur 7.0.0 (2026-12-15) : version générique d'un comparateur écrit pour une base d'ateliers numériques (versions 1 à 6) ; SheetJS passé de 0.18.5 (failles connues à la lecture de fichiers piégés : CVE-2023-30533, CVE-2024-22363) à 0.20.3 ; exports CSV neutralisés ; correspondance des colonnes modifiable, clé au choix, réglages, prise en main.

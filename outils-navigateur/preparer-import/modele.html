@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Préparer un import Grist — {{ORGANISATION}}</title>
+<style>
+/* Charte : couleurs fournies par le fichier d'identité. Bleu foncé pour le texte et les contours ;
+ * turquoise et saumon seulement en filets et repères (jamais en texte : contraste insuffisant sur blanc). */
+:root{
+  {{CSS_CHARTE}}
+  --blanc:#fff; --texte:#1d2433; --discret:#4d556a; --ligne:#d9dee8; --surface:#f4f6fa; color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:1rem;line-height:1.5;color:var(--texte);background:var(--blanc)}
+header.entete{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:14px 20px;border-bottom:4px solid var(--turquoise)}
+header.entete h1{font-size:1.35rem;margin:0;color:var(--bleu-fonce)}
+header.entete .identite{margin:0 auto 0 0;font-size:.85rem;color:var(--discret)}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 60px}
+h2{font-size:1.15rem;color:var(--bleu-fonce);margin:0 0 8px}
+h2:focus{outline:none}
+h3{font-size:1rem;margin:0;color:var(--bleu-fonce)}
+a{color:var(--bleu-fonce)}
+button,.bouton{font:inherit;font-weight:700;border-radius:6px;padding:7px 13px;cursor:pointer;border:2px solid var(--bleu-fonce);background:var(--blanc);color:var(--bleu-fonce)}
+button.principal,.bouton.principal{background:var(--bleu-fonce);color:var(--blanc)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.lien{border:0;background:none;text-decoration:underline;padding:4px 2px;font-weight:400}
+button.pastille{font-weight:400;font-size:.85rem;padding:2px 8px;margin:0 4px 4px 0;border-width:1px;text-align:left}
+:focus-visible{outline:3px solid var(--bleu-fonce);outline-offset:2px}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+select,input[type=text],input[type=number],input[type=search]{font:inherit;padding:5px 8px;border:2px solid var(--bleu-fonce);border-radius:5px;background:#fff;color:var(--texte)}
+input[type=number]{width:6.5em}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--bleu-fonce);vertical-align:middle}
+.meta{font-size:.85rem;color:var(--discret)}
+.confidentialite{font-size:.9rem;color:var(--discret);margin:4px 0 12px}
+
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.grille{grid-template-columns:1fr}}
+.boite{border:1px solid var(--ligne);border-top:4px solid var(--turquoise);border-radius:6px;padding:12px 14px;background:#fff;margin-bottom:16px}
+.depot{display:block;border:2px dashed var(--bleu-fonce);border-radius:10px;padding:18px;text-align:center;background:var(--surface);cursor:pointer}
+.depot.survol,.depot:focus-within{background:#e7f1fa;border-style:solid}
+.nom-fichier{font-weight:700;margin:8px 0 0;overflow-wrap:anywhere}
+.options{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.options label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+fieldset{border:2px solid var(--bleu-fonce);border-radius:6px;margin:0;padding:6px 12px}
+legend{font-weight:700;color:var(--bleu-fonce);padding:0 6px}
+#liste-onglets,#cle-colonnes{display:flex;flex-wrap:wrap;gap:4px 18px}
+#liste-onglets label,#cle-colonnes label{display:flex;gap:6px;align-items:center}
+.aide-etape{color:var(--discret);margin:0 0 10px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.fichier{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border:1px solid var(--ligne);border-left:6px solid var(--turquoise);border-radius:6px;padding:8px 12px;margin:8px 0}
+.fichier strong{flex:1 1 220px;overflow-wrap:anywhere}
+.fichier.ignore{border-left-color:#737c90;background:var(--surface)}
+.pret{border-left:6px solid #2e7d4f;background:#e8f3ec;padding:10px 14px;font-weight:700;color:#1d5c33}
+.bloque{border-left:6px solid var(--jaune);background:#fff8e6;padding:10px 14px;font-weight:700;color:#5c4000}
+#corps-resultats h3{margin:22px 0 6px}
+ol.ordre li{margin:4px 0}
+#statut{font-weight:700;color:var(--bleu-fonce);margin:0}
+#statut.mauvais{color:#8a1c13}
+#erreur{border-left:6px solid var(--saumon);background:#fff4f4;padding:10px 14px;margin:10px 0;font-weight:700}
+
+/* résultats */
+.onglets{display:flex;flex-wrap:wrap;gap:4px;border-bottom:3px solid var(--bleu-fonce);margin-top:8px}
+.onglets [role=tab]{border-radius:6px 6px 0 0;border-bottom:0;font-weight:400}
+.onglets [role=tab][aria-selected=true]{background:var(--bleu-fonce);color:#fff;font-weight:700}
+.panneau-resultat{padding:12px 0}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.carte{border:1px solid var(--ligne);border-left:6px solid var(--bleu-fonce);border-radius:6px;padding:10px 12px;background:#fff}
+.carte.critique{border-left-color:var(--saumon)}
+.carte.attention{border-left-color:var(--jaune)}
+.carte.mineur{border-left-color:#737c90}
+.carte .valeur{font-size:1.7rem;font-weight:700;color:var(--bleu-fonce);line-height:1.1}
+.carte .libelle{font-weight:700}
+.alerte-texte{font-weight:700;color:#8a1c13}
+.bloc-tableau{margin:18px 0}
+.tete-tableau{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:6px}
+.tete-tableau h3{flex:1 1 320px}
+.defile{overflow:auto;max-height:540px;border:1px solid var(--ligne);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{border-bottom:1px solid var(--ligne);padding:5px 8px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+th{background:var(--surface);color:var(--bleu-fonce);position:sticky;top:0;z-index:1}
+td.num,th.num{text-align:right;white-space:nowrap}
+td.pre{white-space:pre-line}
+td.ok{background:#e8f3ec;color:#1d5c33;font-weight:700}
+td.ko{background:#fdecea;color:#8a1c13;font-weight:700}
+td.attention{background:#fff4d6;color:#5c4000;font-weight:700}
+td.discret{color:var(--discret)}
+input.saisie{width:100%;min-width:200px}
+.filtres{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin:10px 0;padding:10px;background:var(--surface);border-radius:6px}
+.filtres label{display:flex;flex-direction:column;font-size:.88rem;gap:2px}
+label.en-ligne{display:inline-flex!important;flex-direction:row!important;gap:6px;align-items:center}
+.cadre-export{background:var(--surface);border:1px solid var(--ligne);border-radius:6px;padding:12px 16px;margin:16px 0;display:flex;flex-direction:column;gap:6px}
+.aide h3{margin:16px 0 4px}
+footer.pied{border-top:1px solid var(--ligne);padding:12px 20px;font-size:.85rem;color:var(--discret)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media print{header.entete .barre,.depot,.actions,.filtres,#statut,.pem-btn,button,input[type=search]{display:none!important}.defile{max-height:none;overflow:visible}th{position:static}}
+</style>
+<style data-module="prise-en-main">
+{{INCLURE:../../construire-base-grist/assets/prise-en-main/prise-en-main.css}}
+/* identité de l'outil */
+:root{ {{CSS_PEM}} }
+</style>
+</head>
+<body>
+<header class="entete">
+  <h1>Préparer un import Grist</h1>
+  <p class="identite">{{ORGANISATION}} · version <span id="v"></span> du <span id="dv"></span> · référent : {{REFERENT}}</p>
+  <div class="barre" id="barre"></div>
+</header>
+<main id="contenu">
+  <p class="confidentialite">Remplir une base Grist neuve avec vos tableurs : dates, nombres, listes de choix et liens entre tables sont contrôlés puis remis en forme, et chaque table ressort en un fichier prêt à importer, dans le bon ordre. Les fichiers sont lus dans votre navigateur et restent sur votre ordinateur ; ils ne sont pas modifiés.</p>
+  <div class="grille">
+    <section class="boite" aria-labelledby="t-modele" data-tuto="modele">
+      <h2 id="t-modele">1. La base Grist (.grist)</h2>
+      <label class="depot" id="depot-modele" for="fichier-modele"><input type="file" id="fichier-modele" class="sr" accept=".grist"><strong>Déposez ici le document .grist</strong><br>ou cliquez pour le choisir</label>
+      <p class="nom-fichier" id="nom-modele"></p>
+      <p class="meta">Dans Grist : menu de partage, « Télécharger ». L’outil y lit les tables, les colonnes et les listes de choix.</p>
+    </section>
+    <section class="boite" aria-labelledby="t-donnees" data-tuto="donnees">
+      <h2 id="t-donnees">2. Les données (Excel ou CSV)</h2>
+      <label class="depot" id="depot-donnees" for="fichier-donnees"><input type="file" id="fichier-donnees" class="sr" multiple accept=".xlsx,.xlsm,.xls,.ods,.csv"><strong>Déposez ici un ou plusieurs fichiers</strong><br>un fichier CSV, ou une feuille Excel, par table</label>
+      <p class="meta">Un fichier « correspondances.csv » d’un passage précédent peut être déposé en même temps : vos choix sont repris.</p>
+    </section>
+  </div>
+  <section class="boite" id="etape-tables" aria-labelledby="t-tables" data-tuto="tables" hidden>
+    <h2 id="t-tables">3. Quelle feuille remplit quelle table ?</h2>
+    <p class="aide-etape">La table est reconnue quand le fichier ou la feuille porte son nom. Sinon, choisissez-la. Les en-têtes doivent porter le nom des colonnes de la base.</p>
+    <div id="liste-fichiers"></div>
+  </section>
+  <div class="actions" data-tuto="lancer">
+    <button type="button" class="principal" id="lancer" disabled>Contrôler les données</button>
+    <p id="statut" role="status" aria-live="polite">Commencez par déposer la base Grist.</p>
+  </div>
+  <div id="erreur" role="alert" hidden></div>
+  <section id="resultats" aria-labelledby="titre-resultats" hidden>
+    <h2 id="titre-resultats" tabindex="-1">4. Résultat du contrôle</h2>
+    <div id="corps-resultats"></div>
+  </section>
+</main>
+<footer class="pied">
+  <p>Les résultats sont des propositions à vérifier : l’outil aide, c’est vous qui décidez. Contrôlez les fichiers préparés, et l’aperçu de Grist, avant d’importer.</p>
+  <details><summary>Accessibilité : non conforme</summary><p>Cet outil n’a pas fait l’objet d’un audit RGAA. Il est construit pour être utilisable au clavier et avec un lecteur d’écran. Un défaut rencontré ? Contact : {{CONTACT}}.</p></details>
+  <details><summary>Composants libres embarqués</summary><p>SheetJS Community Edition 0.20.3 (licence Apache 2.0) pour lire les classeurs ; sql.js 1.12.0 (licence MIT) pour lire le document Grist ; JSZip 3.10.2 (licence MIT) pour réunir les fichiers préparés. Outil distribué sous licence EUPL 1.2.</p></details>
+</footer>
+<script>
+(function (racine) {
+  'use strict';
+  racine.APP_VERSION = '{{VERSION}}';
+  racine.APP_DATE_VERSION = '{{DATE_VERSION}}';
+  racine.APP_IDENTITE = { referent: '{{REFERENT}}', suppleant: '{{SUPPLEANT}}', lienDoc: '{{LIEN_DOC}}', signalement: '{{SIGNALEMENT}}' };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>{{INCLURE:../../construire-base-grist/assets/complements-navigateurs.js}}</script>
+<script>{{INCLURE:../comparateur-grist-excel/vendor/xlsx.full.min.js}}</script>
+<script>{{INCLURE:../comparateur-grist-excel/vendor/sql-wasm.js}}</script>
+<script>window.__WASM_B64__ = "{{INCLURE_B64:../comparateur-grist-excel/vendor/sql-wasm.wasm}}";</script>
+<script>{{INCLURE:../atelier-excel/vendor/jszip.min.js}}</script>
+<script>{{INCLURE:src/coeur.js}}</script>
+<script>{{INCLURE:src/ecran.js}}</script>
+<script data-module="prise-en-main">{{INCLURE:../../construire-base-grist/assets/prise-en-main/prise-en-main.js}}</script>
+<script>{{INCLURE:src/visite.js}}</script>
+</body>
+</html>

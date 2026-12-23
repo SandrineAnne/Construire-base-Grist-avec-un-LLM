@@ -20,3 +20,5 @@ rapport.txt
 !construire-base-grist/assets/reprise/communes-45-coordonnees-mairie.csv
 # Exception : classeur de planning entièrement fictif, utilisé par les tests
 !construire-base-grist/assets/exemples/planning-excel-fictif.xlsx
+# Exception : bases de démonstration entièrement fictives, fabriquées par scripts/fabriquer_base.py
+!construire-base-grist/assets/bases-types/*.grist

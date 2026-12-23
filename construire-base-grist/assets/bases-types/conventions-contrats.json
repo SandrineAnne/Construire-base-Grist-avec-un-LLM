@@ -1,0 +1,481 @@
+{
+ "base": "Conventions et contrats (démo)",
+ "resume": "Ne plus découvrir une tacite reconduction trop tard : préavis calculés, alertes et rendez-vous.",
+ "a_essayer": ["Le chiffre « préavis à décider »", "« Voir un partenaire », puis cliquer sur une convention", "Tableau de bord : les échéances à venir"],
+ "mots_cles": ["convention", "contrat", "bail", "échéance", "préavis", "partenaire"],
+ "tables": [
+  {
+   "id": "Partenaires",
+   "role": "objet",
+   "libelle": "Partenaires",
+   "description": "",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Nom", "type": "Text", "cle": true},
+    {"id": "Commune", "libelle": "Commune", "type": "Text"},
+    {"id": "Nb", "libelle": "Conventions", "type": "Int", "formule": "len(Conventions.lookupRecords(Partenaire=$id))"}
+   ]
+  },
+  {
+   "id": "Conventions",
+   "role": "objet",
+   "libelle": "Conventions et contrats",
+   "description": "Dates, préavis, montants et documents signés.",
+   "colonnes": [
+    {"id": "Objet", "libelle": "Objet", "type": "Text", "cle": true},
+    {"id": "Partenaire", "libelle": "Partenaire", "type": "Ref:Partenaires"},
+    {
+     "id": "Nature",
+     "libelle": "Nature",
+     "type": "Choice",
+     "choix": ["Convention de partenariat", "Contrat de maintenance", "Bail", "Mise à disposition"]
+    },
+    {"id": "Debut", "libelle": "Début", "type": "Date"},
+    {"id": "Fin", "libelle": "Fin", "type": "Date"},
+    {"id": "Preavis_mois", "libelle": "Préavis (mois)", "type": "Int"},
+    {
+     "id": "Reconduction",
+     "libelle": "Reconduction",
+     "type": "Choice",
+     "choix": ["Tacite", "Expresse", "Aucune"],
+     "couleurs": {"Tacite": "orange", "Expresse": "bleu", "Aucune": "gris"}
+    },
+    {"id": "Montant_annuel", "libelle": "Montant annuel", "type": "Numeric", "unite": "€"},
+    {"id": "Document", "libelle": "Document signé", "type": "Attachments"},
+    {"id": "Suivi", "libelle": "Suivi", "type": "Choice", "choix": ["En vigueur", "Renouvellement en cours", "Terminée"]},
+    {"id": "Suite", "libelle": "Suite donnée", "type": "Text"},
+    {"id": "Decider_avant", "libelle": "À décider avant", "type": "Date", "formule": "DATEADD($Fin, months=-($Preavis_mois or 0)) if $Fin else None"},
+    {
+     "id": "Situation",
+     "libelle": "Situation",
+     "type": "Choice",
+     "choix": ["Échue", "Préavis à décider", "Renouvellement en cours", "En vigueur", "Terminée"],
+     "couleurs": {"Échue": "rouge", "Préavis à décider": "orange", "Renouvellement en cours": "bleu", "En vigueur": "vert", "Terminée": "gris"},
+     "formule": "if $Suivi == \"Terminée\":\n  return \"Terminée\"\nif $Suivi == \"Renouvellement en cours\":\n  return \"Renouvellement en cours\"\nif $Fin and $Fin < TODAY():\n  return \"Échue\"\nreturn \"Préavis à décider\" if $Decider_avant and ($Decider_avant - TODAY()).days <= 60 else \"En vigueur\""
+    }
+   ]
+  },
+  {
+   "id": "RendezVous",
+   "role": "evenement",
+   "libelle": "Rendez-vous de suivi",
+   "description": "",
+   "colonnes": [
+    {"id": "Libelle", "libelle": "Rendez-vous", "type": "Text", "cle": true, "formule": "\"%s · %s\" % ($Nature or \"\", $Convention.Objet)"},
+    {"id": "Convention", "libelle": "Convention", "type": "Ref:Conventions"},
+    {"id": "Nature", "libelle": "Nature", "type": "Choice", "choix": ["Comité de suivi", "Bilan", "Paiement"]},
+    {"id": "Le", "libelle": "Le", "type": "Date"},
+    {"id": "Statut", "libelle": "Statut", "type": "Choice", "choix": ["À faire", "Fait"], "couleurs": {"À faire": "orange", "Fait": "vert"}},
+    {"id": "Suite", "libelle": "Suite donnée", "type": "Text"}
+   ]
+  }
+ ],
+ "widgets": [
+  {
+   "page": "Guichet unique",
+   "modele": "guichet.html",
+   "table": "Conventions",
+   "config": {
+    "titre": "Guichet unique",
+    "sousTitre": "Conventions, contrats et baux : dates de fin, préavis et rendez-vous de suivi.",
+    "recherche": "Un partenaire, un objet, ou une action…",
+    "affichage": {"Partenaires": "Nom", "Conventions": "Objet"},
+    "alias": {},
+    "aide": {
+     "appli": "guichet-conventions-contrats",
+     "referent": "le référent de la base",
+     "confidentialite": "Le guichet lit et écrit dans cette base Grist avec le compte et les droits de la personne connectée. L’aide et l’assistant ne lisent aucune donnée et n’envoient rien.",
+     "synonymes": [["convention", "contrat", "bail", "accord"], ["fin", "échéance", "expiration"]],
+     "questions": []
+    },
+    "groupes": [
+     ["Consulter", ["voir", "voir-partenaire"]],
+     ["Saisir", ["convention", "rendezvous", "partenaire"]],
+     ["Suivre", ["suivre", "faire"]],
+     ["Reprendre des fichiers Excel", ["importer", "dossier"]]
+    ],
+    "debut": {
+     "intro": "Inutile de connaître les tableaux de la base : partir de ce qui arrive, le guichet ouvre la bonne page.",
+     "situations": [
+      {"quand": "Une convention vient d’être signée", "action": "convention"},
+      {"quand": "Quelles décisions prendre avant une échéance ?", "action": "suivre"},
+      {"quand": "Un comité de suivi est fixé", "action": "rendezvous"},
+      {"quand": "Tout cela existe déjà dans un fichier Excel", "action": "importer"}
+     ],
+     "lexique": [
+      {"mot": "Préavis", "sens": "Le délai avant la fin pour prévenir que l’on arrête ou renégocie."},
+      {"mot": "Tacite reconduction", "sens": "La convention repart toute seule si personne ne dit rien."}
+     ]
+    },
+    "chiffres": [
+     {"libelle": "préavis à décider", "table": "Conventions", "action": "suivre", "si": {"col": "Situation", "egal": "Préavis à décider"}, "alerte": true},
+     {"libelle": "convention(s) échue(s)", "table": "Conventions", "action": "suivre", "si": {"col": "Situation", "egal": "Échue"}, "alerte": true},
+     {"libelle": "rendez-vous dans les 30 jours", "table": "RendezVous", "action": "faire", "si": {"col": "Le", "dansJours": 30}}
+    ],
+    "tableur": [{"avant": "Je découvrais la tacite reconduction trop tard", "action": "suivre"}],
+    "actions": [
+     {
+      "id": "voir",
+      "type": "voir",
+      "icone": "🔎",
+      "libelle": "Voir une convention",
+      "aide": "Dates, montant, document, rendez-vous.",
+      "intro": "Tout ce que la base sait, sur une seule page. Un nom souligné ouvre sa propre fiche.",
+      "mots": "consulter fiche ",
+      "table": "Conventions",
+      "chercher": ["Objet", "Nature"],
+      "parcourir": "Nature",
+      "fiche": [
+       {"col": "Objet", "libelle": "Objet"},
+       {"col": "Partenaire", "libelle": "Partenaire", "table": "Partenaires"},
+       {"col": "Nature", "libelle": "Nature"},
+       {"col": "Debut", "libelle": "Début", "type": "date"},
+       {"col": "Fin", "libelle": "Fin", "type": "date"},
+       {"col": "Decider_avant", "libelle": "À décider avant", "type": "date"},
+       {"col": "Reconduction", "libelle": "Reconduction"},
+       {"col": "Montant_annuel", "libelle": "Montant annuel", "type": "nombre", "unite": "€"},
+       {"col": "Situation", "libelle": "Situation"}
+      ],
+      "rubriques": [
+       {
+        "titre": "Rendez-vous",
+        "table": "RendezVous",
+        "lien": "Convention",
+        "actions": ["rendezvous", "faire"],
+        "colonnes": [{"col": "Le", "libelle": "Le", "type": "date"}, {"col": "Nature", "libelle": "Nature"}, {"col": "Statut", "libelle": "Statut"}],
+        "tri": {"col": "Le", "sens": "desc"}
+       }
+      ]
+     },
+     {
+      "id": "voir-partenaire",
+      "type": "voir",
+      "icone": "🏢",
+      "libelle": "Voir un partenaire",
+      "aide": "Toutes ses conventions.",
+      "intro": "Tout ce que la base sait, sur une seule page. Un nom souligné ouvre sa propre fiche.",
+      "mots": "consulter fiche ",
+      "table": "Partenaires",
+      "chercher": ["Nom", "Commune"],
+      "parcourir": null,
+      "fiche": [{"col": "Nom", "libelle": "Nom"}, {"col": "Commune", "libelle": "Commune"}],
+      "rubriques": [
+       {
+        "titre": "Conventions",
+        "table": "Conventions",
+        "lien": "Partenaire",
+        "actions": ["convention"],
+        "colonnes": [{"col": "Objet", "libelle": "Objet"}, {"col": "Fin", "libelle": "Fin", "type": "date"}, {"col": "Situation", "libelle": "Situation"}],
+        "tri": {"col": "Fin", "sens": "desc"}
+       }
+      ]
+     },
+     {
+      "id": "convention",
+      "icone": "📝",
+      "libelle": "Enregistrer une convention",
+      "aide": "Avec son document signé.",
+      "unite": "une convention",
+      "table": "Conventions",
+      "intro": "Avec son document signé.",
+      "champs": [
+       {"col": "Partenaire", "libelle": "Partenaire", "type": "ref", "table": "Partenaires", "oblig": true, "syn": ["cocontractant", "titulaire"]},
+       {"col": "Objet", "libelle": "Objet", "type": "texte", "oblig": true, "syn": ["intitulé"]},
+       {
+        "col": "Nature",
+        "libelle": "Nature",
+        "type": "choix",
+        "choix": ["Convention de partenariat", "Contrat de maintenance", "Bail", "Mise à disposition"],
+        "oblig": true,
+        "syn": ["type"]
+       },
+       {"col": "Debut", "libelle": "Début", "type": "date", "oblig": true, "syn": ["date de début", "signée le"]},
+       {"col": "Fin", "libelle": "Fin", "type": "date", "oblig": true, "syn": ["échéance", "date de fin"]},
+       {"col": "Preavis_mois", "libelle": "Préavis (mois)", "type": "nombre", "syn": ["préavis"]},
+       {"col": "Reconduction", "libelle": "Reconduction", "type": "choix", "choix": ["Tacite", "Expresse", "Aucune"]},
+       {"col": "Montant_annuel", "libelle": "Montant annuel", "type": "nombre", "unite": "€", "syn": ["montant"]},
+       {"col": "Document", "libelle": "Document signé (PDF)", "type": "fichier", "accepte": "application/pdf"}
+      ],
+      "cle": ["Partenaire", "Objet", "Debut"],
+      "fixes": {"Suivi": "En vigueur"}
+     },
+     {
+      "id": "rendezvous",
+      "icone": "📅",
+      "libelle": "Fixer un rendez-vous",
+      "aide": "Comité de suivi, bilan, paiement.",
+      "unite": "un rendez-vous",
+      "table": "RendezVous",
+      "intro": "Comité de suivi, bilan, paiement.",
+      "champs": [
+       {"col": "Convention", "libelle": "Convention", "type": "ref", "table": "Conventions", "oblig": true},
+       {"col": "Nature", "libelle": "Nature", "type": "choix", "choix": ["Comité de suivi", "Bilan", "Paiement"], "oblig": true},
+       {"col": "Le", "libelle": "Le", "type": "date", "oblig": true}
+      ],
+      "cle": ["Convention", "Nature", "Le"],
+      "fixes": {"Statut": "À faire"}
+     },
+     {
+      "id": "partenaire",
+      "icone": "🏢",
+      "libelle": "Ajouter un partenaire",
+      "aide": "",
+      "unite": "un partenaire",
+      "table": "Partenaires",
+      "intro": "",
+      "champs": [{"col": "Nom", "libelle": "Nom", "type": "texte", "oblig": true}, {"col": "Commune", "libelle": "Commune", "type": "texte"}],
+      "cle": ["Nom"],
+      "semblable": {"col": "Nom", "avec": []}
+     },
+     {
+      "id": "suivre",
+      "type": "suivre",
+      "icone": "⏰",
+      "libelle": "Décider des échéances",
+      "aide": "Renouveler, renégocier ou arrêter.",
+      "intro": "Renouveler, renégocier ou arrêter. Changer le statut ou noter la suite, puis enregistrer la ligne.",
+      "table": "Conventions",
+      "texte": "Objet",
+      "etiquette": "Situation",
+      "date": "Fin",
+      "par": {"table": "Partenaires", "col": "Partenaire", "libelle": "Partenaire"},
+      "statut": {"col": "Suivi", "libelle": "Statut", "choix": ["En vigueur", "Renouvellement en cours", "Terminée"], "clos": ["Terminée"]},
+      "suite": {"col": "Suite", "libelle": "Suite donnée"}
+     },
+     {
+      "id": "faire",
+      "type": "suivre",
+      "icone": "✅",
+      "libelle": "Faire les rendez-vous",
+      "aide": "Ce qui est prévu et pas encore fait.",
+      "intro": "Ce qui est prévu et pas encore fait. Changer le statut ou noter la suite, puis enregistrer la ligne.",
+      "table": "RendezVous",
+      "texte": "Libelle",
+      "etiquette": "Nature",
+      "date": "Le",
+      "par": {"table": "Conventions", "col": "Convention", "libelle": "Convention"},
+      "statut": {"col": "Statut", "libelle": "Statut", "choix": ["À faire", "Fait"], "clos": ["Fait"]},
+      "suite": {"col": "Suite", "libelle": "Suite donnée"}
+     },
+     {
+      "id": "importer",
+      "type": "importer",
+      "icone": "📥",
+      "libelle": "Importer un fichier Excel",
+      "aide": "Le fichier tel qu’il est (.xlsx, CSV) ou des cellules copiées-collées : rien à ressaisir.",
+      "intro": "Le guichet retrouve la ligne des titres, propose où va chaque colonne, puis montre ce qui sera écrit avant d’écrire.",
+      "mots": "excel fichier csv reprendre coller",
+      "cibles": ["partenaire", "convention"],
+      "memoire": {"table": "Modeles_import", "titres": "Titres", "cible": "Cible", "correspondance": "Correspondance"}
+     },
+     {
+      "id": "dossier",
+      "type": "dossier",
+      "icone": "📁",
+      "libelle": "Importer un dossier entier",
+      "aide": "Tous les tableurs d’un dossier : ce qui est sûr est importé d’un coup, le reste est proposé.",
+      "intro": "Pour reprendre d’un coup ce qui existe déjà dans des fichiers. Le bilan s’affiche avant d’importer.",
+      "mots": "dossier répertoire tous fichiers excel reprise",
+      "importer": "importer",
+      "journal": {
+       "table": "Imports",
+       "date": "Date_import",
+       "fichier": "Fichier",
+       "chemin": "Dossier",
+       "empreinte": "Empreinte",
+       "bilan": "Bilan",
+       "verifie": "Verifie"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "page": "Tableau de bord",
+   "modele": "indicateurs.html",
+   "table": "Conventions",
+   "config": {
+    "titre": "Conventions et contrats",
+    "organisation": "Organisation · service",
+    "source": "base Grist, données fictives",
+    "objet": {"un": "convention", "des": "conventions"},
+    "colonnes": {"commune": "Partenaire.Commune", "date": "Debut", "echeance": "Decider_avant", "libelle": "Objet", "lat": false, "lon": false},
+    "dimensions": ["Situation", "Nature", "Reconduction"],
+    "mesures": [{"col": "Montant_annuel", "l": "Montants annuels", "agg": "somme", "unite": "€"}],
+    "alertes": [{"l": "Préavis à décider", "col": "Situation", "valeurs": ["Préavis à décider"]}, {"l": "Échue", "col": "Situation", "valeurs": ["Échue"]}],
+    "personnes": false,
+    "couverture": false
+   }
+  }
+ ],
+ "menu": {"premier": ["Conventions", "RendezVous"]},
+ "donnees_fictives": {
+  "Partenaires": [
+   {"Nom": "Commune de Chavent (démo)", "Commune": "Chavent"},
+   {"Nom": "Agglomération de Démoville (démo)", "Commune": "Les Morcour"},
+   {"Nom": "Association Les Amis du moulin (démo)", "Commune": "Préprécourt"},
+   {"Nom": "Société Maintenance du Val (démo)", "Commune": "Chavent"},
+   {"Nom": "Université du Val Fictif (démo)", "Commune": "Les Morcour"},
+   {"Nom": "Club de handball du Val (démo)", "Commune": "Préprécourt"}
+  ],
+  "Conventions": [
+   {
+    "Objet": "Accueil de permanences en mairie",
+    "Partenaire": 1,
+    "Nature": "Convention de partenariat",
+    "Debut": "J-900",
+    "Fin": "J-15",
+    "Preavis_mois": 3,
+    "Reconduction": "Tacite",
+    "Montant_annuel": 0,
+    "Suivi": "En vigueur",
+    "Suite": ""
+   },
+   {
+    "Objet": "Maintenance des ascenseurs",
+    "Partenaire": 2,
+    "Nature": "Contrat de maintenance",
+    "Debut": "J-860",
+    "Fin": "J+45",
+    "Preavis_mois": 1,
+    "Reconduction": "Expresse",
+    "Montant_annuel": 12000,
+    "Suivi": "Renouvellement en cours",
+    "Suite": ""
+   },
+   {
+    "Objet": "Location de bureaux",
+    "Partenaire": 3,
+    "Nature": "Bail",
+    "Debut": "J-820",
+    "Fin": "J+80",
+    "Preavis_mois": 6,
+    "Reconduction": "Aucune",
+    "Montant_annuel": 8400,
+    "Suivi": "En vigueur",
+    "Suite": ""
+   },
+   {
+    "Objet": "Prêt du gymnase",
+    "Partenaire": 4,
+    "Nature": "Mise à disposition",
+    "Debut": "J-780",
+    "Fin": "J+160",
+    "Preavis_mois": 2,
+    "Reconduction": "Tacite",
+    "Montant_annuel": 0,
+    "Suivi": "En vigueur",
+    "Suite": ""
+   },
+   {
+    "Objet": "Recherche sur les mobilités",
+    "Partenaire": 5,
+    "Nature": "Convention de partenariat",
+    "Debut": "J-740",
+    "Fin": "J+300",
+    "Preavis_mois": 3,
+    "Reconduction": "Expresse",
+    "Montant_annuel": 25000,
+    "Suivi": "En vigueur",
+    "Suite": ""
+   },
+   {
+    "Objet": "Soutien au sport féminin",
+    "Partenaire": 6,
+    "Nature": "Contrat de maintenance",
+    "Debut": "J-700",
+    "Fin": "J+420",
+    "Preavis_mois": 1,
+    "Reconduction": "Aucune",
+    "Montant_annuel": 3000,
+    "Suivi": "En vigueur",
+    "Suite": ""
+   },
+   {
+    "Objet": "Partage de données cartographiques",
+    "Partenaire": 1,
+    "Nature": "Bail",
+    "Debut": "J-660",
+    "Fin": "J+600",
+    "Preavis_mois": 6,
+    "Reconduction": "Tacite",
+    "Montant_annuel": 0,
+    "Suivi": "En vigueur",
+    "Suite": ""
+   },
+   {
+    "Objet": "Entretien des espaces verts",
+    "Partenaire": 2,
+    "Nature": "Mise à disposition",
+    "Debut": "J-620",
+    "Fin": "J+25",
+    "Preavis_mois": 2,
+    "Reconduction": "Expresse",
+    "Montant_annuel": 12000,
+    "Suivi": "En vigueur",
+    "Suite": ""
+   },
+   {
+    "Objet": "Ancienne convention culturelle",
+    "Partenaire": 3,
+    "Nature": "Convention de partenariat",
+    "Debut": "J-580",
+    "Fin": "J-200",
+    "Preavis_mois": 3,
+    "Reconduction": "Aucune",
+    "Montant_annuel": 8400,
+    "Suivi": "Terminée",
+    "Suite": ""
+   },
+   {
+    "Objet": "Mise à disposition de locaux",
+    "Partenaire": 4,
+    "Nature": "Contrat de maintenance",
+    "Debut": "J-540",
+    "Fin": "J+240",
+    "Preavis_mois": 1,
+    "Reconduction": "Tacite",
+    "Montant_annuel": 0,
+    "Suivi": "En vigueur",
+    "Suite": ""
+   },
+   {
+    "Objet": "Vérification des extincteurs",
+    "Partenaire": 5,
+    "Nature": "Bail",
+    "Debut": "J-500",
+    "Fin": "J+95",
+    "Preavis_mois": 6,
+    "Reconduction": "Expresse",
+    "Montant_annuel": 25000,
+    "Suivi": "En vigueur",
+    "Suite": ""
+   },
+   {
+    "Objet": "Chaire d’enseignement",
+    "Partenaire": 6,
+    "Nature": "Mise à disposition",
+    "Debut": "J-460",
+    "Fin": "J+700",
+    "Preavis_mois": 2,
+    "Reconduction": "Aucune",
+    "Montant_annuel": 3000,
+    "Suivi": "En vigueur",
+    "Suite": ""
+   }
+  ],
+  "RendezVous": [
+   {"Convention": 1, "Nature": "Comité de suivi", "Le": "J-60", "Statut": "Fait", "Suite": ""},
+   {"Convention": 2, "Nature": "Bilan", "Le": "J-46", "Statut": "Fait", "Suite": ""},
+   {"Convention": 3, "Nature": "Paiement", "Le": "J-32", "Statut": "Fait", "Suite": ""},
+   {"Convention": 4, "Nature": "Comité de suivi", "Le": "J-18", "Statut": "Fait", "Suite": ""},
+   {"Convention": 5, "Nature": "Bilan", "Le": "J-4", "Statut": "À faire", "Suite": ""},
+   {"Convention": 6, "Nature": "Paiement", "Le": "J+10", "Statut": "À faire", "Suite": ""},
+   {"Convention": 7, "Nature": "Comité de suivi", "Le": "J+24", "Statut": "À faire", "Suite": ""},
+   {"Convention": 8, "Nature": "Bilan", "Le": "J+38", "Statut": "À faire", "Suite": ""},
+   {"Convention": 9, "Nature": "Paiement", "Le": "J+52", "Statut": "À faire", "Suite": ""},
+   {"Convention": 10, "Nature": "Comité de suivi", "Le": "J+66", "Statut": "À faire", "Suite": ""},
+   {"Convention": 11, "Nature": "Bilan", "Le": "J+80", "Statut": "À faire", "Suite": ""},
+   {"Convention": 12, "Nature": "Paiement", "Le": "J+94", "Statut": "À faire", "Suite": ""}
+  ]
+ }
+}
