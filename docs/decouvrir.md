@@ -12,7 +12,7 @@ Oui, si vous vous reconnaissez dans l'une de ces phrases :
 - « Je découvre les retards quand on me téléphone. »
 - « Tous les ans, je passe deux jours à refaire le bilan. »
 
-Probablement pas, si votre fichier tient sur un écran, si vous êtes seul à vous en servir, ou s'il sert surtout à calculer. Gardez Excel : il fait cela très bien.
+Probablement pas, si votre fichier tient sur un écran, si vous êtes seul à vous en servir, ou s'il sert surtout à calculer. Gardez Excel : il fait cela très bien. Et si ce fichier est abîmé, l'[Atelier Excel](astuces/diagnostic-excel-avant-import.md) le répare, sans Grist.
 
 ## Excel ou Grist : la différence en un coup d'œil
 | | Fichier Excel partagé | Base Grist |

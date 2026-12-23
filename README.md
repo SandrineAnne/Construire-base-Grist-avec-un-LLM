@@ -16,6 +16,13 @@ La base est faite avec [Grist](https://www.getgrist.com/), un logiciel libre qui
 | « J'ai un fichier Excel à remplacer » | **[Construire sa base](docs/construire.md)** : quoi dire à l'assistant, les étapes, vos données |
 | « Montrez-moi le code » | **[Technique](docs/technique.md)** : architecture, commandes, sécurité, tests, limites |
 
+## Juste un fichier Excel abîmé ?
+Accents cassés, doublons, dates illisibles, fichier trop lourd : l'**Atelier Excel** répare une copie, **même si vous ne passez jamais à Grist**. C'est une simple page à ouvrir d'un double-clic. Rien à installer, rien n'est envoyé, l'original n'est pas touché.
+
+<a href="docs/astuces/diagnostic-excel-avant-import.md"><img src="docs/images/atelier-accueil.png" width="560" alt="Accueil de l'Atelier Excel : diagnostiquer un classeur, faire maigrir un fichier lourd, réparer un import, découper un gros fichier, vérifier avant envoi, comparer deux fichiers"></a>
+
+**[Le récupérer et s'en servir →](docs/astuces/diagnostic-excel-avant-import.md)**
+
 ## Dix bases à ouvrir tout de suite
 
 [![Six des dix bases : aides aux étudiants et professionnels de santé, subventions, relation avec les communes, achats-stock-budget, bâtiments, planning d'équipe](docs/images/bases-pretes.png)](docs/demonstrations.md)
@@ -33,7 +40,7 @@ Subventions, aides en santé, relation avec les communes, achats et budget, bât
 - **Ce n'est pas un logiciel de comptabilité ni de paie**, et une facture n'y a pas de valeur légale. [Toutes les limites](docs/demonstrations.md#ce-quil-ne-faut-pas-lui-demander).
 
 ## Et aussi
-[Exemples illustrés de chaque modèle](docs/exemples.md) · [Préparer un fichier Excel avant de l'importer](docs/astuces/diagnostic-excel-avant-import.md) · [Télécharger la dernière version](../../releases) · [Nouveautés](CHANGELOG.md) · [Contribuer](CONTRIBUTING.md)
+[Exemples illustrés de chaque modèle](docs/exemples.md) · [Télécharger la dernière version](../../releases) · [Nouveautés](CHANGELOG.md) · [Contribuer](CONTRIBUTING.md)
 
 Une question, une idée, un défaut : [ouvrir un ticket](../../issues). Merci de ne jamais y joindre de vraies données ni de capture où l'on lit des noms.
 
