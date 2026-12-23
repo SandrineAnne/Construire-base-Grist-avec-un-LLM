@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 400" font-family="Arial, Helvetica, sans-serif" role="img" aria-label="Architecture : l'assistant IA envoie à Grist la structure, les réglages et des données fictives. Les vrais fichiers restent sur le poste, où les outils les contrôlent avant de les importer dans Grist. Seul un rapport sans donnée revient vers l'assistant.">
+  <defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f3a5f"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e7d4f"/></marker></defs>
+  <rect width="860" height="400" fill="#fff"/>
+  <!-- Assistant -->
+  <rect x="14" y="14" width="330" height="150" rx="10" fill="#f4f8fd" stroke="#2f6fae" stroke-width="2"/>
+  <text x="30" y="42" font-size="18" font-weight="700" fill="#1f3a5f">Assistant IA, en ligne ou local</text>
+  <rect x="30" y="58" width="298" height="42" rx="6" fill="#fff" stroke="#c9d2e0"/><text x="42" y="84" font-size="15" fill="#1d2433"><tspan font-weight="700">SKILL.md</tspan> et references/ : la méthode</text>
+  <rect x="30" y="108" width="298" height="42" rx="6" fill="#fff" stroke="#c9d2e0"/><text x="42" y="134" font-size="15" fill="#1d2433">Modèles, bases prêtes, données fictives</text>
+  <!-- Grist -->
+  <rect x="566" y="14" width="280" height="372" rx="10" fill="#f3faf5" stroke="#2e7d4f" stroke-width="2"/>
+  <text x="582" y="42" font-size="18" font-weight="700" fill="#1f3a5f">Grist de l'organisation</text>
+  <rect x="582" y="58" width="248" height="92" rx="6" fill="#fff" stroke="#c9d2e0"/><text x="594" y="82" font-size="15" font-weight="700" fill="#1d2433">Widgets</text><text x="594" y="104" font-size="14" fill="#1d2433">guichet, planning, cartes,</text><text x="594" y="124" font-size="14" fill="#1d2433">statistiques, lecture de PDF</text>
+  <line x1="706" y1="166" x2="706" y2="194" stroke="#1f3a5f" stroke-width="2" marker-end="url(#f)" marker-start="url(#f)"/>
+  <rect x="582" y="200" width="248" height="70" rx="6" fill="#fff" stroke="#c9d2e0"/><text x="594" y="224" font-size="15" font-weight="700" fill="#1d2433">Tables et formules</text><text x="594" y="246" font-size="14" fill="#1d2433">la seule source, sans copie</text>
+  <text x="582" y="302" font-size="14" fill="#1d2433">Droits par profil, historique,</text><text x="582" y="322" font-size="14" fill="#1d2433">pièces jointes : ceux de Grist.</text><text x="582" y="352" font-size="14" fill="#1d2433">Fonctionne sans l'assistant.</text>
+  <!-- Poste -->
+  <rect x="14" y="222" width="430" height="164" rx="10" fill="#fff8f4" stroke="#b9562b" stroke-width="2"/>
+  <text x="30" y="250" font-size="18" font-weight="700" fill="#1f3a5f">Poste de l'agent</text>
+  <rect x="30" y="266" width="110" height="62" rx="6" fill="#fff" stroke="#c9d2e0"/><text x="42" y="293" font-size="15" font-weight="700" fill="#1d2433">Vrais</text><text x="42" y="313" font-size="15" font-weight="700" fill="#1d2433">fichiers</text>
+  <line x1="142" y1="297" x2="176" y2="297" stroke="#1f3a5f" stroke-width="2" marker-end="url(#f)"/>
+  <rect x="180" y="266" width="248" height="62" rx="6" fill="#fff" stroke="#c9d2e0"/><text x="192" y="291" font-size="15" font-weight="700" fill="#1d2433">Outils de contrôle</text><text x="192" y="313" font-size="14" fill="#1d2433">pages HTML hors ligne, ou Python</text>
+  <text x="30" y="362" font-size="14" fill="#8a3b18" font-weight="700">Les vraies données ne sortent d'ici que vers Grist.</text>
+  <!-- flux -->
+  <line x1="346" y1="80" x2="562" y2="80" stroke="#1f3a5f" stroke-width="2.5" marker-end="url(#f)"/><text x="454" y="50" font-size="14" fill="#1d2433" text-anchor="middle">structure, réglages,</text><text x="454" y="69" font-size="14" fill="#1d2433" text-anchor="middle">données fictives</text>
+  <line x1="446" y1="297" x2="562" y2="297" stroke="#1f3a5f" stroke-width="2.5" marker-end="url(#f)"/><text x="505" y="266" font-size="14" fill="#1d2433" text-anchor="middle">fichiers</text><text x="505" y="285" font-size="14" fill="#1d2433" text-anchor="middle">contrôlés</text>
+  <path d="M250 264V168" fill="none" stroke="#2e7d4f" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#g)"/><text x="262" y="190" font-size="14" font-weight="700" fill="#2e7d4f">rapport sans aucune donnée</text><text x="262" y="209" font-size="14" fill="#2e7d4f">comptes et numéros de ligne</text>
+</svg>

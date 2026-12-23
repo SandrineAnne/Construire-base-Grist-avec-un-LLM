@@ -23,22 +23,7 @@ Voir un widget sans Grist : ouvrir `construire-base-grist/assets/widgets-modeles
 Python 3.9 ou plus. Dépendances facultatives (`pip install -r requirements.txt`) : `openpyxl` pour les tableurs, `python-docx` et `pypdf` pour les documents, `playwright` pour les tests.
 
 ## Architecture
-```mermaid
-flowchart TB
-  S["<b>Assistant IA</b>, en ligne ou local<br>SKILL.md et references/"]
-  subgraph poste["Poste de l'agent : les vraies données n'en sortent que vers Grist"]
-    direction LR
-    F["Vrais fichiers"] --> O["Outils du navigateur<br>ou scripts Python"]
-    O --> R["Rapport<br>sans donnée"]
-  end
-  subgraph grist["Grist de l'organisation"]
-    direction LR
-    W["Widgets : guichet,<br>cartes, planning"] <--> B["Tables<br>et formules"]
-  end
-  S -->|"structure, réglages,<br>données fictives"| grist
-  O -->|"fichiers contrôlés"| grist
-  R -.->|"comptes et numéros de ligne"| S
-```
+![Architecture. L'assistant IA envoie à Grist la structure, les réglages et des données fictives. Les vrais fichiers restent sur le poste de l'agent, où les outils les contrôlent avant leur import dans Grist. Seul un rapport sans donnée, avec des comptes et des numéros de ligne, revient vers l'assistant](images/architecture.svg)
 
 **La frontière de confiance** passe entre le poste et l'assistant : ce qui la franchit est de la structure, des données inventées et des comptes. Jamais une valeur.
 
