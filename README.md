@@ -1,10 +1,10 @@
 # Remplacez vos tableaux Excel partagés par une base simple à utiliser
 
-![Avant : trois fichiers Excel de suivi qui se contredisent, avec des couleurs que personne n'explique. Après : une seule page où l'on cherche, où l'on saisit et où l'on suit](docs/images/accueil-avant-apres.png)
+![Avant : trois fichiers Excel de suivi qui se contredisent, avec des couleurs que personne n'explique. Après : une seule page où l'on cherche, où l'on saisit et où l'on suit](docs/images/accueil-avant-apres.png)
 
 **Sans être informaticien.** Vous dites ce que vous suivez, avec vos mots. Un assistant IA construit la base avec des données inventées. Vous l'essayez, vous la faites corriger, puis vous y mettez vos vraies données **sans jamais les lui montrer**.
 
-La base est faite avec [Grist](https://www.getgrist.com/), un logiciel libre qui ressemble à un tableur, mais où les tableaux se parlent : le nom d'une commune s'écrit une fois, et tous ses dossiers le retrouvent.
+La base est faite avec [Grist](https://www.getgrist.com/), un logiciel libre qui ressemble à un tableur, mais où les tableaux se parlent : le nom d'une commune s'écrit une fois, et tous ses dossiers le retrouvent.
 
 ## Par où entrer ?
 
@@ -12,20 +12,20 @@ La base est faite avec [Grist](https://www.getgrist.com/), un logiciel libre qui
 
 | Vous vous dites… | Votre page |
 |---|---|
-| « C'est quoi ? Est-ce pour moi ? » | **[Découvrir](docs/decouvrir.md)** : essayer en trois gestes, les questions qu'on n'ose pas poser, le lexique |
-| « J'ai un fichier Excel à remplacer » | **[Construire sa base](docs/construire.md)** : quoi dire à l'assistant, les étapes, vos données |
-| « Montrez-moi le code » | **[Technique](docs/technique.md)** : architecture, commandes, sécurité, tests, limites |
+| « C'est quoi ? Est-ce pour moi ? » | **[Découvrir](docs/decouvrir.md)** : essayer en trois gestes, les questions qu'on n'ose pas poser, le lexique |
+| « J'ai un fichier Excel à remplacer » | **[Construire sa base](docs/construire.md)** : quoi dire à l'assistant, les étapes, vos données |
+| « Montrez-moi le code » | **[Technique](docs/technique.md)** : architecture, commandes, sécurité, tests, limites |
 
 ## Dix bases à ouvrir tout de suite
 
-[![Six des dix bases : aides aux étudiants et professionnels de santé, subventions, relation avec les communes, achats-stock-budget, bâtiments, planning d'équipe](docs/images/bases-pretes.png)](docs/demonstrations.md)
+[![Six des dix bases : aides aux étudiants et professionnels de santé, subventions, relation avec les communes, achats-stock-budget, bâtiments, planning d'équipe](docs/images/bases-pretes.png)](docs/demonstrations.md)
 
 Subventions, aides en santé, relation avec les communes, achats et budget, bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules. Tout y est inventé, vous ne pouvez rien casser. **[Les télécharger et les essayer →](docs/demonstrations.md)**
 
 ## Ce que ça change
-- **Pour l'équipe** : une page d'entrée dans les mots du métier, une aide intégrée, et la même chose saisie deux fois est refusée.
-- **Pour le responsable** : les retards remontent seuls, les tableaux de bord et les cartes sont à jour.
-- **Pour l'organisation** : un logiciel libre, une base documentée, que d'autres que son auteur peuvent reprendre.
+- **Pour l'équipe** : une page d'entrée dans les mots du métier, une aide intégrée, et la même chose saisie deux fois est refusée.
+- **Pour le responsable** : les retards remontent seuls, les tableaux de bord et les cartes sont à jour.
+- **Pour l'organisation** : un logiciel libre, une base documentée, que d'autres que son auteur peuvent reprendre.
 
 ## Ce qu'il faut savoir avant
 - **Vos données restent chez vous.** L'assistant travaille sur des données inventées et lit des rapports qui ne contiennent aucun nom.
@@ -35,6 +35,6 @@ Subventions, aides en santé, relation avec les communes, achats et budget, bât
 ## Et aussi
 [Exemples illustrés de chaque modèle](docs/exemples.md) · [Préparer un fichier Excel avant de l'importer](docs/astuces/diagnostic-excel-avant-import.md) · [Télécharger la dernière version](../../releases) · [Nouveautés](CHANGELOG.md) · [Contribuer](CONTRIBUTING.md)
 
-Une question, une idée, un défaut : [ouvrir un ticket](../../issues). Merci de ne jamais y joindre de vraies données ni de capture où l'on lit des noms.
+Une question, une idée, un défaut : [ouvrir un ticket](../../issues). Merci de ne jamais y joindre de vraies données ni de capture où l'on lit des noms.
 
 Le projet s'appelle `construire-base-grist`. Licence publique de l'Union européenne [EUPL 1.2](LICENSE).

@@ -24,28 +24,20 @@ Python 3.9 ou plus. Dépendances facultatives (`pip install -r requirements.txt`
 
 ## Architecture
 ```mermaid
-flowchart LR
-  subgraph ligne["Assistant IA, en ligne ou local"]
-    S["SKILL.md + references/<br>la méthode"]
-  end
-  subgraph poste["Poste de l'agent"]
-    F["Vrais fichiers"]
-    O["Outils du navigateur<br>HTML autonome, aucune connexion"]
-    P["scripts/ et lanceurs/"]
-    R["Rapport sans donnée"]
+flowchart TB
+  S["<b>Assistant IA</b>, en ligne ou local<br>SKILL.md et references/"]
+  subgraph poste["Poste de l'agent : les vraies données n'en sortent que vers Grist"]
+    direction LR
+    F["Vrais fichiers"] --> O["Outils du navigateur<br>ou scripts Python"]
+    O --> R["Rapport<br>sans donnée"]
   end
   subgraph grist["Grist de l'organisation"]
-    B["Base : tables et formules"]
-    W["Widgets : guichet, cartes, planning"]
+    direction LR
+    W["Widgets : guichet,<br>cartes, planning"] <--> B["Tables<br>et formules"]
   end
-  S -->|"schéma, données fictives"| B
-  S -->|"bloc CONFIG"| W
-  F --> O --> B
-  F --> P --> B
-  O --> R
-  P --> R
-  R -->|"seul retour vers l'assistant"| S
-  W <--> B
+  S -->|"structure, réglages,<br>données fictives"| grist
+  O -->|"fichiers contrôlés"| grist
+  R -.->|"comptes et numéros de ligne"| S
 ```
 
 **La frontière de confiance** passe entre le poste et l'assistant : ce qui la franchit est de la structure, des données inventées et des comptes. Jamais une valeur.
