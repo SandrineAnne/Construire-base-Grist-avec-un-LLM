@@ -1,5 +1,7 @@
 # Démonstrations : tout ce qu'on peut faire avec Grist, à essayer soi-même
 
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · **Dix bases à ouvrir** · [Technique](technique.md)
+
 Dix bases complètes, pensées pour des collectivités. Communes, organismes, personnes et montants sont **inventés**. Chaque base se télécharge, s'ouvre dans Grist et se manipule sans risque ; son code complet est fourni pour la reproduire ou en faire la vôtre.
 
 ![Six des dix bases : aides aux étudiants et professionnels de santé, subventions, relation avec les communes, achats-stock-budget, bâtiments, planning d'équipe](images/bases-pretes.png)
@@ -50,7 +52,7 @@ Dit avant de commencer, pour éviter les déceptions :
 - **pas de comptabilité, de paie ni de facture à valeur légale**, pas de signature électronique ni de télétransmission. La base prépare et suit ; le logiciel financier reste le logiciel financier ;
 - **un statut n'est pas un visa** : qui peut le changer se règle par les droits d'accès de Grist, à poser et à tester ;
 - **les courriels automatiques** demandent un outil à côté ou les automatisations de Grist, selon la version ;
-- **le volume** : à l'aise jusqu'à quelques dizaines de milliers de lignes par base ;
+- **le volume** : à l'aise jusqu'à quelques dizaines de milliers de lignes par base ; la formule gratuite de Grist en ligne s'arrête à 5 000 ;
 - **les données sensibles** passent d'abord par le délégué à la protection des données.
 
 ## Toutes les possibilités, et où les voir
@@ -115,4 +117,4 @@ python3 fabriquer_base.py ../assets/bases-types/subventions.json --serveur https
 
 Pour en faire votre base : copier le `.json`, changer les tables et les mots, contrôler, fabriquer. Ou plus simplement, avec la skill, dire à l'assistant : *« Pars de la base subventions et adapte-la aux aides à la vie associative de ma commune. »*
 
-Mode d'emploi détaillé : [`references/bases-types.md`](../construire-base-grist/references/bases-types.md).
+Le format du fichier, sur un exemple de vingt lignes : [Technique](technique.md#une-base-dans-un-fichier). Mode d'emploi détaillé : [`references/bases-types.md`](../construire-base-grist/references/bases-types.md).

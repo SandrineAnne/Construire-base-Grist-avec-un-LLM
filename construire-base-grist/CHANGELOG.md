@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 1.15.1 — 2026-12-23
+- `README.md` ramené à l'essentiel, liens valables hors du dépôt ; mention de licence complétée. `references/bases-types.md` : limite de la formule gratuite de Grist en ligne.
+
 ## 1.15.0 — 2026-12-23
 - **Dix bases prêtes à ouvrir**, données fictives, en `.grist` à importer et en `.json` à reproduire ou adapter : aides aux étudiants et professionnels de santé, subventions, relation avec les communes (CRM), achats-stock-budget (petit ERP), bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules. Mode d’emploi et limites : `references/bases-types.md`.
 - **`fabriquer_base.py`** : une base complète (tables, formules, couleurs, guichet, tableaux de bord, menu, données) à partir d'un seul fichier ; `--controle` sans réseau. **`fiche_utilisateur.py`** : la fiche d'une page à remettre aux agents.

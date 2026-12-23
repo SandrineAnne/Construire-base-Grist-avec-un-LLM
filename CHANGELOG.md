@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 2.16.1 — 2026-12-23
+- **Documentation refaite pour trois lecteurs.** Le README passe de 4 300 à moins de 700 mots et n'est plus qu'un accueil : une image avant / après, trois portes, les dix bases, les limites.
+  - `docs/decouvrir.md` : pour qui ne connaît rien. Essayer en trois gestes, les questions qu'on n'ose pas poser, un lexique.
+  - `docs/construire.md` : pour qui a un besoin. Quoi dire à l'assistant, les étapes, les données, la liste à cocher avant d'ouvrir à l'équipe.
+  - `docs/technique.md` : pour les personnes techniques. Trois commandes, architecture, choix de conception, pièges de Grist mesurés, tests, sécurité, limites.
+  - Les exemples illustrés, inchangés, sont dans `docs/exemples.md`.
+- README de la skill (1.15.1) ramené à l'essentiel, liens valables hors du dépôt.
+- `tests/test_documentation.py` : liens et images, longueur et vocabulaire de l'accueil, exemple de code réellement valide.
+
 ## 2.16.0 — 2026-12-23
 - **Dix bases prêtes à ouvrir** (skill 1.15.0), données fictives, en `.grist` à importer et en `.json` à reproduire ou adapter : aides aux étudiants et professionnels de santé, subventions, relation avec les communes (CRM), achats-stock-budget (petit ERP), bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules. Vitrine de toutes les possibilités, avec les limites : `docs/demonstrations.md`.
 - **`fabriquer_base.py`** : une base complète (tables, formules, couleurs, guichet, tableaux de bord, menu, données) à partir d'un seul fichier ; `--controle` sans réseau. **`fiche_utilisateur.py`** : la fiche d'une page à remettre aux agents.

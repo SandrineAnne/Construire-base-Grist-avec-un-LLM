@@ -54,7 +54,7 @@ Avec les vraies données : fabriquer avec `--sans-donnees`, dans l'instance de l
 - pas de **comptabilité** publique ni générale, de paie, de facturation à valeur légale, de signature électronique, de télétransmission : ces fonctions restent dans les logiciels agréés. La base prépare et suit ; elle ne remplace pas le logiciel financier, et ses montants engagés n'ont pas valeur d'engagement comptable ;
 - pas de **circuit de validation infalsifiable** : un statut est une cellule. Qui peut le changer se règle par les droits d'accès de Grist, à faire poser et tester ;
 - pas de **courriels automatiques** sans un outil à côté (automatisations de Grist selon la version, ou service informatique) ;
-- **volume** : à l'aise jusqu'à quelques dizaines de milliers de lignes par document. Au-delà, archiver par année ou choisir un autre outil ;
+- **volume** : à l'aise jusqu'à quelques dizaines de milliers de lignes par document (5 000 avec la formule gratuite de Grist en ligne, en décembre 2026). Au-delà, archiver par année ou choisir un autre outil ;
 - **données sensibles** (santé, social) : avis du délégué à la protection des données avant toute vraie donnée, quelle que soit la qualité de la base.
 
 **Quand prendre un logiciel du marché** : obligation réglementaire, plusieurs centaines d'utilisateurs simultanés, interfaces temps réel avec les finances ou les ressources humaines. La base reste alors un excellent cahier des charges : un prototype que le métier a essayé.
