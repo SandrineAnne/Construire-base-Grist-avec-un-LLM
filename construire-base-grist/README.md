@@ -18,6 +18,11 @@ Une méthode et des outils pour qu'un agent **non informaticien**, accompagné d
 4. **Vos données réelles** : elles sont remises en forme et importées **sur votre poste**, avec des contrôles avant toute écriture. L'assistant ne les voit jamais : il lit seulement les messages des outils, qui ne contiennent aucun nom.
 5. **La vie de la base** : pour corriger ou faire évoluer la base en service, l'assistant travaille sur une copie sans données ; vous reportez les changements avec `reporter_evolutions.py` (sauvegarde, simulation, contrôle avant et après). Voir `references/maintenance-base-en-service.md`.
 
+## Dix bases prêtes à ouvrir
+Subventions, aides aux étudiants et professionnels de santé, relation avec les communes (CRM), achats-stock-budget (petit ERP), bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules. Dans `assets/bases-types/` : un `.grist` à importer dans Grist et un `.json` pour reproduire la base ou l'adapter (`scripts/fabriquer_base.py`). Données fictives. Ce qu'elles font, ce qu'elles ne remplacent pas : [`references/bases-types.md`](references/bases-types.md).
+
+![Six des dix bases prêtes à ouvrir](../docs/images/bases-pretes.png)
+
 ## Des modèles prêts à régler
 Chaque besoin courant a son modèle de widget, déjà protégé et testé ; on ne règle que son bloc `CONFIG` (noms des tables et des colonnes, textes). Démonstration avec des données fictives : ouvrir le fichier avec `?demo=1`.
 
@@ -30,6 +35,7 @@ Chaque besoin courant a son modèle de widget, déjà protégé et testé ; on n
 | « Voir nos sites sur une carte » | `carte-etiquettes.html` |
 | « Saisir sans passer par les tables », « la fiche d'un site », « les anomalies des rapports PDF » | `formulaire-saisie.html`, `fiche-selection.html`, `analyseur-pdf.html` (exemples complets d'un suivi d'équipements, à réécrire) |
 | « Mon fichier Excel est abîmé, trop lourd, mal importé », « est-ce que tout est passé ? » | `assets/outils-navigateur/atelier-excel.html` (page autonome, hors de Grist) |
+| « Remplir ma base neuve avec mes fichiers » | `assets/outils-navigateur/preparer-import-grist.html` (page autonome, hors de Grist) |
 | « Verser mon Excel dans la table existante » | `assets/outils-navigateur/comparateur-grist-excel.html` (page autonome, hors de Grist) |
 
 Détail : [`references/widgets.md`](references/widgets.md). Exemples de structure : `assets/exemples/schema-exemple.json` (suivi d'équipements) et `assets/exemples/schema-planning-equipe.json` (planning d'équipe, avec un classeur Excel fictif à convertir).
@@ -44,10 +50,11 @@ Vous avez déjà une base Grist, devenue difficile à utiliser (une table de 135
 3. **Reprise des données sur le poste** : un outil en un seul fichier HTML, qui fonctionne sans connexion, lit l'ancienne base, fait un **essai à blanc** et prépare un fichier CSV par table, dans l'ordre d'import. Son rapport ne cite que des références (`L-0004`, `S-0003`), jamais de noms : on peut le montrer à l'assistant sans exposer personne.
 4. **Guide pas à pas** pour la personne qui importe : installer le modèle, vider la démonstration, importer dans l'ordre, contrôler, que faire en cas de problème.
 
-## Sans Python : deux outils dans le navigateur
-Pas de Python sur le poste, ou un classeur Excel à verser dans une table qui existe déjà ? Deux pages, dans `assets/outils-navigateur/`, qui s'ouvrent par un double-clic, sans installation ni connexion, et ne modifient jamais vos fichiers :
+## Sans Python : trois outils dans le navigateur
+Pas de Python sur le poste, ou un classeur Excel à verser dans une table qui existe déjà ? Trois pages, dans `assets/outils-navigateur/`, qui s'ouvrent par un double-clic, sans installation ni connexion, et ne modifient jamais vos fichiers :
 - **`atelier-excel.html`** réunit six outils : *diagnostiquer* et nettoyer un classeur (accents cassés, espaces, doublons, dates et nombres écrits en texte, formules cassées), *vérifier avant envoi* (cases obligatoires, courriels, SIRET), *réparer un import CSV*, *alléger*, *découper*, et *comparer deux fichiers*. Ce dernier sert surtout après l'import : l'export de la table Grist, comparé au fichier d'origine, dit ce qui manque ou diffère ;
-- **`comparateur-grist-excel.html`** le confronte au document Grist (.grist) : colonnes reliées par leur titre ou à la main, valeurs vérifiées contre les listes de choix et les tables liées, dates, nombres et cases à cocher, doublons et lignes déjà présentes (clé), contrôles propres au métier ; une décision par valeur douteuse, puis un classeur prêt à importer, avec la trace de chaque correction. Un **réglage** enregistré (sans aucune donnée) retient tout cela pour la fois suivante.
+- **`preparer-import-grist.html`** remplit une **base neuve**, toutes les tables ensemble : chaque fichier ou feuille est relié à sa table, les liens entre tables sont vérifiés dans les fichiers eux-mêmes, une décision par valeur douteuse, puis un fichier par table, numéroté dans l'ordre d'import ;
+- **`comparateur-grist-excel.html`** complète une table déjà remplie : il confronte le classeur au document Grist (.grist) : colonnes reliées par leur titre ou à la main, valeurs vérifiées contre les listes de choix et les tables liées, dates, nombres et cases à cocher, doublons et lignes déjà présentes (clé), contrôles propres au métier ; une décision par valeur douteuse, puis un classeur prêt à importer, avec la trace de chaque correction. Un **réglage** enregistré (sans aucune donnée) retient tout cela pour la fois suivante.
 
 ![Accueil de l'Atelier Excel : six tuiles, une par outil](../docs/images/atelier-accueil.png)
 
@@ -75,7 +82,9 @@ Méthode : [`references/refonte-base-existante.md`](references/refonte-base-exis
 |---|---|
 | `analyser_tableurs.py`, `analyser_structure.py`, `analyser_documents.py`, `analyser_formats.py` | Comprendre l'existant (tableurs, en-têtes collés, formulaires, dossiers, exports) sans transmettre de données |
 | `valider_schema.py` | Contrôler le modèle avant de le construire |
-| `creer_base_grist.py` | Construire la base par l'API de Grist |
+| `fabriquer_base.py` | Fabriquer une base complète (tables, guichet, tableaux de bord, menu, données fictives) à partir d'un seul fichier |
+| `fiche_utilisateur.py` | La fiche d'une page à remettre aux agents qui utiliseront la base |
+| `creer_base_grist.py` | Construire les tables par l'API de Grist |
 | `tester_widget.py` | Tester un widget dans un Grist simulé, sur plusieurs navigateurs |
 | `inspecter_grist.py` | Vérifier un fichier .grist avant de l'installer ou de le partager (historique, adresses, version) ; extraire le code des widgets |
 | `cartographier_grist.py` | Cartographier une base existante avant une refonte (colonnes répétées, table fourre-tout, calculs saisis, widgets), sans lire les valeurs |

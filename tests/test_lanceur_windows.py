@@ -60,6 +60,7 @@ def poste(tmp_path, request):
     for d in ('lanceurs', 'scripts'):
         shutil.copytree(SKILL / d, racine / 'skill' / d, ignore=shutil.ignore_patterns('__pycache__'))
     modele_maintenance(racine / 'modele.grist')
+    shutil.copy(SKILL / 'assets' / 'bases-types' / 'conventions-contrats.grist', racine / 'conventions.grist')
     d = racine / 'mes données'; d.mkdir()
     (d / 'Sites.csv').write_text('Nom;Commune;Actif\nCollège du Lac (démo);Ville-Test;oui\n', encoding='utf-8')
     (d / 'Equipements.csv').write_text('Site;Repère;Famille;Mise en service;Coût;Nombre\ncollege du lac (demo);P 12;ascenseurs;12/03/2024;1 234,50 €;2\n', encoding='utf-8')
@@ -73,7 +74,8 @@ def test_menu_et_choix_inconnu(poste):
 
 def test_preparer_controler_inspecter(poste):
     g, d = f'"{poste / "modele.grist"}"', f'"{poste / "mes données"}"'
-    t = lancer(poste / 'skill', '4', g, '5', g, '7', g, d)
+    t = lancer(poste / 'skill', '4', g, '5', f'"{poste / "conventions.grist"}"', '7', g, d)
+    assert 'RendezVous' in t, t                                                                       # option 5
     assert list((poste / 'skill' / 'scripts' / 'modeles_import').glob('*.csv')), t                    # option 4
     pret = poste / 'mes données' / 'import_pret'
     assert (pret / 'rapport.md').exists() and 'Prêt à importer' in t, t                              # option 7
