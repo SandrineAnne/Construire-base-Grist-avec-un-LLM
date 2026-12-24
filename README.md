@@ -6,6 +6,10 @@
 
 La base est faite avec [Grist](https://www.getgrist.com/), un logiciel libre qui ressemble à un tableur, mais où les tableaux se parlent : le nom d'une commune s'écrit une fois, et tous ses dossiers le retrouvent.
 
+> 🟢 **Utilisable dès maintenant.** Les onze bases ont été essayées sur un vrai Grist. Avant d'inviter une équipe, poser les [droits d'accès](construire-base-grist/references/droits.md).
+>
+> Un défaut, une idée ? [Le dire ici](../../issues) : une correction peut arriver le jour même.
+
 ## Par où entrer ?
 
 <a href="docs/decouvrir.md"><img src="docs/images/porte-decouvrir.png" width="270" alt="Je ne connais pas : découvrir. Ouvrir une base toute faite et cliquer dedans, en 5 minutes"></a> <a href="docs/construire.md"><img src="docs/images/porte-construire.png" width="270" alt="J'ai un besoin : construire. Faire ma base avec un assistant IA, puis y mettre mes données"></a> <a href="docs/technique.md"><img src="docs/images/porte-technique.png" width="270" alt="C'est mon métier : technique. Architecture, code, sécurité, tests et pièges de Grist"></a>
