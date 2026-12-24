@@ -1,6 +1,6 @@
 # Découvrir
 
-[Accueil](../README.md) · **Découvrir** · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Dix bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+[Accueil](../README.md) · **Découvrir** · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
 
 Aucune connaissance n'est nécessaire. Cinq minutes suffisent pour savoir si c'est fait pour vous.
 
@@ -93,6 +93,6 @@ Pas s'il fait de la comptabilité, de la paie ou des factures. Souvent, oui, s'i
 | **`.grist`** | Un fichier qui contient une base entière, comme `.xlsx` contient un classeur. |
 
 ## Et maintenant ?
-- **J'ai envie d'en voir plus** : les [exemples illustrés](exemples.md), ou les [dix bases](demonstrations.md).
+- **J'ai envie d'en voir plus** : les [exemples illustrés](exemples.md), ou les [onze bases](demonstrations.md).
 - **J'ai un besoin** : [construire sa base](construire.md).
 - **Je veux convaincre mon responsable** : ouvrez devant lui la base la plus proche de son service. Une démonstration de trois minutes vaut mieux qu'une note.

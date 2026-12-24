@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 2.17.0 — 2026-12-24
+- **Onzième base prête : le budget d'une collectivité** (skill 1.16.0), données fictives. Cinq pages : écran des directions (suivi ligne à ligne, points d'attention, tendances depuis 2019, besoins pour la DM et le BP suivant), consolidation des finances, synthèses pour les élus et rapports en Word, guichet, statistiques. Mode d'emploi et adaptation : `references/base-budget.md`.
+- **Skill dédiée `budget-collectivite-grist`** : refaire la base avec les chiffres de sa collectivité, sans que l'assistant les voie. Cas d'usage complet : `docs/cas-budget.md`.
+- **`preparer_budget.py`** : de l'extraction d'un logiciel financier (CSV ou Excel, commune, intercommunalité ou département) à la base remplie, puis mises à jour des seuls montants. Aucun montant dans les messages, contrôle d'équilibre, totaux relus. Exemple fourni : une ville inventée.
+- **`fabriquer_base.py`** : une base peut avoir ses propres écrans (`"modele": "ma-base/ecran.html"`, `"icone"`) ; dates et heures relatives aussi dans les colonnes DateTime.
+- **Valeurs proposées** dans un schéma (`"defaut"`, `"defaut_suit"`) : une colonne se remplit d'après une autre et reste modifiable. Listes de références dans les données fictives.
+- Tests : `test_base_budget.py` (totaux affichés égaux aux données, aucune injection, base vide), geste ajouté aux essais sur un vrai Grist.
+
 ## 2.16.1 — 2026-12-23
 - **Documentation refaite pour trois lecteurs.** Le README passe de 4 300 à moins de 700 mots et n'est plus qu'un accueil : une image avant / après, trois portes, les dix bases, les limites.
   - `docs/decouvrir.md` : pour qui ne connaît rien. Essayer en trois gestes, les questions qu'on n'ose pas poser, un lexique.

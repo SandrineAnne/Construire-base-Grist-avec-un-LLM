@@ -18,6 +18,7 @@ puis --controle. Le fichier contient :
   base, resume, a_essayer, mots_cles   le nom et la présentation
   tables             format de valider_schema.py (types, formules, choix, couleurs, unite : "€")
   widgets            une page par widget : { page, modele (assets/widgets-modeles/), table, config (remplace ou complète CONFIG) }
+                     modele avec un dossier (« ma-base/ecran.html ») : écran propre à cette base, rangé à côté du .json ; « icone » choisit le signe du menu
   menu.premier       les tables laissées au premier niveau ; les autres sont rangées sous « Pour aller plus loin »
   donnees_fictives   { Table: [ { Colonne: valeur } ] } ; pour une référence : numéro de ligne (1, 2…) ou texte de la colonne clé ;
                      pour une date : AAAA-MM-JJ, "J-12" (il y a 12 jours) ou "S+1.3" (mercredi de la semaine prochaine) ;
@@ -40,6 +41,7 @@ from creer_base_grist import Grist  # noqa: E402
 
 ICI = pathlib.Path(__file__).resolve().parent
 MODELES = ICI.parent / 'assets' / 'widgets-modeles'
+BASES = ICI.parent / 'assets' / 'bases-types'
 # Icônes Unicode 6.0 au plus : les plus récentes s'affichent en carré vide sur les postes anciens.
 ICONES = {'guichet.html': '🏠', 'indicateurs.html': '📊', 'statistiques.html': '📊', 'tableau-de-bord.html': '📊', 'carte-etiquettes.html': '📍',
           'carte-seances.html': '📍', 'planning-equipe.html': '📅', 'fiche-selection.html': '📋', 'analyseur-pdf.html': '📄', 'formulaire-saisie.html': '✏',
@@ -61,11 +63,23 @@ def en_date(v, jour):
     return int(dt.datetime(d.year, d.month, d.day, tzinfo=dt.timezone.utc).timestamp())
 
 
-def code_widget(modele, config):
+def chemin_widget(modele, dossier=None):
+    """Un modèle partagé (« guichet.html »), ou un écran propre à la base (« budget-collectivite/directions.html »), à côté de son .json."""
+    if '/' not in modele:
+        return MODELES / modele
+    racine = pathlib.Path(dossier or BASES).resolve(); f = (racine / modele).resolve()
+    if racine not in f.parents:
+        raise ValueError(f'{modele} : hors du dossier de la base.')
+    return f
+
+
+def code_widget(modele, config, dossier=None):
     """Le modèle, avec son bloc CONFIG remplacé (guichet) ou complété (autres modèles). « </ » est neutralisé."""
-    html = (MODELES / modele).read_text(encoding='utf-8')
+    html = chemin_widget(modele, dossier).read_text(encoding='utf-8')
     if not config:
         return html
+    if '/' in modele:
+        raise ValueError(f'{modele} est un écran propre à cette base : il se règle dans ses tables, pas par « config ».')
     if modele in SANS_CONFIG:
         raise ValueError(f'{modele} n\'a pas de bloc CONFIG à régler.')
     m = re.search(r'^( *)(const|var) CONFIG = \{.*?^\1\};\n', html, re.S | re.M)
@@ -83,11 +97,15 @@ def controler(base, dossier):
     a_table = lambda t, ou: t in tables or t in TECHNIQUES or err.append(f'{ou} : table « {t} » inconnue.')
     for w in base.get('widgets', []):
         ou = f'Page « {w.get("page")} »'
-        if not (MODELES / w['modele']).exists():
+        try:
+            connu = chemin_widget(w['modele'], dossier).exists()
+        except ValueError:
+            connu = False
+        if not connu:
             err.append(f'{ou} : modèle « {w["modele"]} » inconnu.'); continue
         a_table(w['table'], ou)
         try:
-            code_widget(w['modele'], w.get('config'))
+            code_widget(w['modele'], w.get('config'), dossier)
         except ValueError as e:
             err.append(f'{ou} : {e}')
         if w['modele'] != 'guichet.html':
@@ -150,7 +168,12 @@ def controler(base, dossier):
                     err.append(f'{ou} : « {c} » est calculée.')
                 if v in ('', None):
                     continue
-                if k['type'] == 'Date':
+                if k['type'].startswith('RefList:'):
+                    cle = next((x['id'] for x in tables[k['type'][8:]].values() if x.get('cle')), None); connus = {x.get(cle) for x in donnees.get(k['type'][8:], [])}
+                    absents = [x for x in v if isinstance(x, str) and x not in connus] if isinstance(v, list) else [v]
+                    if absents:
+                        err.append(f'{ou} : {c} cite « {absents[0]} », absent de {k["type"][8:]}.')
+                elif k['type'] in ('Date', 'DateTime'):
                     try:
                         en_date(v, dt.date.today())
                     except (ValueError, TypeError):
@@ -228,7 +251,7 @@ def main():
                     if types[t][c] == 'Attachments':
                         jointes.append((t, i, c, chemin.parent / v[8:]))
                     else:
-                        f[c] = en_date(v, jour) if types[t][c] == 'Date' else v
+                        f[c] = en_date(v, jour) if types[t][c] in ('Date', 'DateTime') else v
                 donnees[t].append(f)
         vides = {t: [dict.fromkeys(sorted({c for l in ls for c in l})) | l for l in ls] for t, ls in donnees.items()}
         (tmp / 'donnees.json').write_text(json.dumps(vides, ensure_ascii=False), encoding='utf-8')
@@ -261,7 +284,7 @@ def main():
                    ['UpdateRecord', '_grist_Views', r['viewRef'], {'name': nom}]])
         return r['viewRef']
     for w in base.get('widgets', []):
-        ordre.append((ajouter_page(ICONES[w['modele']] + ' ' + w['page'], w['table'], code_widget(w['modele'], w.get('config')), 'read table' if w['modele'] == 'carte-etiquettes.html' else 'full'), 0))
+        ordre.append((ajouter_page((w.get('icone') or ICONES[w['modele']]) + ' ' + w['page'], w['table'], code_widget(w['modele'], w.get('config'), chemin.parent), 'read table' if w['modele'] == 'carte-etiquettes.html' else 'full'), 0))
         print(f'  page « {w["page"]} »')
 
     # --- pages des tables : nom clair, largeur des colonnes, rangement

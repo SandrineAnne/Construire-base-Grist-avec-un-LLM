@@ -1,0 +1,50 @@
+Extraction du 30/04/2027, ville de Beauval (fictive), montants inventés
+
+Exercice;Sens;Section;Chapitre;Article;Libellé article;Fonction;Libellé fonction;Service;Libellé;BP 2027;Budget total;Engagé;Mandaté;CA 2026;CA 2025;CA 2024
+2027;Dépense;Fonctionnement;012;64111;Rémunération principale;020;Administration générale;Administration;Salaires des services administratifs;2 150 000,00;2 150 000,00;2 147 850,37;715 950,55;2 015 680,81;2 017 150,48;2 014 120,02
+2027;Dépense;Fonctionnement;012;64111;Rémunération principale;211;Écoles maternelles;Éducation et enfance;Salaires des ATSEM;980 000,00;980 000,00;979 020,13;326 340,83;956 800,92;904 010,74;878 820,87
+2027;Dépense;Fonctionnement;012;64111;Rémunération principale;422;Crèches;Éducation et enfance;Salaires des crèches;1 240 000,00;1 240 000,00;1 238 760,48;412 920,71;1 190 090,19;1 121 480,75;1 084 780,54
+2027;Dépense;Fonctionnement;012;64111;Rémunération principale;845;Voirie communale;Services techniques;Salaires des services techniques;1 890 000,00;1 890 000,00;1 888 110,30;629 370,35;1 815 160,50;1 789 200,85;1 745 360,27
+2027;Dépense;Fonctionnement;012;6451;Cotisations à l'URSSAF;020;Administration générale;Administration;Cotisations sociales;1 720 000,00;1 720 000,00;1 718 280,79;572 760,43;1 641 310,56;1 558 040,66;1 541 650,97
+2027;Dépense;Fonctionnement;011;60612;Énergie et électricité;212;Écoles élémentaires;Services techniques;Énergie des écoles;310 000,00;310 000,00;198 360,44;75 810,46;312 150,47;285 100,82;273 320,76
+2027;Dépense;Fonctionnement;011;60612;Énergie et électricité;321;Gymnases et stades;Services techniques;Énergie des gymnases;190 000,00;190 000,00;96 050,55;59 030,35;176 460,90;160 460,20;154 070,00
+2027;Dépense;Fonctionnement;011;60612;Énergie et électricité;845;Voirie communale;Services techniques;Éclairage public;260 000,00;260 000,00;162 470,96;69 110,05;261 990,34;280 640,40;292 730,26
+2027;Dépense;Fonctionnement;011;60623;Alimentation;281;Restauration scolaire;Éducation et enfance;Repas des cantines;540 000,00;540 000,00;556 200,70;226 800,22;495 360,03;482 200,13;436 210,20
+2027;Dépense;Fonctionnement;011;6067;Fournitures scolaires;212;Écoles élémentaires;Éducation et enfance;Fournitures scolaires;62 000,00;62 000,00;49 040,21;19 620,68;60 580,71;58 890,48;58 010,21
+2027;Dépense;Fonctionnement;011;6065;Livres et disques;313;Bibliothèque;Culture et sport;Achat de livres;38 000,00;38 000,00;24 710,91;11 410,13;38 090,07;36 930,29;37 240,18
+2027;Dépense;Fonctionnement;011;615221;Entretien des bâtiments publics;212;Écoles élémentaires;Services techniques;Petits travaux dans les écoles;95 000,00;95 000,00;48 260,02;23 090,73;92 370,82;87 960,95;87 270,33
+2027;Dépense;Fonctionnement;011;615231;Entretien des voiries;845;Voirie communale;Services techniques;Nids-de-poule et trottoirs;210 000,00;210 000,00;116 940,50;63 810,23;204 780,49;198 620,94;193 750,43
+2027;Dépense;Fonctionnement;011;61521;Entretien de terrains;511;Espaces verts;Services techniques;Tonte et élagage;130 000,00;130 000,00;80 500,61;36 000,66;122 600,55;118 790,15;116 520,55
+2027;Dépense;Fonctionnement;011;611;Contrats de prestations de services;720;Propreté urbaine;Services techniques;Balayage et corbeilles;285 000,00;285 000,00;215 020,00;70 520,81;265 760,93;261 520,09;257 020,84
+2027;Dépense;Fonctionnement;011;6232;Fêtes et cérémonies;311;Écoles de musique;Culture et sport;Fête de la musique;24 000,00;24 000,00;1 440,97;720,45;22 460,97;21 120,23;20 100,93
+2027;Dépense;Fonctionnement;011;6156;Maintenance;020;Administration générale;Administration;Maintenance des logiciels;88 000,00;88 000,00;54 370,29;28 240,39;79 820,37;78 700,88;72 410,75
+2027;Dépense;Fonctionnement;011;6161;Multirisques;020;Administration générale;Finances;Assurances;74 000,00;74 000,00;57 940,32;23 300,05;56 890,61;52 090,26;47 060,19
+2027;Dépense;Fonctionnement;65;65748;Subventions aux associations;321;Gymnases et stades;Culture et sport;Clubs sportifs;145 000,00;145 000,00;145 000,15;72 500,97;138 760,37;140 860,70;139 050,91
+2027;Dépense;Fonctionnement;65;65748;Subventions aux associations;311;Écoles de musique;Culture et sport;École de musique associative;68 000,00;68 000,00;68 000,23;34 000,15;67 650,45;66 800,75;68 250,24
+2027;Dépense;Fonctionnement;65;657362;Subvention au CCAS;424;Aide aux familles;Administration;Centre communal d'action sociale;320 000,00;320 000,00;320 000,23;160 000,31;303 380,45;296 110,44;294 920,72
+2027;Dépense;Fonctionnement;65;65311;Indemnités des élus;020;Administration générale;Administration;Indemnités des élus;118 000,00;118 000,00;117 880,40;39 290,61;113 460,31;116 310,95;110 970,88
+2027;Dépense;Fonctionnement;66;66111;Intérêts des emprunts;01;Opérations non ventilables;Finances;Intérêts des emprunts;165 000,00;165 000,00;115 960,73;42 380,67;157 000,21;149 810,62;141 790,81
+2027;Dépense;Investissement;16;1641;Emprunts en euros;01;Opérations non ventilables;Finances;Remboursement du capital;890 000,00;890 000,00;678 810,02;247 810,86;858 750,48;879 470,48;844 600,32
+2027;Dépense;Investissement;23;231312;Travaux dans les bâtiments scolaires;212;Écoles élémentaires;Services techniques;Rénovation de l'école Jean-Fictif;1 650 000,00;1 650 000,00;1 336 500,84;363 000,51;825 000,88;165 000,32;0,00
+2027;Dépense;Investissement;21;21831;Matériel informatique scolaire;212;Écoles élémentaires;Éducation et enfance;Tableaux et tablettes;45 000,00;45 000,00;28 510,42;11 410,36;43 370,44;41 440,92;40 790,94
+2027;Dépense;Investissement;23;2315;Travaux de voirie;845;Voirie communale;Services techniques;Réfection de la rue des Acacias;480 000,00;480 000,00;28 800,68;14 400,87;471 690,52;455 830,89;448 450,16
+2027;Dépense;Investissement;21;2121;Plantations;511;Espaces verts;Services techniques;Plantation de 200 arbres;36 000,00;36 000,00;14 400,67;0,00;0,00;0,00;0,00
+2027;Dépense;Investissement;21;2188;Autres immobilisations;281;Restauration scolaire;Éducation et enfance;Four de la cuisine centrale;52 000,00;52 000,00;20 800,28;0,00;0,00;0,00;0,00
+2027;Dépense;Investissement;20;2031;Frais d'études;510;Urbanisme;Administration;Étude du centre-ville;40 000,00;40 000,00;26 690,65;12 260,95;39 220,32;38 610,77;38 960,54
+2027;Dépense;Investissement;204;20422;Subventions à des personnes privées;510;Urbanisme;Administration;Aide au ravalement de façades;30 000,00;30 000,00;20 180,44;9 690,12;29 660,28;28 450,25;27 240,89
+2027;Recette;Fonctionnement;73;73111;Impôts directs locaux;01;Opérations non ventilables;Finances;Taxes foncières et d’habitation;6 480 000,00;6 480 000,00;;1 877 320,95;6 201 120,92;6 085 730,91;5 849 570,85
+2027;Recette;Fonctionnement;73;73221;FNGIR et compensations;01;Opérations non ventilables;Finances;Attribution de compensation;1 120 000,00;1 120 000,00;;310 950,61;1 097 010,29;1 125 340,65;1 083 640,33
+2027;Recette;Fonctionnement;73;73123;Taxe sur les droits de mutation;01;Opérations non ventilables;Finances;Droits de mutation;310 000,00;310 000,00;;79 190,11;252 230,95;250 120,37;244 100,86
+2027;Recette;Fonctionnement;74;74111;Dotation forfaitaire;01;Opérations non ventilables;Finances;Dotation globale de fonctionnement;1 690 000,00;1 690 000,00;;470 570,35;1 670 660,50;1 687 960,54;1 689 980,50
+2027;Recette;Fonctionnement;74;74718;Participations de l'État;212;Écoles élémentaires;Éducation et enfance;Dédoublement des classes;70 000,00;70 000,00;;22 520,60;70 300,01;68 570,02;69 220,14
+2027;Recette;Fonctionnement;74;7478;Participations d’autres organismes;422;Crèches;Éducation et enfance;Aide de la caisse d’allocations familiales;690 000,00;690 000,00;;226 960,65;681 850,81;667 800,39;635 040,88
+2027;Recette;Fonctionnement;70;7067;Redevances périscolaires;281;Restauration scolaire;Éducation et enfance;Repas facturés aux familles;410 000,00;410 000,00;;128 230,17;393 090,02;381 820,84;362 420,69
+2027;Recette;Fonctionnement;70;70632;Redevances de loisirs;331;Centres de loisirs;Éducation et enfance;Centres de loisirs : participation des familles;96 000,00;96 000,00;;24 110,64;94 260,17;89 370,19;88 850,23
+2027;Recette;Fonctionnement;75;752;Revenus des immeubles;020;Administration générale;Administration;Loyers;112 000,00;112 000,00;;28 230,49;110 230,12;106 640,67;105 660,43
+2027;Recette;Investissement;10;10222;FCTVA;01;Opérations non ventilables;Finances;Fonds de compensation de la TVA;290 000,00;290 000,00;;87 530,64;283 580,73;290 300,40;289 180,50
+2027;Recette;Investissement;13;1321;Subventions de l'État;212;Écoles élémentaires;Services techniques;Aide à la rénovation de l’école;620 000,00;620 000,00;;136 400,51;310 000,59;62 000,85;0,00
+2027;Recette;Investissement;16;1641;Emprunts en euros;01;Opérations non ventilables;Finances;Nouvel emprunt;2 437 000,00;2 437 000,00;;668 600,32;2 359 720,45;2 385 810,19;2 401 280,38
+2027;Dépense;Fonctionnement;042;6811;Dotations aux amortissements;01;Opérations non ventilables;Finances;Dotations aux amortissements;610 000,00;610 000,00;;;;;
+2027;Recette;Investissement;040;281318;Amortissement des bâtiments;01;Opérations non ventilables;Finances;Amortissement des bâtiments;610 000,00;610 000,00;;;;;
+2027;Dépense;Fonctionnement;023;023;Virement à la section d’investissement;01;Opérations non ventilables;Finances;Virement à la section d’investissement;900 000,00;900 000,00;;;;;
+2027;Recette;Investissement;021;021;Virement de la section de fonctionnement;01;Opérations non ventilables;Finances;Virement de la section de fonctionnement;900 000,00;900 000,00;;;;;

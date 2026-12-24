@@ -142,6 +142,8 @@ def main() -> int:
             g.appel('PATCH', f'/docs/{doc}/tables/{t["table_id"]}/columns', {'columns': maj})
             g.appel('POST', f'/docs/{doc}/apply', affiche)
 
+    defauts = [(t['table_id'], c['id'], c['column_options']) for t in plan for c in t['columns'] + t.get('colonnes_second_passage', []) if c['column_options'].get('defaut')]
+
     print('5. Suppression de la table vide « Table1 » et fuseau horaire')
     g.appel('POST', f'/docs/{doc}/apply', [['RemoveTable', 'Table1'], ['UpdateRecord', '_grist_DocInfo', 1, {'timezone': a.fuseau}]])
 
@@ -167,12 +169,24 @@ def main() -> int:
                             non_resolues += 1
                             print(f'   ⚠ {t["table_id"]}.{k} : « {v} » introuvable dans {o["reference_table_id"]} (colonne clé) : laissé vide')
                         v = trouve or 0
+                    elif o.get('type') == 'RefList' and isinstance(v, list) and v and v[0] != 'L':        # noms de la colonne clé, ou numéros de ligne
+                        table = ids.get(o['reference_table_id'], {})
+                        absents = [x for x in v if isinstance(x, str) and x not in table]
+                        if absents and not a.simulation:
+                            non_resolues += len(absents)
+                            print(f'   ⚠ {t["table_id"]}.{k} : {", ".join(absents[:5])} introuvable(s) dans {o["reference_table_id"]} : laissé(s) de côté')
+                        v = ['L'] + [table.get(x) if isinstance(x, str) else x for x in v if not isinstance(x, str) or x in table]
                     f[k] = v
                 records.append({'fields': f})
             rep = g.appel('POST', f'/docs/{doc}/tables/{t["table_id"]}/records', {'records': records})
             cle_t = cles.get(t['table_id'])
             ids[t['table_id']] = {l.get(cle_t): r['id'] for l, r in zip(lignes, rep.get('records', [])) if cle_t}
             print(f'   {t["table_id"]} : {len(records)} ligne(s)')
+    if defauts:
+        print('7. Valeurs proposées à la création d\'une ligne')                     # après les données : elles gardent les valeurs fournies
+        # tables internes : ModifyColumn refuse « recalcDeps »
+        g.appel('POST', f'/docs/{doc}/apply', [['UpdateRecord', '_grist_Tables_column', colrefs[t].get(c), {'formula': o['defaut'], 'isFormula': False, **({'recalcWhen': 2} if o.get('defaut_suit') == 'tout' else
+                {'recalcDeps': ['L'] + [colrefs[t].get(x) for x in o['defaut_suit']]} if o.get('defaut_suit') else {})}] for t, c, o in defauts])
     print(f'\nTerminé. Ouvrir le document {doc} dans Grist : vérifier l\'affichage des références, régler la langue (Paramètres du document).')
     print('Grist a créé une page par table : les renommer, les ranger, retirer du menu celles qui ne servent pas, puis ajouter les pages métier de la fiche de cadrage.')
     return 0

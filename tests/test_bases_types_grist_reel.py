@@ -59,8 +59,8 @@ def test_gestes_annonces(docs):
         nav = p.chromium.launch(); ctx = nav.new_context(viewport={'width': 1440, 'height': 1000}, storage_state=ETAT, locale='fr-FR'); pg = ctx.new_page(); er = []
         pg.on('pageerror', lambda e: er.append(str(e)))
 
-        def ouvrir(n):
-            d = docs[n][0]; vue = min(api('GET', f'/docs/{d}/tables/_grist_Pages/records')['records'], key=lambda r: r['fields']['pagePos'])['fields']['viewRef']
+        def ouvrir(n, page=0):
+            d = docs[n][0]; vue = sorted(api('GET', f'/docs/{d}/tables/_grist_Pages/records')['records'], key=lambda r: r['fields']['pagePos'])[page]['fields']['viewRef']
             pg.goto(f'{BASE}/doc/{d}/p/{vue}'); pg.wait_for_timeout(2500)
             if pg.locator('.test-onboarding-close').count():
                 pg.locator('.test-onboarding-close').first.click()
@@ -115,6 +115,10 @@ def test_gestes_annonces(docs):
         d, f = ouvrir('subventions'); x = next(z for z in lignes(d, 'Dossiers') if z['Situation'] == 'À présenter en commission')
         f.click('.action[data-action=decision]'); f.select_option(champ(f, 'Dossier'), str(x['id'])); f.select_option(champ(f, 'Décision'), label='Accordé'); f.fill(champ(f, 'Montant accordé'), '1000'); enregistrer(f)
         assert next(z for z in lignes(d, 'Dossiers') if z['id'] == x['id'])['Situation'] == 'En cours'
+        # budget : une proposition ne demande que la ligne ; direction, action et section viennent d'elle, le budget avant se calcule
+        d, f = ouvrir('budget-collectivite', 3); k = next(x for x in lignes(d, 'Cles') if x['Descriptif'] == 'Fauchage et élagage')
+        remplir(f, 'proposer', {'Pour quel budget': 'DM n° 2 2027', 'Ligne de crédits': k['Libelle_ligne'], 'Motif': 'Économie'}, {'Objet': 'Essai', 'Ajustement (+ ou −)': '-20 000'}); enregistrer(f); x = lignes(d, 'Propositions')[-1]
+        assert (x['Direction'], x['Action'], x['Section'], x['Etat'], x['Montant_actuel'], x['Montant_demande']) == (k['Direction'], k['Action'], 'F', 'Proposée', k['Vote_2027'], k['Vote_2027'] - 20000) and x['Mis_a_jour']
         # prêt : plus que le stock, l'alerte s'affiche ; relation : d'une commune à son contact
         d, f = ouvrir('pret-materiel'); remplir(f, 'preter', {'Emprunteur': 'École des Prés (démo)', 'Matériel': 'Table pliante', 'Statut': 'Sorti'}, {'Quantité': '50', 'Retour prévu le': '2099-01-30'}); enregistrer(f)
         assert lignes(d, 'Materiels')[1]['Alerte'] == 'Trop prêté'

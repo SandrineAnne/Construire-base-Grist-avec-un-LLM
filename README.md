@@ -23,11 +23,17 @@ Accents cassés, doublons, dates illisibles, fichier trop lourd : l'**Atelier E
 
 **[Le récupérer et s'en servir →](docs/astuces/diagnostic-excel-avant-import.md)**
 
-## Dix bases à ouvrir tout de suite
+## Onze bases à ouvrir tout de suite
 
-[![Six des dix bases : aides aux étudiants et professionnels de santé, subventions, relation avec les communes, achats-stock-budget, bâtiments, planning d'équipe](docs/images/bases-pretes.png)](docs/demonstrations.md)
+[![Six des onze bases : aides aux étudiants et professionnels de santé, subventions, relation avec les communes, achats-stock-budget, bâtiments, planning d'équipe](docs/images/bases-pretes.png)](docs/demonstrations.md)
 
-Subventions, aides en santé, relation avec les communes, achats et budget, bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules. Tout y est inventé, vous ne pouvez rien casser. **[Les télécharger et les essayer →](docs/demonstrations.md)**
+**La dernière née : le budget d'une collectivité.** Chaque direction lit en une phrase où en sont ses crédits et note ses besoins. Les finances arbitrent, la feuille pour les élus se met à jour seule.
+
+<a href="docs/cas-budget.md"><img src="docs/images/base-budget-directions.png" width="560" alt="Écran d'une direction fictive : budget voté, engagé, payé, fin d'année probable, et une ligne en tension"></a>
+
+**[Le modèle, le code, et comment la refaire avec les chiffres de votre collectivité →](docs/cas-budget.md)**
+
+Et aussi : subventions, aides en santé, relation avec les communes, achats et budget, bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules. Tout y est inventé, vous ne pouvez rien casser. **[Les télécharger et les essayer →](docs/demonstrations.md)**
 
 ## Ce que ça change
 - **Pour l'équipe** : une page d'entrée dans les mots du métier, une aide intégrée, et la même chose saisie deux fois est refusée.
