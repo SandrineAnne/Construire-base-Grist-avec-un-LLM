@@ -1,5 +1,9 @@
 # Journal des versions
 
+## Non publié
+- Page d'accueil du site : protection contre le code injecté (politique de sécurité du contenu), sans aucun script autorisé.
+- Contrôles automatiques : actions GitHub figées sur une version vérifiée.
+
 ## 2.19.0 — 2026-12-24
 - **Les droits, prêts à poser** (skill 1.17.0) : `poser_droits.py` lit la description d'une base et pose les règles d'accès (propriétaire, responsable, contributeur, lecteur ; personne absente de la table « Accès » : rien). Périmètre par direction, étape figée, colonnes réservées. Guide : `references/droits.md`, dont la question « et si on ne donnait que les formulaires ? ». Dans la skill générale et dans chaque skill de base.
 - **Base budget : « Une question ? »**, l'assistant de l'écran des directions. Sans IA : il lit les montants de la base, n'en invente aucun, n'envoie rien.
