@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: EUPL-1.2 · Page d'essai d'une base : un bandeau, et Grist dessous. -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Essayer une base Grist</title><meta name="robots" content="noindex">
+<style>
+:root{--marine:#1f3a5f;--vert:#2c7a4b;--trait:#d5dbe6;--gris:#4a5568}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--marine);background:#fff}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 14px;border-bottom:3px solid var(--vert);background:#fff;position:relative;z-index:3}
+h1{font-size:16px;margin:0;font-weight:700}header a,header button{font:inherit;font-size:14px;color:var(--marine)}
+.note{color:var(--gris);font-size:13.5px;flex:1 1 260px}
+.b{display:inline-flex;align-items:center;min-height:34px;padding:4px 12px;border:1px solid var(--trait);border-radius:8px;background:#fff;text-decoration:none;cursor:pointer;white-space:nowrap}.b:hover{border-color:var(--marine)}
+.go{background:var(--vert);border-color:var(--vert);color:#fff!important;font-weight:600}
+:focus-visible{outline:3px solid #e0762a;outline-offset:2px}
+main{flex:1;position:relative;min-height:0}iframe{width:100%;height:100%;border:0;display:block}
+#attente{position:absolute;inset:0;background:#f6f8fb;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:2}#attente[hidden]{display:none}
+#attente div{max-width:460px}#attente b{font-size:21px;display:block;margin-bottom:8px}#attente p{margin:0 0 10px;color:var(--gris)}
+.barre{height:6px;border-radius:3px;background:#dfe6ef;overflow:hidden;margin:16px 0}.barre i{display:block;height:100%;width:35%;background:var(--vert);border-radius:3px;animation:va 1.6s ease-in-out infinite alternate}@keyframes va{from{margin-left:0}to{margin-left:65%}}
+@media (prefers-reduced-motion:reduce){.barre i{animation:none;width:100%}}
+#quoi{position:absolute;top:0;right:14px;width:min(420px,calc(100% - 28px));background:#fff;border:1px solid var(--trait);border-top:0;border-radius:0 0 12px 12px;box-shadow:0 12px 30px rgba(31,58,95,.18);padding:14px 18px;z-index:4}#quoi[hidden]{display:none}#quoi ul{margin:6px 0 10px;padding-left:20px}#quoi li{margin:6px 0}
+@media (max-width:760px){header{padding:6px 10px;gap:6px 8px}.note{order:9;flex-basis:100%;font-size:13px}.b{padding:3px 9px;font-size:13px}#encore{display:none}}
+</style></head><body>
+<header><a class="b" href="../index.html" id="retour">← Les onze bases</a><h1 id="titre">Essai</h1>
+<span class="note">Essai avec des données inventées. Rien n’est enregistré : tout disparaît en fermant la page.</span>
+<button class="b" type="button" id="b-quoi" aria-expanded="false" aria-controls="quoi">Que regarder ?</button><button class="b" type="button" id="encore">Recommencer</button><a class="b" id="ressources">Code et skill</a><a class="b go" id="prendre" download>Télécharger la base</a></header>
+<main><section id="quoi" hidden aria-label="Que regarder ?"><b>À essayer</b><ul></ul><button class="b" type="button" id="fermer">Fermer</button></section>
+<div id="attente" role="status"><div><b>La base s’ouvre…</b><p>Grist se charge en entier dans ce navigateur. La première fois, compter quelques secondes ; ensuite, c’est immédiat.</p><div class="barre"><i></i></div></div></div>
+<iframe id="grist" title="La base, ouverte dans Grist"></iframe></main>
+<script src="catalogue.js"></script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, q = new URLSearchParams(location.search).get('base'), b = window.BASES.find(function (x) { return x.id === q; });
+  var depot = 'https://github.com/SandrineAnne/Construire-base-Grist-avec-un-LLM';
+  if (!b) { location.replace('../index.html'); return; }
+  document.title = b.titre + ' · essai'; $('titre').textContent = b.signe + ' ' + b.titre;
+  $('prendre').href = '../construire-base-grist/assets/bases-types/' + b.id + '.grist'; $('ressources').href = depot + '/blob/main/bases/' + b.id + '/README.md'; $('retour').href = '../index.html#' + b.id;
+  b.essayer.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; document.querySelector('#quoi ul').appendChild(li); });
+  var lien = $('prendre').cloneNode(true); lien.removeAttribute('id');
+  var probleme = function (t) { var d = document.querySelector('#attente div'); d.innerHTML = '<b>L’essai ne s’est pas ouvert</b><p></p><p>Ce navigateur est peut-être trop ancien, ou un réglage bloque l’essai. La base se télécharge et s’importe dans Grist.</p>'; d.children[1].textContent = t; d.appendChild(lien); $('attente').hidden = false; };
+  var garde, ouvrir = function () { $('attente').hidden = false; clearTimeout(garde); garde = setTimeout(function () { probleme('Le chargement prend trop de temps.'); }, 90000); $('grist').src = 'grist.html?base=' + b.id; };
+  addEventListener('message', function (e) { if (e.origin !== location.origin || e.source !== $('grist').contentWindow || !e.data || !e.data.essai) return; clearTimeout(garde); if (e.data.essai === 'pret') $('attente').hidden = true; else probleme(e.data.detail); });
+  var quoi = function (v) { $('quoi').hidden = !v; $('b-quoi').setAttribute('aria-expanded', String(v)); };
+  $('b-quoi').onclick = function () { quoi($('quoi').hidden); }; $('fermer').onclick = function () { quoi(false); $('b-quoi').focus(); };
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') quoi(false); });
+  $('encore').onclick = ouvrir;
+  if (typeof WebAssembly !== 'object') probleme('Ce navigateur ne sait pas faire tourner Grist.'); else ouvrir();
+})();
+</script></body></html>

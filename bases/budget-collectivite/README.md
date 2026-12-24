@@ -1,0 +1,97 @@
+<!-- Page fabriquée par bases/assembler.py : modifier catalogue.json ou la base, puis relancer. -->
+# 🏦 Budget d'une collectivité
+
+[Accueil](../../README.md) · [Les onze bases](../README.md)
+
+Le logiciel financier sait tout, mais seules les finances l'ouvrent. Ici, chaque direction lit en une phrase où en sont ses crédits et note ses besoins ; les finances arbitrent ; la feuille pour les élus se met à jour seule.
+
+[![Aperçu de la base « Budget d'une collectivité », avec des données inventées](apercu.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=budget-collectivite)
+
+**[▶ Essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=budget-collectivite)** · **[Télécharger la base Grist](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/budget-collectivite.grist)** · **[Télécharger la skill](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/bases/budget-collectivite/budget-collectivite-grist.skill)** · [Le code](../../construire-base-grist/assets/bases-types/budget-collectivite.json) · [Les écrans](ecrans/)
+
+L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Noms et montants sont inventés, rien n'est enregistré, on ne peut rien casser.
+
+> **Un cas d'usage complet est écrit pour cette base** : du problème de départ à la mise à jour mensuelle. **[Le lire](../../docs/cas-budget.md)**
+
+**À la place de** : les tableaux de suivi de chaque direction, les fichiers de demandes à chaque décision modificative, la synthèse refaite à la main.
+
+**À essayer**
+- « Budget · directions » : choisir une direction, puis « Points d’attention » et « Tendances »
+- Ajouter un besoin sur une ligne, puis le retrouver dans « Consolidation · finances »
+- « Synthèses et rapports » : la feuille pour les élus de la DM n° 2, puis un rapport en Word
+
+| Je débute | Je connais un peu Grist | Je développe |
+|---|---|---|
+| [La refaire pas à pas](#je-débute--la-refaire-pas-à-pas) | [L'adapter à mon service](#je-connais-un-peu-grist--ladapter) | [Le code et les outils](#je-développe--le-code-et-les-outils) |
+
+## Je débute : la refaire pas à pas
+1. **[Essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=budget-collectivite)**, cinq minutes, en suivant « À essayer » ci-dessus.
+2. **[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/budget-collectivite.grist)**. Dans Grist, choisir **Ajouter > Importer un document** et prendre ce fichier. Elle est à vous. Pas encore de Grist ? [Comment en ouvrir un gratuitement](../../docs/decouvrir.md).
+3. **Se faire aider par un assistant IA.** [Télécharger la skill](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/bases/budget-collectivite/budget-collectivite-grist.skill), l'ajouter aux skills de Claude, puis lui dire :
+   > Je voudrais suivre le budget de ma collectivité avec cette base. Pose-moi tes questions une par une.
+
+   Avec un autre assistant : lui joindre [`SKILL.md`](SKILL.md) et [le code de la base](../../construire-base-grist/assets/bases-types/budget-collectivite.json), puis dire la même phrase.
+4. **Préparer vos réponses.** L'assistant vous demandera :
+   - Quel logiciel financier, et qui peut en sortir une extraction ?
+   - Quelles commissions, et quelle direction porte quelle action ?
+   - Qui valide une demande avant qu'elle parte aux finances ?
+   - Combien de décisions modificatives dans l'année ?
+5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. `preparer_budget.py` fait tout le chemin, de l'extraction du logiciel financier à la base remplie : [mode d'emploi](../../construire-base-grist/references/base-budget.md).
+
+## Je connais un peu Grist : l'adapter
+**D'abord les listes.** Remplacer les valeurs inventées de : « Organisation », « Commissions », « Politiques », « Natures », « Directions », « Actions », « Thématiques ». Le reste suit.
+
+| Table | Ce que c'est | Colonnes | dont calculées |
+|---|---|---|---|
+| Organisation | liste de réglage | 5 | – |
+| Commissions | liste de réglage | 3 | – |
+| Politiques | liste de réglage | 2 | – |
+| Natures | liste de réglage | 2 | – |
+| Directions | liste de réglage | 2 | – |
+| Actions | liste de réglage | 3 | – |
+| Thématiques | liste de réglage | 4 | – |
+| Lignes de crédits | ce qu'on suit | 29 | 4 |
+| Lignes de lecture | ce qu'on suit | 2 | – |
+| Ce qu’en dit le service | ce qu'on suit | 3 | – |
+| Autorisations de programme | ce qu'on suit | 7 | – |
+| Budgets et DM | ce qu'on suit | 12 | 2 |
+| Propositions | ce qui se passe | 25 | 6 |
+| Textes des rapports | textes et documents | 11 | – |
+| Rapports de l’an dernier | textes et documents | 5 | – |
+| Mises à jour des chiffres | suivi | 8 | – |
+| Fil de l’année | suivi | 7 | 1 |
+
+**Les écrans, à copier-coller.** Ouvrir le code, tout copier. Dans Grist : ajouter une vue « Widget Creator » (« Custom Widget Builder » sur une ancienne version), coller, choisir la table et donner l'accès complet. Ces écrans lisent plusieurs tables : garder leurs noms et ceux de leurs colonnes.
+
+| Page | Ce qu'elle fait | Code prêt à coller | Modèle d'origine |
+|---|---|---|---|
+| Budget · directions | Où en est le budget, ligne par ligne, points d'attention, tendances, propositions | [`budget-directions.html`](ecrans/budget-directions.html) | [`directions.html`](../../construire-base-grist/assets/bases-types/budget-collectivite/directions.html) |
+| Consolidation · finances | Toutes les propositions validées : arbitrages, totaux, export | [`consolidation-finances.html`](ecrans/consolidation-finances.html) | [`consolidation.html`](../../construire-base-grist/assets/bases-types/budget-collectivite/consolidation.html) |
+| Synthèses et rapports | La feuille pour les élus et les rapports en Word | [`syntheses-et-rapports.html`](ecrans/syntheses-et-rapports.html) | [`syntheses.html`](../../construire-base-grist/assets/bases-types/budget-collectivite/syntheses.html) |
+| Guichet unique | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
+| Statistiques | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`statistiques.html`](ecrans/statistiques.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
+
+Partir de votre extraction plutôt que des données inventées : [mode d’emploi](../../construire-base-grist/references/base-budget.md). Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/guichet.md).
+
+## Je développe : le code et les outils
+**La base entière tient dans [`budget-collectivite.json`](../../construire-base-grist/assets/bases-types/budget-collectivite.json)** : 17 tables, 130 colonnes dont 13 calculées, 5 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+
+```bash
+cd construire-base-grist
+python3 scripts/fabriquer_base.py assets/bases-types/budget-collectivite.json --controle          # vérifie le fichier, sans réseau
+
+export GRIST_API_KEY=…        # Windows : set GRIST_API_KEY=…      ne la donner à personne
+python3 scripts/fabriquer_base.py assets/bases-types/budget-collectivite.json --serveur https://docs.getgrist.com --espace 12345
+```
+`--sans-donnees` ne garde que la structure et les listes ; `--sortie base.grist` télécharge le résultat. Pour votre version : copier le `.json`, le modifier, contrôler, fabriquer.
+
+- **Lire les formules** sans rien installer : [essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=budget-collectivite), puis « Vue du code » dans le menu de gauche.
+- **Tests** : `python3 -m pytest tests/test_bases_types.py -k budget-collectivite` ; sur un vrai Grist, `tests/test_bases_types_grist_reel.py`.
+- **Contribuer** : [les règles](../../AGENTS.md), [comment proposer](../../CONTRIBUTING.md). Licence EUPL 1.2.
+
+## Avant de se lancer
+- Un budget non voté est un document préparatoire : choisir l'hébergement et les invités avant d'y mettre de vrais chiffres.
+- La base lit une extraction du logiciel financier ; elle ne le remplace pas et n'y renvoie rien.
+- La base livrée ne pose aucun droit d'accès : décider qui voit et qui modifie avant d'ouvrir.
+
+**La même base peut servir pour** : le budget d'un établissement ou d'un syndicat, un plan pluriannuel d'investissement.

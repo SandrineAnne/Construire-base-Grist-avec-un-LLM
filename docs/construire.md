@@ -9,7 +9,7 @@ Vous avez ouvert une base ou deux, vous vous servez parfois d'un assistant IA, e
 ## 1. Choisir son point de départ
 | Vous avez… | Dites à l'assistant |
 |---|---|
-| **un besoin proche d'une [base prête](demonstrations.md)** (le plus rapide) | « Pars de la base *subventions* et adapte-la aux aides à la vie associative de ma commune. » |
+| **un besoin proche d'une [base prête](../bases/README.md)** (le plus rapide) | « Pars de la base *subventions* et adapte-la aux aides à la vie associative de ma commune. » |
 | **des tableurs**, une réunion, une idée | « Je voudrais remplacer notre fichier Excel de suivi par une base Grist. » |
 | **une base Grist devenue pénible** | « Voici la structure de notre base, sans ses données. Réorganise-la en gardant toutes ses fonctions. » |
 

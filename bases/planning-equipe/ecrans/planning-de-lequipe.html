@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planning d'équipe</title>
+<!-- ============================================================
+  Modèle « planning d'équipe » — construire-base-grist (EUPL 1.2).
+  Remplace le tableau Excel partagé où chacun colorie ses jours : un seul widget, trois onglets.
+  - Planning de l'équipe : le mois en grille (une ligne par agent, matin et après-midi), regroupé par équipe,
+    avec le nombre de présents et une alerte rouge sous l'effectif minimum ; cliquer une case ouvre la saisie.
+  - Poser des jours : choisir son nom, cliquer ou glisser sur le calendrier, choisir le code, enregistrer.
+    Écriture SANS DOUBLON : la table est relue avant d'écrire (une ligne par agent et par jour) et après
+    (si deux personnes ont enregistré le même jour au même instant, les deux lignes sont réunies, la plus
+    ancienne reste). Chaque saisie de la session peut être annulée.
+  - Tableau de bord : congés par mois et par statut, taux d'absence, familles de codes, équipes, jours en
+    tension, soldes à suivre.
+  Tables attendues (noms réglables dans CONFIG ; schéma : assets/exemples/schema-planning-equipe.json) :
+    Agents, Equipes, Codes, Planning (une ligne par agent et par jour), Calendrier (facultatif).
+  Aucune bibliothèque, aucun envoi, rien n'est gardé dans le navigateur. Démonstration : ?demo=1 (données fictives).
+  API Grist : la balise ci-dessous est remplacée à l'installation par l'adresse de grist-plugin-api.js
+  (celle de votre instance si le poste n'a pas accès à Internet).
+============================================================ -->
+<script src="grist-plugin-api.js"></script>
+<script>
+/* recherche-listes (modèle 2.7.5) : un champ de recherche au-dessus de chaque liste déroulante d'au moins 7 choix du widget.
+   On tape quelques mots, dans n'importe quel ordre, sans accents ni majuscules : la liste se déplie avec les seuls choix qui les contiennent tous.
+   Entrée choisit le seul choix restant ; Flèche bas passe dans la liste. Le choix en cours reste toujours dans la liste (la ligne vide, elle, disparaît pendant la recherche).
+   Les options sont des copies des options d'origine (jamais de HTML recomposé à partir des données). Une liste peut s'en passer : data-sans-recherche.
+   Source : assets/widgets-modeles/recherche-listes.js ; à recopier tel quel dans un <script> juste après celui de grist-plugin-api.js (tests/verifier.py contrôle les copies). */
+(function () {
+  'use strict';
+  if (window.__rechercheListes) return; window.__rechercheListes = true;
+  var MIN = 7, memo = {};
+  function sa(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function libelle(sel) {
+    var l = sel.id && document.querySelector('label[for="' + (window.CSS && CSS.escape ? CSS.escape(sel.id) : sel.id) + '"]');
+    return ((l && l.textContent) || sel.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+  }
+  function equiper(sel) {
+    if (sel.getAttribute('data-recherche-faite') || sel.hasAttribute('data-sans-recherche') || sel.multiple || sel.options.length < MIN || !sel.parentNode) return;
+    sel.setAttribute('data-recherche-faite', '1');
+    var tous = [], obs = null, cle = sel.id || sel.name || sel.getAttribute('data-f') || '';
+    function copier() { tous = Array.prototype.map.call(sel.options, function (o) { return o.cloneNode(true); }); }
+    copier();
+    function total() { return tous.filter(function (o) { return o.value !== ''; }).length; } // la ligne vide « — Choisir — » n'est pas un choix
+    var champ = document.createElement('input');
+    if (sel.id) champ.id = sel.id + '__recherche'; // même identifiant après un réaffichage : le curseur y revient
+    champ.type = 'search'; champ.autocomplete = 'off'; champ.className = 'recherche-liste';
+    champ.placeholder = 'Rechercher parmi les ' + total() + ' choix…';
+    champ.setAttribute('aria-label', 'Rechercher dans la liste' + (libelle(sel) ? ' « ' + libelle(sel) + ' »' : ''));
+    champ.style.cssText = (sel.closest('td') ? 'min-width:9em;' : '') + 'display:block;width:100%;box-sizing:border-box;margin:2px 0 4px;padding:6px 8px;font:inherit;font-size:0.95em;border:1px solid #c5cad6;border-radius:6px;background:#fff';
+    var compte = document.createElement('div');
+    compte.setAttribute('aria-live', 'polite'); compte.style.cssText = 'font-size:0.85em;color:#5e6478;margin:0 0 3px;min-height:0';
+    sel.parentNode.insertBefore(champ, sel); sel.parentNode.insertBefore(compte, sel);
+    function filtrer() {
+      var mots = sa(champ.value).split(/[\s,;]+/).filter(Boolean), courant = sel.value, n = 0;
+      var garde = tous.filter(function (o) {
+        var t = sa(o.textContent), ok = mots.every(function (m) { return t.indexOf(m) >= 0; });
+        if (ok && mots.length && o.value !== '') n++;
+        return ok && (o.value !== '' || !mots.length) || (o.value === courant && courant !== '');
+      });
+      while (sel.options.length) sel.remove(0);
+      garde.forEach(function (o) { sel.appendChild(o.cloneNode(true)); });
+      sel.value = courant;
+      if (obs) obs.takeRecords(); // nos propres changements ne sont pas « la vue a changé la liste »
+      sel.size = mots.length ? Math.max(2, Math.min(8, garde.length)) : 0; if (mots.length && courant === '') sel.selectedIndex = -1; // liste dépliée tant qu'on cherche
+      compte.textContent = mots.length ? (n ? n + ' choix sur ' + total() + ' : cliquez sur le bon.' : 'Aucun choix ne contient tous ces mots.') : '';
+      if (cle) { if (champ.value) memo[cle] = champ.value; else delete memo[cle]; }
+    }
+    function choisir(v) { sel.value = v; champ.value = ''; filtrer(); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    champ.addEventListener('input', filtrer);
+    champ.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); sel.focus(); return; }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        var mots = sa(champ.value).split(/[\s,;]+/).filter(Boolean);
+        var l = tous.filter(function (o) { var t = sa(o.textContent); return o.value !== '' && mots.length && mots.every(function (m) { return t.indexOf(m) >= 0; }); });
+        if (l.length === 1) choisir(l[0].value); else sel.focus();
+      }
+      if (e.key === 'Escape' && champ.value) { e.stopPropagation(); champ.value = ''; filtrer(); }
+    });
+    // un choix fait : la recherche s'efface et la liste se replie (avant les autres écouteurs, qui voient la valeur choisie)
+    sel.addEventListener('change', function () { if (champ.value) { var v = sel.value; champ.value = ''; filtrer(); sel.value = v; } }, true);
+    // la vue remplace elle-même les options (autre site, autre prestation) : on reprend la nouvelle liste
+    obs = new MutationObserver(function () { copier(); champ.placeholder = 'Rechercher parmi les ' + total() + ' choix…'; if (champ.value) filtrer(); });
+    obs.observe(sel, { childList: true });
+    if (cle && memo[cle]) { champ.value = memo[cle]; filtrer(); }
+  }
+  function balayer(racine) { Array.prototype.forEach.call((racine || document).querySelectorAll('select:not([data-recherche-faite])'), equiper); }
+  function demarrer() {
+    balayer(document);
+    new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) { balayer(document); return; } }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+})();
+</script>
+<style>
+:root{--navy:#283583;--teal:#3CBAA2;--coral:#F07E54;--yellow:#FAB40A;--ink:#1E2433;--mut:#5B6478;--line:#E3E7F0;--bg:#F4F6FB;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;font:13px/1.45 Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg)}
+h1{font-size:19px;margin:0;color:var(--navy)}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.head .meta{color:var(--mut);font-size:12px;margin:2px 0 0}
+.logo{max-height:40px;max-width:160px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.tab{font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:7px 16px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar .mois{font-size:15px;font-weight:700;min-width:150px;text-align:center;text-transform:capitalize}
+button{font:inherit}
+.nav,.btn{border:1px solid #C9CFE0;background:#fff;color:var(--ink);border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer}
+.nav:hover,.btn:hover{border-color:var(--navy)}
+.btn.main{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.lnk{border:0;background:none;color:var(--navy);text-decoration:underline;cursor:pointer;padding:4px}
+select,input[type=text],input[type=search]{font:inherit;color:var(--ink);background:#fff;border:1px solid #C9CFE0;border-radius:8px;padding:6px 9px;min-height:36px}
+:focus-visible{outline:3px solid rgba(60,186,162,.6);outline-offset:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(30,36,51,.04)}
+.card h2{font-size:14px;margin:0 0 6px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.sub{color:var(--mut);font-size:12px;margin:0 0 8px}
+.banner{background:#FFF4E5;border-left:5px solid var(--yellow);padding:10px 14px;border-radius:8px;margin-bottom:10px}
+.toast{position:sticky;top:0;z-index:20}
+.ok,.ko{padding:10px 14px;border-radius:8px;margin-bottom:10px;border-left:5px solid}
+.ok{background:#E6F6F2;border-color:var(--teal)}.ko{background:#FDECE6;border-color:var(--coral)}
+/* grille */
+.wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff;max-height:calc(100vh - 210px)}
+table.g{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12px}
+.g th,.g td{padding:0;border-right:1px solid #EDF0F6;border-bottom:1px solid #EDF0F6}
+.g thead th{position:sticky;top:0;z-index:3;background:#F7F8FB;font-size:11px;height:38px;min-width:30px;font-weight:700}
+.g th.nom,.g td.nom{position:sticky;left:0;z-index:4;min-width:180px;max-width:180px;text-align:left;padding:0 8px;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g thead th.nom{z-index:5;background:#F7F8FB}
+.g .dn{display:block;font-size:12px}.g .dw{display:block;font-size:9px;font-weight:400;color:var(--mut);text-transform:uppercase}
+.g .off{background:repeating-linear-gradient(45deg,#F1F3F8,#F1F3F8 4px,#E2E6EF 4px,#E2E6EF 5px)}
+.g th.vac{box-shadow:inset 0 -4px 0 var(--yellow)}.g th.today{box-shadow:inset 0 -4px 0 var(--navy)}
+.g tr.eq td{background:#F7F8FB;font-weight:700;height:26px;text-align:center;font-size:11px}
+.g tr.eq td.nom{text-align:left;border-left:6px solid var(--c,#9AA1B5)}
+.g tr.eq td.low{background:var(--coral);color:#2B0A0A}
+.g tr.eq td.okp{color:var(--mut);font-weight:400}
+.g td.nom small{color:var(--mut);margin-left:4px;font-weight:400}
+.g td.d{width:30px;min-width:30px;height:30px;position:relative;cursor:pointer}
+.g td.d:hover{outline:2px solid var(--navy);outline-offset:-2px}
+.c2{display:flex;flex-direction:column;height:30px}
+.c2 i{flex:1;font-style:normal;font-size:8px;font-weight:700;line-height:15px;text-align:center;overflow:hidden;white-space:nowrap}
+.c2.same i:last-child{display:none}.c2.same i:first-child{line-height:30px;font-size:9px}
+.dot{position:absolute;right:1px;top:1px;width:6px;height:6px;border-radius:50%;border:1px solid rgba(0,0,0,.35)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:11px}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend b{padding:1px 6px;border-radius:3px;font-size:10px}
+/* saisie */
+.saisie .intro{margin:4px 0 16px;padding-bottom:12px;border-bottom:3px solid var(--teal)}
+.saisie .intro h2{font-size:24px;margin:0 0 4px;color:var(--navy)}
+.saisie .intro p{margin:0;color:var(--mut);font-size:14px}
+.saisie .card{padding:20px 22px;border-radius:14px}
+.saisie .card h2{font-size:19px;gap:10px;margin-bottom:12px}
+.saisie .step{width:30px;height:30px;font-size:15px}
+.saisie .lab{font-size:14px;margin:14px 0 6px}
+.saisie select{width:100%;min-height:46px;font-size:15px;padding:8px 12px}
+.saisie .bar .nav{width:44px;min-height:44px;font-size:18px}
+.saisie .bar .mois{font-size:21px;min-width:190px}
+.saisie .lnk{font-size:14px}
+.saisie .dow,.saisie .days{gap:7px}
+.saisie .dow div{font-size:12px;padding:6px 0}
+.saisie .day{min-height:78px;border-radius:10px;border-color:#CFD5E3}
+.saisie .day .n{top:6px;left:8px;font-size:14px}
+.saisie .day .h{font-size:13px}.saisie .day .h.m{padding-top:16px}.saisie .day.both .h.m{padding-top:14px}
+.saisie .day.vac{box-shadow:inset 0 -5px 0 var(--yellow)}
+.saisie .day:not(.off):hover{border-color:var(--navy)}
+.saisie .chip{font-size:15px;padding:8px 20px;min-height:42px}
+.saisie .code{font-size:14px;padding:8px 13px;min-height:40px;border-radius:9px}
+.saisie .fam{font-size:11px;margin:14px 0 6px}
+.saisie .pills{font-size:13px}
+.saisie .btn.main{min-height:42px;padding:0 20px;font-size:15px}
+.cols2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:820px){.cols2{grid-template-columns:1fr}}
+.step{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px}
+.lab{display:block;font-size:12px;font-weight:700;margin:10px 0 4px}
+.dow,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow div{text-align:center;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase}
+.day{position:relative;min-height:50px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0;cursor:pointer;overflow:hidden;color:inherit;user-select:none}
+.day .n{position:absolute;top:2px;left:5px;font-size:11px;font-weight:700;z-index:2;text-shadow:0 0 3px #fff}
+.day .h{position:absolute;left:0;right:0;height:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.day .h.m{top:0;padding-top:8px}.day .h.a{bottom:0}
+.day.both .h.m{height:100%;padding-top:6px}.day.both .h.a{display:none}
+.day.off{cursor:not-allowed;background:repeating-linear-gradient(45deg,#F1F3F8,#F1F3F8 5px,#E2E6EF 5px,#E2E6EF 6px);color:#8A91A5}
+.day.vac{box-shadow:inset 0 -4px 0 var(--yellow)}.day.today{border:2px solid var(--navy)}
+.day.sel{outline:3px solid var(--navy);outline-offset:-2px;background:rgba(40,53,131,.10)}
+.day.sel::after{content:"✓";position:absolute;right:4px;bottom:2px;font-size:12px;font-weight:700;color:var(--navy);background:#fff;border-radius:50%;width:16px;height:16px;line-height:16px;text-align:center;z-index:4}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid #C9CFE0;background:#fff;border-radius:999px;padding:5px 14px;min-height:34px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.code{border:3px solid transparent;border-radius:8px;padding:5px 10px;min-height:34px;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.code b{margin-right:4px}.code.on{border-color:var(--navy);box-shadow:0 0 0 2px var(--teal)}
+.fam{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:10px 0 4px;font-weight:700}
+.sum{margin-top:12px;padding:10px 12px;border-radius:8px;background:#E6F6F2;border-left:4px solid var(--teal);min-height:20px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:#fff}
+.pill.warn{background:var(--coral);border-color:var(--coral);color:#2B0A0A}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.log li button{margin-left:auto}
+/* tableau de bord */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;border-top:4px solid var(--c,var(--teal))}
+.kpi .v{font-size:25px;font-weight:700;line-height:1.1;color:var(--navy)}.kpi .l{font-size:12px;margin-top:2px}.kpi .s{font-size:11px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:6px}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.stack{width:100%;max-width:32px;display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden}
+.bcol .val{font-size:10px;height:14px}.bcol .lb{font-size:10px;color:var(--mut);margin-top:3px}
+.hb{display:grid;grid-template-columns:150px 1fr 64px;gap:8px;align-items:center;margin:5px 0;font-size:12px}
+.hb .t{height:14px;background:#EEF1F7;border-radius:4px;overflow:hidden}.hb .t i{display:block;height:100%;border-radius:4px}
+.hb .n{text-align:right}
+table.t{width:100%;border-collapse:collapse;font-size:12px}
+.t th{text-align:left;font-weight:700;color:var(--mut);font-size:11px}
+.t th,.t td{padding:5px 6px;border-bottom:1px solid var(--line)}
+.t .r{text-align:right}.t td:first-child{white-space:nowrap}
+.tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:11px;font-weight:700;background:var(--coral);color:#2B0A0A}
+.note{font-size:11px;color:var(--mut)}
+.empty{color:var(--mut);padding:10px 0}
+@media print{.tabs,.bar button,.bar select,.bar input,.toast{display:none}.wrap{max-height:none;overflow:visible}body{background:#fff}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ---------- Réglages : noms des tables et des colonnes de VOTRE base (plusieurs noms possibles : le premier trouvé est pris) ---------- */
+const CONFIG = {
+  ACCESS: 'full',                      // lire toutes les tables et écrire dans le planning
+  titre: 'Planning de l\'équipe',
+  organisation: 'Votre organisation · votre service',
+  logo: '',                            // facultatif : 'data:image/png;base64,…'
+  aideSaisie: '', // phrase ajoutée sous le titre de « Poser des jours », ex. « Pensez à les déposer ensuite dans le logiciel RH. »
+  mots: { agent: 'agent', agents: 'agents', equipe: 'équipe', equipes: 'équipes' },
+  tables: { agents: 'Agents', equipes: ['Equipes', 'Poles', 'Services'], codes: 'Codes', planning: 'Planning', calendrier: 'Calendrier' },
+  colonnes: {
+    agents: { nom: ['Nom', 'Nom_complet', 'Agent', 'Prenom_nom'], equipe: ['Equipe', 'Pole', 'Service', 'Unite'], quotite: ['Quotite', 'Temps_de_travail'], actif: ['Actif', 'En_poste'], droits: ['Droits_conges', 'Droits'] },
+    equipes: { nom: ['Nom', 'Libelle', 'Equipe'], couleur: ['Couleur'], minimum: ['Effectif_minimum', 'Minimum'], ordre: ['Ordre'] },
+    codes: { code: ['Code'], libelle: ['Libelle', 'Intitule'], famille: ['Famille', 'Categorie', 'Type'], couleur: ['Couleur'], texte: ['Couleur_texte'], saisissable: ['Saisissable', 'Actif'], ordre: ['Ordre'] },
+    planning: { agent: ['Agent'], date: ['Date', 'Jour'], matin: ['Matin', 'AM'], apresMidi: ['Apres_midi', 'Apres_Midi', 'PM'], precision: ['Precision', 'Commentaire'], statut: ['Statut', 'Etat'] },
+    calendrier: { debut: ['Debut', 'Date'], fin: ['Fin'], libelle: ['Libelle', 'Nom'], nature: ['Nature', 'Type'], nonTravaille: ['Non_travaille', 'Ferme'] }
+  },
+  famillesAbsence: ['Congé', 'Temps partiel', 'Absence', 'Formation'],   // comptent comme absents dans l'effectif présent
+  familleConges: 'Congé',             // décomptée du solde
+  droitsParDefaut: 25,                // jours par an si l'agent n'a pas de droits renseignés
+  statuts: { saisie: ['Placé', 'Déposé'], refuse: 'Refusé', tous: ['Placé', 'Déposé', 'Validé', 'Refusé'] },
+  vacances: 'Vacances scolaires',     // nature des lignes du calendrier soulignées en jaune
+  feries: true,                       // jours fériés français calculés en plus du calendrier
+  saisie: true,                       // false : pas d'onglet « Poser des jours » (consultation seule)
+  onglets: { grille: 'Planning de l\'équipe', saisie: 'Poser des jours', bord: 'Tableau de bord' }
+};
+/* Réglage de cette base */
+Object.assign(CONFIG, {
+ "titre": "Planning de l’équipe",
+ "organisation": "Organisation · service"
+});
+
+/* ---------- Outils ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hex = (c, d) => { const s = String(c == null ? '' : c).trim(); if (/^#[0-9a-f]{6}$/i.test(s)) return s; if (/^#[0-9a-f]{3}$/i.test(s)) return '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3]; return d; };
+const ink = bg => { const h = hex(bg, '#E8EBF2'); const r = parseInt(h.slice(1, 3), 16), g = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16); return (r * 299 + g * 587 + b * 114) / 1000 > 140 ? '#1E2433' : '#FFFFFF'; };
+const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const pad = n => String(n).padStart(2, '0');
+const keyOf = (y, m, d) => y + '-' + pad(m + 1) + '-' + pad(d);
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const MC = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const JS = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
+const nf = v => (Math.round(v * 10) / 10).toLocaleString('fr-FR');
+const pct = v => (Math.round(v * 1000) / 10).toLocaleString('fr-FR') + ' %';
+const plur = (n, s, p) => (Math.abs(n) > 1 ? p : s);
+const fmtK = k => k.split('-').reverse().join('/');
+function decode(v) { if (Array.isArray(v)) { if (v[0] === 'L') return v.slice(1); if (v[0] === 'd' || v[0] === 'D') return v[1]; return null; } return v; }
+/* Date d'une cellule : secondes (colonne Date), texte AAAA-MM-JJ ou JJ/MM/AAAA → clé AAAA-MM-JJ */
+function dateKey(v) {
+  v = decode(v);
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') { const d = new Date(v * 1000); return isNaN(d) ? null : keyOf(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+  const s = String(v).trim(); let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s); if (m) return m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]);
+  return null;
+}
+const secOf = k => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d) / 1000; };
+function rowsOf(T) { const ks = Object.keys(T || {}); return ((T && T.id) || []).map((id, i) => { const o = {}; for (const k of ks) o[k] = T[k][i]; return o; }); }
+/* Jours fériés en France (calculés : pas besoin de les saisir) */
+function feries(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1, p = Date.UTC(y, mo - 1, da);
+  const plus = (n, l) => { const t = new Date(p + n * 864e5); return [keyOf(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()), l]; };
+  return new Map([[keyOf(y, 0, 1), 'Jour de l\'an'], plus(1, 'Lundi de Pâques'), [keyOf(y, 4, 1), 'Fête du travail'], [keyOf(y, 4, 8), 'Victoire 1945'], plus(39, 'Ascension'), plus(50, 'Lundi de Pentecôte'), [keyOf(y, 6, 14), 'Fête nationale'], [keyOf(y, 7, 15), 'Assomption'], [keyOf(y, 10, 1), 'Toussaint'], [keyOf(y, 10, 11), 'Armistice'], [keyOf(y, 11, 25), 'Noël']]);
+}
+
+/* ---------- Source des données : Grist, ou démonstration en mémoire (même chemin de code) ---------- */
+const SRC = {
+  lire: n => grist.docApi.fetchTable(n),
+  creer: (t, l) => grist.getTable(t).create(l),
+  modifier: (t, l) => grist.getTable(t).update(l),
+  supprimer: (t, ids) => grist.getTable(t).destroy(ids)
+};
+const App = { tab: 'grille', D: null, err: null, demo: false, y: new Date().getFullYear(), m: new Date().getMonth(), eq: '', q: '', toast: null, busy: false,
+  S: { agent: 0, sel: new Set(), last: null, part: 'J', code: 0, statut: CONFIG.statuts.saisie[0] || '', prec: '' }, log: [], by: new Date().getFullYear(), beq: '' };
+
+/* ---------- Lecture de la base : tables, colonnes trouvées, index ---------- */
+function pickTable(names, have) { for (const n of [].concat(names)) { const f = have.find(t => norm(t) === norm(n)); if (f) return f; } return null; }
+function pickCol(keys, cands) { for (const c of [].concat(cands)) { const f = keys.find(k => norm(k) === norm(c)); if (f) return f; } return null; }
+async function charger() {
+  let tablesDoc = null, typesCol = {};
+  try {                                   // structure du document : noms des tables et types des colonnes
+    const T = await SRC.lire('_grist_Tables'), C = await SRC.lire('_grist_Tables_column');
+    tablesDoc = T.tableId.slice();
+    const tn = new Map(T.id.map((id, i) => [id, T.tableId[i]]));
+    C.id.forEach((id, i) => { const t = tn.get(C.parentId[i]); if (t) (typesCol[t] = typesCol[t] || {})[C.colId[i]] = String(C.type[i] || ''); });
+  } catch (e) { tablesDoc = null; }
+  const D = { tables: {}, cols: {}, types: typesCol, manque: [] };
+  for (const k of ['agents', 'equipes', 'codes', 'planning', 'calendrier']) {
+    let nom = null, data = null;
+    for (const n of [].concat(CONFIG.tables[k])) {
+      if (tablesDoc && !tablesDoc.some(t => norm(t) === norm(n))) continue;
+      const vrai = tablesDoc ? pickTable([n], tablesDoc) : n;
+      try { data = await SRC.lire(vrai); nom = vrai; break; } catch (e) { /* essayer le nom suivant */ }
+    }
+    D.tables[k] = nom; D[k] = data ? rowsOf(data) : [];
+    const keys = data ? Object.keys(data) : [], cc = {};
+    for (const r in CONFIG.colonnes[k]) cc[r] = pickCol(keys, CONFIG.colonnes[k][r]);
+    D.cols[k] = cc;
+    if (!nom && (k === 'agents' || k === 'codes' || k === 'planning')) D.manque.push('table « ' + [].concat(CONFIG.tables[k])[0] + ' »');
+  }
+  const C = D.cols;
+  if (D.tables.agents && !C.agents.nom) D.manque.push('colonne du nom dans ' + D.tables.agents);
+  if (D.tables.codes && !C.codes.code) D.manque.push('colonne « Code » dans ' + D.tables.codes);
+  if (D.tables.planning) for (const r of ['agent', 'date', 'matin', 'apresMidi']) if (!C.planning[r]) D.manque.push('colonne « ' + [].concat(CONFIG.colonnes.planning[r])[0] + ' » dans ' + D.tables.planning);
+  indexer(D);
+  return D;
+}
+function indexer(D) {
+  const C = D.cols, v = (r, t, k) => (C[t][k] ? decode(r[C[t][k]]) : null);
+  /* équipes : table, sinon valeurs écrites dans la colonne équipe des agents */
+  D.eqs = D.equipes.map(r => ({ id: r.id, nom: String(v(r, 'equipes', 'nom') || 'Équipe ' + r.id), couleur: hex(v(r, 'equipes', 'couleur'), '#9AA1B5'), min: Number(v(r, 'equipes', 'minimum')) || 0, ordre: Number(v(r, 'equipes', 'ordre')) || 0 }));
+  const eqOf = x => { if (x == null || x === '' || x === 0) return null; if (typeof x === 'number') return D.eqs.find(e => e.id === x) || null; let e = D.eqs.find(q => norm(q.nom) === norm(x)); if (!e) { e = { id: 'n:' + norm(x), nom: String(x), couleur: '#9AA1B5', min: 0, ordre: 999 }; D.eqs.push(e); } return e; };
+  D.ags = D.agents.map(r => ({ id: r.id, nom: String(v(r, 'agents', 'nom') || 'Agent ' + r.id), eq: eqOf(v(r, 'agents', 'equipe')), quotite: Number(v(r, 'agents', 'quotite')) || 100, actif: C.agents.actif ? v(r, 'agents', 'actif') !== false : true, droits: Number(v(r, 'agents', 'droits')) || CONFIG.droitsParDefaut }))
+    .filter(a => a.actif).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+  D.eqs.sort((a, b) => a.ordre - b.ordre || a.nom.localeCompare(b.nom, 'fr'));
+  D.codes2 = D.codes.map(r => { const bg = hex(v(r, 'codes', 'couleur'), '#E8EBF2'); return { id: r.id, code: String(v(r, 'codes', 'code') || '?'), lib: String(v(r, 'codes', 'libelle') || ''), fam: String(v(r, 'codes', 'famille') || 'Autre'), bg, fg: hex(v(r, 'codes', 'texte'), ink(bg)), saisi: C.codes.saisissable ? v(r, 'codes', 'saisissable') !== false : true, ordre: Number(v(r, 'codes', 'ordre')) || 0 }; })
+    .sort((a, b) => a.ordre - b.ordre || a.code.localeCompare(b.code, 'fr'));
+  D.codeById = new Map(D.codes2.map(c => [c.id, c])); D.codeByTxt = new Map(D.codes2.map(c => [norm(c.code), c]));
+  D.agById = new Map(D.ags.map(a => [a.id, a])); D.agByNom = new Map(D.ags.map(a => [norm(a.nom), a]));
+  D.codeOf = x => { x = decode(x); if (x == null || x === '' || x === 0) return null; return typeof x === 'number' ? D.codeById.get(x) || null : D.codeByTxt.get(norm(x)) || null; };
+  D.agOf = x => { x = decode(x); if (x == null || x === '' || x === 0) return null; return typeof x === 'number' ? D.agById.get(x) || null : D.agByNom.get(norm(x)) || null; };
+  /* planning : une case par agent et par jour (s'il y a des doublons, la ligne la plus ancienne est affichée) */
+  D.pl = new Map(); D.doublons = 0;
+  for (const r of D.planning.slice().sort((a, b) => a.id - b.id)) {
+    const a = D.agOf(r[C.planning.agent]), k = dateKey(r[C.planning.date]); if (!a || !k) continue;
+    const kk = a.id + '|' + k;
+    if (D.pl.has(kk)) { D.doublons++; continue; }
+    D.pl.set(kk, { id: r.id, a, k, m: D.codeOf(r[C.planning.matin]), am: D.codeOf(r[C.planning.apresMidi]), prec: C.planning.precision ? String(decode(r[C.planning.precision]) || '') : '', st: C.planning.statut ? String(decode(r[C.planning.statut]) || '') : '', brut: r });
+  }
+  /* calendrier : fermetures et vacances */
+  D.off = []; D.vac = [];
+  for (const r of D.calendrier) {
+    const a = dateKey(v(r, 'calendrier', 'debut')), b = dateKey(v(r, 'calendrier', 'fin')) || a; if (!a) continue;
+    const l = String(v(r, 'calendrier', 'libelle') || v(r, 'calendrier', 'nature') || ''), nat = String(v(r, 'calendrier', 'nature') || '');
+    if (norm(nat) === norm(CONFIG.vacances)) D.vac.push({ a, b, l }); else if (!C.calendrier.nonTravaille || v(r, 'calendrier', 'nonTravaille')) D.off.push({ a, b, l });
+  }
+  D.fer = new Map();
+}
+function jour(y, m, d) {
+  const D = App.D, k = keyOf(y, m, d), dow = new Date(Date.UTC(y, m, d)).getUTCDay();
+  if (CONFIG.feries && !D.fer.has(y)) D.fer.set(y, feries(y));
+  let off = dow === 0 ? 'Dimanche' : dow === 6 ? 'Samedi' : '';
+  const f = CONFIG.feries && D.fer.get(y).get(k); if (f) off = f;
+  const o = D.off.find(x => x.a <= k && k <= x.b); if (o) off = o.l || 'Fermeture';
+  const vc = D.vac.find(x => x.a <= k && k <= x.b);
+  return { k, d, dow, off, vac: vc ? vc.l || CONFIG.vacances : '' };
+}
+const nbJ = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+const estAbs = c => !!c && CONFIG.famillesAbsence.some(f => norm(f) === norm(c.fam));
+const estConge = c => !!c && norm(c.fam) === norm(CONFIG.familleConges);
+const refuse = p => !!p.st && norm(p.st) === norm(CONFIG.statuts.refuse);
+const STC = { place: '#FAB40A', depose: '#7FD3E6', valide: '#283583', refuse: '#F07E54' };
+const stCol = s => STC[norm(s)] || '#C9CFE0';
+
+/* ---------- Affichage ---------- */
+function render() {
+  const app = $('#app'), D = App.D, M = CONFIG.mots;
+  let h = `<div class="head"><div><h1>${esc(CONFIG.titre)}</h1><p class="meta">${esc(CONFIG.organisation)}${D ? ' · ' + D.ags.length + ' ' + esc(plur(D.ags.length, M.agent, M.agents)) + ' · ' + D.eqs.length + ' ' + esc(plur(D.eqs.length, M.equipe, M.equipes)) : ''}${App.demo ? ' · <b style="color:#D4552B">DONNÉES DE DÉMONSTRATION</b>' : ''}</p></div>${CONFIG.logo && /^data:image\/(png|jpeg|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(CONFIG.logo) ? `<img class="logo" alt="" src="${esc(CONFIG.logo)}">` : ''}</div>`;
+  const tabs = ['grille'].concat(CONFIG.saisie ? ['saisie'] : []).concat(['bord']);
+  h += `<div class="tabs" role="tablist">${tabs.map(t => `<button type="button" class="tab" role="tab" data-tab="${t}" aria-selected="${App.tab === t}">${esc(CONFIG.onglets[t])}</button>`).join('')}</div>`;
+  h += `<div class="toast" aria-live="polite">${App.toast ? `<div class="${App.toast.ok ? 'ok' : 'ko'}">${esc(App.toast.t)}</div>` : ''}</div>`;
+  if (App.err) h += `<div class="banner">${esc(App.err)}</div>`;
+  else if (!D) h += '<p class="empty">Chargement…</p>';
+  else {
+    if (D.manque.length) h += `<div class="banner"><b>À régler avant usage :</b> ${esc(D.manque.join(' ; '))} introuvable(s). Vérifier les noms dans le bloc CONFIG du widget (plusieurs noms possibles par colonne) ou créer la table avec le schéma assets/exemples/schema-planning-equipe.json.</div>`;
+    if (D.doublons) h += `<div class="banner">${D.doublons} ${plur(D.doublons, 'case est saisie deux fois', 'cases sont saisies deux fois')} (même ${esc(M.agent)}, même jour) : la plus ancienne est affichée. Enregistrer à nouveau ces jours dans « ${esc(CONFIG.onglets.saisie)} » réunit les lignes.</div>`;
+    h += App.tab === 'saisie' && CONFIG.saisie ? vueSaisie() : App.tab === 'bord' ? vueBord() : vueGrille();
+  }
+  app.innerHTML = h;
+}
+
+/* ===== Onglet 1 : grille de l'équipe ===== */
+function vueGrille() {
+  const D = App.D, M = CONFIG.mots, y = App.y, m = App.m, n = nbJ(y, m), days = [];
+  for (let d = 1; d <= n; d++) days.push(jour(y, m, d));
+  const t = new Date(), tk = keyOf(t.getFullYear(), t.getMonth(), t.getDate()), q = norm(App.q);
+  let h = `<div class="bar"><button class="nav" data-nav="-1" aria-label="Mois précédent">‹</button><div class="mois" aria-live="polite">${esc(MOIS[m] + ' ' + y)}</div><button class="nav" data-nav="1" aria-label="Mois suivant">›</button><button class="lnk" data-auj>Aujourd'hui</button>
+    <select data-f="eq" aria-label="Filtrer par ${esc(M.equipe)}"><option value="">Toutes les ${esc(M.equipes)}</option>${D.eqs.map(e => `<option value="${esc(e.id)}"${String(e.id) === App.eq ? ' selected' : ''}>${esc(e.nom)}</option>`).join('')}</select>
+    <input type="search" data-f="q" value="${esc(App.q)}" placeholder="Chercher un ${esc(M.agent)}" aria-label="Chercher un ${esc(M.agent)}"></div>`;
+  h += `<div class="wrap"><table class="g"><thead><tr><th class="nom">${esc(M.agent.charAt(0).toUpperCase() + M.agent.slice(1))}</th>${days.map(x => `<th class="${x.off ? 'off ' : ''}${x.vac ? 'vac ' : ''}${x.k === tk ? 'today' : ''}" title="${esc([fmtK(x.k), x.off, x.vac].filter(Boolean).join(' · '))}"><span class="dn">${x.d}</span><span class="dw">${JS[x.dow]}</span></th>`).join('')}</tr></thead><tbody>`;
+  const used = new Set(); let shown = 0;
+  const groupes = D.eqs.filter(e => !App.eq || String(e.id) === App.eq).map(e => ({ e, ags: D.ags.filter(a => a.eq === e) }));
+  const sans = D.ags.filter(a => !a.eq);
+  if (sans.length && !App.eq) groupes.push({ e: { id: '', nom: 'Sans ' + M.equipe, couleur: '#C9CFE0', min: 0 }, ags: sans });
+  for (const g of groupes) {
+    const ags = g.ags.filter(a => !q || norm(a.nom).includes(q)); if (!ags.length) continue;
+    h += `<tr class="eq"><td class="nom" style="--c:${hex(g.e.couleur, '#9AA1B5')}">${esc(g.e.nom)} <small>${ags.length} ${esc(plur(ags.length, M.agent, M.agents))}${g.e.min ? ' · min. ' + g.e.min : ''}</small></td>` + days.map(x => {
+      if (x.off) return '<td class="off"></td>';
+      let abs = 0; for (const a of g.ags) { const p = D.pl.get(a.id + '|' + x.k); if (!p || refuse(p)) continue; if (estAbs(p.m)) abs += 0.5; if (estAbs(p.am)) abs += 0.5; }
+      const pres = g.ags.length - abs, low = g.e.min && pres < g.e.min;
+      return `<td class="${low ? 'low' : 'okp'}" title="${esc(g.e.nom + ' : ' + nf(pres) + ' présent(s) sur ' + g.ags.length + (low ? ' (minimum ' + g.e.min + ')' : ''))}">${nf(pres)}</td>`;
+    }).join('') + '</tr>';
+    for (const a of ags) {
+      shown++;
+      h += `<tr><td class="nom" title="${esc(a.nom)}">${esc(a.nom)}${a.quotite < 100 ? `<small>${esc(a.quotite)} %</small>` : ''}</td>` + days.map(x => {
+        if (x.off) return `<td class="d off" title="${esc(x.off)}"></td>`;
+        const p = D.pl.get(a.id + '|' + x.k), go = CONFIG.saisie ? ` data-go="${esc(a.id + '|' + x.k)}"` : '';
+        if (!p) return `<td class="d"${go} title="${esc(a.nom + ' — ' + fmtK(x.k))}"></td>`;
+        if (p.m) used.add(p.m.id); if (p.am) used.add(p.am.id);
+        const cell = c => `<i style="background:${c ? c.bg : 'transparent'};color:${c ? c.fg : 'inherit'}">${c ? esc(c.code) : ''}</i>`;
+        const tip = [a.nom + ' — ' + fmtK(x.k), p.m ? 'Matin : ' + p.m.code + (p.m.lib ? ' (' + p.m.lib + ')' : '') : '', p.am ? 'Après-midi : ' + p.am.code + (p.am.lib ? ' (' + p.am.lib + ')' : '') : '', p.prec, p.st ? 'Statut : ' + p.st : ''].filter(Boolean).join('\n');
+        return `<td class="d"${go} title="${esc(tip)}"><div class="c2${p.m && p.am && p.m === p.am ? ' same' : ''}">${cell(p.m)}${cell(p.am)}</div>${p.st && norm(p.st) !== 'valide' ? `<span class="dot" style="background:${stCol(p.st)}"></span>` : ''}</td>`;
+      }).join('') + '</tr>';
+    }
+  }
+  h += '</tbody></table></div>';
+  if (!shown) h = h.replace('<tbody></tbody>', `<tbody><tr><td class="empty" style="padding:20px">Aucun ${esc(M.agent)} à afficher.</td></tr></tbody>`);
+  const leg = [...used].map(id => D.codeById.get(id)).filter(Boolean);
+  h += `<div class="legend">${leg.map(c => `<span><b style="background:${c.bg};color:${c.fg}">${esc(c.code)}</b>${esc(c.lib)}</span>`).join('')}${D.cols.planning.statut ? CONFIG.statuts.tous.filter(s => norm(s) !== 'valide').map(s => `<span><i class="dot" style="position:static;display:inline-block;background:${stCol(s)}"></i>${esc(s)}</span>`).join('') : ''}<span style="box-shadow:inset 0 -4px 0 #FAB40A;padding:0 6px">${esc(CONFIG.vacances)}</span><span>hachuré : week-end, férié ou fermeture</span></div>`;
+  h += `<p class="note">Ligne de chaque ${esc(M.equipe)} : nombre de présents (effectif moins ${esc(CONFIG.famillesAbsence.join(', ').toLowerCase())}) ; en rouge sous l'effectif minimum.${CONFIG.saisie ? ' Cliquer sur une case pour la saisir.' : ''}</p>`;
+  return h;
+}
+
+/* ===== Onglet 2 : poser des jours ===== */
+function vueSaisie() {
+  const D = App.D, S = App.S, M = CONFIG.mots, y = App.y, m = App.m, n = nbJ(y, m);
+  const first = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7, t = new Date(), tk = keyOf(t.getFullYear(), t.getMonth(), t.getDate());
+  let cal = ''; for (let i = 0; i < first; i++) cal += '<div></div>';
+  for (let d = 1; d <= n; d++) {
+    const x = jour(y, m, d), p = S.agent ? D.pl.get(S.agent + '|' + x.k) : null, cls = ['day'];
+    if (x.off) cls.push('off'); if (x.vac) cls.push('vac'); if (x.k === tk) cls.push('today'); if (S.sel.has(x.k)) cls.push('sel'); if (p && p.m && p.m === p.am) cls.push('both');
+    const half = (c, pos) => c ? `<div class="h ${pos}" style="background:${c.bg};color:${c.fg}">${esc(c.code)}</div>` : '';
+    const tip = [fmtK(x.k), x.off, x.vac, p && p.m ? 'Matin : ' + p.m.code : '', p && p.am ? 'Après-midi : ' + p.am.code : '', p && p.prec, p && p.st].filter(Boolean).join(' · ');
+    cal += `<button type="button" class="${cls.join(' ')}" data-k="${x.k}"${x.off ? ' aria-disabled="true"' : ''} aria-pressed="${S.sel.has(x.k)}" aria-label="${esc(tip)}" title="${esc(tip)}"><span class="n">${d}</span>${p ? half(p.m, 'm') + half(p.am, 'a') : ''}${p && p.st ? `<span class="dot" style="background:${stCol(p.st)}"></span>` : ''}</button>`;
+  }
+  const fams = []; for (const c of D.codes2.filter(c => c.saisi)) if (!fams.includes(c.fam)) fams.push(c.fam);
+  const codes = fams.map(f => `<div class="fam">${esc(f)}</div><div class="seg">${D.codes2.filter(c => c.saisi && c.fam === f).map(c => `<button type="button" class="code${S.code === c.id ? ' on' : ''}" data-code="${esc(c.id)}" aria-pressed="${S.code === c.id}" style="background:${c.bg};color:${c.fg}" title="${esc(c.lib)}"><b>${esc(c.code)}</b>${esc(c.lib)}</button>`).join('')}</div>`).join('');
+  const PARTS = [['J', 'Journée entière'], ['M', 'Matin'], ['A', 'Après-midi']];
+  const seg = (attr, opts, val) => `<div class="seg" role="radiogroup">${opts.map(o => `<button type="button" role="radio" class="chip${val === o[0] ? ' on' : ''}" aria-checked="${val === o[0]}" ${attr}="${esc(o[0])}">${esc(o[1])}</button>`).join('')}</div>`;
+  const ok = S.agent && S.sel.size && D.codeById.get(S.code) && !D.manque.length;
+  let h = `<div class="saisie"><div class="intro"><h2>Poser mes jours</h2><p>Choisissez votre nom, cliquez ou glissez sur les jours du calendrier, choisissez le code, puis enregistrez.${CONFIG.aideSaisie ? ' ' + esc(CONFIG.aideSaisie) : ''}</p></div><div class="cols2"><div>
+    <section class="card"><h2><span class="step">1</span>Qui êtes-vous ?</h2><label class="lab" for="agent">Mon nom</label><select id="agent" data-s="agent"><option value="">— Choisir mon nom —</option>${D.ags.map(a => `<option value="${esc(a.id)}"${a.id === S.agent ? ' selected' : ''}>${esc(a.nom)}${a.eq ? ' (' + esc(a.eq.nom) + ')' : ''}</option>`).join('')}</select>${solde()}</section>
+    <section class="card"><h2><span class="step">2</span>Quels jours ?</h2>
+      <div class="bar"><button class="nav" data-nav="-1" aria-label="Mois précédent">‹</button><div class="mois">${esc(MOIS[m] + ' ' + y)}</div><button class="nav" data-nav="1" aria-label="Mois suivant">›</button><button class="lnk" data-auj>Aujourd'hui</button><button class="lnk" data-selmois>Tous les jours ouvrés du mois</button><button class="lnk" data-selrien>Tout désélectionner</button></div>
+      <div class="dow"><div>lun</div><div>mar</div><div>mer</div><div>jeu</div><div>ven</div><div>sam</div><div>dim</div></div>
+      <div class="days" role="grid" aria-label="Calendrier du mois">${cal}</div>
+      <p class="note">Clic : ajouter ou retirer un jour. Glisser : plusieurs jours. Maj + clic : jusqu'à ce jour. Hachuré : week-end, férié ou fermeture.</p></section>
+  </div><div>
+    <section class="card"><h2><span class="step">3</span>Quoi ?</h2>
+      <span class="lab">Quelle partie de la journée ?</span>${seg('data-part', PARTS, S.part)}
+      <span class="lab">Quel code ?</span>${codes || '<p class="empty">Aucun code saisissable dans la table des codes.</p>'}
+      <label class="lab" for="prec">Précision (facultatif)</label><input type="text" id="prec" data-s="prec" value="${esc(S.prec)}" placeholder="ex. retour à 14 h" style="width:100%">
+      ${D.cols.planning.statut && CONFIG.statuts.saisie.length ? `<span class="lab">Où en est la demande ?</span>${seg('data-statut', CONFIG.statuts.saisie.map(s => [s, s]), S.statut)}<p class="note">${esc(CONFIG.statuts.tous.filter(s => !CONFIG.statuts.saisie.includes(s)).join(' et '))} : renseignés par la personne qui valide.</p>` : ''}
+      <div class="sum" aria-live="polite">${esc(resume())}</div>
+      <div class="bar" style="margin-top:12px"><button class="btn main" data-save${ok && !App.busy ? '' : ' disabled'}>Enregistrer</button><button class="btn" data-clear${S.agent && S.sel.size && !App.busy && !D.manque.length ? '' : ' disabled'}>Effacer ces jours</button></div></section>
+    <section class="card"><h2>Mes dernières saisies</h2><ul class="log">${App.log.length ? App.log.map((l, i) => `<li><span>${esc(l.label)}</span><button class="btn" data-undo="${i}">Annuler</button></li>`).join('') : '<li class="note">Rien n\'a encore été saisi pendant cette session. Chaque saisie pourra être annulée ici.</li>'}</ul></section>
+  </div></div></div>`;
+  return h;
+}
+function compteConges(aid, y) { let n = 0; for (const p of App.D.pl.values()) if (p.a.id === aid && p.k.startsWith(y + '-') && !refuse(p)) n += (estConge(p.m) ? 0.5 : 0) + (estConge(p.am) ? 0.5 : 0); return n; }
+function solde() {
+  const S = App.S, a = App.D.agById.get(S.agent); if (!a) return '<p class="note">Choisissez votre nom pour voir votre solde de congés.</p>';
+  const pos = compteConges(a.id, App.y), reste = a.droits - pos;
+  return `<div class="pills"><span class="pill">Année <b>${App.y}</b></span><span class="pill">Droits <b>${nf(a.droits)} j</b></span><span class="pill">Posés <b>${nf(pos)} j</b></span><span class="pill${reste < 0 ? ' warn' : ''}">Reste <b>${nf(reste)} j</b></span></div>`;
+}
+function resume() {
+  const S = App.S, c = App.D.codeById.get(S.code), ks = [...S.sel].sort();
+  if (!S.agent) return 'Commencez par choisir votre nom.';
+  if (!ks.length) return 'Sélectionner un ou plusieurs jours dans le calendrier.';
+  let t = ks.length + ' ' + plur(ks.length, 'jour sélectionné', 'jours sélectionnés');
+  if (!c) return t + '. Choisir maintenant un code.';
+  let delta = 0;
+  for (const k of ks) { const p = App.D.pl.get(S.agent + '|' + k) || {}, nm = S.part !== 'A' ? c : p.m, na = S.part !== 'M' ? c : p.am; delta += (estConge(nm) ? 1 : 0) + (estConge(na) ? 1 : 0) - (estConge(p.m) ? 1 : 0) - (estConge(p.am) ? 1 : 0); }
+  t += ' : ' + c.code + (S.part === 'J' ? ' sur la journée' : S.part === 'M' ? ' le matin' : ' l\'après-midi');
+  if (delta) t += ' — effet sur le solde : ' + (delta > 0 ? '−' : '+') + nf(Math.abs(delta) / 2) + ' j';
+  return t;
+}
+
+/* ---------- Écriture sans doublon : relire avant, écrire, relire après et réunir ---------- */
+/* Écrire au format de la colonne : type lu dans la structure du document, sinon d'après les valeurs déjà saisies */
+function typeCol(role) {
+  const D = App.D, col = D.cols.planning[role], ty = (D.types[D.tables.planning] || {})[col];
+  if (ty) return /^Ref:/.test(ty) ? 'ref' : /^Date/.test(ty) ? 'date' : 'texte';
+  for (const r of D.planning) { const v = decode(r[col]); if (v == null || v === '' || v === 0) continue; return typeof v === 'number' ? (role === 'date' ? 'date' : 'ref') : 'texte'; }
+  return role === 'date' ? 'date' : 'ref';
+}
+function valCode(c) { const t = typeCol('matin'); return c ? (t === 'ref' ? c.id : c.code) : (t === 'ref' ? 0 : ''); }
+function valAgent(a) { return typeCol('agent') === 'ref' ? a.id : a.nom; }
+function valDate(k) { return typeCol('date') === 'date' ? secOf(k) : k; }
+async function relirePlanning() { const D = App.D; D.planning = rowsOf(await SRC.lire(D.tables.planning)); indexer(D); }
+function lignesDe(aid, k) { const D = App.D, C = D.cols.planning; return D.planning.filter(r => { const a = D.agOf(r[C.agent]); return a && a.id === aid && dateKey(r[C.date]) === k; }).sort((a, b) => a.id - b.id); }
+/* Deux lignes pour le même agent et le même jour : la plus ancienne reste ; elle reçoit les demi-journées qui lui manquent */
+async function reunir(aid, ks) {
+  const D = App.D, C = D.cols.planning, T = D.tables.planning; let n = 0;
+  for (const k of ks) {
+    const L = lignesDe(aid, k); if (L.length < 2) continue;
+    const garde = L[0], f = {};
+    for (const r of L.slice(1)) { for (const c of [C.matin, C.apresMidi, C.precision, C.statut]) if (c && (garde[c] == null || garde[c] === '' || garde[c] === 0) && r[c] != null && r[c] !== '' && r[c] !== 0 && f[c] == null) f[c] = r[c]; }
+    if (Object.keys(f).length) await SRC.modifier(T, [{ id: garde.id, fields: f }]);
+    await SRC.supprimer(T, L.slice(1).map(r => r.id)); n += L.length - 1;
+  }
+  return n;
+}
+async function enregistrer(effacer) {
+  const D = App.D, S = App.S, C = D.cols.planning, T = D.tables.planning, a = D.agById.get(S.agent), c = D.codeById.get(S.code), ks = [...S.sel].sort();
+  if (!a || !ks.length || (!effacer && !c)) return;
+  App.busy = true; render();
+  try {
+    await relirePlanning();                                     // 1. relire : quelqu'un a pu saisir entre-temps
+    const crees = [], modifs = [], suppr = [];
+    for (const k of ks) {
+      const L = lignesDe(a.id, k), ex = L[0];
+      if (effacer) {
+        if (!ex) continue;
+        const prev = { [C.matin]: ex[C.matin], [C.apresMidi]: ex[C.apresMidi] }; if (C.precision) prev[C.precision] = ex[C.precision]; if (C.statut) prev[C.statut] = ex[C.statut];
+        const resteM = S.part === 'A' ? D.codeOf(ex[C.matin]) : null, resteA = S.part === 'M' ? D.codeOf(ex[C.apresMidi]) : null;
+        if (!resteM && !resteA) suppr.push({ id: ex.id, snap: Object.assign({ [C.agent]: ex[C.agent], [C.date]: ex[C.date] }, prev) });
+        else { const f = {}; if (S.part !== 'A') f[C.matin] = valCode(null); if (S.part !== 'M') f[C.apresMidi] = valCode(null); modifs.push({ id: ex.id, fields: f, prev }); }
+        continue;
+      }
+      const f = {}; if (S.part !== 'A') f[C.matin] = valCode(c); if (S.part !== 'M') f[C.apresMidi] = valCode(c);
+      if (C.precision && S.prec) f[C.precision] = S.prec; if (C.statut && S.statut) f[C.statut] = S.statut;
+      if (ex) { const prev = {}; for (const k2 in f) prev[k2] = ex[k2] == null ? (k2 === C.matin || k2 === C.apresMidi ? valCode(null) : '') : ex[k2]; modifs.push({ id: ex.id, fields: f, prev }); }
+      else crees.push(Object.assign({ [C.agent]: valAgent(a), [C.date]: valDate(k) }, f));
+    }
+    if (!crees.length && !modifs.length && !suppr.length) { App.toast = { ok: false, t: 'Rien à effacer sur les jours sélectionnés.' }; return; }
+    let ids = [];                                                // 2. écrire
+    if (crees.length) { const r = await SRC.creer(T, crees.map(f => ({ fields: f }))); ids = (Array.isArray(r) ? r : [r]).map(x => (x && x.id != null ? x.id : x)); }
+    if (modifs.length) await SRC.modifier(T, modifs.map(u => ({ id: u.id, fields: u.fields })));
+    if (suppr.length) await SRC.supprimer(T, suppr.map(s => s.id));
+    await relirePlanning();                                      // 3. relire et réunir les doublons nés d'une saisie simultanée
+    const reunies = await reunir(a.id, ks); if (reunies) await relirePlanning();
+    const label = (effacer ? 'Effacé' : c.code) + ' · ' + a.nom + ' · ' + ks.length + ' ' + plur(ks.length, 'jour', 'jours') + ' (' + fmtK(ks[0]) + (ks.length > 1 ? ' → ' + fmtK(ks[ks.length - 1]) : '') + ')';
+    App.log.unshift({ label, undo: async () => {
+      if (ids.length) await SRC.supprimer(T, ids.filter(x => typeof x === 'number'));
+      if (modifs.length) await SRC.modifier(T, modifs.map(u => ({ id: u.id, fields: u.prev })));
+      if (suppr.length) await SRC.creer(T, suppr.map(s => ({ fields: s.snap })));
+    } });
+    if (App.log.length > 8) App.log.pop();
+    App.toast = { ok: true, t: 'Enregistré : ' + label + (C.statut && !effacer ? ' — statut « ' + S.statut + ' »' : '') + '.' + (reunies ? ' ' + reunies + ' ligne(s) en double réunie(s).' : '') };
+    S.sel = new Set();
+  } catch (e) { App.toast = { ok: false, t: 'Enregistrement impossible : ' + (e && e.message || e) + '. Vérifier que le widget a l\'accès complet et que vous pouvez modifier la table.' }; }
+  finally { App.busy = false; render(); }
+}
+
+/* ===== Onglet 3 : tableau de bord ===== */
+function vueBord() {
+  const D = App.D, M = CONFIG.mots, y = App.by;
+  const ans = [...new Set([...D.pl.values()].map(p => +p.k.slice(0, 4)).concat([new Date().getFullYear()]))].sort();
+  const ags = D.ags.filter(a => !App.beq || String(a.eq && a.eq.id) === App.beq), ids = new Set(ags.map(a => a.id));
+  const P = [...D.pl.values()].filter(p => ids.has(p.a.id) && p.k.startsWith(y + '-') && !refuse(p));
+  const ouvres = m => { let n = 0; for (let d = 1; d <= nbJ(y, m); d++) if (!jour(y, m, d).off) n++; return n; };
+  const jo = Array.from({ length: 12 }, (_, m) => ouvres(m)), joAn = jo.reduce((a, b) => a + b, 0);
+  const demi = (p, f) => (f(p.m) ? 0.5 : 0) + (f(p.am) ? 0.5 : 0);
+  const cg = p => demi(p, estConge), ab = p => demi(p, estAbs);
+  const sum = (L, f) => L.reduce((s, x) => s + f(x), 0);
+  const stats = CONFIG.statuts.tous.filter(s => norm(s) !== norm(CONFIG.statuts.refuse));
+  const byStat = s => sum(P.filter(p => norm(p.st || stats[0]) === norm(s)), cg);
+  const totC = sum(P, cg), taux = ags.length && joAn ? sum(P, ab) / (ags.length * joAn) : 0;
+  const famTT = D.codes2.find(c => /teletravail/.test(norm(c.fam))), tt = famTT ? sum(P, p => demi(p, c => !!c && norm(c.fam) === norm(famTT.fam))) : 0;
+  let h = `<div class="bar"><label>Année <select data-b="by">${ans.map(a => `<option${a === y ? ' selected' : ''}>${a}</option>`).join('')}</select></label>
+    <label>${esc(M.equipe.charAt(0).toUpperCase() + M.equipe.slice(1))} <select data-b="beq"><option value="">Toutes</option>${D.eqs.map(e => `<option value="${esc(e.id)}"${String(e.id) === App.beq ? ' selected' : ''}>${esc(e.nom)}</option>`).join('')}</select></label></div>`;
+  const K = [[nf(totC) + ' j', 'Congés posés', 'sur ' + ags.length + ' ' + plur(ags.length, M.agent, M.agents), '#F07E54']]
+    .concat(D.cols.planning.statut ? stats.map((s, i) => [nf(byStat(s)) + ' j', s, i === 0 ? 'à déposer' : '', ['#FAB40A', '#7FD3E6', '#283583'][i] || '#9AA1B5']) : [])
+    .concat(famTT ? [[nf(tt) + ' j', famTT.fam, 'jours saisis', '#7C89C4']] : []).concat([[pct(taux), 'Taux d\'absence', 'prévisionnel sur l\'année', '#3CBAA2']]);
+  h += `<div class="kpis">${K.map(k => `<div class="kpi" style="--c:${hex(k[3], '#3CBAA2')}"><div class="v">${esc(k[0])}</div><div class="l">${esc(k[1])}</div><div class="s">${esc(k[2])}</div></div>`).join('')}</div><div class="grid2">`;
+  const mois = Array.from({ length: 12 }, (_, m) => P.filter(p => +p.k.slice(5, 7) === m + 1)), maxC = Math.max(1, ...mois.map(L => sum(L, cg)));
+  const SC = ['#FAB40A', '#7FD3E6', '#283583', '#9AA1B5'];
+  h += `<section class="card"><h2>Congés posés par mois</h2><p class="sub">En jours${D.cols.planning.statut ? ', selon l\'avancement de la demande' : ''}.</p><div class="bars">${mois.map((L, m) => { const tot = sum(L, cg); return `<div class="bcol" title="${esc(MC[m] + ' : ' + nf(tot) + ' j')}"><div class="val">${tot ? nf(tot) : ''}</div><div class="stack" style="height:${Math.round(tot / maxC * 120)}px">${D.cols.planning.statut ? stats.map((s, i) => { const v = sum(L.filter(p => norm(p.st || stats[0]) === norm(s)), cg); return v ? `<div style="height:${(v / tot * 100).toFixed(1)}%;background:${SC[i] || '#9AA1B5'}"></div>` : ''; }).join('') : `<div style="height:100%;background:#F07E54"></div>`}</div><div class="lb">${MC[m]}</div></div>`; }).join('')}</div>${D.cols.planning.statut ? `<div class="legend">${stats.map((s, i) => `<span><b style="background:${SC[i] || '#9AA1B5'}">&nbsp;</b>${esc(s)}</span>`).join('')}</div>` : ''}</section>`;
+  const tx = mois.map((L, m) => ags.length && jo[m] ? sum(L, ab) / (ags.length * jo[m]) : 0), maxT = Math.max(0.05, ...tx);
+  h += `<section class="card"><h2>Taux d'absence par mois</h2><p class="sub">(${esc(CONFIG.famillesAbsence.join(' + ').toLowerCase())}) ÷ (${esc(M.agents)} × jours ouvrés).</p><div class="bars">${tx.map((v, m) => `<div class="bcol" title="${esc(MC[m] + ' : ' + pct(v))}"><div class="val">${v ? Math.round(v * 100) + ' %' : ''}</div><div class="stack" style="height:${Math.round(v / maxT * 120)}px;background:#F07E54"></div><div class="lb">${MC[m]}</div></div>`).join('')}</div></section>`;
+  const fams = []; for (const c of D.codes2) if (!fams.some(f => f.n === c.fam)) fams.push({ n: c.fam, col: c.bg });
+  const fv = fams.map(f => ({ n: f.n, col: f.col, v: sum(P, p => demi(p, c => !!c && c.fam === f.n)) })).filter(f => f.v), maxF = Math.max(1, ...fv.map(f => f.v));
+  h += `<section class="card"><h2>Répartition des jours saisis</h2><p class="sub">Par famille de codes, sur l'année.</p>${fv.length ? fv.map(f => `<div class="hb"><span>${esc(f.n)}</span><span class="t"><i style="width:${(f.v / maxF * 100).toFixed(1)}%;background:${f.col}"></i></span><span class="n">${nf(f.v)} j</span></div>`).join('') : '<p class="empty">Aucun jour saisi.</p>'}</section>`;
+  const PL = D.eqs.filter(e => !App.beq || String(e.id) === App.beq).map(e => { const a = D.ags.filter(x => x.eq === e), s = new Set(a.map(x => x.id)), L = [...D.pl.values()].filter(p => s.has(p.a.id) && p.k.startsWith(y + '-') && !refuse(p)); return { e, n: a.length, c: a.length ? sum(L, cg) / a.length : 0, t: a.length && joAn ? sum(L, ab) / (a.length * joAn) : 0 }; }).filter(x => x.n);
+  h += `<section class="card"><h2>Par ${esc(M.equipe)}</h2><p class="sub">Congés par ${esc(M.agent)} et taux d'absence sur l'année.</p>${PL.length ? `<table class="t"><tr><th>${esc(M.equipe.charAt(0).toUpperCase() + M.equipe.slice(1))}</th><th class="r">${esc(M.agents.charAt(0).toUpperCase() + M.agents.slice(1))}</th><th class="r">Congés / ${esc(M.agent)}</th><th class="r">Taux d'absence</th></tr>${PL.map(x => `<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${hex(x.e.couleur, '#9AA1B5')};margin-right:6px"></i>${esc(x.e.nom)}</td><td class="r">${x.n}</td><td class="r">${nf(x.c)} j</td><td class="r">${pct(x.t)}</td></tr>`).join('')}</table>` : '<p class="empty">Aucune donnée.</p>'}</section>`;
+  const low = [];
+  for (const e of D.eqs.filter(e => e.min && (!App.beq || String(e.id) === App.beq))) {
+    const a = D.ags.filter(x => x.eq === e); if (!a.length) continue;
+    const parJour = new Map(); for (const p of D.pl.values()) if (p.a.eq === e && p.k.startsWith(y + '-') && !refuse(p)) parJour.set(p.k, (parJour.get(p.k) || 0) + ab(p));
+    for (const [k, v] of parJour) { const [yy, mm, dd] = k.split('-').map(Number); if (jour(yy, mm - 1, dd).off) continue; const pres = a.length - v; if (pres < e.min) low.push({ k, e, pres }); }
+  }
+  low.sort((a, b) => a.k.localeCompare(b.k));
+  h += `<section class="card"><h2>Jours en tension</h2><p class="sub">${esc(M.equipes.charAt(0).toUpperCase() + M.equipes.slice(1))} sous leur effectif minimum (jours déjà saisis).</p>${low.length ? `<table class="t"><tr><th>Date</th><th>${esc(M.equipe.charAt(0).toUpperCase() + M.equipe.slice(1))}</th><th class="r">Présents</th></tr>${low.slice(0, 12).map(x => `<tr><td>${fmtK(x.k)}</td><td>${esc(x.e.nom)}</td><td class="r"><span class="tag">${nf(x.pres)} / min. ${x.e.min}</span></td></tr>`).join('')}</table>${low.length > 12 ? `<p class="note">… et ${low.length - 12} autres jours.</p>` : ''}` : '<p class="empty">Aucun jour sous l\'effectif minimum.</p>'}</section>`;
+  const SD = ags.map(a => ({ a, pos: compteConges(a.id, y) })).map(x => Object.assign(x, { reste: x.a.droits - x.pos }));
+  const dep = SD.filter(x => x.reste < 0).sort((a, b) => a.reste - b.reste), top = SD.filter(x => x.reste > 0).sort((a, b) => b.reste - a.reste).slice(0, 6);
+  h += `<section class="card"><h2>Soldes à suivre</h2><p class="sub">Dépassements, puis plus gros restes à poser (droits : colonne de l'${esc(M.agent)} ou ${CONFIG.droitsParDefaut} j par défaut).</p>${SD.length ? `<table class="t"><tr><th>${esc(M.agent.charAt(0).toUpperCase() + M.agent.slice(1))}</th><th class="r">Droits</th><th class="r">Posés</th><th class="r">Reste</th></tr>${dep.concat(top).map(x => `<tr><td>${esc(x.a.nom)}</td><td class="r">${nf(x.a.droits)}</td><td class="r">${nf(x.pos)}</td><td class="r">${x.reste < 0 ? `<span class="tag">${nf(x.reste)} j</span>` : nf(x.reste) + ' j'}</td></tr>`).join('')}</table>` : '<p class="empty">Aucun solde.</p>'}</section>`;
+  return h + '</div><p class="note">Les statistiques se calculent à partir du planning saisi : un jour non saisi n\'est pas compté comme une absence.</p>';
+}
+
+/* ---------- Événements ---------- */
+let drag = null;
+function ouvresDuMois() { const L = []; for (let d = 1; d <= nbJ(App.y, App.m); d++) { const x = jour(App.y, App.m, d); if (!x.off) L.push(x.k); } return L; }
+function plage(a, b, base, mode) {
+  const L = []; for (let d = 1; d <= nbJ(App.y, App.m); d++) L.push(keyOf(App.y, App.m, d));
+  const ia = L.indexOf(a), ib = L.indexOf(b); if (ia < 0 || ib < 0) return;
+  const ok = new Set(ouvresDuMois()), s = new Set(base);
+  for (const k of L.slice(Math.min(ia, ib), Math.max(ia, ib) + 1)) if (ok.has(k)) { if (mode === 'add') s.add(k); else s.delete(k); }
+  App.S.sel = s; render();
+}
+function wire() {
+  const app = $('#app');
+  app.addEventListener('click', e => {
+    const t = e.target.closest('[data-tab]'); if (t) { App.tab = t.dataset.tab; App.toast = null; render(); return; }
+    const nv = e.target.closest('[data-nav]'); if (nv) { App.m += +nv.dataset.nav; if (App.m < 0) { App.m = 11; App.y--; } if (App.m > 11) { App.m = 0; App.y++; } render(); return; }
+    if (e.target.closest('[data-auj]')) { const d = new Date(); App.y = d.getFullYear(); App.m = d.getMonth(); render(); return; }
+    const go = e.target.closest('[data-go]');
+    if (go) { const [aid, k] = go.dataset.go.split('|'); App.S.agent = App.D.agById.has(+aid) ? +aid : aid; App.S.sel = new Set([k]); App.S.last = k; App.tab = 'saisie'; App.toast = null; render(); return; }
+    if (e.target.closest('[data-selmois]')) { ouvresDuMois().forEach(k => App.S.sel.add(k)); render(); return; }
+    if (e.target.closest('[data-selrien]')) { App.S.sel = new Set(); render(); return; }
+    const pa = e.target.closest('[data-part]'); if (pa) { App.S.part = pa.dataset.part; render(); return; }
+    const st = e.target.closest('[data-statut]'); if (st) { App.S.statut = st.dataset.statut; render(); return; }
+    const co = e.target.closest('[data-code]'); if (co) { const id = App.D.codes2.find(c => String(c.id) === co.dataset.code); App.S.code = id ? id.id : 0; render(); return; }
+    if (e.target.closest('[data-save]')) { enregistrer(false); return; }
+    if (e.target.closest('[data-clear]')) { enregistrer(true); return; }
+    const un = e.target.closest('[data-undo]');
+    if (un) { const it = App.log[+un.dataset.undo]; if (!it) return; un.disabled = true;
+      it.undo().then(() => relirePlanning()).then(() => { App.log.splice(App.log.indexOf(it), 1); App.toast = { ok: true, t: 'Saisie annulée : ' + it.label }; render(); })
+        .catch(err => { App.toast = { ok: false, t: 'Annulation impossible : ' + (err && err.message || err) }; render(); }); return; }
+    const day = e.target.closest('.day');
+    if (day && e.detail === 0 && !day.classList.contains('off')) { const k = day.dataset.k; App.S.sel.has(k) ? App.S.sel.delete(k) : App.S.sel.add(k); App.S.last = k; render(); const b = document.querySelector(`.day[data-k="${k}"]`); if (b) b.focus(); }
+  });
+  app.addEventListener('mousedown', e => {
+    const b = e.target.closest('.day'); if (!b || b.classList.contains('off') || e.button) return;
+    e.preventDefault(); const k = b.dataset.k;
+    if (e.shiftKey && App.S.last) { plage(App.S.last, k, App.S.sel, 'add'); return; }
+    const mode = App.S.sel.has(k) ? 'remove' : 'add'; drag = { start: k, base: new Set(App.S.sel), mode }; App.S.last = k; plage(k, k, drag.base, mode);
+  });
+  app.addEventListener('mouseover', e => { if (!drag) return; const b = e.target.closest('.day'); if (b) plage(drag.start, b.dataset.k, drag.base, drag.mode); });
+  document.addEventListener('mouseup', () => { drag = null; });
+  app.addEventListener('change', e => {
+    const el = e.target;
+    if (el.dataset.f === 'eq') { App.eq = el.value; render(); }
+    else if (el.dataset.s === 'agent') { const v = el.value; App.S.agent = App.D.agById.has(+v) ? +v : 0; render(); }
+    else if (el.dataset.b) { App[el.dataset.b] = el.dataset.b === 'by' ? +el.value : el.value; render(); }
+  });
+  app.addEventListener('input', e => {
+    const el = e.target;
+    if (el.dataset.f === 'q') { App.q = el.value; render(); const i = document.querySelector('[data-f="q"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+    else if (el.dataset.s === 'prec') App.S.prec = el.value;
+  });
+}
+
+/* ---------- Démarrage ---------- */
+let _enCours = false, _encore = false;
+async function actualiser() {
+  if (_enCours) { _encore = true; return; } _enCours = true;
+  try { App.D = await charger(); App.err = null; } catch (e) { App.err = 'Chargement impossible : ' + (e && e.message || e); }
+  _enCours = false; render(); if (_encore) { _encore = false; actualiser(); }
+}
+function boot() {
+  wire();
+  if (/[?&]demo=/.test(location.search)) { App.demo = true; const T = DEMO(); Object.assign(SRC, memoire(T)); actualiser(); return; }
+  if (!window.grist) { App.err = 'API Grist introuvable : le script grist-plugin-api.js n\'a pas pu être chargé. Vérifier l\'adresse de la balise <script> en tête du fichier, et que la page est ouverte comme widget personnalisé dans Grist.'; render(); return; }
+  grist.ready({ requiredAccess: CONFIG.ACCESS });
+  grist.onRecords(() => { if (!App.busy) actualiser(); });
+  render();
+}
+
+/* ---------- Démonstration : tables fictives en mémoire, écritures comprises (rien n'est envoyé) ---------- */
+function memoire(T) {
+  const next = t => Math.max(0, ...T[t].id) + 1, cols = t => Object.keys(T[t]).filter(k => k !== 'id');
+  return {
+    lire: async n => { if (!T[n]) throw new Error('table inconnue ' + n); return JSON.parse(JSON.stringify(T[n])); },
+    creer: async (t, L) => L.map(r => { const id = next(t); T[t].id.push(id); for (const c of cols(t)) T[t][c].push(r.fields[c] === undefined ? null : r.fields[c]); return { id }; }),
+    modifier: async (t, L) => { for (const r of L) { const i = T[t].id.indexOf(r.id); if (i >= 0) for (const c in r.fields) if (T[t][c]) T[t][c][i] = r.fields[c]; } },
+    supprimer: async (t, ids) => { for (const id of ids) { const i = T[t].id.indexOf(id); if (i >= 0) for (const c of Object.keys(T[t])) T[t][c].splice(i, 1); } }
+  };
+}
+function DEMO() {
+  let s = 17; const R = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const tab = (cols, L) => { const o = { id: L.map((_, i) => i + 1) }; for (const c of cols) o[c] = L.map(r => r[c] === undefined ? null : r[c]); return o; };
+  const eqs = [{ Nom: 'Accueil', Couleur: '#3CBAA2', Effectif_minimum: 4, Ordre: 1 }, { Nom: 'Instruction', Couleur: '#283583', Effectif_minimum: 4, Ordre: 2 }, { Nom: 'Appui', Couleur: '#F07E54', Effectif_minimum: 2, Ordre: 3 }];
+  const codes = [['CA', 'Congé annuel', 'Congé', '#F07E54'], ['RTT', 'Réduction du temps de travail', 'Congé', '#F6A57F'], ['TP', 'Temps partiel', 'Temps partiel', '#F2C4B3'], ['ABS', 'Absence', 'Absence', '#FAE08C'], ['FOR', 'Formation', 'Formation', '#9BD3C3'], ['TT', 'Télétravail', 'Télétravail', '#B9B3E0'], ['PERM', 'Permanence', 'Présence', '#7FD3E6'], ['RE', 'Réunion extérieure', 'Présence', '#D5DAE8']]
+    .map((c, i) => ({ Code: c[0], Libelle: c[1], Famille: c[2], Couleur: c[3], Saisissable: true, Ordre: i + 1 }));
+  const ags = []; const tailles = [6, 8, 4]; let n = 0;
+  tailles.forEach((t, e) => { for (let i = 0; i < t; i++) { n++; ags.push({ Nom: 'Agent ' + pad(n), Equipe: e + 1, Quotite: R() < 0.25 ? 80 : 100, Actif: true, Droits_conges: 36 }); } });
+  const now = new Date(), y = now.getFullYear(), m0 = now.getMonth(), pl = [], cal = [];
+  const fer = feries(y), fer2 = feries(y + 1), ferie = k => fer.has(k) || fer2.has(k);
+  for (let dm = -m0; dm <= 3; dm++) {                    // de janvier à trois mois après le mois en cours
+    const mm = (m0 + dm) % 12, ya = m0 + dm > 11 ? y + 1 : y;
+    ags.forEach((a, i) => {
+      const conges = R() < 0.35 ? 1 + Math.floor(R() * 2) : 0, debuts = []; for (let c = 0; c < conges; c++) debuts.push(1 + Math.floor(R() * 24));
+      for (let d = 1; d <= nbJ(ya, mm); d++) {
+        const k = keyOf(ya, mm, d), dow = new Date(Date.UTC(ya, mm, d)).getUTCDay(); if (dow === 0 || dow === 6 || ferie(k)) continue;
+        let c = null, c2 = null;
+        if (debuts.some(b => d >= b && d < b + 3 + (i % 3))) c = 'CA';
+        else if (a.Quotite === 80 && dow === 3) c = 'TP';
+        else if ((i % 4 === 0 && dow === 2) || (i % 4 === 1 && dow === 4) || (i % 5 === 2 && dow === 1)) c = 'TT';
+        else if (R() < 0.025) c = 'FOR'; else if (R() < 0.02) { c = 'RTT'; } else if (R() < 0.012) c = 'ABS'; else if (R() < 0.03) { c = null; c2 = 'PERM'; }
+        if (!c && !c2) continue;
+        const st = k < keyOf(y, m0, now.getDate()) ? 'Validé' : (R() < 0.5 ? 'Placé' : R() < 0.6 ? 'Déposé' : 'Validé');
+        const ci = x => x ? codes.findIndex(q => q.Code === x) + 1 : 0;
+        pl.push({ Agent: ags.indexOf(a) + 1, Date: secOf(k), Matin: ci(c || null), Apres_midi: ci(c || c2), Precision: c2 ? 'après-midi' : '', Statut: c === 'CA' || c === 'RTT' ? st : 'Validé' });
+      }
+    });
+  }
+  const vac = [[keyOf(y, 1, 14), keyOf(y, 2, 2)], [keyOf(y, 3, 11), keyOf(y, 3, 27)], [keyOf(y, 6, 4), keyOf(y, 7, 31)], [keyOf(y, 9, 17), keyOf(y, 10, 2)], [keyOf(y, 11, 19), keyOf(y + 1, 0, 4)]];
+  vac.forEach(v => cal.push({ Debut: secOf(v[0]), Fin: secOf(v[1]), Libelle: 'Vacances scolaires', Nature: 'Vacances scolaires', Non_travaille: false }));
+  cal.push({ Debut: secOf(keyOf(y, 11, 24)), Fin: secOf(keyOf(y, 11, 24)), Libelle: 'Fermeture du service', Nature: 'Fermeture', Non_travaille: true });
+  const T = {
+    Equipes: tab(['Nom', 'Couleur', 'Effectif_minimum', 'Ordre'], eqs), Codes: tab(['Code', 'Libelle', 'Famille', 'Couleur', 'Saisissable', 'Ordre'], codes),
+    Agents: tab(['Nom', 'Equipe', 'Quotite', 'Actif', 'Droits_conges'], ags), Planning: tab(['Agent', 'Date', 'Matin', 'Apres_midi', 'Precision', 'Statut'], pl),
+    Calendrier: tab(['Debut', 'Fin', 'Libelle', 'Nature', 'Non_travaille'], cal)
+  };
+  const types = { Equipes: { Nom: 'Text', Couleur: 'Text', Effectif_minimum: 'Int', Ordre: 'Int' }, Codes: { Code: 'Text', Libelle: 'Text', Famille: 'Choice', Couleur: 'Text', Saisissable: 'Bool', Ordre: 'Int' }, Agents: { Nom: 'Text', Equipe: 'Ref:Equipes', Quotite: 'Int', Actif: 'Bool', Droits_conges: 'Numeric' }, Planning: { Agent: 'Ref:Agents', Date: 'Date', Matin: 'Ref:Codes', Apres_midi: 'Ref:Codes', Precision: 'Text', Statut: 'Choice' }, Calendrier: { Debut: 'Date', Fin: 'Date', Libelle: 'Text', Nature: 'Choice', Non_travaille: 'Bool' } };
+  const tn = Object.keys(types), C = { id: [], parentId: [], colId: [], type: [] };
+  tn.forEach((t, i) => Object.keys(types[t]).forEach(c => { C.id.push(C.id.length + 1); C.parentId.push(i + 1); C.colId.push(c); C.type.push(types[t][c]); }));
+  T._grist_Tables = { id: tn.map((_, i) => i + 1), tableId: tn }; T._grist_Tables_column = C;
+  return T;
+}
+boot();
+</script></body></html>

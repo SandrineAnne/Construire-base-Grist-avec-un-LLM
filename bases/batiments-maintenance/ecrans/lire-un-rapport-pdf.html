@@ -1,0 +1,858 @@
+<!-- SPDX-License-Identifier: EUPL-1.2 -->
+<!-- MODÈLE DE WIDGET GRIST (Widget Creator) — skill « construire-base-grist »
+     Rôle : Analyseur de rapports PDF joints : détection par règles, validation, écriture dans une table d’alertes
+     Exemple complet tiré d’un cas réel « suivi de maintenance d’équipements » (données fictives).
+     Table du widget : Controles · Accès : complet (lit les pièces jointes, crée des lignes)
+     Tables lues : Controles, Sites, Familles, Equipements, Anomalies
+     Pour l’adapter : renommer les tables et colonnes lues, garder la structure ; couleurs dans les variables CSS en tête. -->
+<script src="grist-plugin-api.js"></script>
+<script>
+/* recherche-listes (modèle 2.7.5) : un champ de recherche au-dessus de chaque liste déroulante d'au moins 7 choix du widget.
+   On tape quelques mots, dans n'importe quel ordre, sans accents ni majuscules : la liste se déplie avec les seuls choix qui les contiennent tous.
+   Entrée choisit le seul choix restant ; Flèche bas passe dans la liste. Le choix en cours reste toujours dans la liste (la ligne vide, elle, disparaît pendant la recherche).
+   Les options sont des copies des options d'origine (jamais de HTML recomposé à partir des données). Une liste peut s'en passer : data-sans-recherche.
+   Source : assets/widgets-modeles/recherche-listes.js ; à recopier tel quel dans un <script> juste après celui de grist-plugin-api.js (tests/verifier.py contrôle les copies). */
+(function () {
+  'use strict';
+  if (window.__rechercheListes) return; window.__rechercheListes = true;
+  var MIN = 7, memo = {};
+  function sa(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function libelle(sel) {
+    var l = sel.id && document.querySelector('label[for="' + (window.CSS && CSS.escape ? CSS.escape(sel.id) : sel.id) + '"]');
+    return ((l && l.textContent) || sel.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+  }
+  function equiper(sel) {
+    if (sel.getAttribute('data-recherche-faite') || sel.hasAttribute('data-sans-recherche') || sel.multiple || sel.options.length < MIN || !sel.parentNode) return;
+    sel.setAttribute('data-recherche-faite', '1');
+    var tous = [], obs = null, cle = sel.id || sel.name || sel.getAttribute('data-f') || '';
+    function copier() { tous = Array.prototype.map.call(sel.options, function (o) { return o.cloneNode(true); }); }
+    copier();
+    function total() { return tous.filter(function (o) { return o.value !== ''; }).length; } // la ligne vide « — Choisir — » n'est pas un choix
+    var champ = document.createElement('input');
+    if (sel.id) champ.id = sel.id + '__recherche'; // même identifiant après un réaffichage : le curseur y revient
+    champ.type = 'search'; champ.autocomplete = 'off'; champ.className = 'recherche-liste';
+    champ.placeholder = 'Rechercher parmi les ' + total() + ' choix…';
+    champ.setAttribute('aria-label', 'Rechercher dans la liste' + (libelle(sel) ? ' « ' + libelle(sel) + ' »' : ''));
+    champ.style.cssText = (sel.closest('td') ? 'min-width:9em;' : '') + 'display:block;width:100%;box-sizing:border-box;margin:2px 0 4px;padding:6px 8px;font:inherit;font-size:0.95em;border:1px solid #c5cad6;border-radius:6px;background:#fff';
+    var compte = document.createElement('div');
+    compte.setAttribute('aria-live', 'polite'); compte.style.cssText = 'font-size:0.85em;color:#5e6478;margin:0 0 3px;min-height:0';
+    sel.parentNode.insertBefore(champ, sel); sel.parentNode.insertBefore(compte, sel);
+    function filtrer() {
+      var mots = sa(champ.value).split(/[\s,;]+/).filter(Boolean), courant = sel.value, n = 0;
+      var garde = tous.filter(function (o) {
+        var t = sa(o.textContent), ok = mots.every(function (m) { return t.indexOf(m) >= 0; });
+        if (ok && mots.length && o.value !== '') n++;
+        return ok && (o.value !== '' || !mots.length) || (o.value === courant && courant !== '');
+      });
+      while (sel.options.length) sel.remove(0);
+      garde.forEach(function (o) { sel.appendChild(o.cloneNode(true)); });
+      sel.value = courant;
+      if (obs) obs.takeRecords(); // nos propres changements ne sont pas « la vue a changé la liste »
+      sel.size = mots.length ? Math.max(2, Math.min(8, garde.length)) : 0; if (mots.length && courant === '') sel.selectedIndex = -1; // liste dépliée tant qu'on cherche
+      compte.textContent = mots.length ? (n ? n + ' choix sur ' + total() + ' : cliquez sur le bon.' : 'Aucun choix ne contient tous ces mots.') : '';
+      if (cle) { if (champ.value) memo[cle] = champ.value; else delete memo[cle]; }
+    }
+    function choisir(v) { sel.value = v; champ.value = ''; filtrer(); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    champ.addEventListener('input', filtrer);
+    champ.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); sel.focus(); return; }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        var mots = sa(champ.value).split(/[\s,;]+/).filter(Boolean);
+        var l = tous.filter(function (o) { var t = sa(o.textContent); return o.value !== '' && mots.length && mots.every(function (m) { return t.indexOf(m) >= 0; }); });
+        if (l.length === 1) choisir(l[0].value); else sel.focus();
+      }
+      if (e.key === 'Escape' && champ.value) { e.stopPropagation(); champ.value = ''; filtrer(); }
+    });
+    // un choix fait : la recherche s'efface et la liste se replie (avant les autres écouteurs, qui voient la valeur choisie)
+    sel.addEventListener('change', function () { if (champ.value) { var v = sel.value; champ.value = ''; filtrer(); sel.value = v; } }, true);
+    // la vue remplace elle-même les options (autre site, autre prestation) : on reprend la nouvelle liste
+    obs = new MutationObserver(function () { copier(); champ.placeholder = 'Rechercher parmi les ' + total() + ' choix…'; if (champ.value) filtrer(); });
+    obs.observe(sel, { childList: true });
+    if (cle && memo[cle]) { champ.value = memo[cle]; filtrer(); }
+  }
+  function balayer(racine) { Array.prototype.forEach.call((racine || document).querySelectorAll('select:not([data-recherche-faite])'), equiper); }
+  function demarrer() {
+    balayer(document);
+    new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) { balayer(document); return; } }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+})();
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px; font: 13px Arial, Helvetica, sans-serif; color: var(--grist-theme-text, #262633); background: var(--grist-theme-widget-bg, #ffffff); }
+  h2 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+  .doux { color: var(--grist-theme-text-light, #6b6b76); font-size: 12px; }
+  .bloc { border: 1px solid var(--grist-theme-widget-border, #d9d9d9); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  .ligne { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn { font: inherit; border-radius: 4px; min-height: 30px; padding: 5px 12px; cursor: pointer; border: 1px solid var(--grist-theme-control-primary-bg, #16b378); background: transparent; color: var(--grist-theme-control-fg, #16b378); }
+  .btn.plein { background: #283583; border-color: #283583; color: #ffffff; font-weight: 600; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .msg { padding: 8px 10px; border-radius: 4px; margin: 8px 0; }
+  .ok { background: rgba(68,181,208,.18); border-left: 4px solid #44B5D0; color: var(--grist-theme-text, #262633); }
+  .ko { background: rgba(237,110,108,.18); border-left: 4px solid #ED6E6C; color: var(--grist-theme-text, #262633); }
+  .att { background: rgba(250,180,10,.15); border-left: 4px solid #FAB40A; color: var(--grist-theme-text, #262633); }
+  .anom { border: 1px solid var(--grist-theme-widget-border, #d9d9d9); border-left-width: 5px; border-radius: 6px; padding: 8px 10px; margin: 6px 0; }
+  .g-Critique { border-left-color: #ED6E6C; } .g-Majeure { border-left-color: #FAB40A; } .g-Mineure { border-left-color: #44B5D0; }
+  .anom.retire { opacity: .5; }
+  .tete { display: grid; grid-template-columns: auto 110px 130px 1fr; gap: 8px; align-items: center; }
+  @media (max-width: 520px) { .tete { grid-template-columns: auto 1fr 1fr; } }
+  select, input[type=text], textarea { font: inherit; color: var(--grist-theme-text, #262633); background: var(--grist-theme-widget-bg, #ffffff); border: 1px solid var(--grist-theme-input-border, #d9d9d9); border-radius: 4px; padding: 4px 6px; }
+  #choix { font-size: 14px; padding: 7px 8px; min-height: 36px; }
+  textarea { width: 100%; min-height: 44px; margin-top: 6px; resize: vertical; }
+  .pill { font-size: 11px; border-radius: 999px; padding: 1px 8px; border: 1px solid var(--grist-theme-widget-border, #d9d9d9); }
+  details { margin-top: 8px; }
+  details li { margin: 2px 0; }
+  progress { width: 100%; height: 8px; accent-color: #44B5D0; }
+</style>
+
+<div id="app"><span class="doux">Chargement…</span></div>
+
+<script>
+/* Compléments pour navigateurs anciens (ex. Edge ou Chrome 109) : ajoute les fonctions récentes dont pdf.js a besoin, sans rien changer si elles existent déjà. */
+(function () {
+  function def(o, n, f) { if (o && typeof o[n] !== 'function') Object.defineProperty(o, n, { value: f, writable: true, configurable: true }); }
+  def(Promise, 'withResolvers', function () { var r, j; var p = new Promise(function (a, b) { r = a; j = b; }); return { promise: p, resolve: r, reject: j }; });
+  var TA = Object.getPrototypeOf(Int8Array.prototype);
+  [Array.prototype, TA].forEach(function (P) {
+    def(P, 'at', function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return this[n]; });
+    def(P, 'toSorted', function (c) { return this.slice().sort(c); });
+    def(P, 'toReversed', function () { return this.slice().reverse(); });
+    def(P, 'with', function (i, v) { var a = this.slice(); a[i < 0 ? a.length + i : i] = v; return a; });
+    def(P, 'findLast', function (f, t) { for (var i = this.length - 1; i >= 0; i--) if (f.call(t, this[i], i, this)) return this[i]; return undefined; });
+    def(P, 'findLastIndex', function (f, t) { for (var i = this.length - 1; i >= 0; i--) if (f.call(t, this[i], i, this)) return i; return -1; });
+  });
+  def(Array.prototype, 'toSpliced', function () { var a = this.slice(); a.splice.apply(a, arguments); return a; });
+  def(String.prototype, 'at', function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return this.charAt(n) || undefined; });
+  def(Object, 'hasOwn', function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); });
+  if (typeof globalThis.structuredClone !== 'function') {
+    var clone = function (v, vus) {
+      if (v === null || typeof v !== 'object') return v;
+      if (vus.has(v)) return vus.get(v);
+      var c;
+      if (v instanceof Date) c = new Date(v.getTime());
+      else if (v instanceof RegExp) c = new RegExp(v.source, v.flags);
+      else if (v instanceof ArrayBuffer) c = v.slice(0);
+      else if (ArrayBuffer.isView(v)) c = new v.constructor(v);
+      else if (v instanceof Map) { c = new Map(); vus.set(v, c); v.forEach(function (x, k) { c.set(clone(k, vus), clone(x, vus)); }); return c; }
+      else if (v instanceof Set) { c = new Set(); vus.set(v, c); v.forEach(function (x) { c.add(clone(x, vus)); }); return c; }
+      else if (Array.isArray(v)) { c = []; vus.set(v, c); for (var i = 0; i < v.length; i++) c[i] = clone(v[i], vus); return c; }
+      else { c = {}; vus.set(v, c); Object.keys(v).forEach(function (k) { c[k] = clone(v[k], vus); }); return c; }
+      vus.set(v, c); return c;
+    };
+    globalThis.structuredClone = function (v) { return clone(v, new Map()); };   // le 2e argument (options de transfert) est ignoré
+  }
+})();
+</script>
+<script>
+/* Cœur métier de l'outil Analyse des rapports de contrôle (identique au fichier src/coeur/analyse.js, commentaires retirés). */
+(function (racine, fabrique) {
+  if (typeof module === 'object' && module.exports) module.exports = fabrique();
+  else racine.AnalyseCoeur = fabrique();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  function sansAccents(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function norm(t) { return sansAccents(String(t || '').replace(/[\u2019\u2018]/g, "'")).toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function mediane(valeurs) {
+    if (!valeurs.length) return 0;
+    const v = valeurs.slice().sort(function (a, b) { return a - b; });
+    return v[Math.floor(v.length / 2)];
+  }
+  const MOTS_VIDES = new Set(('les des une pour par sur avec dans aux est sont ete pas que qui ces cette son ses leur leurs '
+    + 'mais plus tres sans sous entre vers apres avant lors elle ils elles nous vous etre avoir fait faire du de la le un et en au a').split(' '));
+  function jetons(t) {
+    return norm(t).split(/[^a-z0-9]+/).filter(function (m) { return m && (/\d/.test(m) || (m.length >= 3 && !MOTS_VIDES.has(m))); });
+  }
+  function similitude(a, b) {
+    const A = new Set(jetons(a)), B = new Set(jetons(b));
+    const n = Math.min(A.size, B.size);
+    if (n === 0) return 0;
+    let commun = 0;
+    A.forEach(function (m) { if (B.has(m)) commun++; });
+    return commun / n;
+  }
+  function lignesDepuisItems(items) {
+    const pts = (items || []).filter(function (it) { return it && typeof it.str === 'string' && it.str.trim() !== ''; })
+      .map(function (it) { return { str: it.str, x: it.x, y: it.y, w: it.w || 0, h: it.h || 8 }; })
+      .sort(function (a, b) { return (b.y - a.y) || (a.x - b.x); });
+    const lignes = [];
+    pts.forEach(function (it) {
+      const l = lignes.length ? lignes[lignes.length - 1] : null;
+      if (l && Math.abs(l.y - it.y) <= Math.max(2, it.h * 0.45)) l.items.push(it);
+      else lignes.push({ y: it.y, items: [it] });
+    });
+    const sortie = lignes.map(function (l) {
+      l.items.sort(function (a, b) { return a.x - b.x; });
+      const cellules = [];
+      let fin = -Infinity;
+      l.items.forEach(function (it) {
+        const ecart = it.x - fin;
+        if (!cellules.length || ecart > Math.max(8, it.h * 1.2)) cellules.push({ x: it.x, texte: it.str });
+        else cellules[cellules.length - 1].texte += (ecart > it.h * 0.15 && !/\s$/.test(cellules[cellules.length - 1].texte) ? ' ' : '') + it.str;
+        fin = it.x + it.w;
+      });
+      cellules.forEach(function (c) { c.texte = c.texte.replace(/\s+/g, ' ').trim(); });
+      return { y: l.y, x: cellules[0].x, taille: Math.max.apply(null, l.items.map(function (i) { return i.h; })), cellules: cellules.filter(function (c) { return c.texte; }) };
+    }).filter(function (l) { return l.cellules.length; });
+    const fusion = [];
+    sortie.forEach(function (l) {
+      const p = fusion.length ? fusion[fusion.length - 1] : null;
+      const aligne = p && p.cellules.length >= 2 && l.cellules.every(function (c) {
+        return p.cellules.some(function (pc) { return Math.abs(pc.x - c.x) <= 6; });
+      });
+      if (aligne && (p.yBas - l.y) < 1.55 * Math.max(p.taille, l.taille) && l.cellules.length < p.cellules.length + 1) {
+        l.cellules.forEach(function (c) {
+          let meilleure = p.cellules[0];
+          p.cellules.forEach(function (pc) { if (Math.abs(pc.x - c.x) < Math.abs(meilleure.x - c.x)) meilleure = pc; });
+          meilleure.texte = (meilleure.texte + ' ' + c.texte).trim();
+        });
+        p.yBas = l.y;
+      } else {
+        l.yBas = l.y;
+        fusion.push(l);
+      }
+    });
+    fusion.forEach(function (l) { l.texte = l.cellules.map(function (c) { return c.texte; }).join(' | '); });
+    return fusion;
+  }
+  function pageDepuisContenu(items, hauteur, numero) {
+    return { numero: numero, hauteur: hauteur || 842, lignes: lignesDepuisItems(items) };
+  }
+  function signature(t) { return norm(t).replace(/\d+/g, '#'); }
+  function retirerEntetesPieds(pages) {
+    const compte = new Map();
+    pages.forEach(function (p) {
+      const vus = new Set();
+      p.lignes.forEach(function (l) {
+        const bord = l.y > 0.88 * p.hauteur || l.y < 0.08 * p.hauteur;
+        if (bord) vus.add(signature(l.texte));
+      });
+      vus.forEach(function (s) { compte.set(s, (compte.get(s) || 0) + 1); });
+    });
+    const seuil = Math.max(2, Math.ceil(pages.length * 0.5));
+    const retires = [];
+    const nettoyees = pages.map(function (p) {
+      const garde = [];
+      p.lignes.forEach(function (l) {
+        const bord = l.y > 0.88 * p.hauteur || l.y < 0.08 * p.hauteur;
+        if (bord && pages.length > 1 && (compte.get(signature(l.texte)) || 0) >= seuil && !RE_N_INTERNE.test(l.texte) && !/^fiche n/.test(norm(l.texte))) retires.push(l.texte); // l'en-tête d'une fiche dit de quel appareil parle la page : gardé
+        else garde.push(l);
+      });
+      return { numero: p.numero, hauteur: p.hauteur, lignes: garde };
+    });
+    return { pages: nettoyees, entetes: retires };
+  }
+  const RE_REPERE = /\b(?:[A-Z]{1,8}-[A-Z0-9]{1,6}|[A-Z]{1,3}\d{2,3})\b/;
+  const RE_REPERE_G = /\b(?:[A-Z]{1,8}-[A-Z0-9]{1,6}|[A-Z]{1,3}\d{2,3})\b/g;
+  const CODES_CRITIQUES = new Set(['DS']);
+  const RE_ALERTE_FORTE = /reserve n|anomalies? relevee|ne s'allument? pas|non[- ]satisfaisant|non[- ]conform|a remplacer|defectueu|hors service|actions? a entreprendre|a reprendre|reserves? (emise|formulee)|ecart(s)? constate|anomalie(s)? constatee|danger/;
+  const COLS_RESULTAT = new Set(['C', 'NC', 'SO', 'NA', 'S', 'NS', 'NV', 'CONFORME', 'NON CONFORME', 'SATISFAISANT', 'OUI', 'NON', 'OK', 'NOK']);
+  const RE_REPERE_CTX = /\b(?:chaudiere|bruleur|porte|portail|bloc|baes|extincteur|ascenseur|centrale|appareil|equipement|exutoire|ria|detecteur|pompe|cta)\s+(?:n°\s*)?([A-Z]{1,4}-?\d{1,3})\b/i;
+  let LEGENDE = {}; // couleurs ou mots définis par la légende du rapport (« rouge = danger immédiat »), relue à chaque analyse
+  function sensLegende(t) { const v = norm(t); return /danger|immediat|urgent|arret/.test(v) ? 'DS' : /non[- ]?conform|a corriger|defaut|anomalie|a reprendre|reserve/.test(v) ? 'NC' : /observation|recommand|a surveiller|amelioration/.test(v) ? 'OBS' : /conforme|satisfaisant|^ok|bon etat|sans objet/.test(v) ? 'C' : ''; }
+  function lireLegende(unites) {
+    const L = {};
+    unites.forEach(function (u) {
+      const t = sansAccents(u.texte).toLowerCase(); if (!/=/.test(t)) return;
+      const paires = []; const re = /(?:^|[;:,.(]\s*|\s)([a-z0-9]{1,12})\s*=\s*([^;=]{3,60})/g; let m;
+      while ((m = re.exec(t))) paires.push([m[1], m[2]]);
+      if (paires.length >= 2) paires.forEach(function (x) { const k = sensLegende(x[1]); if (k) L[x[0].toUpperCase()] = k; });
+    });
+    return L;
+  }
+  const RE_N_INTERNE = /N°\s*interne\s*:\s*([A-Z0-9][A-Z0-9\-\/]{2,})/i;
+  const RE_POINT = /^(?:point verifie\s+)?(\d{1,2}(?:\.\d{1,2}){1,3})\s*[-–]\s*(.+)$/;
+  const ORGANISMES = ['BUREAU VERITAS', 'APAVE', 'SOCOTEC', 'DEKRA', 'QUALICONSULT', 'ALPES CONTROLES', 'EUROFEU', 'EES CENTRE NORMANDIE', 'SICLI', 'DESAUTEL', 'CHRONOFEU', 'OTIS', 'KONE', 'SCHINDLER',
+    'THYSSENKRUPP', 'TK ELEVATOR', 'ORONA', 'SPIE', 'ENGIE', 'DALKIA', 'VINCI', 'IDEX', 'FINSECUR', 'IGIENAIR', 'EIFFAGE', 'CITEOS'];
+  const CODES_MAJEURS = new Set(['NC', 'NOK', 'DF', 'AR', 'MQ', 'INA', 'HS', 'DEFAUT', 'DEFECTUEUX', 'NON CONFORME', 'HORS SERVICE']);
+  const CODES_MINEURS = new Set(['O', 'R', 'REC', 'OBS', 'OBSERVATION', 'A REPRENDRE']);
+  const RESULTATS_CONFORMES = new Set(['OK', 'C', 'CONFORME', 'SATISFAISANT', 'BON', 'SO', 'RAS']);
+  const MOTS_CRITIQUES = /inoperant|danger|mise? en securite|ouverture possible|cable apparent|sans delai|risque de chute|electrocution|fuite de gaz|priorite\s*1\b/;
+  const MOTS_MAJEURS = /non[- ]conform|defaut|defectueu|hors service|\bhs\b|a remplacer|remplacement du|remplacement de la|manquant|\babsente?s?\b|inaccessible|insuffisant|corrod|\bcasse(e|s)?\b|arrache|fuite|encombre|grippe|\bbloquee?s?\b|ne s'allume pas|jeu excessif|zone rouge|au-dela de la valeur|danger|inoperant|travaux a prevoir|\bremplacer\b|ne s'ouvre pas|ne se ferme pas|ne fonctionne pas|inaudible|defaillant|colmate|non realisee?s?|grippee?s?|faible\b|presence d'eau|ne s'allument? pas|n'est pas signale|\bnon signalee?s?\b|\bobstruee?s?\b|\bdepassee?s?\b|\bmanquante?s?\b|\binsuffisante?s?\b/;
+  const MOTS_MINEURS = /usure|a surveiller|efface|illisible|incorrect|a reprendre|recommande|preconis|conseille|fissure|^observation\s*:|ecaill|degrade|a prevoir|nous recommandons|il est recommande|gene par|a degager|\busee?s?\b/;
+  const RE_NEGATION = /\b(aucun|aucune|pas de|pas d'|sans|ni|absence de|absence d')\b[^.;]{0,40}\b(anomalie|defaut|non-conformite|non conformite|observation|reserve|dysfonctionnement)/;
+  const RE_GENERAL = /^en cas de\b|\ben cas de (?:defaut|panne|anomalie|probleme|dysfonctionnement|besoin|doute)\b|\btoute?s?\b.{0,40}\bpresentant\b|\brappel\b|\ba pour objet\b|\bil appartient\b|\bdoi(?:t|vent) etre (?:realise|effectue|tenu|consigne|maintenu|verifie|signale|levee?s?)|\best a adresser\b|\bn'ont pas de caractere\b|\best reputee?\b|\bpeu(?:t|vent) donc apparaitre\b|\brubriques manquantes\b|\bles avis sont libelles\b|\bla definition de cette symbolique\b/;
+  const RE_BILAN = /(?:^|[\s(:;,])\d+\s+(?:[a-z]+\s+){0,2}(defauts?|non-conformites?|anomalies?|defectueux|concernes?|a remplacer|a reprendre)\b/;
+  const RE_LEVE = /^travaux realises|\b(?:remplacee?s?|repare(?:e|es|s)?|corrigee?s?|regle(?:e|es|s)?|nettoyee?s?) (?:ce jour|sur place|lors de (?:la|notre) visite)\b|\b(?:ont|a) ete levee?s?\b|^operations? effectuees?|\blevee?s? le\b|\bsoldee?s?\b|\btraitee?s? le\b|remplace sur place|^leve\b|\bleve\b/;
+  const RE_RENVOI = /\bvoir (le )?defaut\b|\bcf\.? defaut\b/;
+  const RE_LEGENDE = { test: function (t) { return /\b[A-Z]{1,4}\s*=\s*\S/.test(t) || /\bl[ée]gende\b.{0,20}\b[a-z]{2,10}\s*=\s*\S/i.test(t); } }; // la casse compte pour les codes (« NC = … »), pas pour le mot « légende »
+  const RE_SECTION_EXCLUE = /presentation|engagements? qualite|sommaire|rappel des obligations|responsabilites|portee du rapport|conditions? (generales|de realisation|d'intervention)|glossaire|abreviations|fiche technique|carnet d'entretien|^references?\b|references reglementaires|^cadre$|objet du controle|classement des defauts|legende|codes? de resultat|methodologie|caracteristiques de l'installation|recapitulatif|attestation/;
+  const RE_SECTION_HISTO = /historique/;
+  // partie dont chaque élément est un constat, même sans mot d'alerte (« Anomalies relevées », « Réserves », « Écarts », « Travaux à prévoir »…)
+  const RE_SECTION_CONSTATS = /^(liste des |tableau des )?(anomalies?|reserves?|ecarts?|constats?|defauts?|non[- ]conformites?|points? (a corriger|a lever|a reprendre|non conformes?|non satisfaisants?)|travaux a prevoir|actions? a entreprendre|observations?|preconisations?|remarques?)\b/;
+  const RE_RIEN = /\bfonctionnent?(?: correctement| normalement)?\.?$|\b(?:est|sont) conformes?\b|^ras\b|\bras\.?$|rien a signaler|\bneant\b|sans objet|en bon etat|bon etat de fonctionnement|satisfaisants?\.?$|^conforme|prochaine visite|^date|^signature/;
+  const RE_SECTION_PHOTOS = /planche photo|photographi|^photos?\b/;
+  const ENTETES_TABLEAU = /^(n°|no|n\b|num|equipement|constat|code|preconisation|observations?|remarques?|commentaires?|resultat|localisation|type|annee|etat|emplacement|allumage|autonomie|bloc|point de controle|operation|categorie|cat\.?|description( du defaut)?|date|nature|suite|element|par|signification|nombre|valeur|caracteristique)$/;
+  const FAMILLES = [
+    ['Portes et portails automatiques', /portail|porte automatique|portes automatiques|porte sectionnelle|bord palpeur|portes et portails/g],
+    ['Ascenseurs', /ascenseur|cabine|porte paliere|cuvette|machinerie/g],
+    ['Extincteurs', /extincteur/g],
+    ['Éclairage de sécurité (BAES)', /eclairage de securite|baes|bloc autonome/g],
+    ['Désenfumage', /desenfumage|exutoire/g],
+    ['Alarme incendie (SSI)', /alarme incendie|systeme de securite incendie|\bssi\b|detecteur/g],
+    ['Chauffage', /chauffage|chaudiere|bruleur/g],
+    ['Équipements sportifs', /but de|panier de basket|equipements? sporti/g],
+  ];
+  function codeDeCellule(t) { return sansAccents(String(t || '')).toUpperCase().replace(/\s+/g, ' ').trim(); }
+  const ENTETES_COMPACT = new RegExp(ENTETES_TABLEAU.source.replace(/ /g, ''));
+  function estMotEntete(t) { const a = norm(t); return ENTETES_TABLEAU.test(a) || ENTETES_COMPACT.test(a.replace(/\s+/g, '')); }
+  function estEntete(cellules) {
+    if (cellules.length < 2) return false;
+    const n = cellules.filter(function (c) { return estMotEntete(c.texte); }).length;
+    return n / cellules.length >= 0.7;
+  }
+  function estNumerique(t) { return /^\s*[\d\s.,%]+\s*$/.test(t); }
+  function signaux(unite) {
+    const t = norm(unite.texte);
+    const codes = [];
+    if (unite.cellules && unite.cellules.length >= 2) {
+      unite.cellules.forEach(function (c) {
+        const k = codeDeCellule(c.texte);
+        if (LEGENDE[k] && !CODES_CRITIQUES.has(k) && !CODES_MAJEURS.has(k)) { if (LEGENDE[k] === 'DS') codes.push('DS'); else if (LEGENDE[k] === 'NC') codes.push('NC'); else if (LEGENDE[k] === 'OBS') codes.push('OBS'); return; }
+        if (unite.cols && unite.cols.length) { // grille « C / NC / SO » ou « Satisfaisant : Oui / Non » : la croix ou la réponse dit le résultat
+          let col = null; unite.cols.forEach(function (h) { if (Math.abs(h.x - c.x) < 22 && (!col || Math.abs(h.x - c.x) < Math.abs(col.x - c.x))) col = h; });
+          if (col && /^(X|✓|✔|V|OUI)$/.test(k) && ['NC', 'NON CONFORME', 'NS', 'NOK'].indexOf(col.k) >= 0) { codes.push('NC'); return; }
+          if (col && k === 'NON' && ['SATISFAISANT', 'CONFORME', 'OK'].indexOf(col.k) >= 0) { codes.push('NC'); return; }
+        }
+        if (CODES_CRITIQUES.has(k) || CODES_MAJEURS.has(k)) codes.push(k);
+        else if (CODES_MINEURS.has(k) && (k.length > 1 || unite.cellules.length >= 3)) codes.push(k);
+      });
+    }
+    return {
+      codes: codes,
+      critique: MOTS_CRITIQUES.test(t),
+      majeur: MOTS_MAJEURS.test(t),
+      mineur: MOTS_MINEURS.test(t.replace(/mode degrade/g, '')),
+      conformeAvecRemarque: !!(unite.cellules && unite.cellules.some(function (c) { return RESULTATS_CONFORMES.has(codeDeCellule(c.texte)) || LEGENDE[codeDeCellule(c.texte)] === 'C'; })),
+      recommandation: /^(nous )?recommand|^il est (recommande|conseille|preconise)|^nous conseillons|^nous preconisons/.test(t),
+      priorite: (/priorite\s*([123])\b/.exec(t) || [])[1] || '',
+    };
+  }
+  function aUnSignal(s) { return s.codes.length > 0 || s.critique || s.majeur || s.mineur; }
+  function gravite(s) {
+    if (s.codes.some(function (c) { return CODES_CRITIQUES.has(c); })) return 'Critique';
+    if (s.priorite) return { 1: 'Critique', 2: 'Majeure', 3: 'Mineure' }[s.priorite];
+    if (s.recommandation && !s.critique) return 'Mineure';
+    const majeur = s.codes.some(function (c) { return CODES_MAJEURS.has(c); });
+    const mineur = s.codes.some(function (c) { return CODES_MINEURS.has(c); });
+    if (majeur) return s.critique ? 'Critique' : 'Majeure';
+    if (mineur) return 'Mineure';
+    if (s.conformeAvecRemarque) return 'Mineure';
+    if (s.critique) return 'Critique';
+    if (s.majeur) return 'Majeure';
+    return 'Mineure';
+  }
+  function repereDans(texte) { const m = String(texte || '').match(RE_REPERE); if (m) return m[0]; const c = RE_REPERE_CTX.exec(sansAccents(String(texte || ''))); return c && !/^(CO2|N2|PR\d|T\d|R\d)$/i.test(c[1]) ? c[1].toUpperCase() : ''; }
+  function description(unite) {
+    if (!unite.cellules || unite.cellules.length < 2) return unite.texte;
+    const gardees = unite.cellules.map(function (c) { return c.texte; }).filter(function (t) {
+      const k = codeDeCellule(t);
+      if (CODES_CRITIQUES.has(k) || CODES_MAJEURS.has(k) || CODES_MINEURS.has(k) || RESULTATS_CONFORMES.has(k)) return false;
+      if (estNumerique(t)) return false;
+      if (RE_REPERE.test(t) && t.replace(RE_REPERE_G, '').trim().length < 3) return false;
+      return true;
+    });
+    if (!gardees.length) return unite.texte;
+    const libelle = gardees[0];
+    const principal = gardees.reduce(function (a, b) { return b.length > a.length ? b : a; }, '');
+    return libelle === principal ? principal : libelle + ' : ' + principal;
+  }
+  function decouperPhrases(texte) {
+    const morceaux = [];
+    const re = /([.;!?])\s+(?=[A-ZÉÈÀÂÎÔÛÇ0-9«])|\s(?=\d{1,2}\.\s+[A-ZÉÈÀÂÎÔÛÇ])/g;
+    let debut = 0, m;
+    while ((m = re.exec(texte))) {
+      morceaux.push(texte.slice(debut, m.index + (m[1] ? 1 : 0)));
+      debut = m.index + m[0].length;
+    }
+    morceaux.push(texte.slice(debut));
+    return morceaux.map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
+  function construireUnites(pages) {
+    const tailles = [];
+    pages.forEach(function (p) { p.lignes.forEach(function (l) { for (let i = 0; i < Math.min(l.texte.length, 400); i += 40) tailles.push(l.taille); }); });
+    const corps = mediane(tailles) || 9;
+    const unites = [];
+    let section = { titre: '', type: 'garde', equipement: '' };
+    let eqFiche = '', cols = null;
+    pages.forEach(function (p) {
+      cols = null;
+      let paragraphe = null;
+      let titreSurPage = false;
+      function clore() {
+        if (!paragraphe) return;
+        decouperPhrases(paragraphe.texte).forEach(function (ph) {
+          unites.push({ page: p.numero, texte: ph, cellules: null, section: section, eqFiche: eqFiche });
+        });
+        paragraphe = null;
+      }
+      p.lignes.forEach(function (l, i) {
+        const mi = RE_N_INTERNE.exec(l.texte); if (mi) eqFiche = mi[1];
+        if (/^fiche n/i.test(norm(l.texte)) && !mi) eqFiche = '';
+        const titre = l.cellules.length === 1 && l.taille >= corps * 1.18 && l.texte.length <= 110;
+        if (titre) {
+          clore();
+          const t = norm(l.texte);
+          const type = RE_SECTION_HISTO.test(t) || /precedentes?|anterieures?/.test(t) ? 'historique' : RE_SECTION_PHOTOS.test(t) ? 'photos' : RE_SECTION_EXCLUE.test(t) ? 'exclue' : RE_SECTION_CONSTATS.test(t) ? 'constats' : 'garde';
+          section = { titre: l.texte, type: type, equipement: /equipement|appareil/.test(t) ? repereDans(l.texte) : '' };
+          titreSurPage = true;
+          return;
+        }
+        if (l.cellules.length >= 2) {
+          clore();
+          const enCol = l.cellules.filter(function (c) { return COLS_RESULTAT.has(codeDeCellule(c.texte)); });
+          if (enCol.length >= 1 && l.cellules.every(function (c) { return COLS_RESULTAT.has(codeDeCellule(c.texte)) || estMotEntete(c.texte) || /^(point|element|organe|remarque|observation|commentaire|constat)/i.test(sansAccents(c.texte)); }) && (enCol.length >= 2 || /satisfaisant|conforme/i.test(sansAccents(enCol[0].texte))))
+            cols = enCol.map(function (c) { return { x: c.x, k: codeDeCellule(c.texte) }; });
+          if (!titreSurPage && section.type !== 'garde' && estEntete(l.cellules)) {
+            section = { titre: 'Tableau page ' + p.numero, type: 'garde', equipement: '' };
+            titreSurPage = true;
+          }
+          unites.push({ page: p.numero, texte: l.texte, cellules: l.cellules, section: section, eqFiche: eqFiche, cols: cols });
+          return;
+        }
+        const prec = i > 0 ? p.lignes[i - 1] : null;
+        const suite = paragraphe && prec && (prec.yBas - l.y) < 1.7 * Math.max(prec.taille, l.taille);
+        if (suite) paragraphe.texte += ' ' + l.texte;
+        else { clore(); paragraphe = { texte: l.texte }; }
+      });
+      clore();
+    });
+    return unites;
+  }
+  function metadonnees(pages, entetes, unites) {
+    const meta = { mainteneur: '', site: '', date: '', famille: '', equipementParDefaut: '' };
+    const candidats = entetes.filter(function (t) { return !/document fictif|^page\s*\d+/i.test(t) && /[a-z]{3}/i.test(t); });
+    if (candidats.length) meta.mainteneur = candidats[0].split(/\s[-–]\s/)[0].trim();
+    unites.forEach(function (u) {
+      if (!u.cellules || u.cellules.length !== 2) return;
+      const lib = norm(u.cellules[0].texte), val = u.cellules[1].texte;
+      if (!meta.site && /^(site|etablissement|lieu)\b/.test(lib)) {
+        const morceaux = val.split(/\s[-–]\s/), garde = [];
+        for (let i = 0; i < morceaux.length; i++) { if (i > 0 && /\d/.test(morceaux[i])) break; garde.push(morceaux[i]); }
+        meta.site = garde.join(' - ').trim();
+      }
+      if (!meta.date && /^date/.test(lib)) { const d = val.match(/\b\d{2}\/\d{2}\/\d{4}\b/); if (d) meta.date = d[0]; }
+      if (!meta.equipementParDefaut && /^(appareil|equipement)$/.test(lib)) {
+        const r = val.match(RE_REPERE_G) || [];
+        if (r.length >= 1) meta.equipementParDefaut = r[0];
+      }
+    });
+    const p1 = pages.slice(0, 2).map(function (p) { return p.lignes.map(function (l) { return l.texte; }).join('\n'); }).join('\n');
+    const P1 = sansAccents(p1).toUpperCase();
+    const org = ORGANISMES.map(function (o) { const m = new RegExp('(^|[^A-Z])' + o + '([^A-Z]|$)').exec(P1); return [o, m ? m.index : -1]; }).filter(function (x) { return x[1] >= 0; }).sort(function (a, b) { return a[1] - b[1]; })[0];
+    if (org) meta.mainteneur = org[0].replace(/\b([A-Z])([A-Z]+)\b/g, function (m, a, b) { return m.length <= 4 ? m : a + b.toLowerCase(); });
+    const ms = /nom du site\s*:\s*([^|\n]+)/i.exec(p1) || /p[ée]rim[èe]tre v[ée]rifi[ée] dans le rapport\s*\|\s*([^|\n]+)/i.exec(p1) || /adresse d'intervention[^\n]*\n\s*([^|\n]+)/i.exec(p1)
+      || /(?:^|[\s\/:-])((?:[Cc]oll[èe]ge|COLL[EÈ]GE|[Ll]yc[ée]e|LYC[EÉ]E|CIS|CSP|[Cc]h[âa]teau|CH[AÂ]TEAU)\s+[A-ZÉÈÀÂÎÔÛÇ][A-Za-zÀ-ÿ' -]{2,40})/.exec(p1);
+    if (!meta.site && ms) meta.site = ms[1].replace(/\s+(bon de commande|contact|latitude).*$/i, '').trim();
+    const md = /intervention\s*(?:du|:)\s*(\d{2}\/\d{2}\/\d{4})/i.exec(p1) || /date d'intervention\s*:\s*(\d{2}\/\d{2}\/\d{4})/i.exec(p1) || /de d[ée]but\s*\|?\s*[a-z.]*\s*(\d{2}\/\d{2}\/\d{4})/i.exec(p1)
+      || /\(\s*(\d{2}\/\d{2}\/\d{4})\s*\)/.exec(p1);
+    if (md) meta.date = md[1];
+    const mo = /((?:rapport|compte[- ]rendu|proc[eè]s[- ]verbal|bon) de [^\n|]{3,90})/i.exec(p1); meta.objet = mo ? mo[1].replace(/\s+/g, ' ').trim() : '';
+    const mn = /(?:r[ée]f[ée]rence du rapport|rapport n°|compte[- ]rendu de visite n°|compte[- ]rendu num[ée]ro|bon de pr[ée]ventif num[ée]ro|n° de rapport)\s*:?\s*([A-Z0-9][A-Z0-9\/.\-]{2,})/i.exec(p1); meta.numero = mn ? mn[1] : '';
+    if (!meta.date) {
+      const tout = pages.slice(0, 2).map(function (p) { return p.lignes.map(function (l) { return l.texte; }).join(' '); }).join(' ');
+      const d = tout.match(/\b\d{2}\/\d{2}\/\d{4}\b/);
+      if (d) meta.date = d[0];
+    }
+    const corpus = norm(unites.filter(function (u) { return u.section.type === 'garde'; }).map(function (u) { return u.texte; }).join(' '));
+    let meilleur = ['', 0];
+    FAMILLES.forEach(function (f) { const n = (corpus.match(f[1]) || []).length; if (n > meilleur[1]) meilleur = [f[0], n]; });
+    meta.famille = meilleur[0];
+    return meta;
+  }
+
+  /* Liste récapitulative d'un bureau de contrôle (Bureau Veritas, Apave, Socotec…) : « Point vérifié 2.1- État général | Actions à entreprendre … », puis « Code Obs. ».
+     Chaque bloc est une observation, même sans mot d'alerte ; elle est rattachée à l'appareil de sa fiche (« N° interne »). Les mêmes points repris
+     dans les fiches détaillées ou dans la grille S / NS / NV / SO sont des répétitions, pas de nouvelles anomalies. */
+  function observationsRecap(pages) {
+    const obs = [];
+    pages.forEach(function (p) {
+      const tout = norm(p.lignes.map(function (l) { return l.texte; }).join(' '));
+      if (!/actions? a entreprendre/.test(tout) || !/code obs/.test(tout)) return;
+      let eq = '', lieu = '', cur = null;
+      const fermer = function () { if (cur) { obs.push(cur); cur = null; } };
+      p.lignes.forEach(function (l) {
+        const t = norm(l.texte);
+        const mi = RE_N_INTERNE.exec(l.texte); if (mi) { fermer(); eq = mi[1]; const ml = /localisation\s*:\s*([^|]+?)(?:\s*\||\s+marque\b|$)/i.exec(l.texte); lieu = ml ? ml[1].trim() : ''; return; }
+        if (/^code obs/.test(t)) { fermer(); return; }
+        const brut = l.texte.replace(/\s*\|\s*/g, ' | ');
+        const m = RE_POINT.exec(norm(brut.split(' | ')[0]));
+        if (m && (l.cellules.length > 1 || /actions? a entreprendre/.test(t) || (eq && !cur))) {
+          fermer();
+          const cells = l.cellules.map(function (c) { return c.texte; });
+          const libelle = cells[0].replace(/^point v[ée]rifi[ée]\s+/i, '').replace(/^\d{1,2}(?:\.\d{1,2}){1,3}\s*[-–]\s*/, '');
+          cur = { point: m[1], libelle: libelle, action: cells.slice(1).join(' ').replace(/^actions? à entreprendre\s*/i, ''), equipement: eq, lieu: lieu, page: p.numero };
+          return;
+        }
+        if (cur) { const cells = l.cellules.map(function (c) { return c.texte; }); cur.action = (cur.action + ' ' + cells.join(' ')).trim(); }
+      });
+      fermer();
+    });
+    obs.forEach(function (o) {
+      if (!o.action.trim()) { o.action = o.libelle; o.libelle = 'Point ' + o.point; } // libellé et action dans une seule cellule : tout le texte est gardé comme action
+      o.action = o.action.replace(/\s+/g, ' ').trim(); o.danger = (/\[?(danger[^\]]*)\]?/i.exec(o.action) || [])[1] || '';
+      o.action = o.action.replace(/\s*\[?danger[^\]]*\]?\s*$/i, '').trim();
+    });
+    return obs.filter(function (o) { return o.action.length >= 8; });
+  }
+  function analyserRapport(fichier, pagesBrutes) {
+    const r = retirerEntetesPieds(pagesBrutes);
+    const pages = r.pages;
+    const pagesNonLisibles = pages.filter(function (p) {
+      return p.lignes.reduce(function (n, l) { return n + l.texte.replace(/\s/g, '').length; }, 0) < 40;
+    }).map(function (p) { return p.numero; });
+    const unites = construireUnites(pages);
+    const meta = metadonnees(pages, r.entetes, unites);
+    const anomalies = [], ecartes = [], legendes = [];
+    let id = 0;
+    LEGENDE = lireLegende(unites);
+    const recap = observationsRecap(pages);
+    const avecGrilleNS = recap.length && pages.some(function (p) { return p.lignes.some(function (l) { return /ns\s*:\s*non satisfaisant/.test(norm(l.texte)); }); });
+    recap.forEach(function (o) {
+      const g = /usagers|public/i.test(o.danger) ? 'Critique' : 'Majeure';
+      anomalies.push({ id: ++id, gravite: g, nature: 'anomalie', equipement: o.equipement, point: o.point,
+        description: o.libelle + (o.lieu ? ' (' + o.lieu.toLowerCase() + ')' : '') + ' : ' + o.action + (o.danger ? ' [' + o.danger + ']' : ''),
+        extrait: 'Point vérifié ' + o.point + '- ' + o.libelle + ' | ' + o.action, pages: [o.page], repetitions: [] });
+    });
+    function dejaDansRecap(u) { // le même point vérifié, sur le même appareil : fiche détaillée, grille des avis ou liste répétée
+      if (!recap.length) return null;
+      const t = norm(u.texte), eq = u.eqFiche || '';
+      const pts = (t.match(/\b\d{1,2}(?:\.\d{1,2}){1,3}\b/g) || []);
+      return anomalies.find(function (a) { return a.point && (!eq || !a.equipement || a.equipement === eq) && (pts.indexOf(a.point) >= 0 || similitude(a.extrait, u.texte) >= 0.35); }) || null;
+    }
+    function ecarter(u, raison) { ecartes.push({ page: u.page, raison: raison, extrait: u.texte }); }
+    unites.forEach(function (u) {
+      const t = norm(u.texte);
+      const s = signaux(u);
+      if (u.cellules && estEntete(u.cellules)) return;
+      if (u.cellules && u.cellules.every(function (c) { const k = codeDeCellule(c.texte); return estMotEntete(c.texte) || COLS_RESULTAT.has(k) || LEGENDE[k]; })) return; // ligne d'en-tête d'une grille
+      if (recap.length && (u.cellules || []).some(function (c) { return codeDeCellule(c.texte) === 'NS'; })) {
+        const r = dejaDansRecap(u);
+        if (r) { if (r.pages.indexOf(u.page) < 0) r.pages.push(u.page); r.repetitions.push({ page: u.page, extrait: u.texte }); return; }
+        if (avecGrilleNS) { const lib = u.cellules.map(function (c) { return c.texte; }).filter(function (x) { return !/^(n?s|nv|so)$/i.test(x.trim()) && !/^\d/.test(x); }).join(' ');
+          anomalies.push({ id: ++id, gravite: 'Majeure', nature: 'anomalie', equipement: u.eqFiche || meta.equipementParDefaut, description: (lib || u.texte) + ' : point non satisfaisant (sans action détaillée dans le rapport)', extrait: u.texte, pages: [u.page], repetitions: [] });
+          return; }
+      }
+      if (u.section.type === 'photos' && /^photo\s*\d+/.test(t)) { legendes.push(u); return; }
+      const lettres = u.texte.replace(/[^A-Za-zÀ-ÿ]/g, ''), capitales = lettres.replace(/[^A-ZÀ-Þ]/g, '').length;
+      if (!aUnSignal(s) && u.section.type === 'constats' && !recap.length && !u.cellules && lettres.length >= 15 && (t.split(' ').length >= 6 || /[.;!:]$/.test(u.texte.trim())) && u.texte.length <= 400 && !(lettres.length > 40 && capitales / lettres.length > 0.7)
+          && !RE_RIEN.test(t) && !RE_NEGATION.test(t) && !RE_GENERAL.test(t) && !RE_LEVE.test(t) && !/\b(le|la|l') ?(proprietaire|client|exploitant)\b|\bdoi(t|vent)\b|^code obs|^les observations sont|^voir\b/.test(t))
+        s[/observation|preconisation|remarque/.test(norm(u.section.titre)) ? 'mineur' : 'majeur'] = true;
+      if (!aUnSignal(s)) return;
+      if (u.section.type === 'exclue') return ecarter(u, 'Partie sans constat : ' + u.section.titre);
+      if (u.section.type === 'historique') return ecarter(u, 'Historique des visites précédentes');
+      if (RE_RENVOI.test(t)) return ecarter(u, 'Renvoi vers un défaut déjà listé');
+      if (!u.cellules && RE_LEGENDE.test(u.texte)) return ecarter(u, 'Légende des codes du rapport');
+      if (RE_NEGATION.test(t)) return ecarter(u, 'Formulation négative (aucune anomalie)');
+      if (RE_GENERAL.test(t)) return ecarter(u, 'Formulation générale ou rappel');
+      if (recap.length && /^\[?danger concernant\b[^.]{0,60}\]?\.?$/.test(t)) return ecarter(u, 'Mention de danger d\'une observation déjà listée');
+      const dejaVu = dejaDansRecap(u);
+      if (dejaVu) { if (dejaVu.pages.indexOf(u.page) < 0) dejaVu.pages.push(u.page); dejaVu.repetitions.push({ page: u.page, extrait: u.texte }); return; }
+      if (RE_LEVE.test(t)) return ecarter(u, 'Constat déjà levé');
+      if (RE_BILAN.test(t) || (u.cellules && u.cellules.slice(1).every(function (c) { return estNumerique(c.texte); })))
+        return ecarter(u, 'Phrase de bilan ou récapitulatif');
+      const equipement = (u.cellules ? repereDans(u.cellules.slice(0, 2).map(function (c) { return c.texte; }).join(' ')) : '')
+        || repereDans(u.texte) || u.eqFiche || u.section.equipement || meta.equipementParDefaut;
+      const g = gravite(s);
+      const nouvelle = { id: ++id, gravite: g, nature: g === 'Mineure' ? 'observation' : 'anomalie', equipement: equipement,
+        description: description(u), extrait: u.texte, pages: [u.page], repetitions: [] };
+      const double = anomalies.find(function (a) { return a.equipement === equipement && similitude(a.extrait, u.texte) >= 0.5; });
+      if (double) {
+        if (double.pages.indexOf(u.page) < 0) double.pages.push(u.page);
+        double.repetitions.push({ page: u.page, extrait: u.texte });
+      } else anomalies.push(nouvelle);
+    });
+    legendes.forEach(function (u) {
+      const eq = repereDans(u.texte);
+      const cible = anomalies.find(function (a) { return (!eq || a.equipement === eq) && similitude(a.extrait, u.texte) >= 0.3; });
+      if (cible) { if (cible.pages.indexOf(u.page) < 0) cible.pages.push(u.page); cible.repetitions.push({ page: u.page, extrait: u.texte }); }
+      else ecarter(u, 'Légende de photo');
+    });
+    anomalies.forEach(function (a) { a.pages.sort(function (x, y) { return x - y; }); });
+    const ordre = { Critique: 0, Majeure: 1, Mineure: 2 };
+    anomalies.sort(function (a, b) { return (ordre[a.gravite] - ordre[b.gravite]) || (a.pages[0] - b.pages[0]); });
+    // garde-fou (1.12.0) : aucune anomalie reconnue, mais des mots d'alerte dans le texte → le rapport est peut-être d'un format inconnu, à relire
+    let aVerifier = null;
+    if (!anomalies.length) {
+      const vus = unites.filter(function (u) {
+        const t = norm(u.texte);
+        if (RE_BILAN.test(t) || (u.cellules && u.cellules.slice(1).every(function (c) { return estNumerique(c.texte); }))) return false;
+        return u.section.type !== 'exclue' && u.section.type !== 'historique' && RE_ALERTE_FORTE.test(t) && !RE_NEGATION.test(t) && !RE_GENERAL.test(t) && !RE_LEVE.test(t) && !RE_LEGENDE.test(u.texte)
+          && !/:\s*(?:s|ns|nv|so)\b.*:\s*(?:s|ns|nv|so)\b/i.test(t);
+      });
+      if (vus.length) aVerifier = { n: vus.length, pages: Array.from(new Set(vus.map(function (u) { return u.page; }))).slice(0, 8), extraits: vus.slice(0, 3).map(function (u) { return u.texte.slice(0, 160); }) };
+    }
+    const pagesAvec = new Set();
+    anomalies.forEach(function (a) { a.pages.forEach(function (p) { pagesAvec.add(p); }); });
+    return {
+      fichier: fichier, meta: meta, anomalies: anomalies, ecartes: ecartes, pagesNonLisibles: pagesNonLisibles, aVerifier: aVerifier,
+      stats: { pages: pages.length, lisibles: pages.length - pagesNonLisibles.length, avecConstat: pagesAvec.size,
+               sansConstat: pages.length - pagesNonLisibles.length - pagesAvec.size },
+    };
+  }
+  return { pageDepuisContenu: pageDepuisContenu, analyserRapport: analyserRapport, similitude: similitude, norm: norm };
+});
+</script>
+<script>
+'use strict';
+const APP_VERSION = '0.3.0-widget';
+const MENTION = 'Produit avec le widget Analyse des rapports de contrôle v' + APP_VERSION;
+// Version « legacy » de pdf.js : compatible avec les navigateurs des postes qui ne connaissent pas encore « Iterator ».
+// Prototype : pdf.js chargé depuis un serveur public de bibliothèques (version figée, seul le code de la bibliothèque est téléchargé).
+// La version pour l'instance du Département l'hébergera en interne.
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs';
+const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.worker.min.mjs';
+const GRAVITES = ['Critique', 'Majeure', 'Mineure'];
+grist.ready({ requiredAccess: 'full' });
+
+let controleId = null, D = null, R = null, occupe = false;
+const app = document.getElementById('app');
+const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rows = (t) => { const k = Object.keys(t); return (t.id || []).map((id, i) => { const o = {}; k.forEach((c) => { o[c] = t[c][i]; }); return o; }); };
+const fmt = (s) => (s ? new Date(s * 1000).toLocaleDateString('fr-FR', { timeZone: 'UTC' }) : '');
+const pjDe = (c) => { const v = c && c.Rapport; const a = Array.isArray(v) ? (v[0] === 'L' ? v.slice(1) : v) : []; return a.filter((x) => typeof x === 'number'); };
+
+// Le widget choisit lui-même le contrôle à analyser (liste déroulante) : il n'a pas besoin d'un tableau à côté.
+grist.onRecords(async () => {
+  if (occupe) return;
+  try {
+    await charger();
+    if (!controleId || !controle()) {
+      const tries = D.controles.slice().sort((a, b) => (b.Date_visite || 0) - (a.Date_visite || 0));
+      controleId = ((tries.find((c) => pjDe(c).length) || tries[0]) || {}).id || null;
+    }
+    afficher();
+  } catch (e) { app.innerHTML = '<div class="msg ko">Lecture du document impossible : ' + esc(e && e.message ? e.message : e) + '</div>'; }
+});
+
+async function charger() {
+  const noms = ['Controles', 'Sites', 'Familles', 'Equipements', 'Anomalies'];
+  const t = await Promise.all(noms.map((n) => grist.docApi.fetchTable(n)));
+  D = { controles: rows(t[0]), sites: rows(t[1]), familles: rows(t[2]), equipements: rows(t[3]), anomalies: rows(t[4]), pj: [] };
+  try { D.pj = rows(await grist.docApi.fetchTable('_grist_Attachments')); } catch (e) { D.pj = []; }
+}
+const controle = () => (D ? D.controles.find((c) => c.id === controleId) : null);
+const nomSite = (id) => (D.sites.find((s) => s.id === id) || {}).Nom || '';
+const nomFamille = (id) => (D.familles.find((f) => f.id === id) || {}).Libelle || '';
+const nomPj = (id) => (D.pj.find((p) => p.id === id) || {}).fileName || ('pièce jointe n° ' + id);
+function equipementDe(c, repere) {
+  if (!repere) return null;
+  const n = AnalyseCoeur.norm(repere);
+  return D.equipements.find((e) => e.Site === c.Site && AnalyseCoeur.norm(e.Repere) === n) || null;
+}
+// Relancer l'analyse d'un rapport REMPLACE la précédente, elle ne s'y ajoute jamais :
+// - un constat qui ressemble à une anomalie déjà produite par ce widget pour ce contrôle la met à jour
+//   (texte, gravité, équipement) sans toucher à son statut ni à ce que le bureau a ajouté ;
+// - une anomalie du même rapport qui n'est plus retenue (décochée, disparue) est retirée,
+//   sauf si elle est déjà suivie (statut changé, date de levée, texte ajouté dans Suite) ;
+// - une anomalie saisie à la main n'est jamais modifiée ni retirée.
+const SEUIL = 0.6;
+const RE_MENTION = /Produit avec le widget Analyse des rapports de contrôle v[\w.-]+\.?/;
+const estAnalyse = (x) => RE_MENTION.test(x.Suite || '');
+const memeRapport = (x) => String(x.Suite || '').startsWith('Source : ' + R.fichier + ', page');
+const ajoutBureau = (x) => String(x.Suite || '').replace(/^Source : [\s\S]*?Produit avec le widget Analyse des rapports de contrôle v[\w.-]+\.?\s*/, '').trim();
+const suivie = (x) => (x.Statut && x.Statut !== 'Ouverte') || !!x.Date_levee || !!ajoutBureau(x);
+const sansRepere = (d) => String(d || '').replace(/^\[[^\]]*\]\s*/, '');
+function rapprocher(c) {
+  const anal = D.anomalies.filter((x) => x.Controle === c.id && estAnalyse(x));
+  const main = D.anomalies.filter((x) => x.Controle === c.id && !estAnalyse(x));
+  const score = (x, a) => Math.max(AnalyseCoeur.similitude(sansRepere(x.Description), a.texteLu), AnalyseCoeur.similitude(sansRepere(x.Description), a.description));
+  // appariement un pour un, les paires les plus ressemblantes d'abord
+  const paires = [];
+  R.anomalies.forEach((a, i) => { a.remplace = null; anal.forEach((x) => { const v = score(x, a); if (v >= SEUIL) paires.push([v, i, x.id]); }); });
+  paires.sort((p, q) => q[0] - p[0]);
+  const fait = new Set(), pris = new Set();
+  paires.forEach(([, i, id]) => { if (fait.has(i) || pris.has(id)) return; R.anomalies[i].remplace = id; fait.add(i); pris.add(id); });
+  R.anomalies.forEach((a) => { a.manuelle = !a.remplace && main.some((x) => score(x, a) >= SEUIL); });
+}
+function bilan(c) {
+  const ch = R.anomalies.filter((a) => a.garder), repris = new Set(ch.map((a) => a.remplace).filter(Boolean));
+  const orphelines = D.anomalies.filter((x) => x.Controle === c.id && estAnalyse(x) && memeRapport(x) && !repris.has(x.id));
+  return { ajout: ch.filter((a) => !a.remplace), maj: ch.filter((a) => a.remplace), suppr: orphelines.filter((x) => !suivie(x)), garde: orphelines.filter(suivie) };
+}
+
+function afficher(message, classe) {
+  const c = controle();
+  if (!c) { app.innerHTML = '<span class="doux">Aucun contrôle dans la base : saisissez d\'abord un contrôle.</span>'; return; }
+  const pjs = pjDe(c);
+  const deja = D.anomalies.filter((x) => x.Controle === c.id).length;
+  const options = D.controles.slice().sort((a, b) => (b.Date_visite || 0) - (a.Date_visite || 0)).map((x) =>
+    `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${esc(nomSite(x.Site))} · ${esc(nomFamille(x.Famille))} · ${esc(fmt(x.Date_visite))} · ${pjDe(x).length ? 'rapport déposé' : 'pas de rapport'}</option>`).join('');
+  let h = `<div class="bloc"><label class="doux" for="choix">Contrôle à analyser</label><select id="choix" style="width:100%;margin:4px 0 0">${options}</select></div><div class="bloc"><h2>${esc(nomSite(c.Site))} : ${esc(nomFamille(c.Famille))}</h2>
+    <div class="doux">Contrôle du ${esc(fmt(c.Date_visite))} ${c.Type_intervention ? '(' + esc(c.Type_intervention) + ')' : ''}. ${deja} anomalie(s) déjà enregistrée(s) pour ce contrôle.</div>
+    <div class="ligne" style="margin-top:8px">`;
+  if (pjs.length) pjs.forEach((id) => { h += `<button class="btn plein" data-pj="${id}">Analyser « ${esc(nomPj(id))} »</button>`; });
+  else h += '<span class="doux">Aucun rapport PDF déposé pour ce contrôle (colonne « Rapport (PDF) » de la page Contrôles).</span>';
+  h += `<label class="btn" for="fichier">Ou analyser un PDF du poste</label><input type="file" id="fichier" accept="application/pdf,.pdf" hidden></div>
+    <div class="doux" style="margin-top:6px">Le PDF est lu par votre navigateur ; seules les anomalies que vous validez sont écrites dans ce document.</div></div>`;
+  if (message) h += `<div class="msg ${classe || 'ok'}" role="status">${esc(message)}</div>`;
+  h += '<div id="progression"></div>';
+  if (R) h += resultatHtml(c);
+  app.innerHTML = h;
+  document.getElementById('choix').addEventListener('change', (e) => { controleId = Number(e.target.value); R = null; afficher(); });
+  app.querySelectorAll('[data-pj]').forEach((b) => b.addEventListener('click', () => analyserPj(Number(b.dataset.pj))));
+  const f = document.getElementById('fichier');
+  f.addEventListener('change', () => { if (f.files[0]) analyserFichier(f.files[0]); });
+  if (R) brancherResultat(c);
+}
+
+function resultatHtml(c) {
+  const s = R.stats;
+  let h = `<div class="bloc"><h2>Rapport « ${esc(R.fichier)} »</h2><div class="doux">${s.pages} pages : ${s.avecConstat} avec des constats, ${s.sansConstat} sans constat retenu${R.pagesNonLisibles.length ? ', ' + R.pagesNonLisibles.length + ' non lisible(s)' : ''}. ${R.ecartes.length} passage(s) écarté(s).</div>`;
+  const avert = [];
+  if (R.meta.site && AnalyseCoeur.similitude(R.meta.site, nomSite(c.Site)) < 0.5) avert.push(`le rapport semble concerner « ${R.meta.site} » alors que le contrôle est rattaché à « ${nomSite(c.Site)} »`);
+  if (R.meta.famille && nomFamille(c.Famille) && R.meta.famille !== nomFamille(c.Famille)) avert.push(`le rapport semble porter sur « ${R.meta.famille} », le contrôle sur « ${nomFamille(c.Famille)} »`);
+  if (avert.length) h += `<div class="msg att">Vérifiez : ${esc(avert.join(' ; '))}.</div>`;
+  if (R.aVerifier) h += `<div class="msg att" role="alert"><b>⚠ Aucune anomalie reconnue, mais le rapport en mentionne peut-être</b> (${R.aVerifier.n} passage(s), page(s) ${esc(R.aVerifier.pages.join(', '))}). Sa mise en page n'est peut-être pas encore connue : relisez ces pages. Exemple : « ${esc(R.aVerifier.extraits[0])} »</div>`;
+  if (R.pagesNonLisibles.length) h += `<div class="msg att">À lire à la main : page(s) ${esc(R.pagesNonLisibles.join(', '))} (texte non lisible par l'ordinateur).</div>`;
+  if (!R.anomalies.length) h += '<div class="msg ok">Aucune anomalie trouvée.</div>';
+  R.anomalies.forEach((a, i) => {
+    const eq = equipementDe(c, a.equipement);
+    h += `<div class="anom g-${esc(a.gravite)}${a.garder ? '' : ' retire'}" data-i="${i}">
+      <div class="tete"><input type="checkbox" data-champ="garder" ${a.garder ? 'checked' : ''} aria-label="Enregistrer cette anomalie">
+      <select data-champ="gravite" aria-label="Gravité">${GRAVITES.map((g) => `<option ${g === a.gravite ? 'selected' : ''}>${g}</option>`).join('')}</select>
+      <input type="text" data-champ="equipement" value="${esc(a.equipement)}" placeholder="équipement" aria-label="Repère de l'équipement">
+      <span>${a.equipement ? (eq ? '<span class="pill">dans l\'inventaire</span>' : '<span class="pill">absent de l\'inventaire</span>') : ''} <span class="doux">p. ${esc(a.pages.join(', '))}</span>${a.remplace ? ' <span class="pill">remplace l\'anomalie déjà enregistrée</span>' : ''}${a.manuelle ? ' <span class="pill">déjà saisie à la main</span>' : ''}</span></div>
+      <textarea data-champ="description" aria-label="Constat">${esc(a.description)}</textarea></div>`;
+  });
+  const b = bilan(c), total = b.ajout.length + b.maj.length + b.suppr.length;
+  const deja = D.anomalies.some((x) => x.Controle === c.id && estAnalyse(x));
+  if (deja) h += `<div class="msg att">Ce contrôle a déjà des anomalies issues d'une analyse : la nouvelle analyse <b>remplace</b> la précédente, elle ne s'y ajoute pas. À l'enregistrement : ${b.ajout.length} ajoutée(s), ${b.maj.length} mise(s) à jour (statut et suivi conservés), ${b.suppr.length} retirée(s) (décochées ou disparues, pas encore suivies)${b.garde.length ? `, ${b.garde.length} conservée(s) car déjà suivie(s)` : ''}.</div>`;
+  const libelle = deja ? `Enregistrer : ${b.ajout.length} ajout(s), ${b.maj.length} mise(s) à jour, ${b.suppr.length} retrait(s)` : `Enregistrer ${b.ajout.length} anomalie(s) dans la table Anomalies`;
+  if (R.anomalies.length || b.suppr.length) h += `<div class="ligne" style="margin-top:8px"><button class="btn plein" id="enregistrer" ${total ? '' : 'disabled'}>${libelle}</button><span class="doux">Rattachées à ce contrôle, à son site et à sa famille. Annulable avec Ctrl+Z.</span></div>`;
+  if (R.ecartes.length) h += `<details><summary>Ce qui a été écarté (${R.ecartes.length})</summary><ul>${R.ecartes.slice(0, 60).map((e) => `<li>p. ${e.page}, ${esc(e.raison)} : ${esc(e.extrait.slice(0, 160))}</li>`).join('')}</ul></details>`;
+  return h + '</div>';
+}
+
+function brancherResultat(c) {
+  app.querySelectorAll('.anom').forEach((div) => {
+    const a = R.anomalies[Number(div.dataset.i)];
+    div.querySelectorAll('[data-champ]').forEach((ch) => ch.addEventListener('change', () => {
+      const k = ch.dataset.champ;
+      a[k] = k === 'garder' ? ch.checked : ch.value.trim();
+      if (k === 'garder' || k === 'gravite' || k === 'equipement') afficher();
+    }));
+  });
+  const b = document.getElementById('enregistrer');
+  if (b) b.addEventListener('click', () => enregistrer(c));
+}
+
+// Empreintes SHA-384 des deux fichiers de pdf.js 6.5.438 « legacy » (identiques au paquet npm officiel) :
+// si le fichier servi a été modifié (serveur compromis, mauvaise version), il est refusé. Valables aussi en hébergement interne.
+const EMPREINTE_PDFJS = 'sha384-8Nzt4NtLKsO5Ksqwrdc+JzLh0297H8590bi0lcBPKcMRxReio/DNZsRsiBMZydqe';
+const EMPREINTE_WORKER = 'sha384-h2OX4gf3I6e1sZFfB/7wpAKzqaygzUba1e7GWT5x1gZqWrNDRIrSERQHlEFPSfu+';
+async function importerVerifie(url, empreinte) {
+  const rep = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (!rep.ok) throw new Error('bibliothèque de lecture introuvable (code ' + rep.status + ')');
+  const octets = await rep.arrayBuffer();
+  if (!(window.crypto && crypto.subtle)) throw new Error('vérification de la bibliothèque impossible sur ce navigateur');
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-384', octets));
+  let b = ''; for (let i = 0; i < h.length; i++) b += String.fromCharCode(h[i]);
+  if ('sha384-' + btoa(b) !== empreinte) throw new Error('bibliothèque de lecture modifiée (empreinte inattendue) : chargement refusé');
+  return import(URL.createObjectURL(new Blob([octets], { type: 'text/javascript' })));
+}
+
+function chargerPdfjs() {
+  if (!window._pdfjs) {
+    window._pdfjs = (async () => {
+      const lib = await importerVerifie(PDFJS, EMPREINTE_PDFJS);
+      // Le moteur de lecture tourne dans la page (et non dans un « worker ») : les compléments pour navigateurs anciens s'y appliquent aussi.
+      globalThis.pdfjsWorker = await importerVerifie(PDFJS_WORKER, EMPREINTE_WORKER);
+      lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+      return lib;
+    })();
+  }
+  return window._pdfjs;
+}
+
+async function lire(octets, nom) {
+  if (octets.length > 50 * 1024 * 1024) throw new Error('le fichier dépasse 50 Mo');
+  if (!(octets[0] === 0x25 && octets[1] === 0x50 && octets[2] === 0x44 && octets[3] === 0x46)) throw new Error('le contenu n\'est pas celui d\'un PDF');
+  const pdfjs = await chargerPdfjs();
+  const tache = pdfjs.getDocument({ data: octets, isEvalSupported: false, useSystemFonts: false, disableFontFace: true, useWasm: false, enableXfa: false, verbosity: 0 });
+  const doc = await tache.promise;
+  const pages = [];
+  const prog = document.getElementById('progression');
+  for (let n = 1; n <= doc.numPages; n++) {
+    if (prog) prog.innerHTML = `<div class="doux">Lecture : page ${n} sur ${doc.numPages}</div><progress max="${doc.numPages}" value="${n}"></progress>`;
+    const page = await doc.getPage(n);
+    const contenu = await page.getTextContent();
+    const items = contenu.items.map((it) => ({ str: it.str, x: it.transform[4], y: it.transform[5], w: it.width, h: Math.hypot(it.transform[2], it.transform[3]) || it.height }));
+    pages.push(AnalyseCoeur.pageDepuisContenu(items, page.view[3], n));
+  }
+  tache.destroy().catch(() => {});
+  const r = AnalyseCoeur.analyserRapport(nom, pages);
+  await charger(); // relire la base : un statut a pu changer depuis l'ouverture de la page
+  const c = controle();
+  R = r; r.anomalies.forEach((a) => { a.texteLu = a.description; });
+  rapprocher(c);
+  r.anomalies.forEach((a) => { a.garder = !a.manuelle; });
+  return r;
+}
+
+async function analyserPj(id) {
+  occupe = true;
+  afficher('Téléchargement du rapport depuis le document…');
+  try {
+    const jeton = await grist.docApi.getAccessToken({ readOnly: true });
+    const rep = await fetch(`${jeton.baseUrl}/attachments/${id}/download?auth=${encodeURIComponent(jeton.token)}`);
+    if (!rep.ok) throw new Error('téléchargement refusé (code ' + rep.status + ')');
+    R = await lire(new Uint8Array(await rep.arrayBuffer()), nomPj(id));
+    afficher(R.anomalies.length ? `${R.anomalies.length} constat(s) proposé(s) : vérifiez-les avant d'enregistrer.` : 'Rapport lu : aucune anomalie trouvée.');
+  } catch (e) {
+    afficher('Lecture impossible : ' + (e && e.message ? e.message : e) + '. Essayez « Ou analyser un PDF du poste » et signalez ce message.', 'ko');
+  }
+  occupe = false;
+}
+
+async function analyserFichier(fichier) {
+  occupe = true;
+  try {
+    R = await lire(new Uint8Array(await fichier.arrayBuffer()), fichier.name);
+    afficher(R.anomalies.length ? `${R.anomalies.length} constat(s) proposé(s) : vérifiez-les avant d'enregistrer.` : 'Rapport lu : aucune anomalie trouvée.');
+  } catch (e) {
+    afficher('Lecture impossible : ' + (e && e.message ? e.message : e) + '.', 'ko');
+  }
+  occupe = false;
+}
+
+async function enregistrer(c) {
+  if (occupe) return; // un double clic n'enregistre qu'une fois
+  occupe = true;
+  try {
+    // relire la base juste avant d'écrire : un statut ou un commentaire a pu changer entre-temps
+    await charger();
+    c = controle() || c;
+    rapprocher(c);
+    const b = bilan(c);
+    if (!b.ajout.length && !b.maj.length && !b.suppr.length) { afficher('Rien à enregistrer : la base est déjà à jour.'); return; }
+    const source = (a) => `Source : ${R.fichier}, page${a.pages.length > 1 ? 's' : ''} ${a.pages.join(', ')}. ${MENTION}.`;
+    const champs = (a, existante) => {
+      const eq = equipementDe(c, a.equipement);
+      const f = { Site: c.Site, Famille: c.Famille, Controle: c.id, Gravite: a.gravite, Equipement: eq ? eq.id : 0,
+        Description: (a.equipement && !eq ? '[' + a.equipement + '] ' : '') + a.description };
+      // mise à jour : le statut ne change pas, et ce que le bureau a écrit après la source est conservé
+      f.Suite = existante && ajoutBureau(existante) ? source(a) + ' ' + ajoutBureau(existante) : source(a);
+      if (!existante) f.Statut = 'Ouverte';
+      if (c.Date_visite) f.Date_constat = c.Date_visite;
+      return f;
+    };
+    // une seule action Grist : tout ou rien, et un seul Ctrl+Z pour revenir en arrière
+    const actions = [
+      ...b.ajout.map((a) => ['AddRecord', 'Anomalies', null, champs(a, null)]),
+      ...b.maj.map((a) => ['UpdateRecord', 'Anomalies', a.remplace, champs(a, D.anomalies.find((x) => x.id === a.remplace))]),
+    ];
+    if (b.suppr.length) actions.push(['BulkRemoveRecord', 'Anomalies', b.suppr.map((x) => x.id)]);
+    await grist.docApi.applyUserActions(actions);
+    await charger();
+    rapprocher(c); R.anomalies.forEach((a) => { a.garder = a.garder && !a.manuelle; });
+    afficher(`Enregistré : ${b.ajout.length} anomalie(s) ajoutée(s), ${b.maj.length} mise(s) à jour, ${b.suppr.length} retirée(s)${b.garde.length ? `, ${b.garde.length} conservée(s) car déjà suivie(s)` : ''}. Annulable avec Ctrl+Z.`);
+  } catch (e) {
+    afficher('Enregistrement impossible : ' + (e && e.message ? e.message : e) + '.', 'ko');
+  } finally {
+    occupe = false;
+  }
+}
+</script>

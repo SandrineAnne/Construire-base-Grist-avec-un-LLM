@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: EUPL-1.2
+     Consolidation des propositions pour les finances : arbitrages, décisions modificatives, export
+     Page d'une base Grist : elle lit et écrit les tables, rien ne sort de la base. Aucun réglage dans le code : commissions, directions,
+     thématiques et regroupements viennent des tables. Version 2.6.0. Mode d'emploi : references/base-budget.md -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Consolidation des propositions</title>
+<script src="grist-plugin-api.js"></script>
+<style>
+:root{--nuit:#0f1440;--bleu:#2d3ab3;--encre:#141a33;--doux:#59617d;--trait:#e2e6f1;--fond:#f4f6fc;--plus:#e8622c;--moins:#138f9c;--ok:#157a4b;--non:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #44bdd0;outline-offset:2px}
+.tete{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.97);border-bottom:1px solid var(--trait);padding:12px 24px;display:flex;gap:14px 24px;align-items:center;flex-wrap:wrap}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}.tete p{margin:0;color:var(--doux);font-size:12.5px}.ong{display:flex;gap:4px;background:#e9edf8;border-radius:10px;padding:4px;margin-left:auto;flex-wrap:wrap}
+.ong button{border:0;background:none;border-radius:7px;padding:7px 13px;font-weight:600;color:var(--doux)}.ong button[aria-pressed=true]{background:#fff;color:var(--bleu);box-shadow:0 1px 3px rgba(20,26,51,.16)}.ong small{font-weight:600;opacity:.75;margin-left:5px}
+main{max-width:1500px;margin:0 auto;padding:20px 24px 60px}
+.hero{background:linear-gradient(130deg,var(--nuit),#26307f 70%,#2a5a9e);color:#fff;border-radius:18px;padding:22px 26px}.hero .ph{font-size:21px;line-height:1.4;margin:0 0 16px;max-width:62em}.hero .ph b{color:#7fe3ec}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}.k{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:11px 14px}.k .l{font-size:12px;color:#cdd5fa}.k .v{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:2px 0}.k small{color:#cdd5fa;font-size:12px}
+.k.fort{background:rgba(255,255,255,.18)}
+.outils{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 12px}.outils label{color:var(--doux);font-size:12.5px;display:flex;gap:6px;align-items:center}
+.outils select,.outils input{border:1px solid #cfd5e6;background:#fff;border-radius:9px;padding:8px 11px}.outils input{min-width:230px;flex:1;max-width:380px}
+.act{border:1px solid var(--bleu);background:#fff;color:var(--bleu);border-radius:9px;padding:8px 14px;font-weight:600}.act.prim{background:var(--bleu);color:#fff;margin-left:auto}
+.g{display:grid;grid-template-columns:minmax(230px,2.2fr) minmax(180px,2fr) repeat(3,minmax(96px,.9fr)) minmax(104px,.8fr);gap:0 16px;align-items:center}
+.ent{padding:4px 20px;color:var(--doux);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}.ent>*:nth-child(n+3){text-align:right}
+.bloc{background:#fff;border:1px solid var(--trait);border-radius:13px;margin-bottom:8px;overflow:hidden}.bloc>button{width:100%;border:0;background:none;text-align:left;padding:13px 20px}.bloc>button:hover{background:#f7f9ff}.bloc>button>*:nth-child(n+3){text-align:right}
+.nom{font-weight:600}.nom small{display:block;font-weight:400;color:var(--doux);font-size:12.5px}.fl{display:inline-block;width:16px;color:var(--doux)}
+.bar{position:relative;height:22px;background:linear-gradient(90deg,transparent calc(50% - .5px),#b9c0d6 0 calc(50% + .5px),transparent 0)}.bar i{position:absolute;top:4px;height:14px;border-radius:3px}.bar .h{left:50%;background:var(--plus)}.bar .b{right:50%;background:var(--moins)}
+.bloc.ouv{overflow:clip}.bloc.ouv>button,.bloc.ouv>button:hover{background:linear-gradient(100deg,#141b52,#2a3796);color:#fff;font-weight:600}.bloc.ouv>button small,.bloc.ouv>button .fl{color:#cdd5ff}.bloc.ouv .bar .h{background:#ff9a6b}.bloc.ouv .bar .b{background:#5fdbe6}
+.vide>button,.vide .nom{color:var(--doux);cursor:default}.vide .nom{font-weight:500}.tot{background:#e9edf8;font-weight:700;border-radius:13px;padding:13px 20px}.tot>*:nth-child(n+3){text-align:right}
+.dem{border-top:1px solid var(--trait);background:#fbfcff;padding:6px 20px 12px}.ligne{width:100%;border:0;border-bottom:1px solid var(--trait);background:none;text-align:left;padding:10px 4px;display:grid;grid-template-columns:62px minmax(220px,2.6fr) 118px 128px repeat(3,minmax(94px,.8fr)) 118px;gap:0 14px;align-items:center}.ligne:hover{background:#f2f5ff}.ligne.t{font-size:11.5px;color:var(--doux);cursor:default;padding:6px 4px}.ligne.t:hover{background:none}
+.ligne>*:nth-child(5),.ligne>*:nth-child(6),.ligne>*:nth-child(7){text-align:right}.ligne b{font-weight:600}.ligne small{display:block;color:var(--doux);font-size:12px}
+.p{font-size:12px;border-radius:20px;padding:3px 10px;display:inline-block;font-weight:600;white-space:nowrap}.e1{background:#e6ecff;color:#26348f}.e2{background:#def3e7;color:#0f5c37}.e3{background:#fce8e6;color:#8c1d18}.tag{color:var(--doux);font-size:12.5px}
+.fiche{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 24px;padding:14px 8px 18px;border-bottom:1px solid var(--trait);background:#fff}.fiche div span{display:block;font-size:11.5px;color:var(--doux)}.fiche .l{grid-column:1/-1;white-space:pre-line}
+.rien{background:#fff;border:1px dashed #c3cadf;border-radius:14px;padding:34px;text-align:center;color:var(--doux)}.leg{color:var(--doux);font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap;margin:0 0 8px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.suivi{background:#fff;border:1px solid var(--trait);border-radius:14px;padding:12px 18px;margin:14px 0 0;display:flex;gap:10px 24px;align-items:center;flex-wrap:wrap}.suivi label{color:var(--doux);font-size:12.5px;display:flex;gap:8px;align-items:center}.suivi select,.suivi input[type=date]{border:1px solid #cfd5e6;background:#fff;border-radius:9px;padding:7px 10px;color:var(--encre)}.suivi p{margin:0;flex:1 1 320px;color:#3d4560;font-size:13px}.ong .plus{color:var(--bleu);border:1px dashed #9aa5dd}
+@media(max-width:980px){.g{grid-template-columns:1.6fr 1fr 1fr}.g>*:nth-child(2),.g>*:nth-child(5),.g>*:nth-child(6){display:none}.ligne{grid-template-columns:1fr 1fr;gap:4px 12px}.ligne.t{display:none}main{padding:14px}}
+.pic{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#eef1fc;font-size:17px;margin-right:9px;vertical-align:middle}.nom.ap{display:grid;grid-template-columns:16px 42px minmax(0,1fr);align-items:center}.nom.ap .fl,.nom.ap .pic{grid-row:1/3}.nom.ap small{grid-column:3}.bloc.ouv>button .pic{background:rgba(255,255,255,.16)}
+@media(max-width:640px){.pic{display:none}.nom.ap{grid-template-columns:16px minmax(0,1fr)}.nom.ap small{grid-column:2}.tete{position:static;padding:12px 14px}.ong{margin:0;width:100%}.hero{padding:18px 16px}.hero .ph{font-size:18.5px}.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.k{padding:10px 11px}.k .v{font-size:18px}
+.outils label{flex:1 1 100%;justify-content:space-between}.outils select{width:62%}.outils input{flex:1 1 100%;max-width:none}.act.prim{margin-left:0}.act{flex:1}
+.g{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:0 8px}.g>*{min-width:0}.bloc>button,.tot,.ent{padding-left:13px;padding-right:13px}.g>*:nth-child(n+3){font-size:13px;white-space:nowrap}.dem{padding:4px 13px 10px}
+.ligne{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 10px;padding:12px 2px}.ligne>*:nth-child(2){grid-column:1/-1;order:-1}.ligne>*:nth-child(1){display:none}.ligne>*:nth-child(3){order:1}.ligne>*:nth-child(4){order:1}.ligne>*:nth-child(8){order:1;text-align:right}.ligne>*:nth-child(5),.ligne>*:nth-child(6),.ligne>*:nth-child(7){text-align:left;font-size:13px}
+.ligne:not(.t)>*:nth-child(n+5):nth-child(-n+7)::before{display:block;font-size:11px;color:var(--doux);font-weight:400}.ligne>*:nth-child(5)::before{content:"Voté"}.ligne>*:nth-child(6)::before{content:"Demandé"}.ligne>*:nth-child(7)::before{content:"Retenu"}}
+.demo{background:#fdecea;color:#8c1d18;border-radius:10px;padding:8px 14px;margin:0 0 14px;font-size:13.5px}
+</style></head><body>
+<header class="tete"><div><h1>📊 Consolidation des propositions</h1><p>Seulement ce que les directions ont validé. Mise à jour en direct.</p></div><div class="ong" id="ong" role="group" aria-label="Budget"></div></header>
+<main id="vue"><p class="rien">Lecture des propositions…</p></main>
+<script>
+(() => {
+ "use strict";
+ const NOMS = {};
+ const PAS = [ "Brouillon", "Écartée par la direction" ], ATT = [ "Proposée", "Vue avec l'élu", "Présentée en audition" ], OUI = [ "Arbitrée", "Inscrite" ];
+ const S = {
+  bud: null,
+  par: "dir",
+  nature: "",
+  etat: "",
+  q: "",
+  ouv: new Set,
+  fiche: new Set
+ };
+ let T = {}, P = [], BUD = [], A = 0, VUE = "toutes", FIN = true, QUI = "";
+ const portee = async () => {
+  try {
+   const v = (await grist.docApi.fetchTable("Vision")).Portee;
+   FIN = v.includes("toutes") && v.includes("validees");
+   return v.includes("toutes") ? "toutes" : v.includes("validees") ? "validees" : "siennes";
+  } catch (e) {
+   FIN = !/access|block|denied|permission/i.test(String(e && e.message || e));
+   return FIN ? "toutes" : "siennes";
+  }
+ };
+ const $ = s => document.querySelector(s), esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+ }[c]));
+ const n = v => Number.isFinite(+v) ? +v : 0, som = (L, f) => L.reduce((a, x) => a + f(x), 0), E = v => Math.round(v).toLocaleString("fr-FR").replace(/^-/, "−") + " €", Es = v => (v > 0 ? "+" : "") + E(v), pl = (k, m, p) => k.toLocaleString("fr-FR") + " " + (k > 1 ? p || m + "s" : m);
+ const lire = async t => {
+  const c = await grist.docApi.fetchTable(t), k = Object.keys(c);
+  return new Map(c.id.map((id, i) => [ id, Object.fromEntries(k.map(x => [ x, c[x][i] ])) ]));
+ };
+ const nomDir = d => NOMS[d] || d || "Direction non renseignée";
+ const PICTOS = [ [ /autonomie/, "👵" ], [ /ressources humaines|relations humaines/, "👥" ], [ /insertion|habitat/, "🏠" ], [ /enfance|famille/, "👶" ], [ /education|jeunesse|enseignement/, "🎓" ], [ /finances/, "💶" ], [ /ingenierie|infrastructures/, "🚧" ], [ /cooperation|mutualisation/, "📌" ], [ /aux territoires/, "📍" ], [ /batiments|canaux|environnement/, "🌿" ], [ /systemes d.information|numerique/, "💻" ], [ /culture|sport/, "🎭" ], [ /amenagement/, "🔧" ], [ /patrimoine|ressources partagees/, "🏢" ], [ /ressources mutualisees/, "📦" ], [ /communication/, "📣" ], [ /prevention|risques|securite/, "🚒" ], [ /juridique|contentieux/, "⚖️" ] ];
+ const picto = d => {
+  const n = sansAcc(d);
+  const x = PICTOS.find(r => r[0].test(n));
+  return x ? x[1] : "";
+ };
+ const sansAcc = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+ let FICTIF = false;
+ async function charger() {
+  FICTIF = await lire("Chargements").then(c => [ ...c.values() ].some(x => /fictif|fictive/i.test(x.Fichier || "")), () => FICTIF);
+  if (!T.dir) {
+   const [b, d, k, c, a, o] = await Promise.all([ "Budgets", "Directions", "Cles", "Commissions", "Actions", "Politiques" ].map(lire));
+   T = {
+    bud: b,
+    dir: d,
+    cles: k,
+    com: c,
+    act: a,
+    pol: o
+   };
+   try {
+    T.pre = new Map([ ...(await lire("Precisions")).values() ].map(p => [ p.Cle, p.Intitule ]));
+   } catch (e) {
+    T.pre = new Map;
+   }
+  } else T.bud = await lire("Budgets");
+  VUE = await portee();
+  if (VUE === "siennes") {
+   let a = {};
+   try {
+    a = [ ...(await lire("Acces")).values() ][0] || {};
+   } catch (e) {}
+   QUI = [ a.Direction ].concat(Array.isArray(a.Autres_directions) ? a.Autres_directions.slice(1) : []).map(i => (T.dir.get(i) || {}).Nom).filter(Boolean).map(nomDir).join(", ");
+  }
+  let brut = new Map;
+  try {
+   brut = await lire("Propositions");
+  } catch (e) {
+   if (VUE === "toutes") throw e;
+  }
+  P = [ ...brut.values() ].map(p => {
+   const k = T.cles.get(p.Ligne) || {}, ac = T.act.get(p.Action || k.Action) || {}, co = T.com.get(p.Commission) || {}, po = T.pol.get(ac.Politique) || {}, e = p.Etat || "Brouillon";
+   return {
+    id: p.id,
+    no: p.Reference || "P-" + p.id,
+    bud: p.Budget,
+    dir: nomDir((T.dir.get(p.Direction) || {}).Nom),
+    com: co.Code ? co.Code + " · " + co.Nom : "Commission non renseignée",
+    pol: po.Code ? po.Code + " · " + cap(po.Libelle) : "Politique non renseignée",
+    act: ac.Code ? ac.Code + " · " + cap(ac.Libelle) : "",
+    cle: k.Cle || "",
+    int: k.id && (T.pre.get(k.id) || k.Descriptif) || cap(ac.Libelle) || "",
+    objet: p.Objet || "Sans objet",
+    sens: p.Sens === "R" ? "R" : "D",
+    sec: p.Section === "I" ? "I" : "F",
+    vote: n(p.Montant_actuel),
+    aj: n(p.Ajustement_demande),
+    dem: n(p.Montant_demande),
+    prio: p.Priorite || "",
+    motif: p.Motif || "",
+    just: p.Justification || "",
+    qui: p.Demandeur || "",
+    par: (T.dir.get(p.Exprimee_par) || {}).Nom || "",
+    eq: n(p.Ajustement_equipe) || null,
+    etat: e,
+    val: !PAS.includes(e),
+    att: ATT.includes(e),
+    oui: OUI.includes(e),
+    ret: OUI.includes(e) ? n(p.Ajustement_retenu) : null,
+    avis: p.Avis_elu || "",
+    com2: p.Commentaire_arbitrage || "",
+    maj: p.Mis_a_jour ? new Date(p.Mis_a_jour * 1e3) : null
+   };
+  });
+  A = A || Math.max(...[ ...T.cles.values() ].slice(0, 1).flatMap(k => Object.keys(k)).map(c => +(/^Engage_(\d{4})$/.exec(c) || [])[1] || 0));
+  BUD = [ ...T.bud.values() ].filter(b => b.Type === "DM" && +b.Exercice === A || b.Type === "BP" && +b.Exercice === A + 1 || P.some(p => p.bud === b.id)).sort((a, b) => a.Exercice - b.Exercice || (a.Type === "BP") - (b.Type === "BP") || String(a.Nom).localeCompare(b.Nom, "fr"));
+  if (!BUD.some(b => b.id === S.bud)) S.bud = (BUD.find(b => P.some(p => p.bud === b.id && p.val)) || BUD[0] || {}).id;
+  rendre();
+ }
+ const art = b => (b.Type === "DM" ? "la " : "le ") + esc(b.Nom);
+ const ACC = {
+  accordes: "accordés",
+  aeroport: "aéroport",
+  agrement: "agrément",
+  alienation: "aliénation",
+  basee: "basée",
+  batimentaire: "bâtimentaire",
+  bibliotheques: "bibliothèques",
+  chaussee: "chaussée",
+  chaussees: "chaussées",
+  comites: "comités",
+  competences: "compétences",
+  congres: "congrès",
+  controle: "contrôle",
+  controles: "contrôles",
+  credits: "crédits",
+  debit: "débit",
+  delegue: "délégué",
+  delegues: "délégués",
+  dependantes: "dépendantes",
+  economie: "économie",
+  educatives: "éducatives",
+  elaboration: "élaboration",
+  elevage: "élevage",
+  eleves: "élèves",
+  esthetique: "esthétique",
+  externalises: "externalisés",
+  fragilite: "fragilité",
+  generalisation: "généralisation",
+  hoteliers: "hôteliers",
+  identite: "identité",
+  imprimes: "imprimés",
+  integrer: "intégrer",
+  interpretariat: "interprétariat",
+  legale: "légale",
+  levees: "levées",
+  medecine: "médecine",
+  mediation: "médiation",
+  poles: "pôles",
+  preoccupante: "préoccupante",
+  presence: "présence",
+  prive: "privé",
+  prives: "privés",
+  proximite: "proximité",
+  referentiels: "référentiels",
+  sieges: "sièges",
+  specialisees: "spécialisées",
+  strategies: "stratégies",
+  subventionnees: "subventionnées",
+  telealarme: "téléalarme",
+  unifie: "unifié",
+  viabilite: "viabilité",
+  video: "vidéo",
+  prevenir: "prévenir",
+  reduire: "réduire",
+  vulnerabilite: "vulnérabilité",
+  preserver: "préserver",
+  competivite: "compétitivité",
+  bati: "bâti",
+  developper: "développer",
+  demog: "démog",
+  sup: "supérieur",
+  ets: "établissements",
+  org: "organismes",
+  proteger: "protéger",
+  attractivite: "attractivité",
+  a: "à",
+  bat: "bâtiments",
+  gest: "gestion",
+  part: "participation",
+  amgt: "aménagement",
+  schema: "schéma",
+  specialisee: "spécialisée",
+  parentalite: "parentalité",
+  amelioration: "amélioration",
+  demographie: "démographie",
+  medicales: "médicales",
+  economique: "économique",
+  economiques: "économiques",
+  touristiques: "touristiques",
+  numeriques: "numériques",
+  equilibre: "équilibre",
+  budgetaire: "budgétaire",
+  budgetaires: "budgétaires",
+  pluriannuel: "pluriannuel",
+  reserve: "réserve",
+  acquisition: "acquisition",
+  qualite: "qualité",
+  legal: "légal",
+  legaux: "légaux",
+  penalites: "pénalités",
+  peage: "péage",
+  foret: "forêt",
+  forets: "forêts",
+  chateau: "château",
+  chateaux: "châteaux",
+  musee: "musée",
+  musees: "musées",
+  theatre: "théâtre",
+  cinema: "cinéma",
+  decouverte: "découverte",
+  reemploi: "réemploi",
+  immobilieres: "immobilières",
+  financiere: "financière",
+  financieres: "financières",
+  reglement: "règlement",
+  maitrise: "maîtrise",
+  tresorerie: "trésorerie",
+  perequation: "péréquation",
+  periodique: "périodique",
+  dependances: "dépendances",
+  securite: "sécurité",
+  amenagement: "aménagement",
+  amenagements: "aménagements",
+  equipement: "équipement",
+  equipements: "équipements",
+  reseau: "réseau",
+  departemental: "départemental",
+  departementale: "départementale",
+  departementales: "départementales",
+  departementaux: "départementaux",
+  batiment: "bâtiment",
+  batiments: "bâtiments",
+  college: "collège",
+  colleges: "collèges",
+  electricite: "électricité",
+  energie: "énergie",
+  energies: "énergies",
+  etude: "étude",
+  etudes: "études",
+  materiel: "matériel",
+  materiels: "matériels",
+  reparation: "réparation",
+  reparations: "réparations",
+  numerique: "numérique",
+  sante: "santé",
+  activite: "activité",
+  activites: "activités",
+  prevention: "prévention",
+  agees: "âgées",
+  age: "âge",
+  handicapees: "handicapées",
+  ecole: "école",
+  ecoles: "écoles",
+  eclairage: "éclairage",
+  operation: "opération",
+  operations: "opérations",
+  general: "général",
+  generale: "générale",
+  generales: "générales",
+  generaux: "généraux",
+  deplacement: "déplacement",
+  deplacements: "déplacements",
+  mobilite: "mobilité",
+  solidarite: "solidarité",
+  solidarites: "solidarités",
+  cooperation: "coopération",
+  developpement: "développement",
+  region: "région",
+  defense: "défense",
+  ingenierie: "ingénierie",
+  securisation: "sécurisation",
+  creation: "création",
+  reseaux: "réseaux",
+  proprete: "propreté",
+  propriete: "propriété",
+  cotisations: "cotisations",
+  subventions: "subventions",
+  elus: "élus",
+  etablissement: "établissement",
+  etablissements: "établissements",
+  education: "éducation",
+  culturel: "culturel",
+  patrimoine: "patrimoine",
+  reussite: "réussite",
+  egalite: "égalité",
+  europeen: "européen",
+  europeens: "européens",
+  telecommunications: "télécommunications",
+  telephonie: "téléphonie",
+  vehicule: "véhicule",
+  vehicules: "véhicules",
+  remuneration: "rémunération",
+  remunerations: "rémunérations",
+  reglementaire: "réglementaire",
+  hebergement: "hébergement",
+  beneficiaires: "bénéficiaires",
+  acces: "accès",
+  ecologique: "écologique",
+  biodiversite: "biodiversité",
+  procedure: "procédure",
+  procedures: "procédures",
+  annee: "année",
+  recettes: "recettes",
+  depenses: "dépenses",
+  depense: "dépense",
+  agglo: "agglomération",
+  exterieur: "extérieur",
+  exterieurs: "extérieurs",
+  interet: "intérêt",
+  interets: "intérêts",
+  strategie: "stratégie",
+  residence: "résidence",
+  residences: "résidences",
+  medico: "médico",
+  medical: "médical",
+  medicale: "médicale",
+  centralise: "centralisé",
+  centralises: "centralisés",
+  specifique: "spécifique",
+  specifiques: "spécifiques",
+  archeologie: "archéologie",
+  mediatheque: "médiathèque",
+  evenements: "événements",
+  evenementiel: "événementiel",
+  ete: "été",
+  accompagnes: "accompagnés",
+  confies: "confiés",
+  deviations: "déviations",
+  deviation: "déviation",
+  itineraires: "itinéraires",
+  itineraire: "itinéraire",
+  metiers: "métiers",
+  metier: "métier",
+  mobilites: "mobilités",
+  donnees: "données",
+  reference: "référence",
+  references: "références",
+  foncieres: "foncières",
+  departement: "département",
+  telecommunication: "télécommunication",
+  adhesion: "adhésion",
+  adhesions: "adhésions",
+  amenagts: "aménagements",
+  assemblee: "assemblée",
+  creances: "créances",
+  dechets: "déchets",
+  evaluation: "évaluation",
+  europeenne: "européenne",
+  elagage: "élagage",
+  immobiliere: "immobilière",
+  numerisation: "numérisation",
+  organisees: "organisées",
+  planete: "planète",
+  tete: "tête",
+  velo: "vélo",
+  mise: "mise",
+  sous: "sous",
+  preventive: "préventive",
+  refacturation: "refacturation",
+  regularisation: "régularisation",
+  regisseurs: "régisseurs",
+  teleassistance: "téléassistance",
+  telesurveillance: "télésurveillance",
+  eteintes: "éteintes",
+  etat: "État",
+  etats: "états",
+  elec: "électricité",
+  electrique: "électrique",
+  menagere: "ménagère",
+  exposition: "exposition",
+  expo: "expo",
+  france: "France",
+  archives: "archives",
+  le: "le",
+  dpt: "Département",
+  dept: "Département",
+  trvx: "travaux",
+  acquis: "acquisitions",
+  informatiqu: "informatiques",
+  initiat: "initiatives",
+  loc: "locales",
+  attract: "attractivité",
+  materiaux: "matériaux",
+  cooper: "coopération",
+  equip: "équipement",
+  indemnisat: "indemnisation",
+  exploit: "exploitation",
+  animation: "animation",
+  pays: "pays",
+  voirie: "voirie",
+  coordination: "coordination",
+  dependance: "dépendance",
+  insertion: "insertion",
+  pedagogique: "pédagogique",
+  pedagogiques: "pédagogiques",
+  artistique: "artistique",
+  cloture: "clôture",
+  reglementaires: "réglementaires",
+  energetique: "énergétique",
+  energetiques: "énergétiques",
+  ecologie: "écologie",
+  resilience: "résilience",
+  reduction: "réduction",
+  precarite: "précarité",
+  marches: "marchés",
+  routieres: "routières",
+  routiere: "routière"
+ };
+ const MOTS_COURTS = /^(de|la|le|les|des|du|en|et|sur|aux|au|par|un|une|a|à|d|l|ou|son|sa|ses|pour|vers|hors|via|nos|eau|vie|art|arts|aide|aides|frais|lot|lots|bus|rue|dit|cas|non|bas|haut|act|neuf|zone|plan|pole|pôle|site|sol|mer|bois|ile|parc|gaz|fond|fonds|dons|loyer|taxe|droit|jeu|jeux|sport|sports|tous|age|âge|clos|vous|dans|gens|tri|sel)$/;
+ const joli = s => s.split(/(\s+|[-'’,/()])/).map(w => {
+  if (!/[A-Z]/.test(w)) return w;
+  const m = w.toLowerCase();
+  if (ACC[m]) return ACC[m];
+  if (w.length <= 4 && /^[A-Z]+\d*$/.test(w) && !MOTS_COURTS.test(m)) return w;
+  return m;
+ }).join("");
+ const ABR = [ [ /\bD 'INFORMATIONS?/, "D'INFORMATION" ], [ /INITIAT\.\s?LOC\./, "INITIATIVES LOCALES" ], [ /ATTRACT\.\s?TERRITOIRE/, "ATTRACTIVITE DU TERRITOIRE" ], [ /INFORMAT\.\s?RELATIVES/, "INFORMATIONS RELATIVES" ], [ /SITES DEPART\./, "SITES DEPARTEMENTAUX" ], [ /CULTUREL\./, "CULTURELLES" ], [ /EXPO\.ET/, "EXPO ET" ], [ /CONST\.\s?RESTRUCT\.\s?COLLEGES/, "CONSTRUCTION ET RESTRUCTURATION DES COLLEGES" ] ];
+ const majuscule = t => {
+  let s = String(t || "").trim();
+  if (!s) return s;
+  if (s === s.toUpperCase()) ABR.forEach(([a, b]) => {
+   s = s.replace(a, b);
+  });
+  const b = s === s.toUpperCase() && /[A-Z]/.test(s) ? joli(s) : s;
+  return b.charAt(0).toUpperCase() + b.slice(1);
+ };
+ const cap = majuscule;
+ const natif = p => p.sens === "R" ? "Recette" : p.sec === "I" ? "Investissement" : "Fonctionnement";
+ const filtre = () => {
+  const q = S.q.trim().toLowerCase();
+  return P.filter(p => p.bud === S.bud && p.val && (!S.nature || (S.nature === "R" ? p.sens === "R" : p.sens === "D" && p.sec === S.nature)) && (!S.etat || (S.etat === "att" ? p.att : S.etat === "oui" ? p.oui : !p.att && !p.oui)) && (!q || [ p.no, p.dir, p.com, p.act, p.cle, p.int, p.objet, p.just, p.qui ].join(" ").toLowerCase().includes(q)));
+ };
+ const tot = L => {
+  const D = L.filter(p => p.sens === "D"), R = L.filter(p => p.sens === "R");
+  return {
+   f: som(D.filter(p => p.sec === "F"), p => p.aj),
+   i: som(D.filter(p => p.sec === "I"), p => p.aj),
+   d: som(D, p => p.aj),
+   h: som(D, p => Math.max(p.aj, 0)),
+   b: -som(D, p => Math.min(p.aj, 0)),
+   r: som(R, p => p.aj),
+   att: L.filter(p => p.att).length,
+   rd: som(D, p => p.ret || 0),
+   rr: som(R, p => p.ret || 0),
+   oui: L.filter(p => p.oui).length,
+   n: L.length
+  };
+ };
+ const pastille = p => '<span class="p ' + (p.oui ? "e2" : p.att ? "e1" : "e3") + '">' + esc(p.etat) + "<\/span>";
+ function rendre() {
+  $("#ong").innerHTML = BUD.map(b => '<button data-bud="' + b.id + '" aria-pressed="' + (b.id === S.bud) + '">' + esc(b.Nom) + "<small>" + P.filter(p => p.bud === b.id && p.val).length + "<\/small><\/button>").join("") + (!FIN ? "" : '<button class="plus" data-a="dm" title="Ouvrir une décision modificative de plus en ' + A + '">+ DM<\/button>');
+  const b = T.bud.get(S.bud);
+  if (!b) {
+   $("#vue").innerHTML = '<p class="rien">Aucun budget ouvert aux propositions.<\/p>';
+   return;
+  }
+  const tous = P.filter(p => p.bud === S.bud), L0 = tous.filter(p => p.val), t0 = tot(L0), br = tous.filter(p => p.etat === "Brouillon").length, eq = t0.r - t0.d, nd = new Set(L0.map(p => p.dir)).size;
+  $("h1").textContent = VUE === "siennes" ? "💡 Propositions de la direction" : "📊 Consolidation des propositions";
+  $(".tete p").textContent = VUE === "siennes" ? "Vue limitée : " + (QUI || "aucune direction rattachée à ce compte") + ". Les finances voient toutes les directions." : "Seulement ce que les directions ont validé. Mise à jour en direct.";
+  let h = (FICTIF ? '<p class="demo"><b>Démonstration.<\/b> Les montants et les propositions sont fictifs, sans lien avec le budget réel.<\/p>' : "") + '<section class="hero"><p class="ph">' + (t0.n ? "<b>" + pl(t0.n, "proposition") + "<\/b> validée" + (t0.n > 1 ? "s" : "") + " par <b>" + pl(nd, "direction") + "<\/b> pour " + art(b) + ". Effet sur l’équilibre : <b>" + Es(eq) + "<\/b>. " + (t0.att ? pl(t0.att, "proposition") + " à arbitrer." : "Tout est arbitré.") : "Aucune proposition validée pour " + art(b) + " à ce jour.") + (br ? " " + pl(br, "besoin") + " encore en préparation dans les directions, non compté" + (br > 1 ? "s" : "") + "." : "") + '<\/p><div class="kp">' + [ [ "Dépenses de fonctionnement", Es(t0.f), "demandé" ], [ "Dépenses d’investissement", Es(t0.i), "demandé" ], [ "Recettes", Es(t0.r), "demandé" ], [ "Effet sur l’équilibre", Es(eq), "recettes moins dépenses", "fort" ], [ "À arbitrer", String(t0.att), "sur " + pl(t0.n, "proposition") ], [ "Dépenses retenues", t0.oui ? Es(t0.rd) : "—", t0.oui ? pl(t0.oui, "arbitrage") + " rendu" + (t0.oui > 1 ? "s" : "") : "aucun arbitrage rendu" ] ].map(k => '<div class="k ' + (k[3] || "") + '"><div class="l">' + k[0] + '<\/div><div class="v">' + k[1] + "<\/div><small>" + k[2] + "<\/small><\/div>").join("") + "<\/div><\/section>";
+  const opt = (v, L) => L.map(o => '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + o[1] + "<\/option>").join("");
+  h += (FIN ? suivi(b) : "") + '<div class="outils"><label>Regrouper par <select data-s="par">' + opt(S.par, [ [ "dir", "direction" ], [ "com", "commission" ], [ "pol", "politique" ] ]) + '<\/select><\/label><label>Nature <select data-s="nature">' + opt(S.nature, [ [ "", "toutes" ], [ "F", "fonctionnement" ], [ "I", "investissement" ], [ "R", "recettes" ] ]) + '<\/select><\/label><label>Arbitrage <select data-s="etat">' + opt(S.etat, [ [ "", "tous" ], [ "att", "à arbitrer" ], [ "oui", "retenues" ], [ "non", "non retenues" ] ]) + '<\/select><\/label><input id="q" type="search" placeholder="Chercher un objet, une clé, une direction…" aria-label="Chercher" value="' + esc(S.q) + '"><button class="act" data-a="tout">' + (S.ouv.size ? "Tout replier" : "Tout déplier") + '<\/button><button class="act prim" data-a="csv">Exporter pour Excel<\/button><\/div><div id="liste"><\/div>';
+  $("#vue").innerHTML = h;
+  liste();
+ }
+ const iso = v => v ? new Date(v * 1e3).toISOString().slice(0, 10) : "";
+ function suivi(b) {
+  const dm = b.Type === "DM", v = b.Etat === "Voté";
+  return '<div class="suivi"><label>État <select data-b="Etat">' + [ "À venir", "Ouvert aux propositions", "Arbitrages en cours", "Voté" ].map(e => "<option" + (e === b.Etat ? " selected" : "") + ">" + e + "<\/option>").join("") + '<\/select><\/label><label>Session de vote <input type="date" data-b="Date_vote" value="' + iso(b.Date_vote) + '"><\/label>' + (dm && v ? '<label><input type="checkbox" data-b="Dans_compta"' + (b.Dans_compta ? " checked" : "") + "> Déjà dans la comptabilité<\/label>" : "") + "<p>" + (!dm ? "Les propositions validées alimentent la synthèse et les rapports du BP." : !v ? "Une fois la DM adoptée, choisir « Voté » : seules les propositions arbitrées restent comptées." : b.Dans_compta ? "Le budget de la comptabilité contient cette DM : elle n’est plus ajoutée dans les synthèses." : "En attente dans la comptabilité : la DM est ajoutée au budget dans les synthèses. La case se coche seule quand le chargement du soir la retrouve.") + "<\/p><\/div>";
+ }
+ async function changer(id, f) {
+  try {
+   await grist.docApi.applyUserActions([ [ "UpdateRecord", "Budgets", id, f ] ]);
+   await charger();
+  } catch (e) {
+   alerte("Non enregistré : ce réglage appartient à la direction des finances.");
+  }
+ }
+ async function ouvrirDM() {
+  const n = Math.max(0, ...[ ...T.bud.values() ].filter(b => b.Type === "DM" && +b.Exercice === A).map(b => +(/n°\s*(\d+)/.exec(b.Nom) || [])[1] || 0)) + 1;
+  try {
+   const r = await grist.docApi.applyUserActions([ [ "AddRecord", "Budgets", null, {
+    Nom: "DM n° " + n + " " + A,
+    Type: "DM",
+    Exercice: A,
+    Etat: "Ouvert aux propositions"
+   } ] ]);
+   S.bud = r.retValues[0];
+   await charger();
+  } catch (e) {
+   alerte("La DM n’a pas pu être ouverte : ce geste appartient à la direction des finances.");
+  }
+ }
+ const alerte = t => {
+  let d = $("#al");
+  if (!d) {
+   d = document.createElement("p");
+   d.id = "al";
+   d.className = "rien";
+   d.setAttribute("role", "alert");
+   d.style.cssText = "margin:12px 0 0;padding:12px;color:#8c1d18";
+   $("#vue").prepend(d);
+  }
+  d.textContent = t;
+ };
+ function liste() {
+  const L = filtre(), G = new Map;
+  L.forEach(p => {
+   if (!G.has(p[S.par])) G.set(p[S.par], []);
+   G.get(p[S.par]).push(p);
+  });
+  const gr = [ ...G ].map(([k, l]) => ({
+   k: k,
+   l: l,
+   t: tot(l)
+  })).sort((a, b) => Math.abs(b.t.d) + Math.abs(b.t.r) - Math.abs(a.t.d) - Math.abs(a.t.r)), mx = Math.max(1, ...gr.map(g => Math.max(g.t.h, g.t.b)));
+  let h = "";
+  if (gr.length) {
+   h += '<div class="leg"><span><i style="background:var(--moins)"><\/i>Dépenses en baisse<\/span><span><i style="background:var(--plus)"><\/i>Dépenses en hausse<\/span><span>Cliquer une ligne ouvre ses propositions ; cliquer une proposition ouvre toutes ses données.<\/span><\/div><div class="g ent"><span>' + {
+    dir: "Direction",
+    com: "Commission",
+    pol: "Politique"
+   }[S.par] + "<\/span><span>Baisses · hausses de dépenses<\/span><span>Dépenses<\/span><span>Recettes<\/span><span>Dépenses retenues<\/span><span>À arbitrer<\/span><\/div>";
+   h += gr.map(g => {
+    const o = S.ouv.has(g.k);
+    return '<div class="bloc' + (o ? " ouv" : "") + '"><button class="g" data-g="' + esc(g.k) + '" aria-expanded="' + o + '"><span class="nom' + (S.par === "dir" ? " ap" : "") + '"><span class="fl" aria-hidden="true">' + (o ? "▾" : "▸") + "<\/span>" + (S.par === "dir" ? '<span class="pic" aria-hidden="true">' + (picto(g.k) || "🏦") + "<\/span>" : "") + esc(g.k) + "<small>" + pl(g.t.n, "proposition") + '<\/small><\/span><span class="bar" role="img" aria-label="Baisses ' + E(g.t.b) + ", hausses " + E(g.t.h) + '">' + (g.t.b ? '<i class="b" style="width:' + g.t.b / mx * 50 + '%"><\/i>' : "") + (g.t.h ? '<i class="h" style="width:' + g.t.h / mx * 50 + '%"><\/i>' : "") + "<\/span><span>" + Es(g.t.d) + "<\/span><span>" + (g.t.r ? Es(g.t.r) : "—") + "<\/span><span>" + (g.t.oui ? Es(g.t.rd) : "—") + "<\/span><span>" + (g.t.att || "—") + "<\/span><\/button>" + (o ? detail(g.l) : "") + "<\/div>";
+   }).join("");
+   const t = tot(L);
+   h += '<div class="g tot"><span>Total' + (L.length < P.filter(p => p.bud === S.bud && p.val).length ? " de la sélection" : "") + '<br><small style="font-weight:400">' + pl(t.n, "proposition") + "<\/small><\/span><span><\/span><span>" + Es(t.d) + "<\/span><span>" + Es(t.r) + "<\/span><span>" + (t.oui ? Es(t.rd) : "—") + "<\/span><span>" + t.att + "<\/span><\/div>";
+  } else h = '<p class="rien">Aucune proposition validée ne correspond.<\/p>';
+  if (S.par === "dir" && !S.q && !S.nature && !S.etat) {
+   const av = new Set(L.map(p => p.dir)), m = new Map;
+   P.filter(p => p.bud === S.bud && p.etat === "Brouillon" && !av.has(p.dir)).forEach(p => m.set(p.dir, (m.get(p.dir) || 0) + 1));
+   if (m.size) h += '<div class="ent" style="margin-top:18px">Pas encore de proposition validée<\/div>' + [ ...m ].map(([d, k]) => '<div class="bloc vide" style="padding:11px 20px"><span class="nom">' + esc(d) + "<small>" + pl(k, "besoin") + " en préparation<\/small><\/span><\/div>").join("");
+  }
+  $("#liste").innerHTML = h;
+ }
+ function detail(l) {
+  return '<div class="dem"><div class="ligne t"><span>N°<\/span><span>Objet et ligne budgétaire<\/span><span>Nature<\/span><span>Priorité<\/span><span>Voté<\/span><span>Demandé<\/span><span>Retenu<\/span><span>État<\/span><\/div>' + l.sort((a, b) => String(a.prio || "9").localeCompare(String(b.prio || "9")) || Math.abs(b.aj) - Math.abs(a.aj)).map(p => {
+   const o = S.fiche.has(p.id);
+   return '<button class="ligne" data-p="' + p.id + '" aria-expanded="' + o + '"><span class="tag">' + esc(p.no) + "<\/span><span><b>" + esc(p.objet) + "<\/b><small>" + esc([ p.cle, p.int ].filter(Boolean).join(" · ") || "Nouvelle ligne") + (S.par !== "dir" ? " · " + esc(p.dir) : "") + '<\/small><\/span><span class="tag">' + natif(p) + '<\/span><span class="tag">' + esc(p.prio || "—") + "<\/span><span>" + E(p.vote) + "<\/span><span><b>" + Es(p.aj) + "<\/b><\/span><span>" + (p.ret == null ? "—" : Es(p.ret)) + "<\/span><span>" + pastille(p) + "<\/span><\/button>" + (o ? fiche(p) : "");
+  }).join("") + "<\/div>";
+ }
+ const fiche = p => {
+  const c = [ [ "Direction", p.dir ], [ "Commission", p.com ], [ "Politique", p.pol ], [ "Action", p.act ], [ "Clé d’imputation", p.cle ], [ "Ce que finance la clé", p.int ], [ "Motif", p.motif ], [ "Demandé par", p.qui ], [ "Exprimée par une autre direction", p.par ], [ "Montant voté", E(p.vote) ], [ "Montant demandé", E(p.dem) ], [ "Demande initiale de l’équipe", p.eq == null ? "" : Es(p.eq) ], [ "Montant après arbitrage", p.ret == null ? "" : E(p.vote + p.ret) ], [ "Avis de l’élu", p.avis ], [ "Mise à jour", p.maj ? p.maj.toLocaleString("fr-FR", {
+   dateStyle: "short",
+   timeStyle: "short"
+  }) : "" ] ].filter(x => x[1]);
+  return '<div class="fiche">' + c.map(x => "<div><span>" + x[0] + "<\/span>" + esc(x[1]) + "<\/div>").join("") + (p.just ? '<div class="l"><span>Justification<\/span>' + esc(p.just) + "<\/div>" : "") + (p.com2 ? '<div class="l"><span>Commentaire d’arbitrage<\/span>' + esc(p.com2) + "<\/div>" : "") + "<\/div>";
+ };
+ function csv() {
+  const L = filtre(), b = T.bud.get(S.bud), C = [ [ "N°", p => p.no ], [ "Budget", () => b.Nom ], [ "Direction", p => p.dir ], [ "Commission", p => p.com ], [ "Politique", p => p.pol ], [ "Action", p => p.act ], [ "Clé d’imputation", p => p.cle ], [ "Ce que finance la clé", p => p.int ], [ "Objet", p => p.objet ], [ "Sens", p => p.sens === "R" ? "Recette" : "Dépense" ], [ "Section", p => p.sec === "I" ? "Investissement" : "Fonctionnement" ], [ "Montant voté", p => p.vote ], [ "Ajustement demandé", p => p.aj ], [ "Montant demandé", p => p.dem ], [ "Demande initiale de l’équipe", p => p.eq ], [ "Priorité", p => p.prio ], [ "Motif", p => p.motif ], [ "Justification", p => p.just ], [ "Demandé par", p => p.qui ], [ "Exprimée par", p => p.par ], [ "État", p => p.etat ], [ "Avis de l’élu", p => p.avis ], [ "Ajustement retenu", p => p.ret ], [ "Commentaire d’arbitrage", p => p.com2 ], [ "Mise à jour", p => p.maj ? p.maj.toLocaleString("fr-FR") : "" ] ];
+  const c = v => v == null ? "" : typeof v === "number" ? String(v).replace(".", ",") : '"' + String(v).replace(/^(?=[=+\-@\t])/, "'").replace(/"/g, '""') + '"';
+  const t = "\ufeff" + [ C.map(x => c(x[0])).join(";") ].concat(L.map(p => C.map(x => c(x[1](p))).join(";"))).join("\r\n"), a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([ t ], {
+   type: "text/csv;charset=utf-8"
+  }));
+  a.download = "Propositions validees " + b.Nom.replace(/[^\p{L}\d]+/gu, " ").trim() + ".csv";
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5e3);
+ }
+ document.addEventListener("click", e => {
+  const x = e.target.closest("button");
+  if (!x) return;
+  const d = x.dataset;
+  if (d.bud) {
+   S.bud = +d.bud;
+   S.ouv.clear();
+   S.fiche.clear();
+   rendre();
+  } else if (d.g != null) {
+   S.ouv.has(d.g) ? S.ouv.delete(d.g) : S.ouv.add(d.g);
+   liste();
+   const f = [ ...document.querySelectorAll("[data-g]") ].find(y => y.dataset.g === d.g);
+   f && f.focus({
+    preventScroll: true
+   });
+  } else if (d.p) {
+   const i = +d.p;
+   S.fiche.has(i) ? S.fiche.delete(i) : S.fiche.add(i);
+   liste();
+   const f = $('[data-p="' + i + '"]');
+   f && f.focus({
+    preventScroll: true
+   });
+  } else if (d.a === "dm") ouvrirDM(); else if (d.a === "csv") csv(); else if (d.a === "tout") {
+   if (S.ouv.size) S.ouv.clear(); else filtre().forEach(p => S.ouv.add(p[S.par]));
+   x.textContent = S.ouv.size ? "Tout replier" : "Tout déplier";
+   liste();
+  }
+ });
+ document.addEventListener("change", e => {
+  const c = e.target.dataset && e.target.dataset.b;
+  if (c) {
+   const t = e.target;
+   changer(S.bud, {
+    [c]: c === "Date_vote" ? t.value ? Date.parse(t.value + "T00:00:00Z") / 1e3 : null : c === "Dans_compta" ? t.checked : t.value
+   });
+   return;
+  }
+  const s = e.target.dataset && e.target.dataset.s;
+  if (s) {
+   S[s] = e.target.value;
+   if (s === "par") S.ouv.clear();
+   liste();
+  }
+ });
+ document.addEventListener("input", e => {
+  if (e.target.id === "q") {
+   S.q = e.target.value;
+   liste();
+  }
+ });
+ let att = 0;
+ const relire = () => {
+  clearTimeout(att);
+  att = setTimeout(() => charger().catch(e => {
+   console.error(e);
+   $("#vue").innerHTML = '<p class="rien">Les propositions n’ont pas pu être lues. Vérifier que la page dispose de l’accès complet au document.<\/p>';
+  }), 120);
+ };
+ grist.ready({
+  requiredAccess: "full"
+ });
+ grist.onRecords(relire);
+ setInterval(() => {
+  if (!document.hidden && !/^(SELECT|INPUT)$/.test((document.activeElement || {}).tagName || "")) relire();
+ }, 2e4);
+ window.CB_CONSO = () => ({
+  t: tot(P.filter(p => p.bud === S.bud && p.val)),
+  n: P.length
+ });
+})();
+</script></body></html>

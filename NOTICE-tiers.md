@@ -12,6 +12,7 @@ La skill elle-même est sous EUPL 1.2 (voir `LICENSE`). Les widgets n'embarquent
 | SheetJS Community Edition 0.20.3 | `comparateur-grist-excel.html` | Apache 2.0 | Embarqué (lecture et écriture des classeurs) ; empreinte vérifiée à l'assemblage |
 | sql.js 1.12.0 (SQLite compilé en WebAssembly) | `comparateur-grist-excel.html` | MIT (SQLite : domaine public) | Embarqué (lecture du document .grist) ; empreinte vérifiée à l'assemblage |
 | JSZip 3.10.2 | `atelier-excel.html` | MIT ou GPLv3 au choix (utilisé sous MIT) | Embarqué (lecture et réécriture du classeur) ; empreinte vérifiée à l'assemblage |
+| grist-static 0.1.6 (Grist Labs), avec Pyodide 0.28 (Python en WebAssembly), sql.js, jQuery, jQuery UI, Plotly, Ace et des modules Python | page d'essai (`essayer/moteur/`), hors de la skill | Apache 2.0 ; Pyodide : MPL 2.0 ; Python : PSF ; sql.js, jQuery, jQuery UI, Plotly : MIT ; Ace : BSD 3 clauses ; modules Python : licence dans chaque fichier `.whl` | Repris sans modification du paquet publié sur npm ; empreinte vérifiée par `essayer/installer_moteur.py` ; texte de la licence dans `essayer/moteur/LICENSE.txt` |
 | openpyxl | scripts de lecture Excel | MIT | Installé sur le poste (`requirements.txt`) |
 | Playwright | `tester_widget.py` (tests uniquement) | Apache 2.0 | Facultatif |
 

@@ -1,0 +1,11 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: EUPL-1.2
+     Un écran sur mesure de la base ouverte par base.html, qui l'a lu dans le fichier .grist. -->
+<html lang="fr"><head><meta charset="utf-8"><title>Écran</title></head><body><script>
+(function () {
+  var n = new URLSearchParams(location.search).get('n'), h = null;
+  try { h = parent.ECRANS && Object.prototype.hasOwnProperty.call(parent.ECRANS, n) ? parent.ECRANS[n] : null; } catch (e) { h = null; }
+  if (h === null) { document.body.textContent = 'Cet écran s’ouvre depuis la page d’essai des bases.'; return; }
+  document.open(); document.write(h); document.close();
+})();
+</script></body></html>

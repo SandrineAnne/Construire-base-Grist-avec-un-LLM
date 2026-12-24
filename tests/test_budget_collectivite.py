@@ -1,22 +1,18 @@
 # SPDX-License-Identifier: EUPL-1.2
-"""De l'extraction financière à la base (preparer_budget.py) et la skill « budget-collectivite-grist », sans Grist ni réseau :
+"""De l'extraction financière à la base (preparer_budget.py), sans Grist ni réseau :
 colonnes reconnues sous plusieurs vocabulaires, opérations d'ordre écartées, montants à la française, rien de perdu en silence,
-aucun montant dans les messages, structure valable pour toute année, skill complète et à jour."""
+aucun montant dans les messages, structure valable pour toute année."""
 import csv
 import io
 import json
 import pathlib
 import subprocess
 import sys
-import zipfile
 
 import pytest
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 SKILL = RACINE / 'construire-base-grist'
-sys.path[:0] = [str(SKILL / 'scripts'), str(RACINE / 'budget-collectivite-grist')]
-import assembler  # noqa: E402
-import preparer_budget as pb  # noqa: E402
 
 EXEMPLE = SKILL / 'assets/exemples/extraction-budget-fictive.csv'
 
@@ -108,14 +104,3 @@ def test_classeur_excel(tmp_path):
     r, s = lancer(tmp_path, tmp_path / 'x.xlsx'); assert r.returncode == 0, r.stdout
     k = lire_csv(s / 'import/Cles.csv')[0]; assert (k['Nature'], k['Action'], k['Voté 2027']) == ('60612', 'F212', '1234.5')
 
-
-def test_skill_a_jour_et_autonome(tmp_path):
-    """Le .skill livré correspond à ses sources et suffit à lui seul."""
-    z = zipfile.ZipFile(assembler.SORTIE); noms = {n.split('/', 1)[1]: z.read(n) for n in z.namelist()}
-    assert noms == assembler.contenu(), 'relancer python3 budget-collectivite-grist/assembler.py'
-    z.extractall(tmp_path); d = tmp_path / 'budget-collectivite-grist'; t = (d / 'SKILL.md').read_text(encoding='utf-8')
-    assert t.startswith('---\nname: budget-collectivite-grist\n') and len(t.split('description: ')[1].split('\n')[0]) < 1024
-    import re
-    for f in re.findall(r'`((?:assets|scripts|references)/[\w./-]+)', t):
-        assert (d / f).exists(), f
-    r, _ = lancer(tmp_path, d / 'assets/exemples/extraction-budget-fictive.csv', script=d / 'scripts/preparer_budget.py'); assert r.returncode == 0, r.stdout + r.stderr

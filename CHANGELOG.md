@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 2.18.0 — 2026-12-24
+- **Les onze bases s'essaient en ligne**, dans un vrai Grist, sans compte ni installation : page d'accueil `index.html`, un bouton « Essayer en ligne » et un bouton « Télécharger la base Grist » par base. Tout se passe dans le navigateur, rien n'est enregistré. Le moteur (grist-static 0.1.6, Grist Labs) est hébergé avec le site, version figée.
+- **Un dossier par base** (`bases/`), avec tout pour la refaire à trois niveaux : pas à pas pour débuter, tables et écrans prêts à coller pour adapter, code et commandes pour développer.
+- **Une skill par base**, téléchargeable en un fichier, qui se suffit à elle-même. Celle du budget passe de `budget-collectivite-grist/` à `bases/budget-collectivite/`.
+- Tests : `test_bases.py` (dossiers à jour, skills essayées seules), `test_essayer.py` (les onze bases ouvertes, saisie et recalcul, trois navigateurs).
+
 ## 2.17.0 — 2026-12-24
 - **Onzième base prête : le budget d'une collectivité** (skill 1.16.0), données fictives. Cinq pages : écran des directions (suivi ligne à ligne, points d'attention, tendances depuis 2019, besoins pour la DM et le BP suivant), consolidation des finances, synthèses pour les élus et rapports en Word, guichet, statistiques. Mode d'emploi et adaptation : `references/base-budget.md`.
 - **Skill dédiée `budget-collectivite-grist`** : refaire la base avec les chiffres de sa collectivité, sans que l'assistant les voie. Cas d'usage complet : `docs/cas-budget.md`.

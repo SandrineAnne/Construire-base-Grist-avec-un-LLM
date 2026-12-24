@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carte des séances</title>
+<!-- Modèle « carte des séances » — construire-base-grist (EUPL 1.2).
+     Une séance = une ligne de la table liée au widget (accès complet : lit aussi, si elles existent, la table des salles
+     et celle des thèmes). Position d'une séance, par ordre de priorité :
+       1. colonnes Latitude / Longitude de la salle (table des salles, facultative) ;
+       2. centre de la commune, pris dans le fond de carte TERRITOIRE (aucun appel réseau).
+     Filtres : dates (du … au), statuts (planifié, réalisé, annulé), intervenant, thème.
+     Regroupement de la carte : par commune ou par regroupement du fond de carte (intercommunalité, canton, secteur…).
+     Contours du territoire et des communes : bloc TERRITOIRE, produit par scripts/preparer_territoire.py.
+     Effets (case « Effets », coupés si le système demande de réduire les animations) : halo des séances des 7 prochains jours,
+     survol (bulle de synthèse + communes surlignées), apparition progressive des ronds, déplacement fluide de la carte.
+     Ne modifie aucune donnée du document (lecture seule). À régler : le bloc CONFIG ci-dessous. -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous" referrerpolicy="no-referrer">
+<style>
+  :root { --bleu: #283583; --turquoise: #3CBAA2; --saumon: #ED6E6C; --jaune: #FAB40A; --gris: #6b6b76; }
+  html, body { margin: 0; height: 100%; font-family: Arial, Helvetica, sans-serif; color-scheme: light; }
+  #carte { position: absolute; inset: 0; }
+  .etiquette { background: #ffffff; color: var(--bleu); border: 1px solid var(--bleu); border-radius: 6px; padding: 2px 7px; font: bold 12px Arial, Helvetica, sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,.2); white-space: nowrap; }
+  .etiquette::before { display: none; }
+  .panneau { max-height: calc(100vh - 28px); overflow-y: auto; background: #ffffff; color: #262633; border-radius: 8px; padding: 10px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.25); font-size: 12.5px; line-height: 1.45; width: 250px; }
+  .panneau h3 { margin: 0 0 6px; font-size: 14px; color: var(--bleu); }
+  .panneau label.l { display: block; font-size: 11px; font-weight: bold; color: var(--gris); margin: 8px 0 2px; text-transform: uppercase; letter-spacing: .03em; }
+  .panneau select, .panneau input[type=date] { width: 100%; box-sizing: border-box; padding: 4px; border: 1px solid #c9cfdc; border-radius: 4px; font-size: 12.5px; background: #fff; color: #262633; }
+  .panneau .dates { display: flex; gap: 6px; } .panneau .dates > div { flex: 1; min-width: 0; } .panneau .dates span { display: block; font-size: 10.5px; color: var(--gris); }
+  .panneau .cases label { display: inline-flex; gap: 4px; align-items: center; margin-right: 10px; cursor: pointer; }
+  .panneau .compte { margin-top: 8px; padding-top: 6px; border-top: 1px solid #e4e6ee; color: var(--bleu); font-weight: bold; }
+  .panneau .aide { color: var(--gris); font-size: 11px; margin-top: 4px; }
+  .panneau button { margin-top: 8px; font: bold 11.5px Arial, Helvetica, sans-serif; color: var(--bleu); background: #fff; border: 1.5px solid var(--bleu); border-radius: 14px; padding: 3px 10px; cursor: pointer; }
+  .legende i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--bleu); margin-right: 6px; vertical-align: -2px; }
+  .popup b { color: var(--bleu); font-size: 14px; }
+  .popup .sous { color: var(--gris); margin-bottom: 4px; }
+  .popup table { border-collapse: collapse; margin-top: 4px; }
+  .popup td { padding: 3px 8px 3px 0; border-top: 1px solid #eef0f5; vertical-align: top; font-size: 12px; }
+  .popup tr.lien { cursor: pointer; }
+  .popup tr.lien:hover td { background: #f1f4fb; }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: bold; }
+  .pill.p { background: #FDEFC4; color: #7A5600; } .pill.r { background: #D4F0EA; color: #1F5F55; } .pill.a { background: #FBDADA; color: #8A1F1D; }
+  /* ===== Effets (désactivés par la case « Effets » ou par prefers-reduced-motion) ===== */
+  .rond, .halo { transform-box: fill-box; transform-origin: center; }
+  .rond { transition: transform .15s ease; }
+  .rond:hover { transform: scale(1.18); }
+  .halo { pointer-events: none; animation: pulse 2.2s ease-out infinite; }
+  .apparait { animation: apparait .45s cubic-bezier(.2,.9,.3,1.2) backwards; }
+  .part { animation: part .3s ease forwards; pointer-events: none; }
+  .survol { animation: fondu .25s ease; }
+  @keyframes pulse { 0% { transform: scale(1); opacity: .85; } 100% { transform: scale(2.3); opacity: 0; } }
+  @keyframes apparait { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+  @keyframes part { to { opacity: 0; transform: scale(.3); } }
+  @keyframes fondu { from { opacity: 0; } to { opacity: 1; } }
+  .sans-effets .halo { display: none; }
+  .sans-effets .rond, .sans-effets .apparait, .sans-effets .part, .sans-effets .survol { animation: none !important; transition: none !important; }
+  .sans-effets .rond:hover { transform: none; }
+  .bulle { position: absolute; z-index: 1200; pointer-events: none; display: none; background: #283583; color: #fff; border-radius: 6px; padding: 5px 9px; font-size: 12.5px; line-height: 1.35; box-shadow: 0 2px 8px rgba(0,0,0,.3); max-width: 260px; }
+  .bulle b { display: block; font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) { .halo { display: none; } .rond, .apparait, .part, .survol { animation: none !important; transition: none !important; } .rond:hover { transform: none; } }
+  .info { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 1000; background: #283583; color: #fff; padding: 6px 12px; border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,.25); font-size: 13px; display: none; max-width: 80%; }
+  .vide { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 1000; background: #fff; color: var(--gris); padding: 6px 12px; border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,.2); font-size: 13px; display: none; max-width: 70%; }
+  #secours { padding: 14px 18px; font-size: 13px; color: #262633; display: none; }
+  #secours .alerte { background: #FFF4E0; border-left: 4px solid #c26a00; padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; }
+  #secours table { border-collapse: collapse; width: 100%; } #secours th, #secours td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #e4e6ee; }
+  #secours th { color: var(--gris); font-size: 11px; text-transform: uppercase; } #secours td.n { text-align: right; }
+  #diag { position: absolute; z-index: 1100; left: 12px; right: 12px; bottom: 12px; background: #fff; border: 2px solid var(--jaune); border-radius: 8px; padding: 10px; display: none; }
+  #diag textarea { width: 100%; height: 150px; font: 11.5px monospace; box-sizing: border-box; margin: 6px 0; }
+  #diag button { font: bold 12px Arial, sans-serif; color: var(--bleu); background: #fff; border: 1.5px solid var(--bleu); border-radius: 14px; padding: 3px 12px; cursor: pointer; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div id="carte"></div>
+<div class="vide" id="vide" role="status"></div>
+<div class="info" id="info" role="status"></div>
+<div class="bulle" id="bulle" role="tooltip"></div>
+<div id="secours"></div>
+<div id="diag"><strong>Diagnostic</strong> : copiez ce texte et transmettez-le à la personne qui administre le widget.<textarea id="diag-out" readonly aria-label="Résultat du diagnostic"></textarea><button type="button" id="diag-copy">Copier</button><button type="button" id="diag-close">Fermer</button></div>
+
+<script src="grist-plugin-api.js"></script>
+<script>
+/* recherche-listes (modèle 2.7.5) : un champ de recherche au-dessus de chaque liste déroulante d'au moins 7 choix du widget.
+   On tape quelques mots, dans n'importe quel ordre, sans accents ni majuscules : la liste se déplie avec les seuls choix qui les contiennent tous.
+   Entrée choisit le seul choix restant ; Flèche bas passe dans la liste. Le choix en cours reste toujours dans la liste (la ligne vide, elle, disparaît pendant la recherche).
+   Les options sont des copies des options d'origine (jamais de HTML recomposé à partir des données). Une liste peut s'en passer : data-sans-recherche.
+   Source : assets/widgets-modeles/recherche-listes.js ; à recopier tel quel dans un <script> juste après celui de grist-plugin-api.js (tests/verifier.py contrôle les copies). */
+(function () {
+  'use strict';
+  if (window.__rechercheListes) return; window.__rechercheListes = true;
+  var MIN = 7, memo = {};
+  function sa(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function libelle(sel) {
+    var l = sel.id && document.querySelector('label[for="' + (window.CSS && CSS.escape ? CSS.escape(sel.id) : sel.id) + '"]');
+    return ((l && l.textContent) || sel.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+  }
+  function equiper(sel) {
+    if (sel.getAttribute('data-recherche-faite') || sel.hasAttribute('data-sans-recherche') || sel.multiple || sel.options.length < MIN || !sel.parentNode) return;
+    sel.setAttribute('data-recherche-faite', '1');
+    var tous = [], obs = null, cle = sel.id || sel.name || sel.getAttribute('data-f') || '';
+    function copier() { tous = Array.prototype.map.call(sel.options, function (o) { return o.cloneNode(true); }); }
+    copier();
+    function total() { return tous.filter(function (o) { return o.value !== ''; }).length; } // la ligne vide « — Choisir — » n'est pas un choix
+    var champ = document.createElement('input');
+    if (sel.id) champ.id = sel.id + '__recherche'; // même identifiant après un réaffichage : le curseur y revient
+    champ.type = 'search'; champ.autocomplete = 'off'; champ.className = 'recherche-liste';
+    champ.placeholder = 'Rechercher parmi les ' + total() + ' choix…';
+    champ.setAttribute('aria-label', 'Rechercher dans la liste' + (libelle(sel) ? ' « ' + libelle(sel) + ' »' : ''));
+    champ.style.cssText = (sel.closest('td') ? 'min-width:9em;' : '') + 'display:block;width:100%;box-sizing:border-box;margin:2px 0 4px;padding:6px 8px;font:inherit;font-size:0.95em;border:1px solid #c5cad6;border-radius:6px;background:#fff';
+    var compte = document.createElement('div');
+    compte.setAttribute('aria-live', 'polite'); compte.style.cssText = 'font-size:0.85em;color:#5e6478;margin:0 0 3px;min-height:0';
+    sel.parentNode.insertBefore(champ, sel); sel.parentNode.insertBefore(compte, sel);
+    function filtrer() {
+      var mots = sa(champ.value).split(/[\s,;]+/).filter(Boolean), courant = sel.value, n = 0;
+      var garde = tous.filter(function (o) {
+        var t = sa(o.textContent), ok = mots.every(function (m) { return t.indexOf(m) >= 0; });
+        if (ok && mots.length && o.value !== '') n++;
+        return ok && (o.value !== '' || !mots.length) || (o.value === courant && courant !== '');
+      });
+      while (sel.options.length) sel.remove(0);
+      garde.forEach(function (o) { sel.appendChild(o.cloneNode(true)); });
+      sel.value = courant;
+      if (obs) obs.takeRecords(); // nos propres changements ne sont pas « la vue a changé la liste »
+      sel.size = mots.length ? Math.max(2, Math.min(8, garde.length)) : 0; if (mots.length && courant === '') sel.selectedIndex = -1; // liste dépliée tant qu'on cherche
+      compte.textContent = mots.length ? (n ? n + ' choix sur ' + total() + ' : cliquez sur le bon.' : 'Aucun choix ne contient tous ces mots.') : '';
+      if (cle) { if (champ.value) memo[cle] = champ.value; else delete memo[cle]; }
+    }
+    function choisir(v) { sel.value = v; champ.value = ''; filtrer(); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    champ.addEventListener('input', filtrer);
+    champ.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); sel.focus(); return; }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        var mots = sa(champ.value).split(/[\s,;]+/).filter(Boolean);
+        var l = tous.filter(function (o) { var t = sa(o.textContent); return o.value !== '' && mots.length && mots.every(function (m) { return t.indexOf(m) >= 0; }); });
+        if (l.length === 1) choisir(l[0].value); else sel.focus();
+      }
+      if (e.key === 'Escape' && champ.value) { e.stopPropagation(); champ.value = ''; filtrer(); }
+    });
+    // un choix fait : la recherche s'efface et la liste se replie (avant les autres écouteurs, qui voient la valeur choisie)
+    sel.addEventListener('change', function () { if (champ.value) { var v = sel.value; champ.value = ''; filtrer(); sel.value = v; } }, true);
+    // la vue remplace elle-même les options (autre site, autre prestation) : on reprend la nouvelle liste
+    obs = new MutationObserver(function () { copier(); champ.placeholder = 'Rechercher parmi les ' + total() + ' choix…'; if (champ.value) filtrer(); });
+    obs.observe(sel, { childList: true });
+    if (cle && memo[cle]) { champ.value = memo[cle]; filtrer(); }
+  }
+  function balayer(racine) { Array.prototype.forEach.call((racine || document).querySelectorAll('select:not([data-recherche-faite])'), equiper); }
+  function demarrer() {
+    balayer(document);
+    new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) { balayer(document); return; } }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+(function () {
+  'use strict';
+  /* ===== Identifiants (vérifiés dans la structure du document) ===== */
+  var CONFIG = {
+    tables: { seances: 'Seances', salles: 'Salles', themes: '' },   /* salles et thèmes : facultatives ('' si absentes) */
+    colonnes: {                                                     /* noms possibles (identifiant ou libellé ; accents et majuscules ignorés) */
+      date: ['Date', 'Date_seance'], horaires: ['Horaires', 'Heure'], statut: ['Statut', 'Statut_de_l_Atelier', 'Statut_seance'],
+      commune: ['Commune', 'Commune_Atelier', 'Commune_seance'], salle: ['Salle', 'Lieu'], theme: ['Theme', 'Nom_atelier', 'Atelier'],
+      intervenant: ['Intervenant', 'Animateur', 'Mediateur'], inscrits: ['Nb_Inscrits', 'Nombre_inscrits', 'Inscrits'], presents: ['Nb_presents', 'Presents']
+    },
+    salles: { nom: ['Nom', 'Nom_Salle', 'Salle'] }, themes: { nom: ['Nom', 'Theme', 'Intitule'] },
+    placesMax: 0                                                    /* capacité d'une séance (0 : places restantes non affichées) */
+  };
+  /* Réglage de cette base */
+  Object.assign(CONFIG, {
+ "tables": {
+  "seances": "Seances",
+  "salles": "Salles",
+  "themes": "Themes"
+ },
+ "placesMax": 10
+});
+  var T = { AT: CONFIG.tables.seances, SAL: CONFIG.tables.salles, CONF: CONFIG.tables.themes };
+
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var num = function (v) { return (typeof v === 'number' && isFinite(v)) ? v : null; };
+  var norm = function (s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); };
+  var $ = function (id) { return document.getElementById(id); };
+  var jour = function (d) { if (d == null || d === '') return null; var x = new Date(typeof d === 'number' ? d * 1000 : d); return isNaN(x) ? null : x.toISOString().slice(0, 10); };
+  var fmtJour = function (iso) { return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '–'; };
+  var AUJ = new Date().toISOString().slice(0, 10);
+  var SANS_CARTE = typeof L === 'undefined';                 /* bibliothèque de carte bloquée (réseau, filtrage) : liste de secours */
+  var statutCle = function (s) { var n = norm(s); return n.indexOf('planif') === 0 ? 'p' : n.indexOf('realis') === 0 ? 'r' : n.indexOf('annul') === 0 ? 'a' : n.indexOf('supprim') === 0 ? 'x' : ''; };
+  function refId(v) { if (v && typeof v === 'object' && !Array.isArray(v)) return Number(v.rowId !== undefined ? v.rowId : v.id) || 0; if (Array.isArray(v) && v[0] === 'R') return Number(v[2]) || 0; return typeof v === 'number' ? v : 0; }
+  function col(d, n) { return (d && d[n]) ? d[n] : []; }
+  function annoncer(txt) { var i = $('info'); i.textContent = txt; i.style.display = 'block'; clearTimeout(annoncer.t); annoncer.t = setTimeout(function () { i.style.display = 'none'; }, 9000); }
+  function explain(e) { var m = String(e && e.message ? e.message : e); return /access|denied|permission|forbidden|not authorized|unauthorized|acl/i.test(m) ? m + ' : droits insuffisants (accès « complet » du widget ou règles d’accès du document)' : m; }
+
+  /* TERRITOIRE:DEBUT */
+const TERRITOIRE = {"nom":"Territoire d’exemple (fictif)","source":"Territoire fictif généré par preparer_territoire.py --exemple : aucune donnée réelle. Population municipale 2021.","millesime":2021,"niveaux":[{"k":"epci","l":"Intercommunalité (EPCI)","s":"intercommunalité"},{"k":"canton","l":"Canton","s":"canton"}],"communes":{"99001":["Le Ventlany",935,{"epci":"20000001","canton":"Canton 1"}],"99002":["Lanvalac",809,{"epci":"20000001","canton":"Canton 1"}],"99003":["Romorcourt-en-Bocage",1075,{"epci":"20000001","canton":"Canton 5"}],"99004":["La Brufoncourt-le-Haut",969,{"epci":"20000001","canton":"Canton 1"}],"99005":["Montnayac-la-Forêt",2249,{"epci":"20000001","canton":"Canton 1"}],"99006":["Saint-Montgreières-sur-Lièvre",72,{"epci":"20000001","canton":"Canton 1"}],"99007":["Tercourac-la-Forêt",548,{"epci":"20000001","canton":"Canton 1"}],"99008":["Sainte-Belgreville-les-Prés",996,{"epci":"20000003","canton":"Canton 5"}],"99009":["Le Lislisville",693,{"epci":"20000003","canton":"Canton 5"}],"99010":["Courlanac",264,{"epci":"20000001","canton":"Canton 1"}],"99011":["Les Lanlanville-le-Haut",696,{"epci":"20000001","canton":"Canton 1"}],"99012":["Prébely-les-Prés",170,{"epci":"20000001","canton":"Canton 1"}],"99013":["Sainte-Préfony-les-Prés",2203,{"epci":"20000001","canton":"Canton 5"}],"99014":["Saint-Rolisières-sur-Lièvre",240,{"epci":"20000003","canton":"Canton 5"}],"99015":["La Nayfonac",371,{"epci":"20000003","canton":"Canton 5"}],"99016":["Lanlisières-sur-Lièvre",698,{"epci":"20000001","canton":"Canton 2"}],"99017":["Le Naylisières",1225,{"epci":"20000001","canton":"Canton 2"}],"99018":["Vilfony",1183,{"epci":"20000001","canton":"Canton 2"}],"99019":["Saint-Belchay-en-Bocage",741,{"epci":"20000001","canton":"Canton 2"}],"99020":["La Naypréville",833,{"epci":"20000003","canton":"Canton 6"}],"99021":["Solgreville",861,{"epci":"20000003","canton":"Canton 6"}],"99022":["Sainte-Ventlancourt-le-Haut",1194,{"epci":"20000003","canton":"Canton 6"}],"99023":["Les Préroières-en-Bocage",266,{"epci":"20000002","canton":"Canton 2"}],"99024":["Le Morvalières-en-Bocage",73,{"epci":"20000002","canton":"Canton 2"}],"99025":["Saint-Lanlisville",238,{"epci":"20000002","canton":"Canton 2"}],"99026":["La Belbrucourt-le-Haut",655,{"epci":"20000002","canton":"Canton 2"}],"99027":["Saint-Lanmorac-en-Bocage",446,{"epci":"20000002","canton":"Canton 6"}],"99028":["Courprécourt-le-Haut",1113,{"epci":"20000004","canton":"Canton 6"}],"99029":["Morcha-sur-Lièvre",644,{"epci":"20000004","canton":"Canton 6"}],"99030":["Solcha",324,{"epci":"20000004","canton":"Canton 6"}],"99031":["Chavent",1958,{"epci":"20000002","canton":"Canton 2"}],"99032":["Le Vilcourville-en-Bocage",125,{"epci":"20000002","canton":"Canton 2"}],"99033":["Grebel-en-Bocage",640,{"epci":"20000002","canton":"Canton 2"}],"99034":["Saint-Montventville",229,{"epci":"20000002","canton":"Canton 2"}],"99035":["Saint-Ventmonty-les-Prés",298,{"epci":"20000004","canton":"Canton 6"}],"99036":["Morcha",603,{"epci":"20000004","canton":"Canton 6"}],"99037":["Lisbruières-le-Haut",66,{"epci":"20000004","canton":"Canton 6"}],"99038":["Préprécourt",3232,{"epci":"20000004","canton":"Canton 6"}],"99039":["Les Courventières",1549,{"epci":"20000002","canton":"Canton 3"}],"99040":["Prémorières-le-Haut",443,{"epci":"20000002","canton":"Canton 3"}],"99041":["Les Villis-le-Haut",2179,{"epci":"20000002","canton":"Canton 3"}],"99042":["La Chamontcourt",194,{"epci":"20000002","canton":"Canton 3"}],"99043":["Les Naynay-sur-Lièvre",498,{"epci":"20000002","canton":"Canton 7"}],"99044":["Les Chalisy-sur-Lièvre",1383,{"epci":"20000004","canton":"Canton 7"}],"99045":["Fonroville-le-Haut",579,{"epci":"20000004","canton":"Canton 7"}],"99046":["Le Fonlisac",13917,{"epci":"20000004","canton":"Canton 7"}],"99047":["Le Lismorac-la-Forêt",475,{"epci":"20000003","canton":"Canton 3"}],"99048":["Le Prébruy-les-Prés",1882,{"epci":"20000003","canton":"Canton 3"}],"99049":["Saint-Morventières-la-Forêt",505,{"epci":"20000003","canton":"Canton 3"}],"99050":["Solvilville-les-Prés",422,{"epci":"20000003","canton":"Canton 3"}],"99051":["Les Courlis",984,{"epci":"20000005","canton":"Canton 7"}],"99052":["La Naytery-sur-Lièvre",409,{"epci":"20000005","canton":"Canton 7"}],"99053":["Saint-Belterville-la-Forêt",1322,{"epci":"20000005","canton":"Canton 7"}],"99054":["Saint-Morchay-la-Forêt",522,{"epci":"20000003","canton":"Canton 4"}],"99055":["Tervilcourt-le-Haut",156,{"epci":"20000003","canton":"Canton 4"}],"99056":["Saint-Lanroy",839,{"epci":"20000003","canton":"Canton 4"}],"99057":["Les Morcour",1471,{"epci":"20000003","canton":"Canton 8"}],"99058":["Sainte-Préterières",249,{"epci":"20000005","canton":"Canton 8"}],"99059":["Belcourac-le-Haut",398,{"epci":"20000005","canton":"Canton 8"}],"99060":["Saint-Vilter-en-Bocage",301,{"epci":"20000003","canton":"Canton 4"}],"99061":["La Lisval-en-Bocage",1828,{"epci":"20000003","canton":"Canton 4"}],"99062":["Saint-Nayroac-en-Bocage",103,{"epci":"20000003","canton":"Canton 4"}],"99063":["Grelis-sur-Lièvre",423,{"epci":"20000003","canton":"Canton 4"}],"99064":["Morsolac-sur-Lièvre",1211,{"epci":"20000005","canton":"Canton 8"}],"99065":["Sainte-Morfonville",1185,{"epci":"20000005","canton":"Canton 8"}],"99066":["Saint-Foncourville-sur-Lièvre",206,{"epci":"20000003","canton":"Canton 4"}],"99067":["Le Ventlis-le-Haut",119,{"epci":"20000003","canton":"Canton 4"}],"99068":["Chabruac-en-Bocage",6292,{"epci":"20000003","canton":"Canton 8"}]},"groupes":{"epci":{"20000001":{"n":"CC du Val Fictif","t":"CC","c":"CC du Val Fictif"},"20000003":{"n":"CA de Démoville","t":"CA","c":"CA de Démoville"},"20000002":{"n":"CC des Prés d’Exemple","t":"CC","c":"CC des Prés d’Exemple"},"20000004":{"n":"CC des Coteaux","t":"CC","c":"CC des Coteaux"},"20000005":{"n":"CC de la Forêt Imaginaire","t":"CC","c":"CC de la Forêt Imaginaire"}},"canton":{"Canton 1":{"n":"Canton 1"},"Canton 2":{"n":"Canton 2"},"Canton 3":{"n":"Canton 3"},"Canton 4":{"n":"Canton 4"},"Canton 5":{"n":"Canton 5"},"Canton 6":{"n":"Canton 6"},"Canton 7":{"n":"Canton 7"},"Canton 8":{"n":"Canton 8"}}},"contours":{"99001":[[[46.866,1.517],[46.917,1.478],[46.914,1.415],[46.859,1.384],[46.816,1.418],[46.816,1.479],[46.866,1.517]]],"99002":[[[46.968,1.513],[47.009,1.485],[46.991,1.407],[46.952,1.394],[46.914,1.415],[46.917,1.478],[46.968,1.513]]],"99003":[[[47.033,1.519],[47.091,1.49],[47.082,1.423],[47.042,1.377],[46.991,1.407],[47.009,1.485],[47.033,1.519]]],"99004":[[[46.746,1.63],[46.795,1.588],[46.782,1.537],[46.732,1.492],[46.686,1.534],[46.703,1.604],[46.746,1.63]]],"99005":[[[46.835,1.653],[46.869,1.607],[46.866,1.517],[46.816,1.479],[46.782,1.537],[46.795,1.588],[46.835,1.653]]],"99006":[[[46.924,1.633],[46.959,1.601],[46.968,1.513],[46.917,1.478],[46.866,1.517],[46.869,1.607],[46.924,1.633]]],"99007":[[[47.0,1.626],[47.041,1.594],[47.033,1.519],[47.009,1.485],[46.968,1.513],[46.959,1.601],[47.0,1.626]]],"99008":[[[47.077,1.626],[47.134,1.585],[47.138,1.518],[47.091,1.49],[47.033,1.519],[47.041,1.594],[47.077,1.626]]],"99009":[[[47.164,1.65],[47.227,1.607],[47.222,1.527],[47.182,1.508],[47.138,1.518],[47.134,1.585],[47.164,1.65]]],"99010":[[[46.776,1.763],[46.825,1.697],[46.835,1.653],[46.795,1.588],[46.746,1.63],[46.743,1.696],[46.776,1.763]]],"99011":[[[46.867,1.751],[46.924,1.713],[46.924,1.633],[46.869,1.607],[46.835,1.653],[46.825,1.697],[46.867,1.751]]],"99012":[[[46.948,1.755],[47.006,1.709],[47.0,1.626],[46.959,1.601],[46.924,1.633],[46.924,1.713],[46.948,1.755]]],"99013":[[[47.032,1.747],[47.098,1.722],[47.077,1.626],[47.041,1.594],[47.0,1.626],[47.006,1.709],[47.032,1.747]]],"99014":[[[47.137,1.74],[47.167,1.721],[47.164,1.65],[47.134,1.585],[47.077,1.626],[47.098,1.722],[47.137,1.74]]],"99015":[[[47.222,1.763],[47.267,1.709],[47.252,1.641],[47.227,1.607],[47.164,1.65],[47.167,1.721],[47.222,1.763]]],"99016":[[[46.733,1.845],[46.786,1.832],[46.776,1.763],[46.743,1.696],[46.705,1.746],[46.701,1.829],[46.733,1.845]]],"99017":[[[46.834,1.849],[46.877,1.835],[46.867,1.751],[46.825,1.697],[46.776,1.763],[46.786,1.832],[46.834,1.849]]],"99018":[[[46.904,1.843],[46.966,1.829],[46.948,1.755],[46.924,1.713],[46.867,1.751],[46.877,1.835],[46.904,1.843]]],"99019":[[[47.006,1.843],[47.055,1.808],[47.032,1.747],[47.006,1.709],[46.948,1.755],[46.966,1.829],[47.006,1.843]]],"99020":[[[47.082,1.857],[47.138,1.804],[47.137,1.74],[47.098,1.722],[47.032,1.747],[47.055,1.808],[47.082,1.857]]],"99021":[[[47.162,1.853],[47.209,1.802],[47.222,1.763],[47.167,1.721],[47.137,1.74],[47.138,1.804],[47.162,1.853]]],"99022":[[[47.26,1.857],[47.31,1.805],[47.305,1.738],[47.267,1.709],[47.222,1.763],[47.209,1.802],[47.26,1.857]]],"99023":[[[46.707,1.962],[46.743,1.928],[46.733,1.845],[46.701,1.829],[46.654,1.862],[46.652,1.929],[46.707,1.962]]],"99024":[[[46.781,1.96],[46.822,1.933],[46.834,1.849],[46.786,1.832],[46.733,1.845],[46.743,1.928],[46.781,1.96]]],"99025":[[[46.874,1.952],[46.923,1.943],[46.904,1.843],[46.877,1.835],[46.834,1.849],[46.822,1.933],[46.874,1.952]]],"99026":[[[46.957,1.958],[46.993,1.921],[47.006,1.843],[46.966,1.829],[46.904,1.843],[46.923,1.943],[46.957,1.958]]],"99027":[[[47.039,1.968],[47.087,1.913],[47.082,1.857],[47.055,1.808],[47.006,1.843],[46.993,1.921],[47.039,1.968]]],"99028":[[[47.128,1.978],[47.181,1.919],[47.162,1.853],[47.138,1.804],[47.082,1.857],[47.087,1.913],[47.128,1.978]]],"99029":[[[47.206,1.97],[47.258,1.913],[47.26,1.857],[47.209,1.802],[47.162,1.853],[47.181,1.919],[47.206,1.97]]],"99030":[[[47.304,1.978],[47.341,1.915],[47.347,1.846],[47.31,1.805],[47.26,1.857],[47.258,1.913],[47.304,1.978]]],"99031":[[[46.736,2.081],[46.778,2.036],[46.781,1.96],[46.743,1.928],[46.707,1.962],[46.689,2.031],[46.736,2.081]]],"99032":[[[46.819,2.072],[46.881,2.023],[46.874,1.952],[46.822,1.933],[46.781,1.96],[46.778,2.036],[46.819,2.072]]],"99033":[[[46.918,2.077],[46.954,2.031],[46.957,1.958],[46.923,1.943],[46.874,1.952],[46.881,2.023],[46.918,2.077]]],"99034":[[[47.004,2.068],[47.043,2.052],[47.039,1.968],[46.993,1.921],[46.957,1.958],[46.954,2.031],[47.004,2.068]]],"99035":[[[47.081,2.088],[47.141,2.038],[47.128,1.978],[47.087,1.913],[47.039,1.968],[47.043,2.052],[47.081,2.088]]],"99036":[[[47.163,2.065],[47.22,2.028],[47.206,1.97],[47.181,1.919],[47.128,1.978],[47.141,2.038],[47.163,2.065]]],"99037":[[[47.248,2.066],[47.297,2.039],[47.304,1.978],[47.258,1.913],[47.206,1.97],[47.22,2.028],[47.248,2.066]]],"99038":[[[47.35,2.057],[47.398,2.05],[47.393,1.972],[47.341,1.915],[47.304,1.978],[47.297,2.039],[47.35,2.057]]],"99039":[[[46.706,2.187],[46.745,2.136],[46.736,2.081],[46.689,2.031],[46.642,2.06],[46.65,2.132],[46.706,2.187]]],"99040":[[[46.783,2.164],[46.834,2.153],[46.819,2.072],[46.778,2.036],[46.736,2.081],[46.745,2.136],[46.783,2.164]]],"99041":[[[46.864,2.189],[46.906,2.153],[46.918,2.077],[46.881,2.023],[46.819,2.072],[46.834,2.153],[46.864,2.189]]],"99042":[[[46.946,2.186],[46.993,2.148],[47.004,2.068],[46.954,2.031],[46.918,2.077],[46.906,2.153],[46.946,2.186]]],"99043":[[[47.048,2.187],[47.082,2.146],[47.081,2.088],[47.043,2.052],[47.004,2.068],[46.993,2.148],[47.048,2.187]]],"99044":[[[47.129,2.174],[47.163,2.145],[47.163,2.065],[47.141,2.038],[47.081,2.088],[47.082,2.146],[47.129,2.174]]],"99045":[[[47.213,2.185],[47.263,2.138],[47.248,2.066],[47.22,2.028],[47.163,2.065],[47.163,2.145],[47.213,2.185]]],"99046":[[[47.314,2.187],[47.344,2.153],[47.35,2.057],[47.297,2.039],[47.248,2.066],[47.263,2.138],[47.314,2.187]]],"99047":[[[46.731,2.304],[46.789,2.267],[46.783,2.164],[46.745,2.136],[46.706,2.187],[46.692,2.249],[46.731,2.304]]],"99048":[[[46.831,2.295],[46.862,2.27],[46.864,2.189],[46.834,2.153],[46.783,2.164],[46.789,2.267],[46.831,2.295]]],"99049":[[[46.902,2.299],[46.954,2.267],[46.946,2.186],[46.906,2.153],[46.864,2.189],[46.862,2.27],[46.902,2.299]]],"99050":[[[47.003,2.283],[47.032,2.268],[47.048,2.187],[46.993,2.148],[46.946,2.186],[46.954,2.267],[47.003,2.283]]],"99051":[[[47.092,2.295],[47.128,2.245],[47.129,2.174],[47.082,2.146],[47.048,2.187],[47.032,2.268],[47.092,2.295]]],"99052":[[[47.173,2.301],[47.218,2.252],[47.213,2.185],[47.163,2.145],[47.129,2.174],[47.128,2.245],[47.173,2.301]]],"99053":[[[47.261,2.284],[47.3,2.264],[47.314,2.187],[47.263,2.138],[47.213,2.185],[47.218,2.252],[47.261,2.284]]],"99054":[[[46.778,2.407],[46.827,2.365],[46.831,2.295],[46.789,2.267],[46.731,2.304],[46.737,2.369],[46.778,2.407]]],"99055":[[[46.881,2.411],[46.922,2.346],[46.902,2.299],[46.862,2.27],[46.831,2.295],[46.827,2.365],[46.881,2.411]]],"99056":[[[46.967,2.41],[47.009,2.379],[47.003,2.283],[46.954,2.267],[46.902,2.299],[46.922,2.346],[46.967,2.41]]],"99057":[[[47.054,2.406],[47.09,2.372],[47.092,2.295],[47.032,2.268],[47.003,2.283],[47.009,2.379],[47.054,2.406]]],"99058":[[[47.14,2.404],[47.168,2.35],[47.173,2.301],[47.128,2.245],[47.092,2.295],[47.09,2.372],[47.14,2.404]]],"99059":[[[47.227,2.388],[47.254,2.372],[47.261,2.284],[47.218,2.252],[47.173,2.301],[47.168,2.35],[47.227,2.388]]],"99060":[[[46.748,2.499],[46.784,2.473],[46.778,2.407],[46.737,2.369],[46.686,2.396],[46.7,2.456],[46.748,2.499]]],"99061":[[[46.824,2.507],[46.875,2.479],[46.881,2.411],[46.827,2.365],[46.778,2.407],[46.784,2.473],[46.824,2.507]]],"99062":[[[46.906,2.523],[46.952,2.482],[46.967,2.41],[46.922,2.346],[46.881,2.411],[46.875,2.479],[46.906,2.523]]],"99063":[[[47.003,2.521],[47.043,2.485],[47.054,2.406],[47.009,2.379],[46.967,2.41],[46.952,2.482],[47.003,2.521]]],"99064":[[[47.079,2.506],[47.135,2.465],[47.14,2.404],[47.09,2.372],[47.054,2.406],[47.043,2.485],[47.079,2.506]]],"99065":[[[47.17,2.502],[47.209,2.454],[47.227,2.388],[47.168,2.35],[47.14,2.404],[47.135,2.465],[47.17,2.502]]],"99066":[[[46.867,2.625],[46.909,2.59],[46.906,2.523],[46.875,2.479],[46.824,2.507],[46.817,2.587],[46.867,2.625]]],"99067":[[[46.956,2.621],[46.994,2.584],[47.003,2.521],[46.952,2.482],[46.906,2.523],[46.909,2.59],[46.956,2.621]]],"99068":[[[47.053,2.611],[47.081,2.596],[47.079,2.506],[47.043,2.485],[47.003,2.521],[46.994,2.584],[47.053,2.611]]]},"centres":{"99001":[46.8648,1.4484],"99002":[46.9586,1.4489],"99003":[47.0413,1.4502],"99004":[46.7405,1.5644],"99005":[46.8272,1.5634],"99006":[46.9173,1.5581],"99007":[47.0016,1.5564],"99008":[47.0855,1.5551],"99009":[47.1779,1.5657],"99010":[46.7866,1.6712],"99011":[46.8742,1.6755],"99012":[46.9603,1.6729],"99013":[47.0422,1.6707],"99014":[47.1293,1.6739],"99015":[47.2166,1.6816],"99016":[46.7406,1.7852],"99017":[46.8277,1.7878],"99018":[46.9146,1.7877],"99019":[47.0022,1.7819],"99020":[47.0903,1.7798],"99021":[47.1723,1.7804],"99022":[47.2621,1.779],"99023":[46.6982,1.8923],"99024":[46.7833,1.8913],"99025":[46.8724,1.8926],"99026":[46.9582,1.8897],"99027":[47.0437,1.8849],"99028":[47.1296,1.8872],"99029":[47.2126,1.8857],"99030":[47.3034,1.8857],"99031":[46.7391,1.9997],"99032":[46.826,1.996],"99033":[46.9178,1.9974],"99034":[46.9985,1.9999],"99035":[47.0866,2.0061],"99036":[47.1733,1.9996],"99037":[47.2556,1.999],"99038":[47.347,2.0018],"99039":[46.6947,2.1045],"99040":[46.7826,2.1071],"99041":[46.8705,2.1112],"99042":[46.9536,2.1107],"99043":[47.0418,2.115],"99044":[47.1265,2.1093],"99045":[47.2118,2.1043],"99046":[47.3027,2.1066],"99047":[46.741,2.2182],"99048":[46.8271,2.2231],"99049":[46.9058,2.2272],"99050":[46.9961,2.2231],"99051":[47.0852,2.2192],"99052":[47.1707,2.217],"99053":[47.2615,2.2183],"99054":[46.782,2.3346],"99055":[46.8708,2.3309],"99056":[46.9596,2.3305],"99057":[47.0468,2.3338],"99058":[47.132,2.3276],"99059":[47.217,2.3245],"99060":[46.7389,2.4333],"99061":[46.8281,2.4403],"99062":[46.9173,2.4418],"99063":[47.0045,2.4472],"99064":[47.0902,2.4396],"99065":[47.1749,2.4271],"99066":[46.8663,2.552],"99067":[46.9533,2.5537],"99068":[47.0421,2.5504]},"frontieres":{"epci":[[[47.091,1.49],[47.033,1.519],[47.041,1.594],[47.077,1.626],[47.098,1.722],[47.032,1.747],[47.055,1.808]],[[46.701,1.829],[46.733,1.845],[46.786,1.832],[46.834,1.849],[46.877,1.835],[46.904,1.843],[46.966,1.829],[47.006,1.843],[47.055,1.808]],[[47.055,1.808],[47.082,1.857]],[[47.082,1.857],[47.138,1.804],[47.162,1.853],[47.209,1.802],[47.26,1.857],[47.31,1.805]],[[47.082,1.857],[47.087,1.913],[47.039,1.968],[47.043,2.052],[47.081,2.088],[47.082,2.146]],[[46.706,2.188],[46.745,2.136],[46.783,2.164],[46.834,2.153],[46.864,2.189],[46.906,2.153],[46.946,2.186],[46.993,2.148],[47.048,2.187]],[[47.082,2.146],[47.048,2.187]],[[47.082,2.146],[47.129,2.174],[47.163,2.145],[47.213,2.185],[47.263,2.138],[47.314,2.187]],[[47.048,2.187],[47.032,2.268],[47.092,2.295],[47.09,2.372],[47.054,2.406],[47.043,2.485],[47.079,2.506]]],"canton":[[[46.992,1.407],[47.009,1.485],[47.033,1.519],[47.041,1.594],[47.0,1.626],[47.006,1.709]],[[46.743,1.696],[46.776,1.763],[46.825,1.697],[46.867,1.751],[46.924,1.714],[46.948,1.755],[47.006,1.709]],[[47.006,1.709],[47.032,1.747]],[[47.032,1.747],[47.098,1.722],[47.137,1.74],[47.167,1.721],[47.222,1.763],[47.267,1.709]],[[47.032,1.747],[47.055,1.808],[47.006,1.843],[46.993,1.921],[47.039,1.968],[47.043,2.052]],[[46.689,2.031],[46.736,2.081],[46.779,2.036],[46.819,2.072],[46.88,2.023],[46.918,2.077],[46.954,2.031],[47.004,2.068]],[[47.043,2.052],[47.004,2.068]],[[47.043,2.052],[47.081,2.088],[47.141,2.038],[47.163,2.065],[47.22,2.028],[47.248,2.066],[47.297,2.039],[47.35,2.057]],[[47.004,2.068],[46.993,2.148],[47.048,2.187],[47.032,2.268]],[[46.731,2.304],[46.789,2.267],[46.831,2.295],[46.862,2.27],[46.902,2.299],[46.954,2.267],[47.004,2.283]],[[47.032,2.268],[47.004,2.283]],[[47.032,2.268],[47.092,2.295],[47.128,2.245],[47.173,2.301],[47.218,2.252],[47.261,2.284]],[[47.004,2.283],[47.008,2.379],[47.054,2.406],[47.043,2.485],[47.003,2.521],[46.994,2.584]]]},"contour":[[[46.859,1.384],[46.914,1.415],[46.952,1.395],[46.992,1.407],[47.042,1.377],[47.082,1.423],[47.091,1.49],[47.138,1.518],[47.182,1.508],[47.222,1.527],[47.227,1.607],[47.252,1.641],[47.267,1.709],[47.305,1.738],[47.31,1.805],[47.347,1.846],[47.341,1.915],[47.393,1.972],[47.398,2.05],[47.35,2.057],[47.344,2.153],[47.314,2.187],[47.3,2.264],[47.261,2.284],[47.254,2.372],[47.227,2.388],[47.209,2.454],[47.17,2.502],[47.135,2.465],[47.079,2.506],[47.081,2.596],[47.053,2.611],[46.994,2.584],[46.956,2.621],[46.909,2.59],[46.867,2.625],[46.817,2.587],[46.824,2.507],[46.784,2.473],[46.748,2.499],[46.7,2.456],[46.686,2.396],[46.737,2.369],[46.731,2.304],[46.692,2.249],[46.706,2.188],[46.65,2.132],[46.642,2.06],[46.689,2.031],[46.707,1.962],[46.652,1.929],[46.654,1.862],[46.701,1.829],[46.705,1.746],[46.743,1.696],[46.746,1.63],[46.703,1.604],[46.686,1.534],[46.732,1.492],[46.782,1.538],[46.816,1.479],[46.816,1.418],[46.859,1.384]]],"alias":{}};
+/* TERRITOIRE:FIN */
+  var F = { periode: 'avenir', du: '', au: '', niveau: 'commune', statuts: { p: true, r: true, a: false }, med: '', atelier: '', noms: true, contour: true };
+  var COMMUNES = [], contourCouche = null, survolCouche = null, premierCadrage = true, fuiteTimer = null;
+  var REDUIT = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  F.effets = !REDUIT;
+  /* contours simplifiés des communes, par code INSEE : [polygones][points [latitude, longitude]] (bloc TERRITOIRE) */
+  var COMMUNES_GEO = TERRITOIRE.contours, CONTOUR = TERRITOIRE.contour || [];
+  var SEANCES = [], marqueurs = [], cadrer = true, premierAffichage = true, ABSENTES = [], chargeEnCours = false;
+
+  /* ===== Carte et filtres ===== */
+  var carte = SANS_CARTE ? null : L.map('carte', { zoomControl: true });
+  if (carte) {
+    var planIGN = L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}', { maxZoom: 19, attribution: '© IGN, Géoplateforme' });
+    var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© les contributeurs d’OpenStreetMap' });
+    planIGN.addTo(carte);
+    L.control.layers({ 'Plan IGN': planIGN, 'OpenStreetMap': osm }, null, { position: 'topright' }).addTo(carte);
+    carte.setView([47.9, 2.2], 9);
+    var tuilesKo = 0;
+    [planIGN, osm].forEach(function (c) { c.on('tileerror', function () { if (++tuilesKo === 6) annoncer('Fond de carte indisponible sur ce poste (data.geopf.fr ou openstreetmap.org bloqué) : les lieux restent affichés.'); }); });
+
+    var panneau = L.control({ position: 'topleft' });
+    panneau.onAdd = function () {
+      var d = L.DomUtil.create('div', 'panneau');
+      d.innerHTML = '<h3>📌 Où ont lieu les séances ?</h3>' +
+        '<label class="l" for="f-periode">Période</label><select id="f-periode"><option value="avenir">À venir</option><option value="30">30 derniers jours</option><option value="annee">Année en cours</option><option value="12m">12 derniers mois</option><option value="tout">Toutes les dates</option><option value="perso">Dates choisies</option></select>' +
+        '<div class="dates" style="margin-top:6px"><div><span>Du</span><input type="date" id="f-du" aria-label="Date de début"></div><div><span>au</span><input type="date" id="f-au" aria-label="Date de fin"></div></div>' +
+        '<label class="l">Statut</label><div class="cases"><label><input type="checkbox" data-s="p" checked> Planifié</label><label><input type="checkbox" data-s="r" checked> Réalisé</label><label><input type="checkbox" data-s="a"> Annulé</label></div>' +
+        '<label class="l" for="f-niveau">Carte par</label><select id="f-niveau"><option value="commune">Commune (lieu de la séance)</option>' + (TERRITOIRE.niveaux || []).map(function (n) { return '<option value="' + esc(n.k) + '">' + esc(n.l) + '</option>'; }).join('') + '</select>' +
+        '<label class="l" for="f-med">Intervenant</label><select id="f-med"></select>' +
+        '<label class="l" for="f-atelier">Thème</label><select id="f-atelier"></select>' +
+        '<div class="cases" style="margin-top:8px"><label><input type="checkbox" id="f-noms" checked> Noms</label><label><input type="checkbox" id="f-contour" checked> Contour du territoire</label><label title="' + (REDUIT ? 'Désactivé : votre système demande de réduire les animations' : 'Halo, survol, apparition et déplacement animés') + '"><input type="checkbox" id="f-effets"' + (REDUIT ? ' disabled' : ' checked') + '> Effets</label></div>' +
+        '<div class="compte" id="compte" role="status">Chargement…</div>' +
+        '<div class="legende aide"><div><i style="background:var(--jaune)"></i>au moins une séance planifiée</div><div><i style="background:var(--turquoise)"></i>séances réalisées</div><div><i style="background:var(--saumon)"></i>séances annulées seulement</div><div>Taille du rond = nombre de séances. Pour un regroupement (intercommunalité, canton…), le rond est placé au centre de ses communes. Cliquer un rond pour la liste des séances ; cliquer une séance pour l’ouvrir dans Grist.</div></div>' +
+        '<button type="button" id="b-diag">🩺 Diagnostic</button> <button type="button" id="b-maj">↻ Actualiser</button>';
+      L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+      d.querySelector('#f-periode').addEventListener('change', function (e) { appliquerPeriode(e.target.value); cadrer = true; dessiner(); });
+      d.querySelector('#f-du').addEventListener('change', function (e) { F.du = e.target.value; periodeLibre(); cadrer = true; dessiner(); });
+      d.querySelector('#f-au').addEventListener('change', function (e) { F.au = e.target.value; periodeLibre(); cadrer = true; dessiner(); });
+      d.querySelector('#f-niveau').addEventListener('change', function (e) { F.niveau = e.target.value; cadrer = true; dessiner(); });
+      d.querySelector('#f-contour').addEventListener('change', function (e) { F.contour = e.target.checked; tracerContour(); });
+      d.querySelector('#f-effets').addEventListener('change', function (e) { F.effets = e.target.checked; appliquerEffets(); });
+      d.querySelectorAll('[data-s]').forEach(function (c) { c.addEventListener('change', function () { F.statuts[c.dataset.s] = c.checked; dessiner(); }); });
+      d.querySelector('#f-med').addEventListener('change', function (e) { F.med = e.target.value; cadrer = true; dessiner(); });
+      d.querySelector('#f-atelier').addEventListener('change', function (e) { F.atelier = e.target.value; cadrer = true; dessiner(); });
+      d.querySelector('#f-noms').addEventListener('change', function (e) { F.noms = e.target.checked; placerEtiquettes(); });
+      d.querySelector('#b-diag').addEventListener('click', diagnostic);
+      d.querySelector('#b-maj').addEventListener('click', function () { charger(true); });
+      return d;
+    };
+    panneau.addTo(carte);
+    appliquerPeriode('avenir'); tracerContour(); appliquerEffets();
+    carte.on('zoomend moveend', placerEtiquettes);
+  }
+
+  function remplirListe(id, valeurs, tous) {
+    var sel = $(id); if (!sel) return; var cur = sel.value;
+    sel.innerHTML = '<option value="">' + esc(tous) + '</option>' + valeurs.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
+    sel.value = valeurs.indexOf(cur) !== -1 ? cur : '';
+  }
+  /* Période = intervalle de dates [du ; au] (inclus). Les listes rapides ne font que remplir les deux champs. */
+  function plage(p) {
+    var d = new Date(AUJ + 'T00:00:00Z'), deb = '', fin = '';
+    if (p === 'avenir') deb = AUJ;
+    else if (p === 'annee') { deb = AUJ.slice(0, 4) + '-01-01'; fin = AUJ.slice(0, 4) + '-12-31'; }
+    else if (p === '30') { d.setUTCDate(d.getUTCDate() - 30); deb = d.toISOString().slice(0, 10); fin = AUJ; }
+    else if (p === '12m') { d.setUTCFullYear(d.getUTCFullYear() - 1); deb = d.toISOString().slice(0, 10); fin = AUJ; }
+    return [deb, fin];
+  }
+  function afficherPeriode() { var a = $('f-periode'), b = $('f-du'), c = $('f-au'); if (a) a.value = F.periode; if (b) b.value = F.du; if (c) c.value = F.au; }
+  function appliquerPeriode(p) { F.periode = p; if (p !== 'perso') { var r = plage(p); F.du = r[0]; F.au = r[1]; } afficherPeriode(); }
+  function periodeLibre() { F.periode = 'perso'; if (F.du && F.au && F.du > F.au) { var t = F.du; F.du = F.au; F.au = t; } afficherPeriode(); }
+  function dansPeriode(iso) {
+    if (!iso) return !F.du && !F.au;
+    return (!F.du || iso >= F.du) && (!F.au || iso <= F.au);
+  }
+  function appliquerEffets() { var c = $('carte'); if (c) c.classList.toggle('sans-effets', !F.effets); }
+  function cadrerSur(bornes, opts) {
+    if (F.effets && !premierCadrage) carte.flyToBounds(bornes, Object.assign({ duration: 1.1 }, opts));
+    else carte.fitBounds(bornes, opts);
+    premierCadrage = false;
+  }
+  /* Territoire qui s'allume : contours des communes concernées par le rond survolé */
+  function surligner(lieu, couleur) {
+    effacerSurvol();
+    var codes = {};
+    if (lieu.groupe) {
+      var niv = F.niveau, nom = lieu.nomBrut;
+      COMMUNES.forEach(function (c) { if (c.g[niv] === nom) codes[c.insee] = true; });
+    } else lieu.seances.forEach(function (s) { if (s.insee) codes[s.insee] = true; });
+    var polys = [];
+    Object.keys(codes).forEach(function (k) { (COMMUNES_GEO[k] || []).forEach(function (r) { polys.push([r]); }); });
+    if (!polys.length) return;
+    survolCouche = L.polygon(polys, { color: couleur, weight: 1.5, fillColor: couleur, fillOpacity: .28, interactive: false, className: 'survol' }).addTo(carte);
+    survolCouche.bringToBack();
+  }
+  function effacerSurvol() { if (survolCouche) { survolCouche.remove(); survolCouche = null; } }
+  function bulle(e, lieu) {
+    var b = $('bulle'), n = lieu.seances.length, av = lieu.seances.filter(function (s) { return s.st === 'p' && s.iso && s.iso >= AUJ; }).length, ins = lieu.seances.reduce(function (t, s) { return t + (s.insc || 0); }, 0);
+    if (e.type === 'mouseover') b.innerHTML = '<b>' + esc(lieu.commune || 'Commune ?') + '</b>' + n + ' séance' + (n > 1 ? 's' : '') + ' · ' + av + ' à venir · ' + ins + ' inscrit' + (ins > 1 ? 's' : '');
+    b.style.display = 'block';
+    var p = e.containerPoint, w = b.offsetWidth, h = b.offsetHeight, W = $('carte').clientWidth, H = $('carte').clientHeight;
+    b.style.left = Math.max(4, Math.min(W - w - 4, p.x + 14)) + 'px'; b.style.top = Math.max(4, Math.min(H - h - 4, p.y - h - 10)) + 'px';
+  }
+  function tracerContour() {
+    if (!carte) return;
+    if (contourCouche) { contourCouche.remove(); contourCouche = null; }
+    if (F.contour && CONTOUR.length) { contourCouche = L.polyline(CONTOUR, { color: '#283583', weight: 2.5, dashArray: '7 5', interactive: false }).addTo(carte); contourCouche.bringToBack(); }
+  }
+  function placerEtiquettes() {
+    if (!carte) return;
+    var boites = [];
+    var chevauche = function (b) { return boites.some(function (o) { return b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y; }); };
+    marqueurs.forEach(function (o) {
+      var m = o.m, lieu = o.lieu; m.unbindTooltip();
+      if (!F.noms) return;
+      var txt = lieu.court || lieu.commune || [].concat(Array.from(lieu.salles))[0] || '?', p = carte.latLngToContainerPoint(m.getLatLng()), w = txt.length * 7 + 16, h = 22, r = m.getRadius() + 4;
+      var essais = [
+        { dir: 'right', off: [r, 0], b: { x: p.x + r, y: p.y - h / 2, w: w, h: h } },
+        { dir: 'left', off: [-r, 0], b: { x: p.x - r - w, y: p.y - h / 2, w: w, h: h } },
+        { dir: 'top', off: [0, -r], b: { x: p.x - w / 2, y: p.y - r - h, w: w, h: h } },
+        { dir: 'bottom', off: [0, r], b: { x: p.x - w / 2, y: p.y + r, w: w, h: h } }
+      ];
+      var choix = essais.filter(function (e) { return !chevauche(e.b); })[0];
+      if (!choix) return;
+      boites.push(choix.b);
+      m.bindTooltip(esc(txt), { permanent: true, direction: choix.dir, offset: choix.off, className: 'etiquette' });
+    });
+  }
+
+  function filtrer() { return SEANCES.filter(function (s) { return dansPeriode(s.iso) && F.statuts[s.st] && (!F.med || s.med === F.med) && (!F.atelier || s.atelier === F.atelier); }); }
+  function aPosition(s) { return !(s.lat === null || s.lon === null || (s.lat === 0 && s.lon === 0) || Math.abs(s.lat) > 90 || Math.abs(s.lon) > 180); }
+
+  function dessinerListe() {
+    var choisies = filtrer(), lieux = {};
+    choisies.forEach(function (s) { var k = (F.niveau === 'commune' ? s.commune : s.g[F.niveau]) || '(non renseigné)'; var l = lieux[k] = lieux[k] || { n: 0, avenir: 0, real: 0, der: '' };
+      l.n++; if (s.st === 'p' && s.iso && s.iso >= AUJ) l.avenir++; if (s.st === 'r') l.real++; if (s.iso && s.iso > l.der) l.der = s.iso; });
+    var d = $('secours'); d.style.display = 'block'; $('carte').style.display = 'none';
+    var keys = Object.keys(lieux).sort(function (a, b) { return lieux[b].n - lieux[a].n; });
+    d.innerHTML = '<div class="alerte"><b>La carte ne peut pas s’afficher sur ce poste</b> : la bibliothèque de carte (Leaflet, cdnjs.cloudflare.com) est bloquée par le réseau ou le navigateur. Demandez au service informatique de l’autoriser. En attendant, voici les lieux en liste (toutes les dates).</div>' +
+      '<table><thead><tr><th>Territoire</th><th>Séances</th><th>À venir</th><th>Réalisées</th><th>Dernière date</th></tr></thead><tbody>' +
+      keys.map(function (c) { var l = lieux[c]; return '<tr><td>' + esc(c) + '</td><td class="n">' + l.n + '</td><td class="n">' + l.avenir + '</td><td class="n">' + l.real + '</td><td>' + esc(fmtJour(l.der)) + '</td></tr>'; }).join('') +
+      '</tbody></table>' + (keys.length ? '' : '<p>Aucune séance reçue.</p>') + '<p><button type="button" id="b-diag2">🩺 Diagnostic</button></p>';
+    var b = $('b-diag2'); if (b) b.addEventListener('click', diagnostic);
+  }
+
+  function dessiner() {
+    if (SANS_CARTE) { F.periode = 'tout'; F.du = ''; F.au = ''; return dessinerListe(); }
+    if (premierAffichage && SEANCES.length) {
+      premierAffichage = false;
+      if (!filtrer().some(aPosition)) {
+        ['12m', 'tout'].some(function (p) { appliquerPeriode(p); return filtrer().some(aPosition); });
+        if (filtrer().some(aPosition)) annoncer(F.periode === '12m' ? 'Aucune séance à venir : la carte montre les 12 derniers mois.' : 'Aucune séance à venir ni récente : la carte montre toutes les dates.');
+      }
+    }
+    var anciens = marqueurs; marqueurs = []; effacerSurvol(); $('bulle').style.display = 'none';
+    var ancienneCle = {}; anciens.forEach(function (o) { ancienneCle[o.cle] = true; });
+    var AUJ7 = new Date(AUJ + 'T00:00:00Z'); AUJ7.setUTCDate(AUJ7.getUTCDate() + 7); AUJ7 = AUJ7.toISOString().slice(0, 10);
+    var rang = 0;
+    var choisies = filtrer(), lieux = {}, sansCoord = 0;
+    var niv = F.niveau;
+    choisies.forEach(function (s) {
+      if (niv === 'commune') {
+        if (!aPosition(s)) { sansCoord++; return; }
+        var cle = s.lat.toFixed(5) + ',' + s.lon.toFixed(5);
+        var l = lieux[cle] = lieux[cle] || { lat: s.lat, lon: s.lon, commune: s.commune, salles: new Set(), seances: [] };
+        if (s.salle) l.salles.add(s.salle); l.seances.push(s);
+      } else {
+        var nom = s.g[niv], ctr = nom ? (CENTRES[niv] || {})[nom] : null;
+        if (!ctr) { sansCoord++; return; }
+        var g = lieux[nom] = lieux[nom] || { lat: ctr[0], lon: ctr[1], nomBrut: nom, commune: nom, court: nomCourt(nom), salles: new Set(), seances: [], groupe: true };
+        if (s.commune) g.salles.add(s.commune); g.seances.push(s);
+      }
+    });
+    var cles = Object.keys(lieux);
+    cles.forEach(function (k) {
+      var lieu = lieux[k], n = lieu.seances.length;
+      var plan = lieu.seances.some(function (s) { return s.st === 'p'; }), reel = lieu.seances.some(function (s) { return s.st === 'r'; });
+      var fond = plan ? '#FAB40A' : reel ? '#3CBAA2' : '#ED6E6C';
+      var rayon = Math.min(24, 7 + 3 * Math.sqrt(n));
+      var urgent = lieu.seances.some(function (s) { return s.st === 'p' && s.iso && s.iso >= AUJ && s.iso <= AUJ7; });
+      var halo = null;
+      if (urgent) halo = L.circleMarker([lieu.lat, lieu.lon], { radius: rayon, color: '#283583', weight: 3, fill: false, interactive: false, className: 'halo' }).addTo(carte);
+      var m = L.circleMarker([lieu.lat, lieu.lon], { radius: rayon, color: '#ffffff', weight: 2, fillColor: fond, fillOpacity: .9, className: 'rond' + (ancienneCle[k] ? '' : ' apparait') }).addTo(carte);
+      if (!ancienneCle[k] && m.getElement()) m.getElement().style.animationDelay = Math.min(450, rang++ * 18) + 'ms';
+      m.on('mouseover mousemove', function (e) { bulle(e, lieu); if (e.type === 'mouseover') surligner(lieu, fond); });
+      m.on('mouseout', function () { $('bulle').style.display = 'none'; effacerSurvol(); });
+      var tri = lieu.seances.slice().sort(function (a, b) { return (F.periode === 'avenir' ? 1 : -1) * String(a.iso).localeCompare(String(b.iso)); });
+      var ins = lieu.seances.reduce(function (t, s) { return t + (s.insc || 0); }, 0);
+      var lignes = tri.slice(0, 25).map(function (s) {
+        return '<tr class="lien" data-id="' + esc(s.id) + '"><td>' + esc(fmtJour(s.iso)) + '<br><span class="sous">' + esc(s.horaires || '') + '</span></td>' +
+          '<td>' + esc(s.atelier || '—') + '<br><span class="sous">' + (lieu.groupe && s.commune ? esc(s.commune) + ' · ' : '') + esc(s.med || 'intervenant ?') + ' · ' + esc(s.insc == null ? 0 : s.insc) + ' inscrit(s)' +
+          (s.st === 'p' && s.places !== null ? ' · ' + esc(s.places > 0 ? s.places + ' place(s)' : 'complet') : '') + (s.st === 'r' ? ' · ' + esc(s.pres == null ? 0 : s.pres) + ' présent(s)' : '') + '</span></td>' +
+          '<td><span class="pill ' + esc(s.st) + '">' + esc(s.statut || '') + '</span></td></tr>';
+      }).join('');
+      m.bindPopup('<div class="popup"><b>' + esc(lieu.commune || 'Commune ?') + '</b><div class="sous">' + esc((lieu.groupe ? (lieu.salles.size > 8 ? Array.from(lieu.salles).slice(0, 8).join(' · ') + ' …' : Array.from(lieu.salles).join(' · ')) : Array.from(lieu.salles).join(' · ')) || (lieu.groupe ? 'Communes non précisées' : 'Salle non précisée')) + ' — ' + n + ' séance' + (n > 1 ? 's' : '') + ', ' + ins + ' inscrit' + (ins > 1 ? 's' : '') + '</div><table>' + lignes + '</table>' +
+        (n > 25 ? '<div class="sous">… et ' + (n - 25) + ' autres (affiner les filtres)</div>' : '') + '</div>', { maxWidth: 420, maxHeight: 340 });
+      marqueurs.push({ m: m, lieu: lieu, halo: halo, cle: k });
+    });
+    anciens.forEach(function (o) {
+      var gone = function () { o.m.remove(); if (o.halo) o.halo.remove(); };
+      if (F.effets && !lieux[o.cle] && o.m.getElement()) { o.m.getElement().classList.add('part'); if (o.halo && o.halo.getElement()) o.halo.getElement().classList.add('part'); setTimeout(gone, 320); } else gone();
+    });
+    var nb = choisies.length - sansCoord;
+    var nv = (TERRITOIRE.niveaux || []).filter(function (n) { return n.k === niv; })[0], unite = niv === 'commune' ? ['lieu', 'lieux'] : [nv ? nv.s : 'regroupement', (nv ? nv.s : 'regroupement') + 's'];
+    $('compte').textContent = nb + ' séance' + (nb > 1 ? 's' : '') + ' · ' + cles.length + ' ' + unite[cles.length > 1 ? 1 : 0] + (sansCoord ? ' · ' + sansCoord + ' sans ' + (niv === 'commune' ? 'position' : 'rattachement connu') : '');
+    var vide = $('vide'); vide.style.display = cles.length ? 'none' : 'block';
+    vide.textContent = chargeEnCours ? 'Chargement des séances…'
+      : !SEANCES.length ? 'Aucune séance reçue : le widget doit lire la table « ' + T.AT + ' » (accès complet ; nom réglé dans CONFIG).'
+      : ABSENTES.length ? 'Colonnes introuvables : ' + ABSENTES.join(', ') + '. Cliquez sur « Diagnostic ».'
+      : choisies.length ? 'Les ' + choisies.length + ' séances choisies n’ont pas de position : commune non reconnue dans le fond de carte, ou salle sans Latitude/Longitude.'
+      : !SEANCES.some(aPosition) ? 'Aucune séance n’a de position : vérifiez le fond de carte TERRITOIRE et l’orthographe des communes (bouton Diagnostic).'
+      : 'Aucune séance pour ces filtres : choisissez une autre période (par exemple « Toutes les dates »).';
+    if (!cles.length && cadrer && contourCouche) { cadrerSur(contourCouche.getBounds(), { paddingTopLeft: [280, 20], paddingBottomRight: [20, 20] }); cadrer = false; }
+    if (cles.length && cadrer) {
+      var pts = cles.map(function (k) { return [lieux[k].lat, lieux[k].lon]; });
+      cadrerSur(L.latLngBounds(pts), { paddingTopLeft: [280, 40], paddingBottomRight: [40, 40], maxZoom: 12 });
+      cadrer = false;
+    }
+    placerEtiquettes();
+  }
+
+  document.addEventListener('click', function (e) {
+    var tr = e.target.closest && e.target.closest('tr.lien');
+    if (tr) { try { var p = grist.setCursorPos({ rowId: Number(tr.dataset.id) }); if (p && p.catch) p.catch(function () {}); } catch (err) { /* sans effet hors Grist */ } }
+  });
+
+  /* ===== Communes du fond de carte : nom → code, position, regroupements ===== */
+  var tkey = function (s) { return norm(s).replace(/\b\d{5}\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(ville de|commune de|mairie de) /, '').split(' ').map(function (t) { return t === 'st' ? 'saint' : t === 'ste' ? 'sainte' : t; }).join(' '); };
+  var COM_PAR_NOM = {}, GEO = TERRITOIRE.centres || {};
+  var gnom = function (niv, code) { var g = ((TERRITOIRE.groupes || {})[niv] || {})[code]; return g ? (g.c || g.n) : (code || ''); };
+  COMMUNES = Object.keys(TERRITOIRE.communes).map(function (code) {
+    var v = TERRITOIRE.communes[code], o = { nom: v[0], insee: code, lat: null, lon: null, g: {} };
+    (TERRITOIRE.niveaux || []).forEach(function (n) { o.g[n.k] = gnom(n.k, (v[2] || {})[n.k]); });
+    COM_PAR_NOM[tkey(v[0])] = o; COM_PAR_NOM[tkey(v[0]).replace(/^(le|la|les|l) /, '')] = o;
+    return o;
+  });
+  Object.keys(TERRITOIRE.alias || {}).forEach(function (a) { var c = TERRITOIRE.communes[TERRITOIRE.alias[a]]; if (c) COM_PAR_NOM[tkey(a)] = COM_PAR_NOM[tkey(c[0])]; });
+  function communeDe(nom) {
+    if (nom == null || nom === '') return null;
+    var k = tkey(nom), hit = COM_PAR_NOM[k] || COM_PAR_NOM[k.replace(/^(le|la|les|l) /, '')];
+    if (!hit) { var t = k.split(' '); for (var n = t.length - 1; n >= 1 && !hit; n--) { var p = t.slice(0, n).join(' '); if (p.length >= 4) hit = COM_PAR_NOM[p]; } }   /* « Ville quartier sud » */
+    return hit || null;
+  }
+  /* ===== Centre de chaque regroupement : moyenne des centres de ses communes ===== */
+  var CENTRES = {};
+  function calculerCentres() {
+    (TERRITOIRE.niveaux || []).forEach(function (n) {
+      var acc = {};
+      COMMUNES.forEach(function (c) { var p = GEO[c.insee], k = c.g[n.k]; if (!p || !k) return; var a = acc[k] = acc[k] || { la: 0, lo: 0, n: 0 }; a.la += p[0]; a.lo += p[1]; a.n++; });
+      CENTRES[n.k] = {}; Object.keys(acc).forEach(function (k) { CENTRES[n.k][k] = [acc[k].la / acc[k].n, acc[k].lo / acc[k].n]; });
+    });
+  }
+  calculerCentres();
+  function nomCourt(n) { return String(n || '').replace(/^Communaut[ée]s? de [Cc]ommunes?\\s+(de la |de l[’']|du |des |de |d[’'])?/, 'CC ').replace(/^Communaut[ée] (d[’']|de l[’'])\\s*[Aa]gglom[ée]ration\\s*(de la |de l[’']|du |des |de |d[’'])?/, 'CA ').trim(); }
+
+  /* ===== Lecture des données ===== */
+  function colonne(t, noms) { if (!t) return null; var ks = Object.keys(t); for (var i = 0; i < noms.length; i++) { var n = norm(noms[i]).replace(/[^a-z0-9]+/g, '_'); for (var j = 0; j < ks.length; j++) if (norm(ks[j]).replace(/[^a-z0-9]+/g, '_') === n) return ks[j]; } return null; }
+  function charger(manuel) {
+    if (typeof grist === 'undefined') { $('vide').style.display = 'block'; $('vide').textContent = 'API Grist indisponible.'; return Promise.resolve(); }
+    chargeEnCours = true; if (manuel) annoncer('Actualisation…');
+    var opt = function (t) { return t ? grist.docApi.fetchTable(t).then(function (d) { return d; }, function () { return null; }) : Promise.resolve(null); };
+    return Promise.all([grist.docApi.fetchTable(T.AT), opt(T.SAL), opt(T.CONF)]).then(function (r) {
+      var at = r[0], sal = r[1], conf = r[2], K = CONFIG.colonnes, C = {};
+      Object.keys(K).forEach(function (k) { C[k] = colonne(at, K[k]); });
+      ABSENTES = ['date', 'statut', 'commune'].filter(function (k) { return !C[k]; }).map(function (k) { return K[k][0]; });
+      var presences = Object.keys(at).filter(function (k) { return /^\D*\d{1,2}_presen/.test(norm(k).replace(/[^a-z0-9]+/g, '_')); });
+      var cSalNom = colonne(sal, CONFIG.salles.nom), cSalLa = colonne(sal, ['Latitude']), cSalLo = colonne(sal, ['Longitude']);
+      var salById = {}, salByNom = {};
+      col(sal, 'id').forEach(function (id, i) { var o = { nom: String(col(sal, cSalNom)[i] || ''), lat: num(col(sal, cSalLa)[i]), lon: num(col(sal, cSalLo)[i]) }; salById[id] = o; salByNom[norm(o.nom)] = o; });
+      var cTh = colonne(conf, CONFIG.themes.nom), confById = {};
+      col(conf, 'id').forEach(function (id, i) { confById[id] = String(col(conf, cTh)[i] || ''); });
+      var seances = col(at, 'id').map(function (id, i) {
+        var get = function (k) { return C[k] ? col(at, C[k])[i] : null; };
+        var cv = get('commune'), sv = get('salle'), av = get('theme');
+        var c = typeof cv === 'string' ? communeDe(cv) : null, s = typeof sv === 'string' ? salByNom[norm(sv)] : salById[refId(sv)];
+        var atelier = typeof av === 'string' ? av : (confById[refId(av)] || (av == null ? '' : String(av)));
+        var pres = 0; presences.forEach(function (k) { if (statutPresent(col(at, k)[i])) pres++; });
+        if (!presences.length && get('presents') != null) pres = num(get('presents')) || 0;
+        var insc = num(get('inscrits')), statut = get('statut');
+        var g = c ? c.g : {}, ctr = c ? GEO[c.insee] : null;
+        return { id: id, iso: jour(get('date')), horaires: get('horaires') || '', statut: statut || '', st: statutCle(statut), atelier: atelier, commune: c ? c.nom : (typeof cv === 'string' ? cv : ''), salle: s ? s.nom : '',
+          g: g, med: String(get('intervenant') || ''), insc: insc, pres: pres, places: insc === null || !CONFIG.placesMax ? null : Math.max(0, CONFIG.placesMax - insc),
+          lat: s && s.lat !== null && s.lon !== null ? s.lat : (ctr ? ctr[0] : null), lon: s && s.lat !== null && s.lon !== null ? s.lon : (ctr ? ctr[1] : null), insee: c ? c.insee : '' };
+      }).filter(function (s) { return s.st !== 'x'; });
+      SEANCES = seances; chargeEnCours = false;
+      var uniq = function (k) { var v = {}; SEANCES.forEach(function (s) { if (s[k]) v[s[k]] = 1; }); return Object.keys(v).sort(function (a, b) { return a.localeCompare(b, 'fr', { numeric: true }); }); };
+      if (carte) { remplirListe('f-med', uniq('med'), 'Tous les intervenants'); remplirListe('f-atelier', uniq('atelier'), 'Tous les thèmes'); F.med = $('f-med').value; F.atelier = $('f-atelier').value; }
+      dessiner();
+    }).catch(function (e) {
+      chargeEnCours = false; SEANCES = [];
+      var v = $('vide'); v.style.display = 'block'; v.textContent = 'Lecture impossible : ' + explain(e) + '. Cliquez sur « Diagnostic ».';
+      if (SANS_CARTE) dessinerListe();
+    });
+  }
+  function statutPresent(v) { var n = norm(v == null ? '' : v); return /^(present|oui|o|x|1|vrai|true|venu|p)\b/.test(n) || v === true; }
+
+  function diagnostic() {
+    var L_ = ['Diagnostic Carte des séances — ' + new Date().toLocaleString('fr-FR'),
+      'API Grist chargée : ' + (typeof grist !== 'undefined' ? 'oui' : 'NON'),
+      'Bibliothèque de carte (Leaflet) : ' + (SANS_CARTE ? 'NON (cdnjs.cloudflare.com bloqué)' : 'oui'),
+      'Fond de carte : ' + (TERRITOIRE.nom || 'vide') + ' · ' + Object.keys(TERRITOIRE.communes).length + ' communes',
+      'Séances lues : ' + SEANCES.length + ' · avec position : ' + SEANCES.filter(aPosition).length + ' · commune non reconnue : ' + SEANCES.filter(function (s) { return s.commune && !s.insee; }).length];
+    $('diag').style.display = 'block'; $('diag-out').value = L_.join('\n') + '\nTest des tables…';
+    if (typeof grist === 'undefined') return;
+    var chain = Promise.resolve();
+    [[T.AT, ['date', 'statut', 'commune', 'theme', 'intervenant', 'inscrits']], [T.SAL, null], [T.CONF, null]].forEach(function (x) {
+      if (!x[0]) return;
+      chain = chain.then(function () {
+        return grist.docApi.fetchTable(x[0]).then(function (d) {
+          L_.push('Table ' + x[0] + ' : OK, ' + col(d, 'id').length + ' lignes');
+          if (x[1]) { var miss = x[1].filter(function (k) { return !colonne(d, CONFIG.colonnes[k]); }).map(function (k) { return CONFIG.colonnes[k][0]; }); if (miss.length) L_.push('  colonnes absentes : ' + miss.join(', ')); }
+        }, function (e) { L_.push('Table ' + x[0] + ' : ' + (x[1] ? 'ÉCHEC ' : 'absente (facultative) ') + explain(e)); });
+      });
+    });
+    chain.then(function () { $('diag-out').value = L_.join('\n'); });
+  }
+  $('diag-close').addEventListener('click', function () { $('diag').style.display = 'none'; });
+  $('diag-copy').addEventListener('click', function () { var t = $('diag-out'); t.focus(); t.select(); try { document.execCommand('copy'); annoncer('Diagnostic copié'); } catch (e) {} });
+  window.addEventListener('error', function (ev) { var v = $('vide'); v.style.display = 'block'; v.textContent = 'Erreur du widget : ' + (ev.message || 'inconnue') + '. Cliquez sur « Diagnostic ».'; });
+
+  if (typeof grist === 'undefined') {
+    $('vide').style.display = 'block'; $('vide').textContent = "L'API Grist n'a pas pu être chargée (adresse de grist-plugin-api.js injoignable depuis ce poste).";
+    if (SANS_CARTE) dessinerListe();
+    return;
+  }
+  grist.ready({ requiredAccess: 'full' });
+  var tempo = null;
+  try { grist.onRecords(function () { clearTimeout(tempo); tempo = setTimeout(function () { charger(false); }, 600); }); } catch (e) {}
+  charger(false);
+})();
+</script>
+</body>
+</html>

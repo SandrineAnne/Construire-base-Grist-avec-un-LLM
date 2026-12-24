@@ -1,0 +1,2083 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indicateurs et cartes</title>
+<style>
+:root{--navy:#283583;--teal:#3CBAA2;--coral:#F07E54;--yellow:#FAB40A;--ink:#1E2433;--mute:#5B6275;--line:#E3E6EF;--grey:#9AA1B5}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font:14px/1.4 Arial,Helvetica,sans-serif}
+#app{padding:12px 16px 28px;max-width:1500px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line);position:relative;margin-bottom:12px}
+.top:after{content:"";position:absolute;left:0;bottom:-1px;width:56px;height:3px;background:var(--yellow)}
+h1{margin:0;font-size:20px;color:var(--navy)}
+.meta{margin:2px 0 0;color:var(--mute);font-size:12px}.demo{color:var(--coral)}
+.tabs{display:flex;gap:4px}
+.tabs button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--navy);padding:6px 12px;border-radius:4px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.badge{background:var(--coral);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:4px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:0 0 12px}
+.filters label{display:flex;flex-direction:column;font-size:11px;color:var(--mute);gap:2px}
+select,textarea{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:5px 6px;background:#fff;max-width:240px}
+textarea{width:100%;max-width:640px;font-family:Consolas,monospace;font-size:12px}
+.reset{font:inherit;border:1px solid var(--navy);color:var(--navy);background:#fff;border-radius:4px;padding:5px 10px;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.kpi.warn{border-color:var(--coral)}
+.kpi-v{font-size:26px;font-weight:700;color:var(--navy);line-height:1.1}
+.kpi-l{font-size:12px;color:var(--ink);margin-top:2px}
+.kpi-s{font-size:11px;color:var(--mute);margin-top:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:12px 14px;min-width:0}
+.card.wide{grid-column:1/-1}
+.card-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+h3{margin:0 0 4px;font-size:14px;color:var(--navy);line-height:1.3}
+h4{margin:12px 0 6px;font-size:12px;color:var(--mute);font-weight:700}
+.sub{margin:0 0 8px;font-size:11px;color:var(--mute)}
+.tbtn{font:inherit;font-size:11px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:4px;padding:2px 8px;cursor:pointer;flex:none}
+.tbtn[aria-pressed=true]{background:var(--navy);color:#fff}
+.slot{width:100%}
+.svg{display:block;max-width:100%}.svg .grid{stroke:var(--line);stroke-width:1}.svg .base{stroke:var(--grey)}
+.svg .ax{font-size:11px;fill:var(--mute)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--mute);margin:2px 0 6px}
+.legend i,.dleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.hb-row{display:grid;grid-template-columns:minmax(80px,32%) 1fr auto;gap:8px;align-items:center;padding:3px 4px;border-radius:4px}
+.hb-row.pick{cursor:pointer}.hb-row.pick:hover{background:#F4F6FB}.hb-row.on{outline:2px solid var(--navy)}
+.hb-l{font-size:12px;overflow-wrap:anywhere;line-height:1.25}
+.hb-t{display:flex;flex-direction:column;gap:2px}
+.hb-b{height:8px;border-radius:0 4px 4px 0;min-width:0}
+.hb-t.s1 .hb-b{height:12px}.hb-t.s2 .hb-b{height:7px}.hb-t.s3 .hb-b{height:6px}
+.hb-v{font-size:11px;color:var(--ink);text-align:right;white-space:nowrap}
+.donut{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.dc{font-size:24px;font-weight:700;fill:var(--navy)}.dcl{font-size:10px;fill:var(--mute)}
+.dleg{list-style:none;margin:0;padding:0;flex:1;min-width:190px}
+.dleg li{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:12px}
+.dl{flex:1}.dp{color:var(--mute);width:48px;text-align:right}
+.tw{overflow:auto;max-height:420px}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:700;position:sticky;top:0;background:#fff}
+td.n{text-align:right;font-variant-numeric:tabular-nums}.mut{color:var(--mute)}
+.checks{list-style:none;margin:0;padding:0}.checks li{padding:4px 0;font-size:12px}
+.chip{display:inline-block;min-width:68px;text-align:center;border-radius:3px;font-size:10px;font-weight:700;padding:1px 6px;margin-right:6px;color:#fff;background:var(--navy)}
+.ko .chip{background:var(--coral)}
+.empty{color:var(--mute);font-style:italic;margin:8px 0}
+.warn-t{color:var(--coral);font-weight:700;font-size:12px}
+.banner{border:1px solid var(--coral);border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:12px}
+.fatal{border:1px solid var(--coral);border-radius:6px;padding:14px;color:var(--ink)}
+.opt{display:block;margin:6px 0 10px;font-size:12px}
+code{background:#F4F6FB;padding:1px 4px;border-radius:3px}
+#tip{position:fixed;display:none;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:6px 9px;border-radius:4px;z-index:9;max-width:320px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.hb-row{grid-template-columns:90px 1fr auto}}
+
+.logo{height:68px;width:auto;margin:-6px 0 -4px}
+.note{margin:0 0 10px;font-size:12px;color:var(--mute)}
+.top{align-items:center}
+
+.tabs.main{margin:0 0 12px;flex-wrap:wrap}
+.tabs.main button{font-weight:700}
+tr.pick{cursor:pointer}tr.pick:hover td,tr.pick:hover th{background-color:#F4F6FB}tr.pick.on td,tr.pick.on th{box-shadow:inset 0 2px 0 var(--navy),inset 0 -2px 0 var(--navy)}
+.mx table{width:auto;min-width:100%}.mx th.rl{position:sticky;left:0;background:#fff;font-weight:400;color:var(--ink);white-space:nowrap;z-index:1}
+.mx td.n{min-width:34px;text-align:center}.mx td.tot,.mx tr.tr-tot td,.mx tr.tr-tot th{font-weight:700;color:var(--navy)}.mx tr.tr-tot th{background:#fff}
+.mx th.rot{height:150px;vertical-align:bottom;padding:4px 2px;text-align:center}.mx th.rot span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:11px}
+.mx th.n{text-align:center}
+.fiche{margin:0;display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:0}
+.fiche dt,.fiche dd{margin:0;padding:7px 4px;border-bottom:1px solid var(--line);font-size:12px}
+.fiche dt{color:var(--mute)}.fiche dd{color:var(--ink);font-weight:700}.fiche dd small{font-weight:400;color:var(--mute)}
+details{border-bottom:1px solid var(--line);padding:5px 2px}summary{cursor:pointer;font-size:12px;color:var(--navy);font-weight:700}
+details p{margin:6px 0 4px;font-size:12px;color:var(--ink);line-height:1.5}
+.pf-bar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:4px 0 8px}.pf-l{display:flex;flex-direction:column;font-size:11px;color:var(--mute);gap:2px}.pf-i{font:inherit;color:var(--ink);border:1px solid var(--navy);border-radius:4px;padding:6px 8px;width:340px;max-width:100%}.pf-k{margin-top:12px}.pf-g{margin-bottom:16px;padding-bottom:16px;border-bottom:3px solid var(--yellow)}
+.alertchip{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:10px;background:var(--coral);color:#fff;font-size:11px;font-weight:700;border:0;cursor:pointer}
+.alertchip:focus-visible{outline:3px solid var(--navy)}
+.bad{color:var(--coral);font-weight:700}
+
+/* ===================== EFFETS VISUELS (verre dépoli + animations) — désactivables ===================== */
+html.fx{background:linear-gradient(135deg,#D9E3FA 0%,#DDF1EE 50%,#FFEDC4 100%) fixed;--mute:#3A4157}
+html.fx body{background:transparent}
+html.fx body:before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
+  background:radial-gradient(34% 30% at 16% 22%,rgba(40,53,131,.40),transparent 70%),radial-gradient(32% 32% at 84% 16%,rgba(60,186,162,.50),transparent 70%),radial-gradient(36% 34% at 70% 84%,rgba(250,180,10,.42),transparent 70%),radial-gradient(28% 28% at 12% 82%,rgba(240,126,84,.34),transparent 70%),radial-gradient(24% 24% at 50% 50%,rgba(60,186,162,.22),transparent 70%)}
+html.fx.fx-motion body:before{animation:fx-drift 38s ease-in-out infinite alternate}
+@keyframes fx-drift{from{transform:translate3d(-2%,-1%,0) rotate(0deg) scale(1)}to{transform:translate3d(2%,2%,0) rotate(6deg) scale(1.06)}}
+html.fx .card,html.fx .kpi,html.fx .banner,html.fx .fatal{
+  background:linear-gradient(145deg,rgba(255,255,255,.50),rgba(255,255,255,.26));
+  -webkit-backdrop-filter:blur(20px) saturate(190%);backdrop-filter:blur(20px) saturate(190%);
+  border:1px solid rgba(255,255,255,.65);border-radius:14px;
+  box-shadow:0 10px 32px rgba(40,53,131,.14),inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.12)}
+html.fx .kpi{border-top:3px solid var(--navy)}
+html.fx .kpi.warn{border-color:var(--coral);border-top-width:3px}
+html.fx .top{background:linear-gradient(145deg,rgba(255,255,255,.52),rgba(255,255,255,.28));-webkit-backdrop-filter:blur(20px) saturate(190%);backdrop-filter:blur(20px) saturate(190%);border:1px solid rgba(255,255,255,.65);border-radius:14px;padding:8px 14px;box-shadow:0 6px 22px rgba(40,53,131,.08)}
+html.fx .top:after{left:14px;bottom:-1px;border-radius:3px}
+html.fx .tabs button,html.fx .tbtn,html.fx .reset{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-color:rgba(40,53,131,.25);transition:background .2s,box-shadow .2s,transform .2s}
+html.fx .tabs button[aria-selected=true],html.fx .tbtn[aria-pressed=true]{background:var(--navy);color:#fff}
+html.fx th{background:rgba(238,242,252,.88)}
+html.fx .mx th.rl,html.fx .mx tr.tr-tot th{background:rgba(238,242,252,.88)}
+html.fx select,html.fx textarea{background:rgba(255,255,255,.72)}
+html.fx .hb-b{box-shadow:0 1px 4px rgba(40,53,131,.18)}
+.fx-row{display:flex;justify-content:flex-end;margin:-4px 0 10px}
+html.fx .top img.logo,.top img.logo{margin-left:auto}
+.fx-btn{font:inherit;font-size:12px;border:1px solid var(--navy);color:var(--navy);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}
+.fx-btn[aria-pressed=true]{background:var(--navy);color:#fff}
+.fx-btn:focus-visible{outline:3px solid #283583;outline-offset:2px}
+.fx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html.fx.fx-motion .card,html.fx.fx-motion .kpi{transition:transform .25s ease,box-shadow .25s ease}
+html.fx.fx-motion .card:hover,html.fx.fx-motion .kpi:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(40,53,131,.16),inset 0 1px 0 rgba(255,255,255,.95)}
+@keyframes fx-up{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes fx-grow-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fx-grow-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fx-pop{from{opacity:0;transform:rotate(-50deg) scale(.7)}to{opacity:1;transform:none}}
+html.fx.fx-motion #app:not(.fx-still) .kpi,html.fx.fx-motion #app:not(.fx-still) .card,html.fx.fx-motion #app:not(.fx-still) .banner{animation:fx-up .6s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*70ms)}
+html.fx.fx-motion #app:not(.fx-still) .hb-b{transform-origin:left center;animation:fx-grow-x .9s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(280ms + var(--i,0)*45ms)}
+html.fx.fx-motion #app:not(.fx-still) .svg path{transform-box:fill-box;transform-origin:50% 100%;animation:fx-grow-y .8s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(280ms + var(--i,0)*30ms)}
+html.fx.fx-motion #app:not(.fx-still) .donut svg{animation:fx-pop 1s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:300ms}
+@media (prefers-reduced-motion:reduce){html.fx *,html.fx *:before{animation:none!important;transition:none!important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.fx .card,html.fx .kpi,html.fx .banner,html.fx .fatal,html.fx .top{background:rgba(255,255,255,.95)}}
+@media print{html.fx{background:#fff!important}html.fx body:before{display:none}
+  html.fx .card,html.fx .kpi,html.fx .banner,html.fx .fatal,html.fx .top{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border:1px solid var(--line);border-radius:6px}
+  html.fx *{animation:none!important;transition:none!important}.fx-btn{display:none}}
+
+/* ===================== CARTES + EXPORT PDF ===================== */
+.top .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pdfbtn{font:inherit;font-size:12px;border:1px solid var(--navy);color:var(--navy);background:#fff;border-radius:4px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.pdfbtn:hover{background:var(--navy);color:#fff}.pdfbtn:focus-visible{outline:3px solid var(--navy);outline-offset:2px}.pdfbtn[disabled]{opacity:.6;cursor:wait}
+html.fx .pdfbtn{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.fx .pdfbtn:hover{background:var(--navy);color:#fff}
+.mapctl{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.mapctl label{display:flex;flex-direction:column;font-size:11px;color:var(--mute);gap:2px}
+.mapwrap{display:grid;grid-template-columns:minmax(300px,1.2fr) minmax(250px,1fr);gap:16px;align-items:start}
+@media(max-width:780px){.mapwrap{grid-template-columns:1fr}}
+.mapsvg{display:block;width:100%;height:auto;max-height:580px}
+.mc{cursor:pointer;transition:opacity .25s}
+.mc.hl{stroke:#1E2433;stroke-width:1.5}
+.mc.dim{opacity:.32}
+.mk{pointer-events:none}.mk circle{fill:#fff;stroke:#1E2433;stroke-width:.9}.mk text{font-size:9px;font-weight:700;fill:#1E2433;text-anchor:middle}
+.mleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--ink);margin:8px 0 0}
+.mleg span{display:inline-flex;align-items:center;gap:5px}.mleg i{display:inline-block;width:14px;height:11px;border-radius:2px;border:1px solid rgba(30,36,51,.35)}
+.covbar{border-left:4px solid var(--yellow);padding:6px 10px;margin:0 0 10px;font-size:12px;background:rgba(250,180,10,.10);border-radius:0 6px 6px 0}
+.rk{margin:0 0 10px}
+.rk h4{margin:0 0 4px}
+.rk-row{display:grid;grid-template-columns:20px minmax(70px,1.3fr) minmax(40px,1fr) auto;gap:6px;align-items:center;padding:2px 4px;border-radius:4px;font-size:12px;cursor:pointer}
+.rk-row:hover{background:#F4F6FB}.rk-row.on{outline:2px solid var(--navy)}
+.rk-n{font-size:10px;font-weight:700;color:#fff;background:var(--navy);border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center}
+.rk-l{overflow-wrap:anywhere;line-height:1.2}
+.rk-b{height:9px;background:#EEF0F7;border-radius:0 4px 4px 0;overflow:hidden}.rk-b i{display:block;height:100%;background:var(--navy)}
+.rk-v{font-size:11px;white-space:nowrap;text-align:right}
+.sel{border:1px solid var(--navy);border-radius:6px;padding:8px 10px;font-size:12px;margin:0 0 10px;background:rgba(255,255,255,.55)}
+.sel b{color:var(--navy)}.sel .btnrow{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.terr-on{border-left:4px solid var(--navy);padding:4px 10px;background:rgba(40,53,131,.07);border-radius:0 6px 6px 0}
+.terr-on button{margin-left:8px}
+#pdfmsg{position:fixed;right:12px;bottom:12px;z-index:20;background:var(--ink);color:#fff;font-size:12px;padding:8px 12px;border-radius:6px;max-width:340px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#pdfmsg a{color:#FAB40A;font-weight:700}
+@keyframes fx-fade{from{opacity:0}to{opacity:1}}
+html.fx.fx-motion #app:not(.fx-still) .mapsvg .mc{animation:fx-fade .8s ease backwards;animation-delay:calc(var(--g,0)*32ms)}
+@media print{.pdfbtn,#pdfmsg{display:none}}
+.datefix{font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.8)}.fixbtn{font:inherit;font-weight:600;padding:4px 12px;border:0;border-radius:8px;background:#283583;color:#fff;cursor:pointer}.fixbtn:hover{background:#1d2766}.fixbtn:disabled{opacity:.5;cursor:wait}.fixbar{display:flex;gap:12px;align-items:center;margin:6px 0 10px;flex-wrap:wrap}
+/* ===================== MODÈLE « INDICATEURS » ===================== */
+.pt{cursor:pointer;stroke:#fff;stroke-width:1.2;opacity:.92;transition:opacity .2s}.pt:hover,.pt.on{stroke:#1E2433;stroke-width:2;opacity:1}
+.plab{font-size:9px;fill:#1E2433;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.opt input[type=checkbox]{margin-right:6px}.opt select{margin-left:6px}
+.alertchip[data-tab]{font:inherit;font-size:11px;font-weight:700}
+</style></head>
+<body><div id="app"></div><div id="tip"></div>
+<!-- ============================================================
+  Modèle « indicateurs » — construire-base-grist (EUPL 1.2).
+  Statistiques et cartes de N'IMPORTE QUELLE table : le widget lit la structure de la table (types, libellés,
+  colonnes Référence suivies jusqu'à la table liée : « Site › Commune ») et reconnaît seul la commune, les dates,
+  l'échéance, le nom, les coordonnées, les catégories et les nombres. Onglets : tableau de bord, territoires,
+  cartes (indicateur par territoire, zones blanches, points), détail, réglages ; export PDF A4 paysage.
+  Aucune bibliothèque, aucun envoi de données. À régler : bloc CONFIG (facultatif : l'onglet « Réglages » suffit
+  le plus souvent) et fond de carte TERRITOIRE, produit par scripts/preparer_territoire.py.
+  Démonstration : ?demo=equipements (tables liées), ?demo=subventions (structure non lue), ?demo=personnes.
+  API Grist : la balise ci-dessous est remplacée à l'installation par l'adresse de grist-plugin-api.js
+  (celle de votre instance si le poste n'a pas accès à Internet).
+============================================================ -->
+<script>
+/* Effets visuels : verre dépoli + animations. Désactivables (bouton « Effets »), coupés si le système demande « réduire les animations ». */
+var FX = (function () {
+  var lastTab = null, userAt = 0, root = document.documentElement;
+  var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var _off = false;                                  /* choix gardé le temps de la page : le widget ne mémorise rien */
+  function off() { return _off; }
+  function setOff(v) { _off = !!v; }
+  function apply() { var o = off(); root.classList.toggle('fx', !o); root.classList.toggle('fx-motion', !o && !reduce); }
+  apply();
+  ['click', 'change', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { userAt = Date.now(); }, true); });
+  function fmtNum(n, d) { return n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function countUp(el) {
+    var txt = el.textContent, m = txt.match(/\d(?:[\d\s  ]*\d)?(?:[.,]\d+)?/);
+    if (!m) return;
+    var raw = m[0], dec = (raw.match(/[.,](\d+)$/) || [, ''])[1].length;
+    var target = parseFloat(raw.replace(/[\s  ]/g, '').replace(',', '.'));
+    if (!isFinite(target) || target === 0 || target > 1e9) return;
+    var pre = txt.slice(0, m.index), post = txt.slice(m.index + raw.length), t0 = null, dur = 900;
+    el.innerHTML = '<span class="fx-sr"></span><span aria-hidden="true"></span>';
+    el.firstChild.textContent = txt;
+    var vis = el.lastChild;
+    function step(t) {
+      if (t0 === null) t0 = t;
+      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      if (p < 1) { vis.textContent = pre + fmtNum(target * e, dec) + post; requestAnimationFrame(step); }
+      else el.textContent = txt;
+    }
+    vis.textContent = pre + fmtNum(0, dec) + post;
+    requestAnimationFrame(step);
+  }
+  function after(app) {
+    if (!app) return;
+    var tab = (typeof App !== 'undefined' && App.tab) || '', play = (lastTab !== tab) || (Date.now() - userAt < 2500); lastTab = tab; userAt = 0;
+    app.classList.toggle('fx-still', !play);
+    var top = app.querySelector('.top');
+    if (top && !app.querySelector('.fx-btn')) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'fx-btn';
+      b.setAttribute('aria-pressed', String(!off())); b.textContent = '✨ Effets';
+      b.title = 'Activer ou désactiver le verre dépoli et les animations';
+      b.addEventListener('click', function () { setOff(!off()); apply(); b.setAttribute('aria-pressed', String(!off())); });
+      var row = document.createElement('div'); row.className = 'fx-row'; row.appendChild(b); top.parentNode.insertBefore(row, top.nextSibling);
+    }
+    if (off()) return;
+    app.querySelectorAll('.kpi, .card, .banner').forEach(function (e, i) { e.style.setProperty('--i', Math.min(i, 10)); });
+    app.querySelectorAll('.hb').forEach(function (h) { h.querySelectorAll('.hb-row').forEach(function (r, i) { r.style.setProperty('--i', Math.min(i, 14)); }); });
+    app.querySelectorAll('.svg').forEach(function (s) { s.querySelectorAll('path').forEach(function (p, i) { p.style.setProperty('--i', Math.min(i, 30)); }); });
+    if (play && !reduce) app.querySelectorAll('.kpi-v').forEach(countUp);
+  }
+  return { after: after, apply: apply };
+})();
+</script>
+<script src="grist-plugin-api.js"></script>
+<script>
+/* recherche-listes (modèle 2.7.5) : un champ de recherche au-dessus de chaque liste déroulante d'au moins 7 choix du widget.
+   On tape quelques mots, dans n'importe quel ordre, sans accents ni majuscules : la liste se déplie avec les seuls choix qui les contiennent tous.
+   Entrée choisit le seul choix restant ; Flèche bas passe dans la liste. Le choix en cours reste toujours dans la liste (la ligne vide, elle, disparaît pendant la recherche).
+   Les options sont des copies des options d'origine (jamais de HTML recomposé à partir des données). Une liste peut s'en passer : data-sans-recherche.
+   Source : assets/widgets-modeles/recherche-listes.js ; à recopier tel quel dans un <script> juste après celui de grist-plugin-api.js (tests/verifier.py contrôle les copies). */
+(function () {
+  'use strict';
+  if (window.__rechercheListes) return; window.__rechercheListes = true;
+  var MIN = 7, memo = {};
+  function sa(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function libelle(sel) {
+    var l = sel.id && document.querySelector('label[for="' + (window.CSS && CSS.escape ? CSS.escape(sel.id) : sel.id) + '"]');
+    return ((l && l.textContent) || sel.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+  }
+  function equiper(sel) {
+    if (sel.getAttribute('data-recherche-faite') || sel.hasAttribute('data-sans-recherche') || sel.multiple || sel.options.length < MIN || !sel.parentNode) return;
+    sel.setAttribute('data-recherche-faite', '1');
+    var tous = [], obs = null, cle = sel.id || sel.name || sel.getAttribute('data-f') || '';
+    function copier() { tous = Array.prototype.map.call(sel.options, function (o) { return o.cloneNode(true); }); }
+    copier();
+    function total() { return tous.filter(function (o) { return o.value !== ''; }).length; } // la ligne vide « — Choisir — » n'est pas un choix
+    var champ = document.createElement('input');
+    if (sel.id) champ.id = sel.id + '__recherche'; // même identifiant après un réaffichage : le curseur y revient
+    champ.type = 'search'; champ.autocomplete = 'off'; champ.className = 'recherche-liste';
+    champ.placeholder = 'Rechercher parmi les ' + total() + ' choix…';
+    champ.setAttribute('aria-label', 'Rechercher dans la liste' + (libelle(sel) ? ' « ' + libelle(sel) + ' »' : ''));
+    champ.style.cssText = (sel.closest('td') ? 'min-width:9em;' : '') + 'display:block;width:100%;box-sizing:border-box;margin:2px 0 4px;padding:6px 8px;font:inherit;font-size:0.95em;border:1px solid #c5cad6;border-radius:6px;background:#fff';
+    var compte = document.createElement('div');
+    compte.setAttribute('aria-live', 'polite'); compte.style.cssText = 'font-size:0.85em;color:#5e6478;margin:0 0 3px;min-height:0';
+    sel.parentNode.insertBefore(champ, sel); sel.parentNode.insertBefore(compte, sel);
+    function filtrer() {
+      var mots = sa(champ.value).split(/[\s,;]+/).filter(Boolean), courant = sel.value, n = 0;
+      var garde = tous.filter(function (o) {
+        var t = sa(o.textContent), ok = mots.every(function (m) { return t.indexOf(m) >= 0; });
+        if (ok && mots.length && o.value !== '') n++;
+        return ok && (o.value !== '' || !mots.length) || (o.value === courant && courant !== '');
+      });
+      while (sel.options.length) sel.remove(0);
+      garde.forEach(function (o) { sel.appendChild(o.cloneNode(true)); });
+      sel.value = courant;
+      if (obs) obs.takeRecords(); // nos propres changements ne sont pas « la vue a changé la liste »
+      sel.size = mots.length ? Math.max(2, Math.min(8, garde.length)) : 0; if (mots.length && courant === '') sel.selectedIndex = -1; // liste dépliée tant qu'on cherche
+      compte.textContent = mots.length ? (n ? n + ' choix sur ' + total() + ' : cliquez sur le bon.' : 'Aucun choix ne contient tous ces mots.') : '';
+      if (cle) { if (champ.value) memo[cle] = champ.value; else delete memo[cle]; }
+    }
+    function choisir(v) { sel.value = v; champ.value = ''; filtrer(); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    champ.addEventListener('input', filtrer);
+    champ.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); sel.focus(); return; }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        var mots = sa(champ.value).split(/[\s,;]+/).filter(Boolean);
+        var l = tous.filter(function (o) { var t = sa(o.textContent); return o.value !== '' && mots.length && mots.every(function (m) { return t.indexOf(m) >= 0; }); });
+        if (l.length === 1) choisir(l[0].value); else sel.focus();
+      }
+      if (e.key === 'Escape' && champ.value) { e.stopPropagation(); champ.value = ''; filtrer(); }
+    });
+    // un choix fait : la recherche s'efface et la liste se replie (avant les autres écouteurs, qui voient la valeur choisie)
+    sel.addEventListener('change', function () { if (champ.value) { var v = sel.value; champ.value = ''; filtrer(); sel.value = v; } }, true);
+    // la vue remplace elle-même les options (autre site, autre prestation) : on reprend la nouvelle liste
+    obs = new MutationObserver(function () { copier(); champ.placeholder = 'Rechercher parmi les ' + total() + ' choix…'; if (champ.value) filtrer(); });
+    obs.observe(sel, { childList: true });
+    if (cle && memo[cle]) { champ.value = memo[cle]; filtrer(); }
+  }
+  function balayer(racine) { Array.prototype.forEach.call((racine || document).querySelectorAll('select:not([data-recherche-faite])'), equiper); }
+  function demarrer() {
+    balayer(document);
+    new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) { balayer(document); return; } }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+})();
+</script>
+<script>
+'use strict';
+/* ---------- Réglages (tout est facultatif : vide = reconnaissance automatique, modifiable dans l'onglet « Réglages ») ---------- */
+const CONFIG = {
+  // 'full' : lire toutes les colonnes et la structure du document (types, colonnes Référence). Avec 'read table', les rôles sont devinés.
+  ACCESS: 'full',
+  DEBOUNCE_MS: 150,
+  titre: 'Indicateurs et cartes',
+  organisation: 'Votre organisation · votre service',          // en tête du PDF
+  source: 'base Grist',                                         // pied du PDF
+  logo: '',                                                     // facultatif : 'data:image/png;base64,…' (en haut à droite et dans le PDF)
+  objet: { un: 'ligne', des: 'lignes' },                        // ce que représente une ligne : { un: 'équipement', des: 'équipements' }
+  /* Rôle des colonnes : identifiant ou libellé ; une colonne d'une table liée s'écrit 'Site.Commune'. '' = automatique, false = aucune. */
+  colonnes: { commune: '', date: '', echeance: '', libelle: '', lat: '', lon: '' },
+  dimensions: [],          // catégories (filtres, répartitions) : ['Famille', 'Statut', 'Site.Typologie'] ; [] = automatique, false = aucune
+  mesures: [],             // nombres : [{ col: 'Penalite_estimee', l: 'Pénalités estimées', agg: 'somme', unite: '€' }] ; agg : 'somme' ou 'moyenne' ; false = aucun
+  /* Alertes (lignes à surveiller) ; vide = échéance dépassée et valeurs parlantes des catégories (« En retard », « Critique »…).
+     [{ l: 'En retard', col: 'Statut', valeurs: ['En retard'] }, { l: 'Échéance dépassée', col: 'Echeance', avant: 'aujourdhui' },
+      { l: 'Plus de 30 jours de retard', col: 'Jours_retard', sup: 30 }, { l: 'Sans contrôle', col: 'Dernier_controle', vide: true }] */
+  alertes: [],
+  personnes: null,         // true : les lignes décrivent des personnes (secret statistique, pas de points, listes hors PDF) ; null = automatique
+  couverture: true,        // carte « communes sans ligne » et éloignement (false : la retirer, par exemple pour un inventaire)
+  seuil: 5,                // effectifs de personnes de 1 à seuil − 1 masqués sur les cartes et par territoire
+  anneeMin: 2000,          // date plus ancienne = date à vérifier
+  corrigerDates: true,     // onglet « Réglages » : saisir la date corrigée d'une date impossible et l'écrire (colonne de la table)
+  onglets: { dash: 'Tableau de bord', terr: 'Territoires', cartes: 'Cartes', detail: 'Détail', reglages: 'Réglages' }
+};
+/* Réglage de cette base */
+Object.assign(CONFIG, {
+ "titre": "Demandes des communes et partenaires",
+ "organisation": "Organisation · service",
+ "source": "base Grist, données fictives",
+ "objet": {
+  "un": "demande",
+  "des": "demandes"
+ },
+ "colonnes": {
+  "commune": "Organisation.Commune",
+  "date": "Recue_le",
+  "echeance": "Repondre_avant",
+  "libelle": "Libelle",
+  "lat": false,
+  "lon": false
+ },
+ "dimensions": [
+  "Theme",
+  "Situation",
+  "Organisation.Type"
+ ],
+ "mesures": [
+  {
+   "col": "Delai_reel",
+   "l": "Délai réel de réponse",
+   "agg": "moyenne",
+   "unite": "jours"
+  }
+ ],
+ "alertes": [
+  {
+   "l": "En retard",
+   "col": "Situation",
+   "valeurs": [
+    "En retard"
+   ]
+  }
+ ],
+ "personnes": false
+});
+
+const COLORS = { navy: '#283583', teal: '#3CBAA2', coral: '#F07E54', grey: '#9AA1B5' };
+
+/* ---------- Utilitaires ---------- */
+const $ = (s, e = document) => e.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NF = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
+const fmt = n => (n == null || Number.isNaN(n)) ? '—' : NF.format(n);
+const pct = (a, b, d = 0) => b > 0 ? (100 * a / b).toFixed(d).replace('.', ',') + ' %' : '—';
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+const monthKey = d => d.getUTCFullYear() * 12 + d.getUTCMonth();
+const monthLabel = k => MOIS[k % 12] + ' ' + Math.floor(k / 12);
+const monthShort = k => MOIS[k % 12] + ' ' + String(Math.floor(k / 12)).slice(2);
+const _now = new Date();
+const TODAY = Date.UTC(_now.getFullYear(), _now.getMonth(), _now.getDate());
+const DAY = 864e5;
+const NR = '(non renseigné)';
+const plural = (n, s, p) => n > 1 ? (p || s + 's') : s;
+
+/* Normalisation des noms de colonnes : minuscules, sans accents, tout symbole → « _ ».
+   Permet de retrouver une colonne que l'on parte de son libellé ou de son identifiant Grist. */
+function norm(s) {
+  return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+}
+
+/* Décodage des valeurs brutes Grist (keepEncoded:true) */
+function decode(v) {
+  if (v === null || v === undefined) return null;
+  if (Array.isArray(v)) {
+    const t = v[0];
+    if (t === 'd' || t === 'D') return new Date(v[1] * 1000);
+    if (t === 'L') return v.slice(1).map(decode).filter(x => x != null).map(x => x instanceof Date ? '‹date›' : x).join(', ') || null;
+    return null; // erreurs, valeurs en attente, références brutes, etc.
+  }
+  return v;
+}
+
+const MIN_AN = CONFIG.anneeMin || 2015;
+const jours_mois = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+/* Lecture stricte d'une date saisie en texte : jour et mois existants, année sur 2 ou 4 chiffres */
+function parseTxt(s) {
+  let m;
+  if ((m = /^(\d{4})-(\d{2})-(\d{2})(?!\d)/.exec(s))) { const y = +m[1], mo = +m[2], d = +m[3]; return (mo >= 1 && mo <= 12 && d >= 1 && d <= jours_mois(y, mo)) ? new Date(Date.UTC(y, mo - 1, d)) : null; }
+  if ((m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})(?!\d)/.exec(s))) { let y = +m[3]; const d = +m[1], mo = +m[2]; if (y < 100) y += 2000; return (mo >= 1 && mo <= 12 && d >= 1 && d <= jours_mois(y, mo)) ? new Date(Date.UTC(y, mo - 1, d)) : null; }
+  return null;
+}
+function toDate(v) {
+  if (v == null || v === '') return null;
+  let d = null;
+  if (v instanceof Date) d = v;
+  else if (typeof v === 'number') d = new Date(Math.abs(v) > 1e11 ? v : v * 1000);
+  else if (typeof v === 'string') d = parseTxt(v.trim());
+  if (!d || isNaN(d)) return null;
+  const y = d.getUTCFullYear();
+  return (y < 2000 || y > 2100) ? null : d;
+}
+const fmtJ = d => String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear();
+/* Valeur brute d'une cellule date, telle qu'à lire par un humain */
+function rawLabel(v) {
+  if (v instanceof Date) return isNaN(v) ? '(date invalide)' : fmtJ(v);
+  return String(v).replace(/\s+/g, ' ').trim().slice(0, 40);
+}
+/* Raison pour laquelle une date saisie est douteuse (null si elle est plausible) */
+function dateProbleme(raw, futurOk) {
+  if (raw == null || raw === '' || raw === 0 || raw === false) return null;
+  if (typeof raw === 'string' && !raw.trim()) return null;
+  const d = toDate(raw);
+  if (d) {
+    if (!futurOk && d.getTime() > TODAY) return 'date dans le futur';
+    if (d.getUTCFullYear() < MIN_AN) return 'date trop ancienne (avant ' + MIN_AN + ')';
+    return null;
+  }
+  if (raw instanceof Date || typeof raw === 'number') return 'année hors limites';
+  const s = String(raw).trim(); let m;
+  if ((m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d+)$/.exec(s))) {
+    const a = +m[1], b = +m[2];
+    if (a === 0 && b === 1 && +m[3] === 1900) return 'date zéro d\'Excel (00/01/1900) : cellule vide à l\'origine';
+    if (m[3].length !== 2 && m[3].length !== 4) return 'année incomplète ou en trop (' + m[3] + ')';
+    if (b > 12 && a <= 12) return 'mois impossible (' + b + ')' + (b <= 31 ? ' : jour et mois inversés ?' : '');
+    if (b > 12 || b < 1) return 'mois impossible (' + b + ')';
+    return 'jour impossible pour ce mois (' + a + ')';
+  }
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return 'jour ou mois impossible';
+  if (/^\d{5}$/.test(s) && +s > 40000 && +s < 50000) return 'numéro de série Excel, pas une date (équivaut à ' + fmtJ(new Date(Date.UTC(1899, 11, 30) + (+s) * 864e5)) + ')';
+  if (/^\d{1,2}[\/.\-](\d{1,2}|[a-zéûèêô]+\.?)$/i.test(s)) return 'jour et mois sans l\'année';
+  return 'texte non reconnu comme une date';
+}
+
+/* Étiquette textuelle d'une cellule (null si vide) */
+function valueLabel(v) {
+  if (v == null) return null;
+  if (v instanceof Date) return '‹date›';
+  if (typeof v === 'boolean') return v ? 'Oui' : 'Non';
+  if (typeof v === 'number') return (v > 9e8 && v < 5e9) ? '‹date›' : String(v);
+  const s = String(v).replace(/\s+/g, ' ').trim();
+  return s === '' ? null : s;
+}
+
+/* Cellule « oui / non » → true / false / null (vide ou non reconnu) */
+function flag(v) {
+  if (v == null) return null;
+  if (v instanceof Date) return true;
+  if (typeof v === 'boolean') return v;
+  if (typeof v === 'number') return (v > 9e8 && v < 5e9) ? true : (v > 0 ? true : (v === 0 ? false : null));
+  const k = norm(v);
+  if (k === '') return null;
+  if (/^(oui|o|x|vrai|true|yes|y|1|ok|fait|faite|remis|remise|envoye|envoyee|coche)$/.test(k)) return true;
+  if (/^(non|n|faux|false|no|0|aucun|aucune)$/.test(k)) return false;
+  return null;
+}
+
+function num(v) {
+  if (v == null || v === '' || v instanceof Date) return null;
+  if (typeof v === 'number') return v;
+  const n = parseFloat(String(v).replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+}
+
+const bump = (m, k, by = 1) => m.set(k, (m.get(k) || 0) + by);
+const sortDesc = m => [...m.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), 'fr'));
+function ageSort(a, b) {
+  const f = s => { if (s === NR) return 1e9; const m = /\d+/.exec(s); return m ? +m[0] : 1e8; };
+  return f(a) - f(b) || String(a).localeCompare(String(b), 'fr');
+}
+
+/* ---------- Composants de visualisation ---------- */
+let _slotN = 0, PENDING = [];
+let PDFCARDS = [], PDFKPIS = [], LASTSPEC = null;
+function chartSlot(draw) {
+  const id = 'slot' + (++_slotN);
+  PENDING.push({ id, draw });
+  return `<div class="slot" id="${id}"></div>`;
+}
+function drawPending() {
+  for (const p of PENDING) {
+    const el = document.getElementById(p.id);
+    if (el) el.innerHTML = p.draw(Math.max(260, el.clientWidth || 600));
+  }
+}
+const emptyMsg = t => `<p class="empty">${esc(t || 'Aucune donnée pour cette sélection.')}</p>`;
+
+function niceMax(m) {
+  if (m <= 0) return 1;
+  if (m <= 20) return Math.ceil(m / 4) * 4;
+  const p = Math.pow(10, Math.floor(Math.log10(m)));
+  for (const k of [1, 2, 2.5, 5, 10]) if (k * p >= m) return k * p;
+  return 10 * p;
+}
+
+/* Colonnes verticales (série temporelle ou catégories ordonnées) */
+function colChart(points, o = {}) {
+  if (!points.length) return emptyMsg();
+  LASTSPEC = { t: 'cols', points, o };
+  return chartSlot(W => {
+    const h = o.h || 210, padL = 34, padR = 8, padT = 12, padB = 30;
+    const iw = W - padL - padR, ih = h - padT - padB;
+    const max = Math.max(1, ...points.map(p => p.v)), top = niceMax(max);
+    const step = iw / points.length, bw = Math.max(1.5, Math.min(30, step * 0.7));
+    const every = Math.max(1, Math.ceil(points.length / Math.max(2, Math.floor(iw / (o.labelW || 52)))));
+    let s = `<svg class="svg" width="${W}" height="${h}" role="img" aria-label="${esc(o.aria || 'Graphique en colonnes')}">`;
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + ih * (1 - i / 4);
+      s += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" class="grid${i === 0 ? ' base' : ''}"/>`;
+      s += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" class="ax">${fmt(top * i / 4)}</text>`;
+    }
+    points.forEach((p, i) => {
+      const x = padL + step * i + (step - bw) / 2, bh = ih * p.v / top, y = padT + ih - bh;
+      if (p.v > 0) {
+        const r = Math.min(3, bw / 2, bh);
+        s += `<path d="M${x},${y + bh}V${y + r}Q${x},${y} ${x + r},${y}H${x + bw - r}Q${x + bw},${y} ${x + bw},${y + r}V${y + bh}Z" fill="${p.color || o.color || COLORS.navy}"/>`;
+      }
+      if (i % every === 0) s += `<text x="${x + bw / 2}" y="${h - 10}" text-anchor="middle" class="ax">${esc(p.label)}</text>`;
+      s += `<rect x="${padL + step * i}" y="${padT}" width="${step}" height="${ih}" fill="transparent" data-tip="${esc(p.tip || (p.label + '\n' + fmt(p.v)))}"/>`;
+    });
+    return s + '</svg>';
+  });
+}
+
+/* Barres horizontales, 1 à 3 séries groupées */
+function legend(series) {
+  return series.length < 2 ? '' : `<div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+}
+function hbars(rows, o) {
+  if (!rows.length) return emptyMsg();
+  const series = o.series;
+  const maxV = o.maxV || Math.max(1, ...rows.flatMap(r => r.vals));
+  LASTSPEC = { t: 'hbars', rows, series, maxV };
+  const body = rows.map(r => {
+    const on = r.dimVal != null && App.filters[o.dim] === r.dimVal;
+    const bars = series.map((s, i) => {
+      const v = r.vals[i] || 0;
+      return `<div class="hb-b" style="width:${v > 0 ? Math.max(0.8, 100 * v / maxV) : 0}%;background:${s.color}"></div>`;
+    }).join('');
+    const vt = r.vtext || r.vals.map(v => fmt(v)).join(' · ');
+    const tip = r.tip || (r.label + '\n' + series.map((s, i) => s.name + ' : ' + fmt(r.vals[i] || 0)).join('\n'));
+    return `<div class="hb-row${r.dimVal != null ? ' pick' : ''}${on ? ' on' : ''}" ${r.dimVal != null ? `data-dim="${esc(o.dim)}" data-val="${esc(r.dimVal)}"` : ''} data-tip="${esc(tip)}">
+      <div class="hb-l" title="${esc(r.label)}">${esc(r.label)}</div>
+      <div class="hb-t s${series.length}">${bars}</div>
+      <div class="hb-v">${esc(vt)}</div></div>`;
+  }).join('');
+  return legend(series) + `<div class="hb">${body}</div>`;
+}
+
+function topWithOther(entries, k) {
+  if (entries.length <= k + 1) return entries;
+  const head = entries.slice(0, k), rest = entries.slice(k);
+  return head.concat([['Autres', rest.reduce((s, e) => s + e[1], 0)]]);
+}
+function donut(parts, centerLabel) {
+  const total = parts.reduce((s, p) => s + p.v, 0);
+  if (!total) return emptyMsg();
+  LASTSPEC = { t: 'donut', parts, center: centerLabel };
+  const R = 56, C = 2 * Math.PI * R; let off = 0;
+  const gap = parts.filter(p => p.v > 0).length > 1 ? 2 : 0;
+  const segs = parts.map(p => {
+    const len = C * p.v / total, dash = Math.max(0, len - gap);
+    const el = p.v > 0 ? `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${p.color}" stroke-width="24" stroke-dasharray="${dash} ${C - dash}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)" data-tip="${esc(p.label + '\n' + fmt(p.v) + ' (' + pct(p.v, total) + ')')}"/>` : '';
+    off += len; return el;
+  }).join('');
+  const leg = parts.map(p => `<li><i style="background:${p.color}"></i><span class="dl">${esc(p.label)}</span><b>${fmt(p.v)}</b><span class="dp">${pct(p.v, total)}</span></li>`).join('');
+  return `<div class="donut"><svg viewBox="0 0 160 160" width="150" height="150" role="img" aria-label="${esc(centerLabel || 'Répartition')}">${segs}
+    <text x="80" y="82" text-anchor="middle" class="dc">${fmt(total)}</text><text x="80" y="98" text-anchor="middle" class="dcl">${esc(centerLabel || '')}</text></svg><ul class="dleg">${leg}</ul></div>`;
+}
+
+const KCOL = [{ l: '#283583', t: '#283583' }, { l: '#3CBAA2', t: '#1F8A76' }, { l: '#F07E54', t: '#D4552B' }, { l: '#FAB40A', t: '#283583' }, { l: '#283583', t: '#283583' }, { l: '#3CBAA2', t: '#1F8A76' }];
+const ACCENTS = ['#283583', '#3CBAA2', '#F07E54', '#FAB40A'];
+let _kpiN = 0;
+function kpi(v, l, s, warn) {
+  PDFKPIS.push({ v: String(v), l: String(l), s: s ? String(s) : '' });
+  if (Widget.accents) {
+    const c = KCOL[(_kpiN++) % KCOL.length];
+    return `<div class="kpi" style="border-top:3px solid ${c.l}"><div class="kpi-v" style="color:${c.t}">${esc(v)}</div><div class="kpi-l">${esc(l)}</div>${s ? `<div class="kpi-s">${esc(s)}</div>` : ''}</div>`;   // valeur et sous-titre peuvent venir des données : échappés
+  }
+  return `<div class="kpi${warn ? ' warn' : ''}"><div class="kpi-v">${esc(v)}</div><div class="kpi-l">${esc(l)}</div>${s ? `<div class="kpi-s">${esc(s)}</div>` : ''}</div>`;
+}
+function tableHTML(t) {
+  const pk = t.dim ? (r, i) => { const v = t.vals ? t.vals[i] : r[0]; const on = App.filters[t.dim] === v; return ` class="pick${on ? ' on' : ''}" data-dim="${esc(t.dim)}" data-val="${esc(v)}"`; } : () => '';
+  return `<div class="tw"><table><thead><tr>${t.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r, ri) => `<tr${pk(r, ri)}>${r.map((c, i) => `<td${typeof c === 'number' ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+/* Tableau croisé avec intensité de couleur (lignes × colonnes) */
+function matrix(o) {
+  const R = o.rows, C = o.cols, v = o.val;
+  let mx = 1; R.forEach((_, i) => C.forEach((__, j) => { mx = Math.max(mx, v(i, j) || 0); }));
+  const rt = R.map((_, i) => C.reduce((s, __, j) => s + (v(i, j) || 0), 0)), ct = C.map((_, j) => R.reduce((s, __, i) => s + (v(i, j) || 0), 0));
+  const cell = x => x ? ` style="background:rgba(60,186,162,${(0.14 + 0.62 * x / mx).toFixed(2)})"` : '';
+  const head = C.map(c => `<th class="${o.rot ? 'rot' : 'n'}"><span>${esc(c)}</span></th>`).join('');
+  const body = R.map((rl, i) => {
+    const pk = o.dim ? ` class="pick${App.filters[o.dim] === rl ? ' on' : ''}" data-dim="${esc(o.dim)}" data-val="${esc(rl)}"` : '';
+    return `<tr${pk}><th class="rl">${esc(rl)}</th>${C.map((c, j) => { const x = v(i, j) || 0; return `<td class="n"${cell(x)}${x ? ` data-tip="${esc(rl + '\n' + c + ' : ' + fmt(x))}"` : ''}>${x ? fmt(x) : ''}</td>`; }).join('')}${o.totals === false ? '' : `<td class="n tot">${fmt(rt[i])}</td>`}</tr>`;
+  }).join('');
+  const foot = o.totals === false ? '' : `<tr class="tr-tot"><th class="rl">Total</th>${ct.map(x => `<td class="n tot">${fmt(x)}</td>`).join('')}<td class="n tot">${fmt(rt.reduce((a, b) => a + b, 0))}</td></tr>`;
+  return `<div class="tw mx"><table><thead><tr><th>${esc(o.corner || '')}</th>${head}${o.totals === false ? '' : '<th class="n">Total</th>'}</tr></thead><tbody>${body}${foot}</tbody></table></div>`;
+}
+let _cardN = 0;
+function card(o) {
+  const id = o.id;
+  if (!o.nominatif) PDFCARDS.push({ title: o.title, sub: o.sub || '', wide: !!o.wide, spec: o.spec || LASTSPEC, table: o.table || null }); LASTSPEC = null;   // données nominatives : jamais dans le PDF
+  const tv = App.tableView[id] && o.table;
+  const inner = tv ? tableHTML(o.table) : o.body;
+  const acc = Widget.accents ? ` style="border-top:3px solid ${ACCENTS[(_cardN++) % ACCENTS.length]}"` : '';
+  return `<section class="card${o.wide ? ' wide' : ''}"${acc}><div class="card-h"><h3>${esc(o.title)}</h3>${o.table ? `<button class="tbtn" data-tv="${id}" aria-pressed="${tv ? 'true' : 'false'}">${tv ? 'Graphique' : 'Tableau'}</button>` : ''}</div>${o.sub ? `<p class="sub">${esc(o.sub)}</p>` : ''}${inner}</section>`;
+}
+const missingCard = (title, cols) => `<section class="card"><div class="card-h"><h3>${esc(title)}</h3></div><p class="warn-t">Colonne introuvable : ${esc(cols)}.${Widget.noDiag ? '' : " Voir l'onglet « Diagnostic »."}</p></section>`;
+
+/* Sélecteur de correspondance valeur → rôle (onglet Diagnostic) */
+function mapper(group, title, help, counts, roles, defFn) {
+  const arr = [...counts.entries()].sort((a, b) => b[1].n - a[1].n);
+  if (!arr.length) return `<section class="card wide"><div class="card-h"><h3>${esc(title)}</h3></div><p class="sub">${esc(help)}</p>${emptyMsg('Aucune valeur trouvée dans ces colonnes.')}</section>`;
+  const shown = arr.slice(0, 40);
+  const rows = shown.map(([k, o]) => {
+    const cur = roleOf(group, o.label, defFn), expl = roleExplicit(group, o.label);
+    return `<tr><td>${esc(o.label)}</td><td class="n">${fmt(o.n)}</td><td><select data-map="${esc(group)}" data-key="${esc(k)}">${roles.map(r => `<option value="${r.v}"${cur === r.v ? ' selected' : ''}>${esc(r.l)}</option>`).join('')}</select></td><td class="mut">${expl ? 'choisi' : 'par défaut'}</td></tr>`;
+  }).join('');
+  return `<section class="card wide"><div class="card-h"><h3>${esc(title)}</h3></div><p class="sub">${esc(help)}</p>
+    <div class="tw"><table><thead><tr><th>Valeur trouvée</th><th>Occurrences</th><th>Compte comme</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${arr.length > 40 ? `<p class="sub">+ ${arr.length - 40} autres valeurs rares non affichées.</p>` : ''}</section>`;
+}
+function unmappedCount(group, counts, defFn, unknownRole) {
+  let n = 0;
+  for (const o of counts.values()) if (!roleExplicit(group, o.label) && defFn(o.label) === unknownRole) n += o.n;
+  return n;
+}
+function checkList(items) {
+  return `<ul class="checks">${items.map(c => `<li class="${c.ok ? 'ok' : 'ko'}"><span class="chip">${c.ok ? 'OK' : 'À vérifier'}</span> ${esc(c.t)}</li>`).join('')}</ul>`;
+}
+function colTable(rows) {
+  return tableHTML({ head: ['Donnée attendue', 'Colonne reçue', 'Statut'], rows: rows.map(r => [r[0], r[1] || '—', r[1] ? 'reconnue' : (r[2] ? 'MANQUANTE' : 'absente (facultatif)')]) });
+}
+
+/* ---------- Rendu général ---------- */
+function filterBar(defs) {
+  const active = defs.some(d => App.filters[d.key]);
+  return `<div class="filters">${defs.map(d => `<label>${esc(d.label)}<select id="f-${d.key}" data-filter="${d.key}"><option value="">Tous</option>${d.options.map(o => `<option value="${esc(o.v)}"${App.filters[d.key] === o.v ? ' selected' : ''}>${esc(o.l ?? o.v)}${o.n != null ? ' (' + o.n + ')' : ''}</option>`).join('')}</select></label>`).join('')}${active ? '<button class="reset" data-reset>Réinitialiser</button>' : ''}</div>`;
+}
+
+function render() {
+  const app = $('#app');
+  if (!app) return;
+  const keep = { x: window.scrollX, y: window.scrollY };
+  PENDING = []; _slotN = 0; _kpiN = 0; _cardN = 0; PDFCARDS = []; PDFKPIS = []; LASTSPEC = null; _hlK = null;
+  let html;
+  try {
+    if (App.error) html = `<div class="fatal">${esc(App.error)}</div>`;
+    else {
+      if (!App.cache) App.cache = Widget.prep(App.records);
+      const M = App.cache;
+      const t = App.updated ? App.updated.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+      html = `<header class="top"><div><h1>${esc(Widget.title)}</h1>
+        <p class="meta">${fmt(App.records.length)} ${plural(App.records.length, 'ligne reçue', 'lignes reçues')}${t ? ' · mis à jour à ' + t : ''}${App.demo ? ' · <b class="demo">DONNÉES DE DÉMONSTRATION</b>' : ''}${Widget.chip ? Widget.chip(M) : ''}</p>${Widget.pdf ? `<div class="tools"><button type="button" class="pdfbtn" data-pdf title="Télécharger cette vue en PDF A4 paysage, avec votre logo ; les données nominatives n'y figurent pas">⬇ PDF A4 paysage</button></div>` : ''}</div>
+        ${Widget.noDiag ? '' : `<nav class="tabs" role="tablist"><button role="tab" data-tab="dash" aria-selected="${App.tab === 'dash'}">Tableau de bord</button><button role="tab" data-tab="diag" aria-selected="${App.tab === 'diag'}">Diagnostic &amp; réglages${M.alerts ? ` <span class="badge">${M.alerts}</span>` : ''}</button></nav>`}
+        ${Widget.logo ? `<img class="logo" src="${esc(Widget.logo)}" alt="${esc('Logo — ' + CONFIG.organisation)}">` : ''}</header>`;
+      if (Widget.tabs) html += `<nav class="tabs main" role="tablist">${Widget.tabs.map(x => `<button role="tab" data-tab="${x.id}" aria-selected="${App.tab === x.id}">${esc(x.label)}</button>`).join('')}</nav>`;
+      html += App.records.length ? (Widget.views ? (Widget.views[App.tab] || Widget.views[Widget.tabs[0].id])(M) : (App.tab === 'dash' || Widget.noDiag) ? Widget.dash(M) : Widget.diag(M)) : `<div class="fatal">Aucune ligne reçue. Vérifier que le widget est bien lié à la table, sans filtre « Sélectionner par » actif, et que l'accès demandé a été accordé.</div>`;
+    }
+  } catch (e) {
+    console.error(e);
+    html = `<div class="fatal">Erreur de calcul : ${esc(e && e.message || e)}</div>`;
+  }
+  app.innerHTML = html;
+  drawPending();
+  window.scrollTo(keep.x, keep.y);
+  try { if (window.FX) FX.after(app); } catch (e) { /* effets facultatifs */ }
+}
+
+let _rt;
+function scheduleRender() { clearTimeout(_rt); _rt = setTimeout(render, CONFIG.DEBOUNCE_MS); }
+
+/* =====================================================================
+   FOND DE CARTE — bloc TERRITOIRE produit par scripts/preparer_territoire.py (--dep XX, --geojson ou --exemple) :
+   communes (nom, population, rattachements), contours simplifiés, centres, frontières des regroupements.
+   Données publiques ; les cartes sont dessinées sans aucun appel réseau. Remplacer tout le bloc entre les repères.
+   ===================================================================== */
+/* TERRITOIRE:DEBUT */
+const TERRITOIRE = {"nom":"Territoire d’exemple (fictif)","source":"Territoire fictif généré par preparer_territoire.py --exemple : aucune donnée réelle. Population municipale 2021.","millesime":2021,"niveaux":[{"k":"epci","l":"Intercommunalité (EPCI)","s":"intercommunalité"},{"k":"canton","l":"Canton","s":"canton"}],"communes":{"99001":["Le Ventlany",935,{"epci":"20000001","canton":"Canton 1"}],"99002":["Lanvalac",809,{"epci":"20000001","canton":"Canton 1"}],"99003":["Romorcourt-en-Bocage",1075,{"epci":"20000001","canton":"Canton 5"}],"99004":["La Brufoncourt-le-Haut",969,{"epci":"20000001","canton":"Canton 1"}],"99005":["Montnayac-la-Forêt",2249,{"epci":"20000001","canton":"Canton 1"}],"99006":["Saint-Montgreières-sur-Lièvre",72,{"epci":"20000001","canton":"Canton 1"}],"99007":["Tercourac-la-Forêt",548,{"epci":"20000001","canton":"Canton 1"}],"99008":["Sainte-Belgreville-les-Prés",996,{"epci":"20000003","canton":"Canton 5"}],"99009":["Le Lislisville",693,{"epci":"20000003","canton":"Canton 5"}],"99010":["Courlanac",264,{"epci":"20000001","canton":"Canton 1"}],"99011":["Les Lanlanville-le-Haut",696,{"epci":"20000001","canton":"Canton 1"}],"99012":["Prébely-les-Prés",170,{"epci":"20000001","canton":"Canton 1"}],"99013":["Sainte-Préfony-les-Prés",2203,{"epci":"20000001","canton":"Canton 5"}],"99014":["Saint-Rolisières-sur-Lièvre",240,{"epci":"20000003","canton":"Canton 5"}],"99015":["La Nayfonac",371,{"epci":"20000003","canton":"Canton 5"}],"99016":["Lanlisières-sur-Lièvre",698,{"epci":"20000001","canton":"Canton 2"}],"99017":["Le Naylisières",1225,{"epci":"20000001","canton":"Canton 2"}],"99018":["Vilfony",1183,{"epci":"20000001","canton":"Canton 2"}],"99019":["Saint-Belchay-en-Bocage",741,{"epci":"20000001","canton":"Canton 2"}],"99020":["La Naypréville",833,{"epci":"20000003","canton":"Canton 6"}],"99021":["Solgreville",861,{"epci":"20000003","canton":"Canton 6"}],"99022":["Sainte-Ventlancourt-le-Haut",1194,{"epci":"20000003","canton":"Canton 6"}],"99023":["Les Préroières-en-Bocage",266,{"epci":"20000002","canton":"Canton 2"}],"99024":["Le Morvalières-en-Bocage",73,{"epci":"20000002","canton":"Canton 2"}],"99025":["Saint-Lanlisville",238,{"epci":"20000002","canton":"Canton 2"}],"99026":["La Belbrucourt-le-Haut",655,{"epci":"20000002","canton":"Canton 2"}],"99027":["Saint-Lanmorac-en-Bocage",446,{"epci":"20000002","canton":"Canton 6"}],"99028":["Courprécourt-le-Haut",1113,{"epci":"20000004","canton":"Canton 6"}],"99029":["Morcha-sur-Lièvre",644,{"epci":"20000004","canton":"Canton 6"}],"99030":["Solcha",324,{"epci":"20000004","canton":"Canton 6"}],"99031":["Chavent",1958,{"epci":"20000002","canton":"Canton 2"}],"99032":["Le Vilcourville-en-Bocage",125,{"epci":"20000002","canton":"Canton 2"}],"99033":["Grebel-en-Bocage",640,{"epci":"20000002","canton":"Canton 2"}],"99034":["Saint-Montventville",229,{"epci":"20000002","canton":"Canton 2"}],"99035":["Saint-Ventmonty-les-Prés",298,{"epci":"20000004","canton":"Canton 6"}],"99036":["Morcha",603,{"epci":"20000004","canton":"Canton 6"}],"99037":["Lisbruières-le-Haut",66,{"epci":"20000004","canton":"Canton 6"}],"99038":["Préprécourt",3232,{"epci":"20000004","canton":"Canton 6"}],"99039":["Les Courventières",1549,{"epci":"20000002","canton":"Canton 3"}],"99040":["Prémorières-le-Haut",443,{"epci":"20000002","canton":"Canton 3"}],"99041":["Les Villis-le-Haut",2179,{"epci":"20000002","canton":"Canton 3"}],"99042":["La Chamontcourt",194,{"epci":"20000002","canton":"Canton 3"}],"99043":["Les Naynay-sur-Lièvre",498,{"epci":"20000002","canton":"Canton 7"}],"99044":["Les Chalisy-sur-Lièvre",1383,{"epci":"20000004","canton":"Canton 7"}],"99045":["Fonroville-le-Haut",579,{"epci":"20000004","canton":"Canton 7"}],"99046":["Le Fonlisac",13917,{"epci":"20000004","canton":"Canton 7"}],"99047":["Le Lismorac-la-Forêt",475,{"epci":"20000003","canton":"Canton 3"}],"99048":["Le Prébruy-les-Prés",1882,{"epci":"20000003","canton":"Canton 3"}],"99049":["Saint-Morventières-la-Forêt",505,{"epci":"20000003","canton":"Canton 3"}],"99050":["Solvilville-les-Prés",422,{"epci":"20000003","canton":"Canton 3"}],"99051":["Les Courlis",984,{"epci":"20000005","canton":"Canton 7"}],"99052":["La Naytery-sur-Lièvre",409,{"epci":"20000005","canton":"Canton 7"}],"99053":["Saint-Belterville-la-Forêt",1322,{"epci":"20000005","canton":"Canton 7"}],"99054":["Saint-Morchay-la-Forêt",522,{"epci":"20000003","canton":"Canton 4"}],"99055":["Tervilcourt-le-Haut",156,{"epci":"20000003","canton":"Canton 4"}],"99056":["Saint-Lanroy",839,{"epci":"20000003","canton":"Canton 4"}],"99057":["Les Morcour",1471,{"epci":"20000003","canton":"Canton 8"}],"99058":["Sainte-Préterières",249,{"epci":"20000005","canton":"Canton 8"}],"99059":["Belcourac-le-Haut",398,{"epci":"20000005","canton":"Canton 8"}],"99060":["Saint-Vilter-en-Bocage",301,{"epci":"20000003","canton":"Canton 4"}],"99061":["La Lisval-en-Bocage",1828,{"epci":"20000003","canton":"Canton 4"}],"99062":["Saint-Nayroac-en-Bocage",103,{"epci":"20000003","canton":"Canton 4"}],"99063":["Grelis-sur-Lièvre",423,{"epci":"20000003","canton":"Canton 4"}],"99064":["Morsolac-sur-Lièvre",1211,{"epci":"20000005","canton":"Canton 8"}],"99065":["Sainte-Morfonville",1185,{"epci":"20000005","canton":"Canton 8"}],"99066":["Saint-Foncourville-sur-Lièvre",206,{"epci":"20000003","canton":"Canton 4"}],"99067":["Le Ventlis-le-Haut",119,{"epci":"20000003","canton":"Canton 4"}],"99068":["Chabruac-en-Bocage",6292,{"epci":"20000003","canton":"Canton 8"}]},"groupes":{"epci":{"20000001":{"n":"CC du Val Fictif","t":"CC","c":"CC du Val Fictif"},"20000003":{"n":"CA de Démoville","t":"CA","c":"CA de Démoville"},"20000002":{"n":"CC des Prés d’Exemple","t":"CC","c":"CC des Prés d’Exemple"},"20000004":{"n":"CC des Coteaux","t":"CC","c":"CC des Coteaux"},"20000005":{"n":"CC de la Forêt Imaginaire","t":"CC","c":"CC de la Forêt Imaginaire"}},"canton":{"Canton 1":{"n":"Canton 1"},"Canton 2":{"n":"Canton 2"},"Canton 3":{"n":"Canton 3"},"Canton 4":{"n":"Canton 4"},"Canton 5":{"n":"Canton 5"},"Canton 6":{"n":"Canton 6"},"Canton 7":{"n":"Canton 7"},"Canton 8":{"n":"Canton 8"}}},"contours":{"99001":[[[46.866,1.517],[46.917,1.478],[46.914,1.415],[46.859,1.384],[46.816,1.418],[46.816,1.479],[46.866,1.517]]],"99002":[[[46.968,1.513],[47.009,1.485],[46.991,1.407],[46.952,1.394],[46.914,1.415],[46.917,1.478],[46.968,1.513]]],"99003":[[[47.033,1.519],[47.091,1.49],[47.082,1.423],[47.042,1.377],[46.991,1.407],[47.009,1.485],[47.033,1.519]]],"99004":[[[46.746,1.63],[46.795,1.588],[46.782,1.537],[46.732,1.492],[46.686,1.534],[46.703,1.604],[46.746,1.63]]],"99005":[[[46.835,1.653],[46.869,1.607],[46.866,1.517],[46.816,1.479],[46.782,1.537],[46.795,1.588],[46.835,1.653]]],"99006":[[[46.924,1.633],[46.959,1.601],[46.968,1.513],[46.917,1.478],[46.866,1.517],[46.869,1.607],[46.924,1.633]]],"99007":[[[47.0,1.626],[47.041,1.594],[47.033,1.519],[47.009,1.485],[46.968,1.513],[46.959,1.601],[47.0,1.626]]],"99008":[[[47.077,1.626],[47.134,1.585],[47.138,1.518],[47.091,1.49],[47.033,1.519],[47.041,1.594],[47.077,1.626]]],"99009":[[[47.164,1.65],[47.227,1.607],[47.222,1.527],[47.182,1.508],[47.138,1.518],[47.134,1.585],[47.164,1.65]]],"99010":[[[46.776,1.763],[46.825,1.697],[46.835,1.653],[46.795,1.588],[46.746,1.63],[46.743,1.696],[46.776,1.763]]],"99011":[[[46.867,1.751],[46.924,1.713],[46.924,1.633],[46.869,1.607],[46.835,1.653],[46.825,1.697],[46.867,1.751]]],"99012":[[[46.948,1.755],[47.006,1.709],[47.0,1.626],[46.959,1.601],[46.924,1.633],[46.924,1.713],[46.948,1.755]]],"99013":[[[47.032,1.747],[47.098,1.722],[47.077,1.626],[47.041,1.594],[47.0,1.626],[47.006,1.709],[47.032,1.747]]],"99014":[[[47.137,1.74],[47.167,1.721],[47.164,1.65],[47.134,1.585],[47.077,1.626],[47.098,1.722],[47.137,1.74]]],"99015":[[[47.222,1.763],[47.267,1.709],[47.252,1.641],[47.227,1.607],[47.164,1.65],[47.167,1.721],[47.222,1.763]]],"99016":[[[46.733,1.845],[46.786,1.832],[46.776,1.763],[46.743,1.696],[46.705,1.746],[46.701,1.829],[46.733,1.845]]],"99017":[[[46.834,1.849],[46.877,1.835],[46.867,1.751],[46.825,1.697],[46.776,1.763],[46.786,1.832],[46.834,1.849]]],"99018":[[[46.904,1.843],[46.966,1.829],[46.948,1.755],[46.924,1.713],[46.867,1.751],[46.877,1.835],[46.904,1.843]]],"99019":[[[47.006,1.843],[47.055,1.808],[47.032,1.747],[47.006,1.709],[46.948,1.755],[46.966,1.829],[47.006,1.843]]],"99020":[[[47.082,1.857],[47.138,1.804],[47.137,1.74],[47.098,1.722],[47.032,1.747],[47.055,1.808],[47.082,1.857]]],"99021":[[[47.162,1.853],[47.209,1.802],[47.222,1.763],[47.167,1.721],[47.137,1.74],[47.138,1.804],[47.162,1.853]]],"99022":[[[47.26,1.857],[47.31,1.805],[47.305,1.738],[47.267,1.709],[47.222,1.763],[47.209,1.802],[47.26,1.857]]],"99023":[[[46.707,1.962],[46.743,1.928],[46.733,1.845],[46.701,1.829],[46.654,1.862],[46.652,1.929],[46.707,1.962]]],"99024":[[[46.781,1.96],[46.822,1.933],[46.834,1.849],[46.786,1.832],[46.733,1.845],[46.743,1.928],[46.781,1.96]]],"99025":[[[46.874,1.952],[46.923,1.943],[46.904,1.843],[46.877,1.835],[46.834,1.849],[46.822,1.933],[46.874,1.952]]],"99026":[[[46.957,1.958],[46.993,1.921],[47.006,1.843],[46.966,1.829],[46.904,1.843],[46.923,1.943],[46.957,1.958]]],"99027":[[[47.039,1.968],[47.087,1.913],[47.082,1.857],[47.055,1.808],[47.006,1.843],[46.993,1.921],[47.039,1.968]]],"99028":[[[47.128,1.978],[47.181,1.919],[47.162,1.853],[47.138,1.804],[47.082,1.857],[47.087,1.913],[47.128,1.978]]],"99029":[[[47.206,1.97],[47.258,1.913],[47.26,1.857],[47.209,1.802],[47.162,1.853],[47.181,1.919],[47.206,1.97]]],"99030":[[[47.304,1.978],[47.341,1.915],[47.347,1.846],[47.31,1.805],[47.26,1.857],[47.258,1.913],[47.304,1.978]]],"99031":[[[46.736,2.081],[46.778,2.036],[46.781,1.96],[46.743,1.928],[46.707,1.962],[46.689,2.031],[46.736,2.081]]],"99032":[[[46.819,2.072],[46.881,2.023],[46.874,1.952],[46.822,1.933],[46.781,1.96],[46.778,2.036],[46.819,2.072]]],"99033":[[[46.918,2.077],[46.954,2.031],[46.957,1.958],[46.923,1.943],[46.874,1.952],[46.881,2.023],[46.918,2.077]]],"99034":[[[47.004,2.068],[47.043,2.052],[47.039,1.968],[46.993,1.921],[46.957,1.958],[46.954,2.031],[47.004,2.068]]],"99035":[[[47.081,2.088],[47.141,2.038],[47.128,1.978],[47.087,1.913],[47.039,1.968],[47.043,2.052],[47.081,2.088]]],"99036":[[[47.163,2.065],[47.22,2.028],[47.206,1.97],[47.181,1.919],[47.128,1.978],[47.141,2.038],[47.163,2.065]]],"99037":[[[47.248,2.066],[47.297,2.039],[47.304,1.978],[47.258,1.913],[47.206,1.97],[47.22,2.028],[47.248,2.066]]],"99038":[[[47.35,2.057],[47.398,2.05],[47.393,1.972],[47.341,1.915],[47.304,1.978],[47.297,2.039],[47.35,2.057]]],"99039":[[[46.706,2.187],[46.745,2.136],[46.736,2.081],[46.689,2.031],[46.642,2.06],[46.65,2.132],[46.706,2.187]]],"99040":[[[46.783,2.164],[46.834,2.153],[46.819,2.072],[46.778,2.036],[46.736,2.081],[46.745,2.136],[46.783,2.164]]],"99041":[[[46.864,2.189],[46.906,2.153],[46.918,2.077],[46.881,2.023],[46.819,2.072],[46.834,2.153],[46.864,2.189]]],"99042":[[[46.946,2.186],[46.993,2.148],[47.004,2.068],[46.954,2.031],[46.918,2.077],[46.906,2.153],[46.946,2.186]]],"99043":[[[47.048,2.187],[47.082,2.146],[47.081,2.088],[47.043,2.052],[47.004,2.068],[46.993,2.148],[47.048,2.187]]],"99044":[[[47.129,2.174],[47.163,2.145],[47.163,2.065],[47.141,2.038],[47.081,2.088],[47.082,2.146],[47.129,2.174]]],"99045":[[[47.213,2.185],[47.263,2.138],[47.248,2.066],[47.22,2.028],[47.163,2.065],[47.163,2.145],[47.213,2.185]]],"99046":[[[47.314,2.187],[47.344,2.153],[47.35,2.057],[47.297,2.039],[47.248,2.066],[47.263,2.138],[47.314,2.187]]],"99047":[[[46.731,2.304],[46.789,2.267],[46.783,2.164],[46.745,2.136],[46.706,2.187],[46.692,2.249],[46.731,2.304]]],"99048":[[[46.831,2.295],[46.862,2.27],[46.864,2.189],[46.834,2.153],[46.783,2.164],[46.789,2.267],[46.831,2.295]]],"99049":[[[46.902,2.299],[46.954,2.267],[46.946,2.186],[46.906,2.153],[46.864,2.189],[46.862,2.27],[46.902,2.299]]],"99050":[[[47.003,2.283],[47.032,2.268],[47.048,2.187],[46.993,2.148],[46.946,2.186],[46.954,2.267],[47.003,2.283]]],"99051":[[[47.092,2.295],[47.128,2.245],[47.129,2.174],[47.082,2.146],[47.048,2.187],[47.032,2.268],[47.092,2.295]]],"99052":[[[47.173,2.301],[47.218,2.252],[47.213,2.185],[47.163,2.145],[47.129,2.174],[47.128,2.245],[47.173,2.301]]],"99053":[[[47.261,2.284],[47.3,2.264],[47.314,2.187],[47.263,2.138],[47.213,2.185],[47.218,2.252],[47.261,2.284]]],"99054":[[[46.778,2.407],[46.827,2.365],[46.831,2.295],[46.789,2.267],[46.731,2.304],[46.737,2.369],[46.778,2.407]]],"99055":[[[46.881,2.411],[46.922,2.346],[46.902,2.299],[46.862,2.27],[46.831,2.295],[46.827,2.365],[46.881,2.411]]],"99056":[[[46.967,2.41],[47.009,2.379],[47.003,2.283],[46.954,2.267],[46.902,2.299],[46.922,2.346],[46.967,2.41]]],"99057":[[[47.054,2.406],[47.09,2.372],[47.092,2.295],[47.032,2.268],[47.003,2.283],[47.009,2.379],[47.054,2.406]]],"99058":[[[47.14,2.404],[47.168,2.35],[47.173,2.301],[47.128,2.245],[47.092,2.295],[47.09,2.372],[47.14,2.404]]],"99059":[[[47.227,2.388],[47.254,2.372],[47.261,2.284],[47.218,2.252],[47.173,2.301],[47.168,2.35],[47.227,2.388]]],"99060":[[[46.748,2.499],[46.784,2.473],[46.778,2.407],[46.737,2.369],[46.686,2.396],[46.7,2.456],[46.748,2.499]]],"99061":[[[46.824,2.507],[46.875,2.479],[46.881,2.411],[46.827,2.365],[46.778,2.407],[46.784,2.473],[46.824,2.507]]],"99062":[[[46.906,2.523],[46.952,2.482],[46.967,2.41],[46.922,2.346],[46.881,2.411],[46.875,2.479],[46.906,2.523]]],"99063":[[[47.003,2.521],[47.043,2.485],[47.054,2.406],[47.009,2.379],[46.967,2.41],[46.952,2.482],[47.003,2.521]]],"99064":[[[47.079,2.506],[47.135,2.465],[47.14,2.404],[47.09,2.372],[47.054,2.406],[47.043,2.485],[47.079,2.506]]],"99065":[[[47.17,2.502],[47.209,2.454],[47.227,2.388],[47.168,2.35],[47.14,2.404],[47.135,2.465],[47.17,2.502]]],"99066":[[[46.867,2.625],[46.909,2.59],[46.906,2.523],[46.875,2.479],[46.824,2.507],[46.817,2.587],[46.867,2.625]]],"99067":[[[46.956,2.621],[46.994,2.584],[47.003,2.521],[46.952,2.482],[46.906,2.523],[46.909,2.59],[46.956,2.621]]],"99068":[[[47.053,2.611],[47.081,2.596],[47.079,2.506],[47.043,2.485],[47.003,2.521],[46.994,2.584],[47.053,2.611]]]},"centres":{"99001":[46.8648,1.4484],"99002":[46.9586,1.4489],"99003":[47.0413,1.4502],"99004":[46.7405,1.5644],"99005":[46.8272,1.5634],"99006":[46.9173,1.5581],"99007":[47.0016,1.5564],"99008":[47.0855,1.5551],"99009":[47.1779,1.5657],"99010":[46.7866,1.6712],"99011":[46.8742,1.6755],"99012":[46.9603,1.6729],"99013":[47.0422,1.6707],"99014":[47.1293,1.6739],"99015":[47.2166,1.6816],"99016":[46.7406,1.7852],"99017":[46.8277,1.7878],"99018":[46.9146,1.7877],"99019":[47.0022,1.7819],"99020":[47.0903,1.7798],"99021":[47.1723,1.7804],"99022":[47.2621,1.779],"99023":[46.6982,1.8923],"99024":[46.7833,1.8913],"99025":[46.8724,1.8926],"99026":[46.9582,1.8897],"99027":[47.0437,1.8849],"99028":[47.1296,1.8872],"99029":[47.2126,1.8857],"99030":[47.3034,1.8857],"99031":[46.7391,1.9997],"99032":[46.826,1.996],"99033":[46.9178,1.9974],"99034":[46.9985,1.9999],"99035":[47.0866,2.0061],"99036":[47.1733,1.9996],"99037":[47.2556,1.999],"99038":[47.347,2.0018],"99039":[46.6947,2.1045],"99040":[46.7826,2.1071],"99041":[46.8705,2.1112],"99042":[46.9536,2.1107],"99043":[47.0418,2.115],"99044":[47.1265,2.1093],"99045":[47.2118,2.1043],"99046":[47.3027,2.1066],"99047":[46.741,2.2182],"99048":[46.8271,2.2231],"99049":[46.9058,2.2272],"99050":[46.9961,2.2231],"99051":[47.0852,2.2192],"99052":[47.1707,2.217],"99053":[47.2615,2.2183],"99054":[46.782,2.3346],"99055":[46.8708,2.3309],"99056":[46.9596,2.3305],"99057":[47.0468,2.3338],"99058":[47.132,2.3276],"99059":[47.217,2.3245],"99060":[46.7389,2.4333],"99061":[46.8281,2.4403],"99062":[46.9173,2.4418],"99063":[47.0045,2.4472],"99064":[47.0902,2.4396],"99065":[47.1749,2.4271],"99066":[46.8663,2.552],"99067":[46.9533,2.5537],"99068":[47.0421,2.5504]},"frontieres":{"epci":[[[47.091,1.49],[47.033,1.519],[47.041,1.594],[47.077,1.626],[47.098,1.722],[47.032,1.747],[47.055,1.808]],[[46.701,1.829],[46.733,1.845],[46.786,1.832],[46.834,1.849],[46.877,1.835],[46.904,1.843],[46.966,1.829],[47.006,1.843],[47.055,1.808]],[[47.055,1.808],[47.082,1.857]],[[47.082,1.857],[47.138,1.804],[47.162,1.853],[47.209,1.802],[47.26,1.857],[47.31,1.805]],[[47.082,1.857],[47.087,1.913],[47.039,1.968],[47.043,2.052],[47.081,2.088],[47.082,2.146]],[[46.706,2.188],[46.745,2.136],[46.783,2.164],[46.834,2.153],[46.864,2.189],[46.906,2.153],[46.946,2.186],[46.993,2.148],[47.048,2.187]],[[47.082,2.146],[47.048,2.187]],[[47.082,2.146],[47.129,2.174],[47.163,2.145],[47.213,2.185],[47.263,2.138],[47.314,2.187]],[[47.048,2.187],[47.032,2.268],[47.092,2.295],[47.09,2.372],[47.054,2.406],[47.043,2.485],[47.079,2.506]]],"canton":[[[46.992,1.407],[47.009,1.485],[47.033,1.519],[47.041,1.594],[47.0,1.626],[47.006,1.709]],[[46.743,1.696],[46.776,1.763],[46.825,1.697],[46.867,1.751],[46.924,1.714],[46.948,1.755],[47.006,1.709]],[[47.006,1.709],[47.032,1.747]],[[47.032,1.747],[47.098,1.722],[47.137,1.74],[47.167,1.721],[47.222,1.763],[47.267,1.709]],[[47.032,1.747],[47.055,1.808],[47.006,1.843],[46.993,1.921],[47.039,1.968],[47.043,2.052]],[[46.689,2.031],[46.736,2.081],[46.779,2.036],[46.819,2.072],[46.88,2.023],[46.918,2.077],[46.954,2.031],[47.004,2.068]],[[47.043,2.052],[47.004,2.068]],[[47.043,2.052],[47.081,2.088],[47.141,2.038],[47.163,2.065],[47.22,2.028],[47.248,2.066],[47.297,2.039],[47.35,2.057]],[[47.004,2.068],[46.993,2.148],[47.048,2.187],[47.032,2.268]],[[46.731,2.304],[46.789,2.267],[46.831,2.295],[46.862,2.27],[46.902,2.299],[46.954,2.267],[47.004,2.283]],[[47.032,2.268],[47.004,2.283]],[[47.032,2.268],[47.092,2.295],[47.128,2.245],[47.173,2.301],[47.218,2.252],[47.261,2.284]],[[47.004,2.283],[47.008,2.379],[47.054,2.406],[47.043,2.485],[47.003,2.521],[46.994,2.584]]]},"contour":[[[46.859,1.384],[46.914,1.415],[46.952,1.395],[46.992,1.407],[47.042,1.377],[47.082,1.423],[47.091,1.49],[47.138,1.518],[47.182,1.508],[47.222,1.527],[47.227,1.607],[47.252,1.641],[47.267,1.709],[47.305,1.738],[47.31,1.805],[47.347,1.846],[47.341,1.915],[47.393,1.972],[47.398,2.05],[47.35,2.057],[47.344,2.153],[47.314,2.187],[47.3,2.264],[47.261,2.284],[47.254,2.372],[47.227,2.388],[47.209,2.454],[47.17,2.502],[47.135,2.465],[47.079,2.506],[47.081,2.596],[47.053,2.611],[46.994,2.584],[46.956,2.621],[46.909,2.59],[46.867,2.625],[46.817,2.587],[46.824,2.507],[46.784,2.473],[46.748,2.499],[46.7,2.456],[46.686,2.396],[46.737,2.369],[46.731,2.304],[46.692,2.249],[46.706,2.188],[46.65,2.132],[46.642,2.06],[46.689,2.031],[46.707,1.962],[46.652,1.929],[46.654,1.862],[46.701,1.829],[46.705,1.746],[46.743,1.696],[46.746,1.63],[46.703,1.604],[46.686,1.534],[46.732,1.492],[46.782,1.538],[46.816,1.479],[46.816,1.418],[46.859,1.384]]],"alias":{}};
+/* TERRITOIRE:FIN */
+const GEO = { c: TERRITOIRE.contours, b: TERRITOIRE.frontieres, alias: {}, cen: TERRITOIRE.centres };
+const POP = Object.fromEntries(Object.entries(TERRITOIRE.communes).map(([k, v]) => [k, v[1]]));
+const OUTLINE_L = TERRITOIRE.contour || [];
+const _gn = (niv, code) => { const g = ((TERRITOIRE.groupes || {})[niv] || {})[code]; return g ? g.n : ''; };
+const TERR = {
+  communes: Object.fromEntries(Object.entries(TERRITOIRE.communes).map(([k, v]) => [k, [v[0], (v[2] || {}).canton || '', (v[2] || {}).epci || '', v[2] || {}]])),
+  cantons: Object.assign({ '': 'Sans canton' }, Object.fromEntries(Object.keys((TERRITOIRE.groupes || {}).canton || {}).map(k => [k, _gn('canton', k)]))),
+  epci: Object.assign({ '': { n: 'Sans intercommunalité', t: '' } }, Object.fromEntries(Object.keys((TERRITOIRE.groupes || {}).epci || {}).map(k => [k, { n: _gn('epci', k), t: TERRITOIRE.groupes.epci[k].t || '' }]))),
+  source: TERRITOIRE.source || ''
+};
+const SEUIL = CONFIG.seuil || 5;        // effectifs de personnes inférieurs au seuil : masqués sur les cartes
+const POP_MILLESIME = TERRITOIRE.millesime || '';
+const RAMP = ['#DDE1F2', '#AEB7DD', '#7C89C4', '#4A59A5', '#283583'];
+const C_ZERO = '#FFFFFF', C_MASK = '#FBE7A6', C_BLANC = '#F07E54', C_ATT = '#FAB40A', C_OK = '#3CBAA2', C_D1 = '#FAE08C';
+const LEVELS = TERRITOIRE.niveaux.map(n => ({ k: n.k, l: n.l, s: n.s })).concat([{ k: 'commune', l: 'Commune', s: 'commune' }]);
+const TERR_LABEL = Object.fromEntries(LEVELS.map(l => [l.k, l.l.replace(/ \(.*\)$/, '')]));
+function shortEpci(s) {
+  return String(s || '').replace(/^Communauté Urbaine /i, 'CU ').replace(/^Communauté de l'Agglomération /i, 'CA ').replace(/^Communauté d'Agglomération /i, 'CA ').replace(/^Communauté des? Communes? /i, 'CC ');
+}
+/* Commune (code INSEE) → territoires, d'après TERR */
+const comInfo = code => { const v = TERR.communes[code]; return v ? { code, name: v[0], cantonCode: v[1], canton: TERR.cantons[v[1]] || v[1], epciCode: v[2], epci: (TERR.epci[v[2]] || TERR.epci['']).n, g: v[3] } : null; };
+const groupKey = (I, l) => l === 'epci' ? I.epci : l === 'canton' ? I.canton : l === 'commune' ? I.code : (_gn(l, I.g[l]) || I.g[l] || '—');
+const groupLabel = (I, l) => l === 'epci' ? shortEpci(I.epci) : l === 'canton' ? I.canton : l === 'commune' ? I.name : (_gn(l, I.g[l]) || I.g[l] || '—');
+const aliasOf = k => GEO.alias[k] || k;
+
+/* ---------- Projection et tracés (calculés une seule fois) ---------- */
+let _GEOP = null;
+function geoP() {
+  if (_GEOP) return _GEOP;
+  let la0 = 90, la1 = -90, lo0 = 999, lo1 = -999;
+  for (const k in GEO.c) for (const ring of GEO.c[k]) for (const p of ring) { la0 = Math.min(la0, p[0]); la1 = Math.max(la1, p[0]); lo0 = Math.min(lo0, p[1]); lo1 = Math.max(lo1, p[1]); }
+  const kx = Math.cos((la0 + la1) / 2 * Math.PI / 180), wU = (lo1 - lo0) * kx, hU = la1 - la0, S = 500 / wU, pad = 10;
+  const W = Math.round(wU * S + 2 * pad), H = Math.round(hU * S + 2 * pad);
+  const proj = (la, lo) => [(lo - lo0) * kx * S + pad, (la1 - la) * S + pad];
+  const pt = p => { const q = proj(p[0], p[1]); return q[0].toFixed(1) + ' ' + q[1].toFixed(1); };
+  const path = ring => 'M' + ring.map(pt).join('L') + 'Z';
+  const d = {}, cen = {}, row = {};
+  for (const k in GEO.c) {
+    d[k] = GEO.c[k].map(path).join('');
+    cen[k] = GEO.cen[k];
+    row[k] = Math.max(0, Math.min(20, Math.round((la1 - cen[k][0]) / hU * 20)));
+  }
+  const b = {};
+  for (const lv in GEO.b) b[lv] = GEO.b[lv].map(pl => 'M' + pl.map(pt).join('L')).join('');
+  if (!Object.keys(GEO.c).length) { la0 = 0; la1 = 1; lo0 = 0; lo1 = 1; }
+  _GEOP = { W, H, proj, d, cen, row, b, outline: OUTLINE_L.map(l => 'M' + l.map(pt).join('L')).join(''), la0, la1, lo0, lo1, kx };
+  return _GEOP;
+}
+/* Distance à vol d'oiseau (km) entre deux communes, d'après leurs centres */
+function distKm(a, b) {
+  const R = Math.PI / 180, dLa = (b[0] - a[0]) * R, dLo = (b[1] - a[1]) * R;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * R) * Math.cos(b[0] * R) * Math.sin(dLo / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+
+/* ---------- Classes de valeurs (quantiles) ---------- */
+function classify(vals) {
+  const K = 5, u = [...new Set(vals)].sort((a, b) => a - b);
+  if (!u.length) return { idx: () => 0, legend: [], colorOf: new Map() };
+  let idx;
+  if (u.length <= K) idx = v => u.indexOf(v);
+  else {
+    const s = vals.slice().sort((a, b) => a - b), th = [];
+    for (let i = 1; i < K; i++) { const t = s[Math.floor(s.length * i / K)]; if (!th.length || t > th[th.length - 1]) th.push(t); }
+    idx = v => th.filter(t => v >= t).length;
+  }
+  const bins = new Map();
+  for (const v of vals) { const i = idx(v); const o = bins.get(i); if (!o) bins.set(i, { lo: v, hi: v }); else { o.lo = Math.min(o.lo, v); o.hi = Math.max(o.hi, v); } }
+  const keys = [...bins.keys()].sort((a, b) => a - b), n = keys.length;
+  const colorOf = new Map(keys.map((k, i) => [k, RAMP[n === 1 ? 4 : Math.round(i * 4 / (n - 1))]]));
+  return { idx, colorOf, legend: keys.map(k => ({ k, lo: bins.get(k).lo, hi: bins.get(k).hi, color: colorOf.get(k) })) };
+}
+
+/* =====================================================================
+   EXPORT PDF A4 PAYSAGE — généré dans le navigateur, sans bibliothèque ni envoi de données.
+   Polices PDF standard (Helvetica), logo de l'organisation en haut à droite (facultatif).
+   ===================================================================== */
+const PDFX = (function () {
+  const W = 842, H = 595, MG = 28, CW = W - 2 * MG, TOP = 74, BOT = H - 30;
+  const ctx = document.createElement('canvas').getContext('2d');
+  const FIX = { ' ': ' ', ' ': ' ', ' ': ' ', 'ʳ': 'r', 'ᵉ': 'e', '→': '>', '≥': '>=', '≤': '<=', '×': 'x', '✕': 'x', '✓': 'v', '·': '·' };
+  const CP = { '€': 0x80, '‚': 0x82, 'ƒ': 0x83, '„': 0x84, '…': 0x85, '†': 0x86, '‡': 0x87, '‰': 0x89, 'Š': 0x8a, '‹': 0x8b, 'Œ': 0x8c, 'Ž': 0x8e, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '™': 0x99, 'š': 0x9a, '›': 0x9b, 'œ': 0x9c, 'ž': 0x9e, 'Ÿ': 0x9f };
+  function uni(s) {
+    s = String(s == null ? '' : s).replace(/[\r\n\t]+/g, ' ');
+    let o = '';
+    for (const ch of s) {
+      if (FIX[ch] !== undefined) { o += FIX[ch]; continue; }
+      const c = ch.codePointAt(0);
+      if ((c < 256 && !(c >= 0x80 && c <= 0x9f)) || CP[ch] !== undefined) { o += ch; continue; }
+      const b = ch.normalize('NFKD').replace(/[̀-ͯ]/g, '');
+      o += (b && b.codePointAt(0) < 128) ? b : '?';
+    }
+    return o;
+  }
+  function enc(u) { let o = ''; for (const ch of u) o += String.fromCharCode((CP[ch] !== undefined ? CP[ch] : ch.charCodeAt(0)) & 255); return o; }
+  const wcache = {};
+  function tw(s, size, bold) {
+    const u = uni(s), k = (bold ? 'b' : 'r') + u; let w = wcache[k];
+    if (w == null) { ctx.font = (bold ? 'bold ' : '') + '100px Arial, Helvetica, sans-serif'; w = wcache[k] = ctx.measureText(u).width / 100; }
+    return w * size;
+  }
+  function fit(s, size, bold, maxW) {
+    let u = uni(s); if (tw(u, size, bold) <= maxW) return u;
+    while (u.length > 1 && tw(u + '…', size, bold) > maxW) u = u.slice(0, -1);
+    return u.replace(/\s+$/, '') + '…';
+  }
+  function wrap(s, size, bold, maxW, maxLines) {
+    const words = uni(s).split(' ').filter(Boolean), lines = []; let cur = '';
+    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (tw(t, size, bold) <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; } }
+    if (cur) lines.push(cur);
+    if (maxLines && lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = fit(lines[maxLines - 1] + ' …', size, bold, maxW); }
+    return lines;
+  }
+  const f2 = n => String(Math.round(n * 100) / 100);
+  function col(c, stroke) { const n = parseInt(String(c).replace('#', ''), 16); return f2((n >> 16 & 255) / 255) + ' ' + f2((n >> 8 & 255) / 255) + ' ' + f2((n & 255) / 255) + (stroke ? ' RG' : ' rg'); }
+  const esc2 = s => s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+
+  function Pg() { this.o = []; }
+  Pg.prototype = {
+    rect(x, y, w, h, fill, stroke, lw) {
+      this.o.push('q ' + (fill ? col(fill) + ' ' : '') + (stroke ? col(stroke, 1) + ' ' + f2(lw || .5) + ' w ' : '') + f2(x) + ' ' + f2(H - y - h) + ' ' + f2(w) + ' ' + f2(h) + ' re ' + (fill && stroke ? 'B' : fill ? 'f' : 'S') + ' Q');
+    },
+    line(x1, y1, x2, y2, c, lw) { this.o.push('q ' + col(c, 1) + ' ' + f2(lw || .5) + ' w ' + f2(x1) + ' ' + f2(H - y1) + ' m ' + f2(x2) + ' ' + f2(H - y2) + ' l S Q'); },
+    poly(pts, fill, stroke, lw) {
+      if (pts.length < 2) return;
+      let s = 'q ' + (fill ? col(fill) + ' ' : '') + (stroke ? col(stroke, 1) + ' ' + f2(lw || .4) + ' w 1 j ' : '');
+      s += pts.map((p, i) => f2(p[0]) + ' ' + f2(H - p[1]) + (i ? ' l' : ' m')).join(' ') + (fill ? ' h ' : ' ') + (fill && stroke ? 'B' : fill ? 'f' : 'S') + ' Q';
+      this.o.push(s);
+    },
+    text(s, x, y, size, color, bold, anchor) {
+      const u = uni(s); if (!u) return;
+      const w = tw(u, size, bold); if (anchor === 'end') x -= w; else if (anchor === 'middle') x -= w / 2;
+      this.o.push('BT /' + (bold ? 'F2' : 'F1') + ' ' + f2(size) + ' Tf ' + col(color || '#1E2433') + ' ' + f2(x) + ' ' + f2(H - y) + ' Td (' + esc2(enc(u)) + ') Tj ET');
+    },
+    image(x, y, w, h) { this.o.push('q ' + f2(w) + ' 0 0 ' + f2(h) + ' ' + f2(x) + ' ' + f2(H - y - h) + ' cm /Im1 Do Q'); }
+  };
+
+  /* ---------- Logo : PNG de la page → JPEG intégré ---------- */
+  function loadLogo() {
+    return new Promise(res => {
+      if (!Widget.logo) return res(null);
+      const im = document.createElement('img');
+      im.onload = () => {
+        try {
+          const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+          const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0);
+          const b64 = c.toDataURL('image/jpeg', 0.92).split(',')[1], bin = atob(b64), u8 = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          res({ bytes: u8, w: c.width, h: c.height });
+        } catch (e) { res(null); }
+      };
+      im.onerror = () => res(null);
+      im.src = Widget.logo;
+    });
+  }
+
+  /* ---------- Éléments de page ---------- */
+  function header(pg, S, logo, pageTitle) {
+    pg.text(pageTitle || S.title, MG, 40, 16, '#283583', true);
+    const sub = wrap(S.subtitle, 7.5, false, CW - 200, 2);
+    sub.forEach((l, i) => pg.text(l, MG, 53 + i * 9, 7.5, '#5B6275'));
+    if (logo) { const h = 44, w = h * logo.w / logo.h; pg.image(W - MG - w, 16, w, h); }
+    pg.line(MG, 68, W - MG, 68, '#E3E6EF', .8);
+    pg.rect(MG, 67, 56, 2.4, '#FAB40A');
+  }
+  function footer(pg, S, n, N) {
+    pg.line(MG, H - 24, W - MG, H - 24, '#E3E6EF', .6);
+    pg.text(fit(S.foot, 6.5, false, CW - 90), MG, H - 14, 6.5, '#5B6275');
+    pg.text('Page ' + n + ' / ' + N, W - MG, H - 14, 6.5, '#5B6275', false, 'end');
+  }
+  const KC = ['#283583', '#3CBAA2', '#F07E54', '#FAB40A', '#283583', '#3CBAA2'], KT = ['#283583', '#1F8A76', '#D4552B', '#283583', '#283583', '#1F8A76'];
+  function drawKpis(pg, kp, y) {
+    const n = Math.min(kp.length, 6), gap = 8, w = (CW - gap * (n - 1)) / n, h = 52;
+    for (let i = 0; i < n; i++) {
+      const x = MG + i * (w + gap), k = kp[i];
+      pg.rect(x, y, w, h, '#FFFFFF', '#E3E6EF', .6); pg.rect(x, y, w, 2.6, KC[i % 6]);
+      pg.text(fit(k.v, 17, true, w - 12), x + 7, y + 22, 17, KT[i % 6], true);
+      wrap(k.l, 7, false, w - 12, 2).forEach((l, j) => pg.text(l, x + 7, y + 32 + j * 8, 7, '#1E2433'));
+      if (k.s) pg.text(fit(k.s, 6, false, w - 12), x + 7, y + 48, 6, '#5B6275');
+    }
+    return y + h + 10;
+  }
+
+  /* ---------- Graphiques ---------- */
+  function drawCols(pg, sp, x, y, w, h) {
+    const pts = sp.points, padL = 28, padB = 14, padT = 4, iw = w - padL, ih = h - padB - padT;
+    const top = niceMax(Math.max(1, ...pts.map(p => p.v)));
+    for (let i = 0; i <= 4; i++) {
+      const yy = y + padT + ih * (1 - i / 4);
+      pg.line(x + padL, yy, x + w, yy, i === 0 ? '#9AA1B5' : '#E3E6EF', .5);
+      pg.text(fmt(top * i / 4), x + padL - 3, yy + 2, 6, '#5B6275', false, 'end');
+    }
+    const step = iw / pts.length, bw = Math.max(1, Math.min(22, step * .7)), every = Math.max(1, Math.ceil(pts.length / Math.max(2, Math.floor(iw / 36))));
+    pts.forEach((p, i) => {
+      const bx = x + padL + step * i + (step - bw) / 2, bh = ih * p.v / top;
+      if (p.v > 0) pg.rect(bx, y + padT + ih - bh, bw, bh, p.color || sp.o && sp.o.color || '#283583');
+      if (i % every === 0) pg.text(p.label, bx + bw / 2, y + h - 3, 5.8, '#5B6275', false, 'middle');
+    });
+  }
+  function drawHbars(pg, sp, x, y, w, h) {
+    const rowH = 11.5, ns = sp.series.length;
+    let yy = y;
+    if (ns > 1) { let lx = x; sp.series.forEach(s => { pg.rect(lx, yy + 1, 7, 7, s.color); pg.text(s.name, lx + 10, yy + 7.5, 6.5, '#1E2433'); lx += 14 + tw(s.name, 6.5); }); yy += 12; }
+    const max = Math.max(0, Math.floor((h - (yy - y)) / rowH)), rows = sp.rows.slice(0, max);
+    const vt = r => r.vtext || r.vals.map(v => fmt(v)).join(' · ');
+    const labelW = Math.min(w * .36, 118), valW = Math.min(w * .42, Math.max(24, ...rows.map(r => tw(vt(r), 6.5)) ) + 4), barW = Math.max(20, w - labelW - valW - 10);
+    const mx = sp.maxV || Math.max(1, ...sp.rows.flatMap(r => r.vals));
+    rows.forEach((r, i) => {
+      const ry = yy + i * rowH;
+      pg.text(fit(r.label, 7, false, labelW - 4), x, ry + 8, 7, '#1E2433');
+      const bh = ns === 1 ? 6 : ns === 2 ? 4 : 3, th = bh * ns + (ns - 1) * .6, by = ry + 5 - th / 2 + 1.2;
+      sp.series.forEach((s, j) => { const v = r.vals[j] || 0; if (v > 0) pg.rect(x + labelW, by + j * (bh + .6), Math.max(.8, barW * v / mx), bh, s.color); });
+      pg.text(fit(vt(r), 6.5, false, valW), x + w, ry + 8, 6.5, '#1E2433', false, 'end');
+    });
+  }
+  function drawDonut(pg, sp, x, y, w, h) {
+    const tot = sp.parts.reduce((s, p) => s + p.v, 0); if (!tot) return;
+    const R = Math.min(42, h / 2 - 4), r0 = R * .58, cx = x + R + 4, cy = y + h / 2;
+    let a0 = -Math.PI / 2;
+    sp.parts.forEach(p => {
+      if (p.v <= 0) return;
+      const a1 = a0 + 2 * Math.PI * p.v / tot, n = Math.max(2, Math.ceil((a1 - a0) / .1)), pts = [];
+      for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); }
+      for (let i = n; i >= 0; i--) { const a = a0 + (a1 - a0) * i / n; pts.push([cx + r0 * Math.cos(a), cy + r0 * Math.sin(a)]); }
+      pg.poly(pts, p.color, '#FFFFFF', .6); a0 = a1;
+    });
+    pg.text(fmt(tot), cx, cy + 2, 11, '#283583', true, 'middle'); pg.text(sp.center || '', cx, cy + 10, 6, '#5B6275', false, 'middle');
+    let ly = y + 8; const lx = x + 2 * R + 20;
+    sp.parts.forEach(p => {
+      pg.rect(lx, ly - 6, 7, 7, p.color); pg.text(fit(p.label, 7, false, w - 2 * R - 90), lx + 11, ly, 7, '#1E2433');
+      pg.text(fmt(p.v) + '  ' + pct(p.v, tot), x + w, ly, 7, '#1E2433', false, 'end'); ly += 12;
+    });
+  }
+  function drawTable(pg, head, rows, x, y, w, maxRows, rowH) {
+    rowH = rowH || 11;
+    const n = head.length, first = n > 3 ? .34 : .5, ws = head.map((_, i) => i === 0 ? first : (1 - first) / (n - 1)).map(f => f * w);
+    pg.rect(x, y, w, rowH + 1, '#EEF2FC');
+    let cx = x; head.forEach((t, i) => { pg.text(fit(t, 6.8, true, ws[i] - 6), i ? cx + ws[i] - 4 : cx + 3, y + 8, 6.8, '#283583', true, i ? 'end' : 'start'); cx += ws[i]; });
+    let yy = y + rowH + 1;
+    rows.slice(0, maxRows).forEach((r, k) => {
+      if (k % 2) pg.rect(x, yy, w, rowH, '#F7F8FC');
+      let px = x; r.forEach((c, i) => { pg.text(fit(c, 6.8, false, ws[i] - 6), i ? px + ws[i] - 4 : px + 3, yy + 8, 6.8, '#1E2433', false, i ? 'end' : 'start'); px += ws[i]; });
+      yy += rowH;
+    });
+    return yy;
+  }
+  function drawMap(pg, sp, x, y, w, h) {
+    const P = geoP(), f = Math.min(w / P.W, h / P.H), ox = x + (w - P.W * f) / 2, oy = y + (h - P.H * f) / 2;
+    const pr = (la, lo) => { const q = P.proj(la, lo); return [ox + q[0] * f, oy + q[1] * f]; };
+    for (const k in GEO.c) {
+      const fill = sp.fills.get(k); if (!fill) continue;
+      for (const ring of GEO.c[k]) pg.poly(ring.map(p => pr(p[0], p[1])), fill, sp.borderLevel ? fill : '#9AA1B5', sp.borderLevel ? .5 : .25);
+    }
+    if (sp.borderLevel) GEO.b[sp.borderLevel].forEach(pl => pg.poly(pl.map(p => pr(p[0], p[1])), null, '#1E2433', .8));
+    OUTLINE_L.forEach(l => pg.poly(l.map(p => pr(p[0], p[1])), null, '#283583', 1.2));
+    (sp.points || []).forEach(q => {                     // points (lieux) : disques colorés, puis les noms par-dessus
+      const c = pr(q.lat, q.lon), r = Math.max(1.6, q.r || 3), pts = [];
+      for (let i = 0; i < 14; i++) pts.push([c[0] + r * Math.cos(i * Math.PI / 7), c[1] + r * Math.sin(i * Math.PI / 7)]);
+      pg.poly(pts, q.c, '#FFFFFF', .5);
+    });
+    (sp.points || []).forEach(q => { if (!q.label) return; const c = pr(q.lat, q.lon), r = Math.max(1.6, q.r || 3); pg.text(fit(q.label, 5.2, false, 90), q.left ? c[0] - r - 1.5 : c[0] + r + 1.5, c[1] + 1.8, 5.2, '#1E2433', false, q.left ? 'end' : 'start'); });
+    sp.markers.forEach(m => {
+      const c = pr(m.lat, m.lon), pts = []; for (let i = 0; i < 16; i++) pts.push([c[0] + 5.6 * Math.cos(i * Math.PI / 8), c[1] + 5.6 * Math.sin(i * Math.PI / 8)]);
+      pg.poly(pts, '#FFFFFF', '#1E2433', .7); pg.text(String(m.n), c[0], c[1] + 2.3, 6.2, '#1E2433', true, 'middle');
+    });
+  }
+
+  /* ---------- Mise en page ---------- */
+  function bodyH(c) {
+    const s = c.spec;
+    if (!s) return c.table ? Math.min(c.table.rows.length, 10) * 11 + 14 : 16;
+    if (s.t === 'cols') return 122;
+    if (s.t === 'hbars') return Math.min(s.rows.length, 15) * 11.5 + (s.series.length > 1 ? 12 : 0) + 2;
+    if (s.t === 'donut') return 104;
+    return 16;
+  }
+  const ACC = ['#283583', '#3CBAA2', '#F07E54', '#FAB40A'];
+  function headInfo(c, w) {
+    const t = wrap(c.title, 8.6, true, w - 16, 2), s = c.sub ? wrap(c.sub, 6.6, false, w - 16, 2) : [];
+    return { t, s, h: 7 + t.length * 10.5 + (s.length ? s.length * 8.4 + 3 : 0) + 4 };
+  }
+  function drawCard(pg, c, x, y, w, h, i) {
+    pg.rect(x, y, w, h, '#FFFFFF', '#E3E6EF', .6); pg.rect(x, y, w, 2.6, ACC[i % 4]);
+    const hi = headInfo(c, w); let yy = y + 11;
+    hi.t.forEach(l => { pg.text(l, x + 8, yy, 8.6, '#283583', true); yy += 10.5; });
+    hi.s.forEach(l => { pg.text(l, x + 8, yy - 1, 6.6, '#5B6275'); yy += 8.4; });
+    const by = y + hi.h + 2, bh = h - hi.h - 6, bx = x + 8, bw = w - 16, s = c.spec;
+    if (!s) { if (c.table) drawTable(pg, c.table.head, c.table.rows, bx, by, bw, Math.floor(bh / 11) - 1); return; }
+    if (s.t === 'cols') drawCols(pg, s, bx, by, bw, bh); else if (s.t === 'hbars') drawHbars(pg, s, bx, by, bw, bh); else if (s.t === 'donut') drawDonut(pg, s, bx, by, bw, bh);
+  }
+
+  function mapPage(pg, c, S, logo, off) {
+    const sp = c.spec, y0 = TOP + 2 + (off || 0);
+    pg.text(fit(c.title, 11, true, CW), MG, y0 + 10, 11, '#283583', true);
+    const mw = 470, mh = BOT - (y0 + 20), px = MG + mw + 18, pw = W - MG - px;
+    drawMap(pg, sp, MG, y0 + 18, mw, mh - 4);
+    let y = y0 + 22;
+    pg.text(sp.legendTitle, px, y, 7.5, '#283583', true); y += 4;
+    sp.legend.forEach(l => { y += 11; pg.rect(px, y - 7.5, 12, 8, l.c, '#9AA1B5', .4); pg.text(fit(l.l, 7, false, pw - 18), px + 17, y, 7, '#1E2433'); });
+    y += 16;
+    const rk = (title, rows, color) => {
+      pg.text(fit(title, 7.5, true, pw), px, y, 7.5, '#283583', true); y += 4;
+      rows.forEach(r => {
+        y += 11.2; const lw = pw * .42, vw = 52;
+        if (r.n != null) pg.text(String(r.n), px + 7, y, 6.5, '#283583', true, 'middle');
+        pg.text(fit(r.label, 6.8, false, lw - 14), px + 14, y, 6.8, '#1E2433');
+        const bx = px + 14 + lw, bwid = Math.max(10, pw - 14 - lw - vw - 4);
+        pg.rect(bx, y - 6, bwid, 5.5, '#EEF0F7'); if (r.frac > 0) pg.rect(bx, y - 6, Math.max(.8, bwid * r.frac), 5.5, color || '#283583');
+        pg.text(fit(r.vtext, 6.5, false, vw), px + pw, y, 6.5, '#1E2433', false, 'end');
+      });
+      y += 12;
+    };
+    if (sp.rank && sp.rank.length) rk(sp.rankTitle, sp.rank, sp.t === 'map' && sp.rank2 ? C_BLANC : '#283583');
+    if (sp.rank2 && sp.rank2.length) rk(sp.rank2Title, sp.rank2, C_BLANC);
+    (sp.notes || []).forEach(n => { wrap(n, 6.6, false, pw, 4).forEach(l => { if (y < BOT - 2) { pg.text(l, px, y, 6.6, '#5B6275'); y += 8.2; } }); y += 3; });
+  }
+  function tablePages(S, c, mk) {
+    const sp = c.spec, t = c.table; if (!t || !t.rows.length) return;
+    const per = 36, max = sp.tableMax || 200, rows = t.rows.slice(0, max);
+    for (let i = 0; i < rows.length; i += per) {
+      const pg = mk(`${sp.tableTitle || c.title}${i ? ' (suite)' : ''}`);
+      const yy = drawTable(pg, t.head, rows.slice(i, i + per), MG, TOP + 6, CW, per, 11.4);
+      if (i + per >= rows.length && t.rows.length > max) pg.text(`… ${t.rows.length - max} lignes non reproduites (liste complète dans le widget, vue « Tableau »).`, MG, yy + 12, 7, '#5B6275');
+    }
+  }
+
+  /* ---------- Assemblage du fichier PDF ---------- */
+  async function deflate(u8) {
+    if (!window.CompressionStream) return null;
+    try { const cs = new CompressionStream('deflate'), w = cs.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(cs.readable).arrayBuffer()); } catch (e) { return null; }
+  }
+  const b2 = s => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; };
+  async function assemble(pages, logo) {
+    const chunks = [], offs = []; let len = 0;
+    const push = u => { chunks.push(u); len += u.length; };
+    const text = s => push(b2(s));
+    const obj = (n, body) => { offs[n] = len; text(n + ' 0 obj\n' + body + '\nendobj\n'); };
+    const N = pages.length, firstPage = logo ? 6 : 5;
+    text('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [' + pages.map((_, i) => (firstPage + 2 * i + 1) + ' 0 R').join(' ') + '] /Count ' + N + ' >>');
+    obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    if (logo) {
+      offs[5] = len; text('5 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + logo.w + ' /Height ' + logo.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + logo.bytes.length + ' >>\nstream\n'); push(logo.bytes); text('\nendstream\nendobj\n');
+    }
+    const res = '/Resources << /Font << /F1 3 0 R /F2 4 0 R >>' + (logo ? ' /XObject << /Im1 5 0 R >>' : '') + ' >>';
+    for (let i = 0; i < N; i++) {
+      const cn = firstPage + 2 * i, pn = cn + 1, raw = b2(pages[i].o.join('\n')), z = await deflate(raw);
+      offs[cn] = len;
+      if (z) { text(cn + ' 0 obj\n<< /Filter /FlateDecode /Length ' + z.length + ' >>\nstream\n'); push(z); text('\nendstream\nendobj\n'); }
+      else { text(cn + ' 0 obj\n<< /Length ' + raw.length + ' >>\nstream\n'); push(raw); text('\nendstream\nendobj\n'); }
+      obj(pn, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] ' + res + ' /Contents ' + cn + ' 0 R >>');
+    }
+    const total = firstPage + 2 * N, xr = len;
+    let x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+    for (let i = 1; i < total; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+    text(x + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  /* ---------- Entrée principale ---------- */
+  async function build(S) {
+    const logo = await loadLogo(), pages = [];
+    const mk = title => { const pg = new Pg(); pages.push(pg); header(pg, S, logo, title); return pg; };
+    const cards = S.cards, flow = cards.filter(c => !(c.spec && (c.spec.t === 'map' || c.spec.t === 'rows'))), maps = cards.filter(c => c.spec && c.spec.t === 'map'), lists = cards.filter(c => c.spec && c.spec.t === 'rows');
+    if (flow.length) {
+      let pg = mk(), y = TOP + 4, i = 0, ci = 0;
+      if (S.kpis.length) y = drawKpis(pg, S.kpis, y);
+      while (i < flow.length) {
+        const c = flow[i], row = [c];
+        if (!c.wide && flow[i + 1] && !flow[i + 1].wide) row.push(flow[i + 1]);
+        const w = row.length === 1 ? CW : (CW - 12) / 2;
+        const rh = Math.max(...row.map(r => headInfo(r, w).h + bodyH(r) + 8));
+        if (y + rh > BOT) { pg = mk(); y = TOP + 4; }
+        row.forEach((r, k) => drawCard(pg, r, MG + k * (w + 12), y, w, rh, ci++));
+        y += rh + 10; i += row.length;
+      }
+    }
+    let first = true;
+    for (const c of maps) {
+      const p2 = mk(); let off = 0;
+      if (first && !flow.length && S.kpis.length) off = drawKpis(p2, S.kpis, TOP + 4) - (TOP + 4);
+      first = false;
+      mapPage(p2, c, S, logo, off); tablePages(S, c, mk);
+    }
+    for (const c of lists) tablePages(S, { title: c.title, spec: c.spec, table: c.spec.rowsTable }, mk);
+    if (!pages.length) mk();
+    pages.forEach((p, n) => footer(p, S, n + 1, pages.length));
+    return assemble(pages, logo);
+  }
+  return { build, uni, tw, wrap };
+})();
+
+function toast(html) {
+  let t = document.getElementById('pdfmsg');
+  if (!t) { t = document.createElement('div'); t.id = 'pdfmsg'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.innerHTML = html; clearTimeout(t._t); t._t = setTimeout(() => t.remove(), 25000);
+}
+const NOREC = 'Commune non reconnue';
+const CUR_YEAR = new Date().getFullYear();
+
+/* ---------- Référentiel territorial : nom de commune → canton + intercommunalité ---------- */
+let _terrIdx = null;
+const _terrCache = new Map();
+function tkey(s) {
+  let k = norm(s).replace(/(^|_)\d{5}(_|$)/g, '_').replace(/^_+|_+$/g, '');
+  k = k.replace(/^(ville_de|commune_de|mairie_de)_/, '');
+  return k.split('_').map(t => t === 'st' ? 'saint' : t === 'ste' ? 'sainte' : t).join('_');
+}
+const noArt = k => k.replace(/^(le|la|les|l)_/, '');
+function terrInit() {
+  if (_terrIdx) return _terrIdx;
+  _terrIdx = new Map();
+  for (const [code, v] of Object.entries(TERR.communes)) {
+    const info = { code, name: v[0], cantonCode: v[1], canton: TERR.cantons[v[1]], epciCode: v[2], epci: TERR.epci[v[2]].n, epciType: TERR.epci[v[2]].t, approx: false };
+    const k = tkey(v[0]);
+    _terrIdx.set(k, info); _terrIdx.set(noArt(k), info);
+  }
+  /* Alias : ancienne commune devenue commune déléguée (TERRITOIRE.alias : « ancien nom » → code INSEE) */
+  for (const [ancien, code] of Object.entries(TERRITOIRE.alias || {})) { const v = TERR.communes[code]; const i = v && _terrIdx.get(tkey(v[0])); if (i) _terrIdx.set(tkey(ancien), i); }
+  return _terrIdx;
+}
+function terrLookup(name) {
+  if (name == null) return null;
+  if (_terrCache.has(name)) return _terrCache.get(name);
+  const idx = terrInit(), k = tkey(name);
+  let hit = idx.get(k) || idx.get(noArt(k)) || null;
+  if (!hit) { // « Ville Quartier Sud », « Ville (12345) »… : commune connue suivie d'un complément
+    const t = k.split('_');
+    for (let n = t.length - 1; n >= 1 && !hit; n--) {
+      const p = t.slice(0, n).join('_');
+      if (p.length >= 4 && (idx.has(p) || idx.has(noArt(p)))) hit = Object.assign({}, idx.get(p) || idx.get(noArt(p)), { approx: true });
+    }
+  }
+  _terrCache.set(name, hit);
+  return hit;
+}
+
+const fdate = d => d ? d.toLocaleDateString('fr-FR', { timeZone: 'UTC' }) : '—';
+function tally(items, keyFn) { const m = new Map(); for (const it of items) { const k = keyFn(it); if (k != null) m.set(k, (m.get(k) || 0) + 1); } return m; }
+
+/* =====================================================================
+   MODÈLE « INDICATEURS » — statistiques et cartes de N'IMPORTE QUELLE table
+   Le widget lit la structure de la table (types, libellés, colonnes Référence) et reconnaît seul
+   le rôle des colonnes : commune, date, échéance, nom, coordonnées, catégories, nombres.
+   Une colonne Référence est suivie : « Site › Commune » = la commune du site de la ligne.
+   Tout se règle dans l'onglet « Réglages » (mémorisé dans le widget) ou dans le bloc CONFIG.
+   Le widget LIT seulement, sauf la correction des dates à vérifier, validée par un humain.
+   ===================================================================== */
+const ROLES = [
+  { k: 'commune', l: 'Commune (rattachement aux territoires et aux cartes)' },
+  { k: 'date', l: 'Date principale (évolution dans le temps, filtre par année)' },
+  { k: 'echeance', l: 'Échéance (date limite : dépassée = alerte)' },
+  { k: 'libelle', l: 'Nom de la ligne ou du lieu (points de la carte, détail)' },
+  { k: 'lat', l: 'Latitude (points de la carte)' },
+  { k: 'lon', l: 'Longitude (points de la carte)' }
+];
+const Settings = { roles: null, dims: null, mes: null, objet: null, personnes: null, alertes: null, ech: null };
+const App = { records: [], filters: {}, tab: 'dash', tableView: {}, cache: null, demo: false, updated: null, error: null, fixes: {}, q: '', meta: null, srcInfo: '' };
+const Widget = { title: CONFIG.titre, noDiag: true, accents: true, pdf: true, logo: CONFIG.logo || '' };
+const ALERT_RE = /(retard|depass|non_?conform|critique|urgent|danger|hors_?service|en_?panne|manquant|refus|rejet|impaye|bloqu|ko$|^ko|a_?reprendre|insuffisant|defavorable|anomalie|ouverte?$)/;
+const NOT_MEASURE_RE = /(^id$|^n$|code|insee|siret|siren|postal|^cp$|tel|phone|annee|^an$|latitude|longitude|^lat$|^lon$|^lng$|^x$|^y$|numero|^num$|^no$|^n_|_n$|ordre|rang|^sort|manualsort|version)/;
+const EURO_RE = /(montant|cout|prix|penalite|budget|depense|recette|subvention|aide_|tarif|facture|cotisation|euros?$|_ht$|_ttc$)/;
+const MEAN_RE = /(taux|pourcent|^pct|_pct|moyenne|note|score|^age$|_age$|duree|delai|jours?|anciennete|indice|ratio|frequence|periodicite)/;
+const PERSON_RE = /(^|_)(prenom|nom_de_famille|nom_naissance|naissance|date_de_naissance|nir|beneficiaire|usager|participant|personne|patient|eleve|agent|allocataire|demandeur)(_|$)/;
+const DATE_NAME_RE = /(date|^le_|_le$|jour|echeance|limite|visite|controle|debut|fin|entree|sortie|creation|modif|constat|decision|naissance)/;
+const LAT_RE = /^(lat|latitude|y|gps_lat|coord_y|lat_wgs84)$/, LON_RE = /^(lon|lng|long|longitude|x|gps_lon|coord_x|lon_wgs84)$/;
+const PAL = ['#283583', '#3CBAA2', '#F07E54', '#FAB40A', '#7C89C4', '#1F8A76', '#D4552B', '#9AA1B5'];
+const Objet = () => Object.assign({ un: 'ligne', des: 'lignes' }, CONFIG.objet || {}, Settings.objet || {});
+
+/* ---------- Source des données : Grist, ou démonstration (même chemin de code) ---------- */
+const SRC = {
+  lire: n => grist.docApi.fetchTable(n),
+  tableId: async () => {
+    try { if (grist.selectedTable && grist.selectedTable.getTableId) return await grist.selectedTable.getTableId(); } catch (e) { /* ancienne version */ }
+    try { const t = grist.getTable && grist.getTable(); if (t && t.getTableId) return await t.getTableId(); } catch (e) { /* ancienne version */ }
+    return null;
+  }
+};
+
+/* ---------- Structure de la table (métadonnées Grist) ---------- */
+const rowsOfTable = T => { const ks = Object.keys(T || {}), n = (T && T.id || []).length, m = new Map(); for (let i = 0; i < n; i++) { const o = {}; for (const k of ks) o[k] = T[k][i]; m.set(o.id, o); } return m; };
+/* Ligne visée par une référence. Selon la version et les options, Grist envoie ["R", "Table", 12], le numéro 12, ou le nom affiché : les trois sont compris. */
+function ligneLiee(T, v, col) {
+  if (Array.isArray(v) && v[0] === 'R') v = v[2];
+  if (!T || v == null || v === '') return null;
+  const row = T.byId.get(v); if (row || typeof v !== 'string') return row || null;
+  const vis = col && col.visId; if (!vis) return null;
+  if (!T.parNom) T.parNom = {};
+  if (!T.parNom[vis]) { const m = T.parNom[vis] = new Map(); T.byId.forEach(r => { const k = String(r[vis] == null ? '' : r[vis]); if (!m.has(k)) m.set(k, r); }); }
+  return T.parNom[vis].get(v) || null;
+}
+const refTarget = type => { const m = /^(Ref|RefList):(.+)$/.exec(String(type || '')); return m ? m[2] : null; };
+const hidden = id => /^(gristHelper_|manualSort$|id$)/.test(id);
+async function loadMeta(keys) {
+  const M = { ok: false, tableId: null, cols: {}, tables: {}, note: '' };
+  try {
+    const T = await SRC.lire('_grist_Tables'), C = await SRC.lire('_grist_Tables_column');
+    const tname = new Map((T.id || []).map((id, i) => [id, T.tableId[i]]));
+    const byTable = {}, byId = new Map();
+    (C.id || []).forEach((id, i) => {
+      const t = tname.get(C.parentId[i]); if (!t) return;
+      const c = { colId: C.colId[i], type: String(C.type[i] || ''), label: (C.label && C.label[i]) || C.colId[i], vis: (C.visibleCol && C.visibleCol[i]) || 0 };
+      byId.set(id, c); (byTable[t] = byTable[t] || {})[c.colId] = c;
+    });
+    for (const t in byTable) for (const k in byTable[t]) { const c = byTable[t][k]; c.visId = c.vis && byId.get(c.vis) ? byId.get(c.vis).colId : null; }
+    let tid = await SRC.tableId();
+    if (!tid || !byTable[tid]) {                         // à défaut : la table dont les colonnes correspondent à celles reçues
+      let best = null, bs = -1e9;
+      for (const t in byTable) { const cs = Object.keys(byTable[t]); const hit = keys.filter(k => cs.includes(k)).length; const sc = hit * 10 - cs.length; if (hit === keys.length && sc > bs) { bs = sc; best = t; } }
+      tid = best;
+    }
+    if (!tid) { M.note = 'table non retrouvée dans la structure du document'; return M; }
+    M.tableId = tid; M.all = byTable; M.cols = byTable[tid];
+    /* Tables visées par les colonnes Référence : celles de la table, puis celles de ces tables (deux niveaux, 10 tables au plus) */
+    const want = [], add = t => { if (t && byTable[t] && !want.includes(t) && want.length < 10) want.push(t); };
+    for (const k in M.cols) add(refTarget(M.cols[k].type));
+    for (const t of want.slice()) for (const k in byTable[t]) add(refTarget(byTable[t][k].type));
+    for (const t of want) { try { M.tables[t] = { cols: byTable[t], byId: rowsOfTable(await SRC.lire(t)) }; } catch (e) { M.note = 'table ' + t + ' non lue'; } }
+    M.ok = true;
+  } catch (e) { M.note = 'structure du document non lisible (accès complet requis) : colonnes devinées d\'après leur contenu'; }
+  return M;
+}
+
+/* ---------- Champs : colonnes de la table et colonnes des tables visées (« Site › Commune ») ---------- */
+function buildFields(records) {
+  const meta = App.meta || { ok: false }, F = [];
+  const lab = c => (c && c.label) || '';
+  if (meta.ok) {
+    for (const k in meta.cols) {
+      if (hidden(k)) continue;
+      const c = meta.cols[k];
+      F.push({ key: k, path: [k], cols: [c], label: lab(c), type: c.type });
+      const t = refTarget(c.type);
+      if (t && /^Ref:/.test(c.type) && meta.tables[t]) for (const s in meta.tables[t].cols) {
+        if (hidden(s) || s === c.visId) continue;
+        const sc = meta.tables[t].cols[s];
+        F.push({ key: k + '.' + s, path: [k, s], cols: [c, sc], label: lab(c) + ' › ' + lab(sc), type: sc.type });
+      }
+    }
+  } else {
+    const keys = [...new Set(records.slice(0, 300).flatMap(r => Object.keys(r)))].filter(k => !hidden(k));
+    for (const k of keys) F.push({ key: k, path: [k], cols: [null], label: k.replace(/_/g, ' '), type: '' });
+  }
+  return F;
+}
+function display(v, col) {
+  if (v == null || v === '') return null;
+  const ty = col ? col.type : '';
+  if (/^Ref:/.test(ty)) {
+    if (!v) return null;
+    const T = App.meta.tables[ty.slice(4)], row = ligneLiee(T, v, col);
+    if (!row) return typeof v === 'string' ? v : null;
+    const vc = col.visId && T.cols[col.visId];
+    return vc ? display(row[col.visId], vc) : '#' + row.id;
+  }
+  if (/^RefList:/.test(ty) && Array.isArray(v)) return (v[0] === 'r' ? v[2] || [] : v.slice(1)).map(x => display(x, Object.assign({}, col, { type: 'Ref:' + ty.slice(8) }))).filter(x => x != null).join(', ') || null;
+  if (/^Date/.test(ty) && typeof v === 'number') return new Date(v * 1000);
+  return decode(v);
+}
+function getF(rec, F) {
+  if (!F) return null;
+  let v = rec[F.path[0]];
+  for (let i = 1; i < F.path.length; i++) {
+    const T = App.meta.tables[refTarget(F.cols[i - 1].type)], row = ligneLiee(T, v, F.cols[i - 1]);
+    if (!row) return null;
+    v = row[F.path[i]];
+  }
+  return display(v, F.cols[F.cols.length - 1]);
+}
+
+/* ---------- Rattachement d'une valeur à une commune du territoire (nom ou code INSEE) ---------- */
+function communeOf(v) {
+  if (v == null) return null;
+  const s = String(v instanceof Date ? '' : v).trim(); if (!s) return null;
+  const m = /^(\d[\dAB]\d{3})$/i.exec(s);
+  if (m && TERR.communes[m[1].toUpperCase()]) { const I = comInfo(m[1].toUpperCase()); return I && Object.assign({ approx: false }, I); }
+  const hit = terrLookup(s);
+  return hit ? Object.assign({}, comInfo(hit.code), { approx: hit.approx }) : null;
+}
+
+/* ---------- Profil des champs et reconnaissance des rôles ---------- */
+function profile(records, F) {
+  const P = new Map(), sample = records.length > 1500 ? records.filter((_, i) => i % Math.ceil(records.length / 1500) === 0) : records;
+  for (const f of F) {
+    const p = { n: 0, num: 0, date: 0, bool: 0, com: 0, distinct: new Map(), lat: 0, lon: 0, tot: sample.length, ts: 0, ints: 0 };
+    for (const r of sample) {
+      const v = getF(r, f);
+      if (v == null || v === '') continue;
+      p.n++;
+      if (v instanceof Date) p.date++;
+      else if (typeof v === 'boolean') p.bool++;
+      else if (typeof v === 'number') { p.num++; if (Number.isInteger(v)) p.ints++; if (v > 9e8 && v < 5e9) p.ts++; if (v >= 41 && v <= 52) p.lat++; if (v >= -6 && v <= 10) p.lon++; }
+      else if (typeof v === 'string') { const t = v.trim(); if (/^-?\d+([.,]\d+)?$/.test(t)) p.num++; else if (parseTxt(t)) p.date++; }
+      const l = valueLabel(v instanceof Date ? fmtJ(v) : v);
+      if (l != null && p.distinct.size < 400) bump(p.distinct, l);
+      if (p.n <= 400 && !(v instanceof Date) && typeof v !== 'boolean' && communeOf(v)) p.com++;
+    }
+    p.comRate = p.n ? p.com / Math.min(p.n, 400) : 0;
+    P.set(f.key, p);
+  }
+  return P;
+}
+const lastId = f => norm(f.path[f.path.length - 1]);
+const kindOf = (f, p) => {
+  const t = f.type || '';
+  if (/^Date/.test(t)) return 'date';
+  if (/^(Numeric|Int)$/.test(t)) return 'num';
+  if (t === 'Bool') return 'cat';
+  if (/^(Choice|ChoiceList|Ref|RefList)/.test(t)) return 'cat';
+  if (!p || !p.n) return 'vide';
+  if (p.date / p.n >= 0.6) return 'date';
+  if (p.ts / p.n >= 0.9 && DATE_NAME_RE.test(lastId(f))) return 'date';            // date Grist reçue en secondes, sans la structure
+  if (p.num / p.n >= 0.9) return 'num';
+  return 'cat';
+};
+function detect(F, P) {
+  const R = {}, by = k => F.find(f => f.key === k);
+  const score = (f, bonusRe) => (f.path.length === 1 ? 2 : 0) + (bonusRe && bonusRe.test(lastId(f)) ? 3 : 0);
+  /* commune : la plupart des valeurs sont des communes du territoire */
+  let best = null, bs = 0;
+  for (const f of F) { const p = P.get(f.key); if (!p || p.n < 1 || kindOf(f, p) === 'num' && !/insee|code/.test(lastId(f))) continue; const s = p.comRate * 10 + score(f, /commune|ville|localite|insee|lieu/); if (p.comRate >= 0.5 && s > bs) { bs = s; best = f; } }
+  R.commune = best ? best.key : null;
+  /* dates */
+  const dates = F.filter(f => { const p = P.get(f.key); return p && p.n && kindOf(f, p) === 'date'; });
+  const ech = dates.filter(f => /echeance|prochain|limite|expir|butoir|fin_?de_?validite|a_?faire_?avant|due/.test(lastId(f))).sort((a, b) => score(b) - score(a))[0];
+  R.echeance = ech ? ech.key : null;
+  const dd = dates.filter(f => f !== ech).sort((a, b) => (score(b, /date|jour|visite|controle|constat|creation|decision|entree|saisie/) - score(a, /date|jour|visite|controle|constat|creation|decision|entree|saisie/)) || P.get(b.key).n - P.get(a.key).n)[0];
+  R.date = dd ? dd.key : null;
+  /* coordonnées */
+  const nums = F.filter(f => { const p = P.get(f.key); return p && p.n && kindOf(f, p) === 'num'; });
+  const lat = nums.find(f => LAT_RE.test(lastId(f)) && P.get(f.key).lat / P.get(f.key).n > 0.8 && !/^(y|x)$/.test(lastId(f))) || nums.find(f => LAT_RE.test(lastId(f)) && P.get(f.key).lat / P.get(f.key).n > 0.8);
+  const pre = lat ? lat.path.slice(0, -1).join('.') : null;
+  const lon = lat && nums.find(f => LON_RE.test(lastId(f)) && f.path.slice(0, -1).join('.') === pre && P.get(f.key).lon / P.get(f.key).n > 0.8);
+  R.lat = lat && lon ? lat.key : null; R.lon = lat && lon ? lon.key : null;
+  /* nom : celui des lieux quand les coordonnées viennent d'une table visée (« Site »), sinon le texte le plus distinctif */
+  let lib = null;
+  if (R.lat && lat.path.length > 1) lib = by(lat.path[0]);
+  if (!lib) {
+    const texts = F.filter(f => { const p = P.get(f.key); return p && p.n && kindOf(f, p) === 'cat' && f.key !== R.commune && p.distinct.size / Math.max(1, p.n) >= 0.6; });
+    lib = texts.sort((a, b) => score(b, /nom|libelle|intitule|designation|site|titre|repere|reference|objet|equipement|projet|dossier/) - score(a, /nom|libelle|intitule|designation|site|titre|repere|reference|objet|equipement|projet|dossier/))[0] || null;
+  }
+  R.libelle = lib ? lib.key : null;
+  const roleKeys = new Set(Object.values(R).filter(Boolean));
+  /* catégories : peu de valeurs distinctes, utiles pour filtrer et répartir */
+  const dims = F.filter(f => {
+    const p = P.get(f.key); if (!p || p.n < 2 || roleKeys.has(f.key)) return false;
+    if (kindOf(f, p) !== 'cat' || f.key === R.libelle) return false;
+    if (f.path.length > 1 && (R.lat && f.path[0] === lat.path[0]) && !/type|typologie|categorie|famille|nature|statut/.test(lastId(f))) return false;
+    const d = p.distinct.size; return d >= 2 && d <= 40 && d <= Math.max(8, p.n * 0.5);
+  }).sort((a, b) => {
+    const r = f => (/^(Choice|Ref:|Bool)/.test(f.type) ? 4 : 0) + (f.path.length === 1 ? 2 : 0) + (/statut|etat|type|famille|categorie|nature|gravite|priorite|dispositif|theme|secteur|service|typologie|resultat|avis/.test(lastId(f)) ? 3 : 0) - P.get(f.key).distinct.size / 20;
+    return r(b) - r(a);
+  }).slice(0, 6).map(f => f.key);
+  /* nombres : totaux ou moyennes */
+  const mes = nums.filter(f => !roleKeys.has(f.key) && !NOT_MEASURE_RE.test(lastId(f)) && f.path.length === 1 && P.get(f.key).distinct.size > 1)
+    .slice(0, 6).map(f => ({ key: f.key, agg: MEAN_RE.test(lastId(f)) ? 'moyenne' : 'somme' }));
+  const personnes = F.some(f => f.path.length === 1 && PERSON_RE.test(lastId(f)));
+  return { roles: R, dims, mes, personnes };
+}
+
+/* ---------- Réglages en vigueur : choix de l'utilisateur > CONFIG > reconnaissance automatique ---------- */
+/* Colonne désignée par son identifiant ou son libellé (« Site.Commune », « Site › Commune », « Date de dépôt ») */
+function pickKey(F, cand) {
+  for (const c of [].concat(cand || [])) {
+    if (!c) continue;
+    if (F.some(f => f.key === c)) return c;
+    const n = norm(c), f = F.find(x => norm(x.key) === n || norm(x.label) === n);
+    if (f) return f.key;
+  }
+  return null;
+}
+function resolveCfg(F, D) {
+  const has = k => k && F.some(f => f.key === k);
+  const roles = {};
+  for (const r of ROLES) {
+    const s = Settings.roles && Object.prototype.hasOwnProperty.call(Settings.roles, r.k) ? Settings.roles[r.k] : undefined;
+    const cf = CONFIG.colonnes ? CONFIG.colonnes[r.k] : '';
+    roles[r.k] = s !== undefined ? (has(s) ? s : null) : cf === false ? null : (pickKey(F, cf) || D.roles[r.k] || null);   // false : aucune colonne
+  }
+  const cfgDims = CONFIG.dimensions === false ? [] : (CONFIG.dimensions || []).map(c => pickKey(F, c)).filter(Boolean);
+  const dims = (Settings.dims || (cfgDims.length || CONFIG.dimensions === false ? cfgDims : D.dims)).filter(has);
+  const cfgMes = CONFIG.mesures === false ? [] : (CONFIG.mesures || []).map(m => Object.assign({}, m, { key: pickKey(F, m.col || m.key) })).filter(m => m.key);
+  const mes = (Settings.mes || (cfgMes.length || CONFIG.mesures === false ? cfgMes : D.mes)).filter(m => has(m.key));
+  const personnes = Settings.personnes != null ? !!Settings.personnes : (CONFIG.personnes != null ? !!CONFIG.personnes : D.personnes);
+  return { roles, dims, mes, personnes };
+}
+
+/* ---------- Préparation des lignes ---------- */
+Widget.prep = function (records) {
+  const F = buildFields(records), P = profile(records, F), D = detect(F, P), C = resolveCfg(F, D);
+  const by = k => F.find(f => f.key === k) || null;
+  const RF = {}; for (const r of ROLES) RF[r.k] = by(C.roles[r.k]);
+  const DIMS = C.dims.map(k => ({ key: k, f: by(k), l: by(k).label }));
+  const MES = C.mes.map(m => { const f = by(m.key); const cm = (CONFIG.mesures || []).find(x => (x.col || x.key) === m.key) || {}; return { key: m.key, f, agg: m.agg || cm.agg || 'somme', l: m.l || cm.l || f.label, u: m.unite || cm.unite || (EURO_RE.test(lastId(f)) ? '€' : '') }; });
+  /* Alertes : choix de l'onglet « Réglages », sinon celles du CONFIG, sinon échéance dépassée et valeurs parlantes des catégories (« En retard », « Critique »…) */
+  const AL = [];
+  const valAlert = (f, val) => { const nv = norm(val); return { l: f.label + ' : ' + val, f, col: f.key, v: val, test: v => v != null && norm(v instanceof Date ? fmtJ(v) : v) === nv }; };
+  const echAlert = f => ({ l: 'Échéance dépassée', ech: true, f, test: v => { const d = toDate(v); return !!d && d.getTime() < TODAY; } });
+  let alMode = 'auto';
+  if (Settings.alertes) {
+    alMode = 'choisi';
+    if (RF.echeance && Settings.ech !== false) AL.push(echAlert(RF.echeance));
+    for (const a of Settings.alertes) { const f = by(a.col); if (f) AL.push(valAlert(f, a.v)); }
+  } else if ((CONFIG.alertes || []).length) {
+    alMode = 'config';
+    for (const a of CONFIG.alertes) {
+      const f = by(pickKey(F, a.col)); if (!f) continue;
+      const vals = (a.valeurs || []).map(norm);
+      AL.push({ l: a.l || f.label, f, test: (v) => {
+        if (a.avant === 'aujourdhui') { const d = toDate(v); return !!d && d.getTime() < TODAY; }
+        if (a.vide) return v == null || v === '';
+        if (a.sup != null) { const n = num(v); return n != null && n > a.sup; }
+        return v != null && vals.includes(norm(v instanceof Date ? fmtJ(v) : v));
+      } });
+    }
+  }
+  if (!AL.length && alMode !== 'choisi') {               // aucune alerte du CONFIG ne correspond aux colonnes : proposition automatique
+    alMode = 'auto';
+    if (RF.echeance) AL.push(echAlert(RF.echeance));
+    for (const d of DIMS) for (const [val] of P.get(d.key) ? sortDesc(P.get(d.key).distinct) : []) {
+      if (AL.length >= 4) break;
+      const nv = norm(val);
+      if (ALERT_RE.test(nv) && !/^(non_)?(a_jour|conforme|leve|levee|ferme|close?|traite|aucun)/.test(nv) && !/sans_anomalie|pas_de/.test(nv)) AL.push(valAlert(d.f, val));
+    }
+  }
+  const rows = [], unk = new Map(), iss = { dates: [] };
+  const dateDirect = RF.date && RF.date.path.length === 1 ? RF.date.path[0] : null;
+  for (const rec of records) {
+    const comV = RF.commune ? getF(rec, RF.commune) : null;
+    const cm = comV == null ? null : communeOf(comV);
+    if (comV != null && !cm) bump(unk, valueLabel(comV instanceof Date ? fmtJ(comV) : comV) || '?');
+    const dv = RF.date ? getF(rec, RF.date) : null, d = toDate(dv);
+    if (dateDirect) { const pb = dateProbleme(decode(rec[dateDirect]), true); if (pb) iss.dates.push({ id: rec.id, colId: dateDirect, brut: rawLabel(decode(rec[dateDirect])), pb }); }
+    const ech = RF.echeance ? toDate(getF(rec, RF.echeance)) : null;
+    const lat = RF.lat ? num(getF(rec, RF.lat)) : null, lon = RF.lon ? num(getF(rec, RF.lon)) : null;
+    const lib = RF.libelle ? valueLabel((x => x instanceof Date ? fmtJ(x) : x)(getF(rec, RF.libelle))) : null;
+    const dim = {}; for (const x of DIMS) { const v = getF(rec, x.f); dim[x.key] = valueLabel(v instanceof Date ? fmtJ(v) : v) || NR; }
+    const mes = {}; for (const m of MES) mes[m.key] = num(getF(rec, m.f));
+    const al = AL.map(a => { try { return !!a.test(getF(rec, a.f)); } catch (e) { return false; } });
+    rows.push({ id: rec.id, cm, comV: comV == null ? null : valueLabel(comV instanceof Date ? fmtJ(comV) : comV), d, year: d ? d.getUTCFullYear() : null, ech, lat, lon, lib, dim, mes, al, nal: al.filter(Boolean).length,
+      commune: cm ? cm.name : (comV == null ? NR : NOREC), epci: cm ? cm.epci : '', canton: cm ? cm.canton : '' });
+  }
+  return { rows, F, P, D, C, RF, DIMS, MES, AL, alMode, unk, iss, ok: true };
+};
+
+/* ---------- Filtres : année, territoires, catégories ---------- */
+Widget.filt = function (M) {
+  const F = App.filters, all = M.rows;
+  const test = (r, skip) => (skip === 'year' || !F.year || String(r.year) === F.year) && (!F.commune || r.commune === F.commune) && (!F.epci || r.epci === F.epci) && (!F.canton || r.canton === F.canton)
+    && M.DIMS.every(d => !F['d:' + d.key] || r.dim[d.key] === F['d:' + d.key]);
+  const opts = (fn, byKey) => [...tally(all, fn).entries()].sort((a, b) => byKey ? String(a[0]).localeCompare(String(b[0])) : b[1] - a[1]).map(([v, n]) => ({ v: String(v), n }));
+  const defs = [];
+  if (M.RF.date) defs.push({ key: 'year', label: 'Année', options: opts(r => r.year == null ? null : String(r.year), true) });
+  if (M.RF.commune) {
+    if (LEVELS.some(l => l.k === 'epci')) defs.push({ key: 'epci', label: 'Intercommunalité', options: opts(r => r.epci || null) });
+    if (LEVELS.some(l => l.k === 'canton')) defs.push({ key: 'canton', label: 'Canton', options: opts(r => r.canton || null) });
+    defs.push({ key: 'commune', label: 'Commune', options: opts(r => r.cm ? r.commune : null) });
+  }
+  for (const d of M.DIMS) defs.push({ key: 'd:' + d.key, label: d.l, options: opts(r => r.dim[d.key]) });
+  const bar = filterBar(defs.filter(d => d.options.length > 1 || App.filters[d.key]));
+  return { all, rows: all.filter(r => test(r)), bar, test };
+};
+const fmtMes = (m, v) => v == null ? '—' : fmt(Math.round(v * 10) / 10) + (m.u ? ' ' + m.u : '');
+function aggMes(m, rows) {
+  let s = 0, n = 0; for (const r of rows) { const v = r.mes[m.key]; if (v != null) { s += v; n++; } }
+  return m.agg === 'moyenne' ? (n ? s / n : null) : (n ? s : 0);
+}
+const objN = n => plural(n, Objet().un, Objet().des);
+const maskN = (n, on) => on && n > 0 && n < SEUIL ? 'moins de ' + SEUIL : fmt(n);
+
+/* =====================================================================
+   ONGLET 1 — TABLEAU DE BORD
+   ===================================================================== */
+Widget.dash = function (M) {
+  const f = Widget.filt(M), rows = f.rows, O = Objet(), pers = M.C.personnes;
+  let h = f.bar;
+  if (!rows.length) return h + emptyMsg('Aucune ligne ne correspond aux filtres.');
+  h += '<div class="kpis">';
+  h += kpi(fmt(rows.length), objN(rows.length), rows.length !== M.rows.length ? `sur ${fmt(M.rows.length)} dans la table` : 'dans la table');
+  if (M.RF.commune) { const nc = new Set(rows.filter(r => r.cm).map(r => r.cm.code)).size, tot = Object.keys(TERR.communes).length; h += kpi(fmt(nc), plural(nc, 'commune concernée', 'communes concernées'), `${pct(nc, tot)} des ${fmt(tot)} communes du territoire`); }
+  M.MES.slice(0, 2).forEach(m => { h += kpi(fmtMes(m, aggMes(m, rows)), m.l + (m.agg === 'moyenne' ? ' (moyenne)' : ' (total)'), m.agg === 'moyenne' ? 'sur les lignes renseignées' : ''); });
+  M.AL.slice(0, 3).forEach((a, i) => { const n = rows.filter(r => r.al[i]).length; h += kpi(maskN(n, pers), a.l, `${pct(n, rows.length)} des ${O.des}`, n > 0); });
+  h += '</div><div class="grid">';
+  /* évolution dans le temps */
+  if (M.RF.date) {
+    const dated = rows.filter(r => r.d);
+    if (dated.length) {
+      const ks = dated.map(r => monthKey(r.d)), k0 = Math.min(...ks), k1 = Math.max(...ks), byYear = k1 - k0 > 36;
+      const m = new Map(); for (const r of dated) bump(m, byYear ? r.year : monthKey(r.d));
+      const pts = []; if (byYear) { for (let y = Math.floor(k0 / 12); y <= Math.floor(k1 / 12); y++) pts.push({ label: String(y), v: m.get(y) || 0 }); } else for (let k = k0; k <= k1; k++) pts.push({ label: monthShort(k), v: m.get(k) || 0 });
+      h += card({ id: 'd-temps', wide: true, title: `${O.des.charAt(0).toUpperCase() + O.des.slice(1)} par ${byYear ? 'année' : 'mois'}`, sub: `D'après « ${M.RF.date.label} ». ${fmt(rows.length - dated.length)} ${plural(rows.length - dated.length, 'ligne')} sans date.`, body: colChart(pts, { aria: 'Évolution dans le temps' }), table: { head: [byYear ? 'Année' : 'Mois', 'Nombre'], rows: pts.map(p => [p.label, p.v]) } });
+    }
+  }
+  /* échéances */
+  if (M.RF.echeance) {
+    const B = [['Dépassée', '#F07E54', d => d < 0], ['Dans les 30 jours', '#FAB40A', d => d < 30], ['Dans 30 à 90 jours', '#FAE08C', d => d < 90], ['Dans 3 mois à 1 an', '#7C89C4', d => d < 365], ['Dans plus d\'un an', '#283583', () => true]];
+    const cnt = B.map(() => 0); let sans = 0;
+    for (const r of rows) { if (!r.ech) { sans++; continue; } const j = Math.floor((r.ech.getTime() - TODAY) / DAY); cnt[B.findIndex(b => b[2](j))]++; }
+    const parts = B.map((b, i) => ({ label: b[0], v: cnt[i], color: b[1] })).filter(p => p.v > 0).concat(sans ? [{ label: 'Sans échéance', v: sans, color: '#C9CFE0' }] : []);
+    h += card({ id: 'd-ech', title: `Échéances (${M.RF.echeance.label})`, sub: 'Comptées à partir d\'aujourd\'hui.', body: donut(parts, O.des), table: { head: ['Échéance', 'Nombre'], rows: parts.map(p => [p.label, p.v]) } });
+  }
+  /* répartitions par catégorie */
+  M.DIMS.forEach((d, i) => {
+    const e = sortDesc(tally(rows, r => r.dim[d.key]));
+    const body = e.length <= 6 ? donut(e.map(([l, v], j) => ({ label: l, v, color: l === NR ? '#C9CFE0' : PAL[j % PAL.length] })), O.des)
+      : hbars(topWithOther(e, 14).map(([l, v]) => ({ label: l, vals: [v], dimVal: l === 'Autres' ? null : l })), { series: [{ name: O.des, color: PAL[i % 4] }], dim: 'd:' + d.key });
+    h += card({ id: 'd-dim' + i, title: `Répartition par ${d.l.toLowerCase()}`, sub: e.length > 6 ? 'Cliquer sur une barre pour filtrer tout le tableau de bord.' : '', body, table: { head: [d.l, 'Nombre', 'Part'], rows: e.map(([l, v]) => [l, v, pct(v, rows.length)]), dim: 'd:' + d.key } });
+  });
+  /* nombres par catégorie */
+  if (M.DIMS.length) M.MES.slice(0, 2).forEach((m, i) => {
+    const d = M.DIMS[0], g = new Map(); for (const r of rows) { const k = r.dim[d.key]; let o = g.get(k); if (!o) g.set(k, o = []); o.push(r); }
+    const e = [...g.entries()].map(([k, rs]) => [k, aggMes(m, rs)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
+    h += card({ id: 'd-mes' + i, title: `${m.l} par ${d.l.toLowerCase()}${m.agg === 'moyenne' ? ' (moyenne)' : ''}`, body: hbars(e.slice(0, 15).map(([l, v]) => ({ label: l, vals: [v], vtext: fmtMes(m, v), dimVal: l })), { series: [{ name: m.l, color: COLORS.teal }], dim: 'd:' + d.key }), table: { head: [d.l, m.l], rows: e.map(([l, v]) => [l, fmtMes(m, v)]) } });
+  });
+  /* territoires */
+  if (M.RF.commune) {
+    const lv = LEVELS[0], g = new Map(); for (const r of rows) if (r.cm) bump(g, groupLabel(r.cm, lv.k));
+    const e = sortDesc(g);
+    if (e.length) h += card({ id: 'd-terr', title: `${O.des.charAt(0).toUpperCase() + O.des.slice(1)} par ${lv.s}`, sub: 'Détail et cartes : onglets « Territoires » et « Cartes ».', body: hbars(e.slice(0, 15).map(([l, v]) => ({ label: l, vals: [pers && v < SEUIL ? 0 : v], vtext: maskN(v, pers) })), { series: [{ name: O.des, color: COLORS.navy }] }), table: { head: [TERR_LABEL[lv.k], 'Nombre'], rows: e.map(([l, v]) => [l, maskN(v, pers)]) } });
+  }
+  /* lignes en alerte */
+  if (M.AL.length) {
+    const L = rows.filter(r => r.nal).sort((a, b) => b.nal - a.nal || ((a.ech ? a.ech.getTime() : 9e15) - (b.ech ? b.ech.getTime() : 9e15)));
+    const head = ['Ligne', M.RF.libelle ? M.RF.libelle.label : 'Nom', 'Commune', 'Alertes'].concat(M.RF.echeance ? ['Échéance'] : []);
+    const tr = L.slice(0, 200).map(r => [r.id, r.lib || '—', r.cm ? r.cm.name : (r.comV || '—'), M.AL.filter((_, i) => r.al[i]).map(a => a.l).join(' · ')].concat(M.RF.echeance ? [r.ech ? fdate(r.ech) : '—'] : []));
+    h += card({ id: 'd-al', wide: true, nominatif: pers, title: `${fmt(L.length)} ${objN(L.length)} en alerte`, sub: `Alertes : ${M.AL.map(a => a.l).join(' ; ')}.${pers ? ' Liste nominative : affichée ici, jamais dans le PDF.' : ''}`, body: L.length ? tableHTML({ head, rows: tr.slice(0, 50) }) + (L.length > 50 ? `<p class="sub">50 premières affichées · liste complète : vue « Tableau ».</p>` : '') : emptyMsg('Aucune ligne en alerte.'), table: { head, rows: tr } });
+  }
+  h += dateCard(M);
+  /* qualité de remplissage */
+  const q = ROLES.filter(r => M.RF[r.k]).map(r => [r.l.replace(/ \(.*$/, ''), M.RF[r.k]]).concat(M.DIMS.map(d => [d.l, d.f])).concat(M.MES.map(m => [m.l, m.f]));
+  if (q.length) {
+    const fill = ([, f]) => { const p = M.P.get(f.key); return p && p.tot ? p.n / p.tot : 0; };
+    const qr = q.map(x => ({ label: x[0], vals: [Math.round(fill(x) * 100)], vtext: Math.round(fill(x) * 100) + ' %' }));
+    h += card({ id: 'd-qual', title: 'Remplissage des colonnes utilisées', sub: 'Part des lignes où la colonne est renseignée (sur toute la table).', body: hbars(qr, { series: [{ name: 'Rempli', color: COLORS.teal }], maxV: 100 }), table: { head: ['Colonne', 'Remplie'], rows: qr.map(r => [r.label, r.vtext]) } });
+  }
+  return h + '</div>';
+};
+Widget.chip = M => { const n = M.iss.dates.length; return n ? `<button type="button" class="alertchip" data-tab="reglages">${fmt(n)} ${plural(n, 'date à vérifier', 'dates à vérifier')}</button>` : ''; };
+
+function dateCard(M) {
+  const L = M.iss.dates;
+  if (!L.length || App.tab !== 'reglages') return '';
+  const fix = CONFIG.corrigerDates && !App.demo;
+  const rows = L.slice(0, 150).map(x => `<tr><td class="n">${esc(x.id)}</td><td>${esc(x.brut)}</td><td class="bad">${esc(x.pb)}</td>${fix ? `<td><input type="date" class="datefix" data-fixkey="${esc(x.id + '|' + x.colId)}" min="${MIN_AN}-01-01" value="${esc(App.fixes[x.id + '|' + x.colId] || '')}" aria-label="${esc('Date corrigée, ligne ' + x.id)}"></td><td><button type="button" class="fixbtn" data-datefix="${esc(x.id + '|' + x.colId)}">Valider</button></td>` : ''}</tr>`).join('');
+  return `<section class="card wide" id="l-dates" style="border-top:3px solid var(--coral)"><div class="card-h"><h3>Dates à vérifier (${fmt(L.length)})</h3></div>
+    <p class="sub">Dates de la colonne « ${esc(M.RF.date.label)} » impossibles ou invraisemblables (avant ${MIN_AN}, mois ou jour inexistant, année incomplète). Elles ne sont pas placées dans les graphiques par date. Saisir la date corrigée puis « Valider » (Ctrl+Z dans Grist pour annuler), ou corriger dans la table.</p>
+    ${fix ? '<div class="fixbar"><button type="button" class="fixbtn" data-datefixall>Valider toutes les dates saisies</button><span class="sub">Seules les lignes où une date est saisie sont modifiées ; chaque date écrite est relue.</span></div>' : ''}
+    <div class="tw"><table><thead><tr><th>Ligne</th><th>Valeur saisie</th><th>Problème</th>${fix ? '<th>Date corrigée</th><th></th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div>
+    ${L.length > 150 ? `<p class="sub">+ ${L.length - 150} autres non affichées.</p>` : ''}</section>`;
+}
+
+/* =====================================================================
+   ONGLET 2 — TERRITOIRES
+   ===================================================================== */
+function groupStats(M, rows, lk) {
+  const G = new Map();
+  for (const code of Object.keys(TERR.communes)) {
+    const I = comInfo(code), k = groupKey(I, lk);
+    let g = G.get(k); if (!g) G.set(k, g = { key: k, label: groupLabel(I, lk), n: 0, pop: 0, nc: 0, blanc: 0, ids: [], mes: {}, mesN: {}, al: M.AL.map(() => 0), dv: {}, _c: new Map() });
+    g.pop += POP[code] || 0; g.nc++; g.ids.push(code);
+  }
+  for (const r of rows) {
+    if (!r.cm) continue;
+    const g = G.get(groupKey(r.cm, lk)); if (!g) continue;
+    g.n++; bump(g._c, r.cm.code);
+    for (const m of M.MES) { const v = r.mes[m.key]; if (v != null) { g.mes[m.key] = (g.mes[m.key] || 0) + v; g.mesN[m.key] = (g.mesN[m.key] || 0) + 1; } }
+    r.al.forEach((x, i) => { if (x) g.al[i]++; });
+    if (M.DIMS[0]) bump(g.dv[M.DIMS[0].key] = g.dv[M.DIMS[0].key] || new Map(), r.dim[M.DIMS[0].key]);
+  }
+  for (const g of G.values()) g.blanc = g.ids.filter(c => !g._c.has(c)).length;
+  return G;
+}
+function terrView(M) {
+  const f = Widget.filt(M), rows = f.rows, O = Objet(), pers = M.C.personnes;
+  let h = f.bar;
+  if (!M.RF.commune) return h + `<div class="banner">Aucune colonne n'est reconnue comme commune. Choisir la colonne (ou « Site › Commune » si la commune est dans une table liée) dans l'onglet « Réglages ».</div>`;
+  const loc = rows.filter(r => r.cm);
+  h += `<div class="covbar"><b>${fmt(loc.length)} ${objN(loc.length)} sur ${fmt(rows.length)}</b> (${pct(loc.length, rows.length)}) ont une commune reconnue dans le fond de carte (${esc(TERRITOIRE.nom)}). Les autres ne sont comptées dans aucun territoire : voir « Communes non reconnues » en bas de page.</div>`;
+  h += '<div class="grid">';
+  for (const lv of LEVELS) {
+    const G = groupStats(M, rows, lv.k), gs = [...G.values()].filter(g => lv.k !== 'commune' || g.n > 0).sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, 'fr'));
+    const head = [TERR_LABEL[lv.k], 'Communes', 'Population', 'Nombre', 'Pour 1 000 hab.'].concat(M.MES.map(m => m.l + (m.agg === 'moyenne' ? ' (moy.)' : ''))).concat(M.AL.map(a => a.l));
+    const tr = gs.map(g => [g.label, g.nc, g.pop, maskN(g.n, pers), g.pop && !(pers && g.n < SEUIL && g.n > 0) ? fmt(Math.round(g.n / g.pop * 10000) / 10) : '—']
+      .concat(M.MES.map(m => pers && g.n < SEUIL ? '—' : fmtMes(m, m.agg === 'moyenne' ? (g.mesN[m.key] ? g.mes[m.key] / g.mesN[m.key] : null) : (g.mes[m.key] || 0))))
+      .concat(g.al.map(x => maskN(x, pers))));
+    const top = gs.slice(0, lv.k === 'commune' ? 20 : 30);
+    h += card({ id: 't-' + lv.k, wide: lv.k === 'commune', title: `${O.des.charAt(0).toUpperCase() + O.des.slice(1)} par ${lv.s}${lv.k === 'commune' && gs.length > top.length ? ` (${top.length} premières sur ${gs.length})` : ''}`, sub: lv.k === 'commune' ? 'Communes ayant au moins une ligne. Vue « Tableau » : toutes les colonnes, nombres et alertes compris.' : 'Vue « Tableau » : population, taux pour 1 000 habitants, nombres et alertes.',
+      body: hbars(top.map(g => ({ label: g.label, vals: [pers && g.n < SEUIL ? 0 : g.n].concat(M.AL.length ? [pers && g.al[0] < SEUIL ? 0 : g.al[0]] : []), vtext: maskN(g.n, pers) + (M.AL.length ? ' · ' + maskN(g.al[0], pers) + ' en alerte' : ''), dimVal: lv.k === 'commune' ? g.label : lv.k === 'epci' || lv.k === 'canton' ? g.key : null })), { series: [{ name: O.des, color: COLORS.navy }].concat(M.AL.length ? [{ name: M.AL[0].l, color: COLORS.coral }] : []), dim: lv.k === 'commune' || lv.k === 'epci' || lv.k === 'canton' ? lv.k : null }),
+      table: { head, rows: tr } });
+  }
+  if (M.DIMS.length) {
+    const d = M.DIMS[0], lv = LEVELS[0], G = groupStats(M, rows, lv.k), gs = [...G.values()].filter(g => g.n).sort((a, b) => b.n - a.n);
+    const vals = sortDesc(tally(loc, r => r.dim[d.key])).map(x => x[0]).slice(0, 12);
+    h += card({ id: 't-mx', wide: true, title: `${d.l} × ${lv.s}`, sub: pers ? `Effectifs de 1 à ${SEUIL - 1} masqués.` : '', body: matrix({ rows: gs.map(g => g.label), cols: vals, val: (i, j) => { const x = (gs[i].dv[d.key] && gs[i].dv[d.key].get(vals[j])) || 0; return pers && x < SEUIL ? 0 : x; }, rot: vals.some(v => v.length > 8), corner: TERR_LABEL[lv.k] }) });
+  }
+  const unk = sortDesc(M.unk);
+  h += card({ id: 't-unk', wide: true, title: unk.length ? `${fmt(unk.length)} ${plural(unk.length, 'valeur de commune non reconnue', 'valeurs de commune non reconnues')}` : 'Communes : toutes reconnues',
+    sub: `Valeurs de « ${M.RF.commune.label} » absentes du fond de carte (comparaison sans accent, majuscule ni tiret ; « St » = Saint ; code INSEE accepté). Corriger la saisie, ou ajouter l'ancien nom dans les alias du fond de carte (scripts/preparer_territoire.py).`,
+    body: unk.length ? tableHTML({ head: ['Valeur saisie', 'Lignes'], rows: unk.slice(0, 60) }) : '' });
+  h += `<section class="card wide"><div class="card-h"><h3>Fond de carte</h3></div><p class="sub">${esc(TERRITOIRE.nom)} · ${esc(TERR.source)}</p></section>`;
+  return h + '</div>';
+}
+
+/* =====================================================================
+   ONGLET 3 — CARTES : indicateur par territoire, couverture et zones blanches, points
+   ===================================================================== */
+App.mp = { level: (TERRITOIRE.niveaux[0] || { k: 'commune' }).k, ind: 'n', rel: 'abs', sel: null, zsel: null, pcol: 'alerte', plab: 'auto', psel: null };
+function indicators(M) {
+  const O = Objet(), I = [{ k: 'n', l: `Nombre de ${O.des}`, rel: true, part: false }];
+  M.AL.forEach((a, i) => I.push({ k: 'a' + i, l: a.l, rel: true, part: true }));
+  M.MES.forEach((m, i) => I.push({ k: 'm' + i, l: m.l + (m.agg === 'moyenne' ? ' (moyenne)' : ''), rel: m.agg !== 'moyenne', part: false, m }));
+  if (M.DIMS[0]) { const d = M.DIMS[0], p = M.P.get(d.key); for (const [v] of (p ? sortDesc(p.distinct) : []).slice(0, 8)) I.push({ k: 'v' + v, l: d.l + ' : ' + v, rel: true, part: true, dv: v }); }
+  return I;
+}
+function cartesView(M) {
+  const f = Widget.filt(M), rows = f.rows, mp = App.mp, O = Objet(), pers = M.C.personnes;
+  let h = f.bar;
+  if (!M.RF.commune && !M.RF.lat) return h + `<div class="banner">Aucune colonne de commune ni de coordonnées n'est reconnue. Les choisir dans l'onglet « Réglages ».</div>`;
+  if (!rows.length) return h + emptyMsg('Aucune ligne ne correspond aux filtres.');
+  const P = geoP(), cenOf = code => GEO.cen[code] || GEO.cen[aliasOf(code)];
+  const loc = rows.filter(r => r.cm), popTot = Object.values(POP).reduce((a, b) => a + b, 0);
+  h += '<div class="grid">';
+  const noteCommon = [`${fmt(loc.length)} ${objN(loc.length)} sur ${fmt(rows.length)} (${pct(loc.length, rows.length)}) ont une commune reconnue ; les autres ne figurent pas sur les cartes par territoire.`]
+    .concat(pers ? [`Effectifs de personnes de 1 à ${SEUIL - 1} masqués (secret statistique).`] : []).concat([`Population municipale INSEE ${POP_MILLESIME}.`]);
+  if (M.RF.commune) {
+    /* ===== Carte 1 : indicateur par territoire ===== */
+    const IND = indicators(M), lv = LEVELS.find(l => l.k === mp.level) || LEVELS[0], ind = IND.find(x => x.k === mp.ind) || IND[0];
+    const rel = ind.part && mp.rel === 'part' ? 'part' : ind.rel && mp.rel === 'hab' ? 'hab' : 'abs';
+    const G = new Map();
+    for (const code of Object.keys(TERR.communes)) { const I = comInfo(code), k = groupKey(I, lv.k); let g = G.get(k); if (!g) G.set(k, g = { key: k, label: groupLabel(I, lv.k), n: 0, c: 0, s: 0, sn: 0, pop: 0, nc: 0, ids: [], blanc: 0, has: new Set() }); g.pop += POP[code] || 0; g.nc++; g.ids.push(code); }
+    for (const r of loc) {
+      const g = G.get(groupKey(r.cm, lv.k)); if (!g) continue;
+      g.n++; g.has.add(r.cm.code);
+      if (ind.k[0] === 'a') { if (r.al[+ind.k.slice(1)]) g.c++; }
+      else if (ind.dv != null) { if (r.dim[M.DIMS[0].key] === ind.dv) g.c++; }
+      else if (ind.m) { const v = r.mes[ind.m.key]; if (v != null) { g.s += v; g.sn++; } }
+      else g.c++;
+    }
+    const groups = [...G.values()]; groups.forEach(g => { g.blanc = g.ids.filter(c => !g.has.has(c)).length; });
+    const valOf = g => {
+      if (ind.m) { if (pers && g.n > 0 && g.n < SEUIL) return null; const v = ind.m.agg === 'moyenne' ? (g.sn ? g.s / g.sn : 0) : g.s; return rel === 'hab' ? (g.pop ? v / g.pop * 1000 : null) : v; }
+      if (pers && g.c > 0 && g.c < SEUIL) return null;
+      if (rel === 'part') { if (!g.n) return 0; if (pers && g.n < SEUIL) return null; return g.c / g.n * 100; }
+      return rel === 'hab' ? (g.pop ? g.c / g.pop * 1000 : null) : g.c;
+    };
+    for (const g of groups) g.v = valOf(g);
+    const cl = classify(groups.filter(g => g.v > 0).map(g => g.v));
+    const colOf = g => g.v === 0 ? C_ZERO : g.v === null ? C_MASK : cl.colorOf.get(cl.idx(g.v));
+    const unit = rel === 'part' ? ' %' : (ind.m && ind.m.u && rel !== 'hab' ? ' ' + ind.m.u : '');
+    const vfmt = v => fmt(Math.round(v * 10) / 10) + unit, vtxt = g => g.v === null ? '—' : g.v === 0 ? '0' : vfmt(g.v);
+    groups.sort((a, b) => ((b.v || 0) - (a.v || 0)) || a.label.localeCompare(b.label, 'fr')); groups.forEach((g, i) => { g.rank = i + 1; });
+    const sel = G.has(mp.sel) ? mp.sel : null;
+    const relTxt = rel === 'hab' ? ' pour 1 000 habitants' : rel === 'part' ? ` (part des ${O.des}, en %)` : '';
+    const tipOf = g => [g.label + (lv.k === 'commune' ? '' : ` (${g.nc} communes)`), `Population : ${fmt(g.pop)} hab.`, `${ind.l}${relTxt} : ${g.v === null ? 'masqué (effectif trop faible)' : vtxt(g)}`, `${O.des.charAt(0).toUpperCase() + O.des.slice(1)} : ${maskN(g.n, pers)}`].join('\n');
+    const fills = new Map(); let paths = '';
+    for (const k in GEO.c) {
+      const I = comInfo(aliasOf(k)); if (!I) continue;
+      const g = G.get(groupKey(I, lv.k)); if (!g) continue;
+      const fill = colOf(g); fills.set(k, fill);
+      paths += `<path class="mc${sel && g.key !== sel ? ' dim' : ''}" data-k="${esc(g.key)}" data-mapsel="${esc(g.key)}" d="${P.d[k]}" fill="${fill}" stroke="${lv.k === 'commune' ? '#9AA1B5' : fill}" stroke-width="${lv.k === 'commune' ? 0.5 : 0.8}" style="--g:${P.row[k]}" data-tip="${esc(tipOf(g))}"/>`;
+    }
+    const centerOf = g => { let sa = 0, so = 0, n = 0; for (const i of g.ids) { const c = cenOf(i); if (!c) continue; sa += c[0]; so += c[1]; n++; } sa /= n || 1; so /= n || 1; let best = g.ids[0], bd = 1e9; for (const i of g.ids) { const c = cenOf(i); if (!c) continue; const d = (c[0] - sa) ** 2 + ((c[1] - so) * P.kx) ** 2; if (d < bd) { bd = d; best = i; } } return cenOf(best); };
+    const markers = lv.k !== 'commune' && groups.length <= 24 ? groups.map(g => { const c = centerOf(g); return c ? { lat: c[0], lon: c[1], n: g.rank } : null; }).filter(Boolean) : [];
+    const mk = markers.map(m => { const q = P.proj(m.lat, m.lon); return `<g class="mk"><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="8"/><text x="${q[0].toFixed(1)}" y="${(q[1] + 3.2).toFixed(1)}">${m.n}</text></g>`; }).join('');
+    const selOutline = sel && lv.k === 'commune' && P.d[sel] ? `<path d="${P.d[sel]}" fill="none" stroke="#F07E54" stroke-width="2.6" pointer-events="none"/>` : '';
+    const svg1 = `<svg class="mapsvg" viewBox="0 0 ${P.W} ${P.H}" role="img" aria-label="${esc('Carte : ' + ind.l + ' par ' + lv.s)}">${paths}${lv.k !== 'commune' && P.b[lv.k] ? `<path d="${P.b[lv.k]}" fill="none" stroke="#1E2433" stroke-width="1.1" stroke-linejoin="round" pointer-events="none"/>` : ''}<path d="${P.outline}" fill="none" stroke="#283583" stroke-width="1.8" pointer-events="none"/>${selOutline}${mk}</svg>`;
+    const legend1 = [{ c: C_ZERO, l: '0' }].concat(groups.some(g => g.v === null) ? [{ c: C_MASK, l: pers ? `1 à ${SEUIL - 1} (effectif masqué)` : 'Non calculable' }] : []).concat(cl.legend.map(x => ({ c: x.color, l: x.lo === x.hi ? vfmt(x.lo) : vfmt(x.lo) + ' à ' + vfmt(x.hi) })));
+    const legHTML1 = `<div class="mleg" aria-label="Légende">${legend1.map(x => `<span><i style="background:${x.c}"></i>${esc(x.l)}</span>`).join('')}</div>`;
+    const maxV = Math.max(1, ...groups.map(g => g.v || 0)), shown = groups.slice(0, lv.k === 'commune' ? 15 : 24);
+    const title1 = `${ind.l}${relTxt}, par ${lv.s}`;
+    const rank1 = shown.map(g => ({ n: g.rank, label: g.label, vtext: vtxt(g), frac: (g.v || 0) / maxV, key: g.key }));
+    const rkHTML = `<div class="rk"><h4>Classement${groups.length > shown.length ? ` (${shown.length} premiers sur ${groups.length})` : ''}</h4>${shown.map(g => `<div class="rk-row${g.key === sel ? ' on' : ''}" data-mapsel="${esc(g.key)}" data-tip="${esc(tipOf(g))}"><span class="rk-n">${g.rank}</span><span class="rk-l">${esc(g.label)}</span><span class="rk-b"><i style="width:${Math.round(100 * (g.v || 0) / maxV)}%"></i></span><span class="rk-v">${esc(vtxt(g))}</span></div>`).join('')}</div>`;
+    const sg = sel ? G.get(sel) : null;
+    const selHTML = sg ? `<div class="sel"><b>${esc(TERR_LABEL[lv.k])} : ${esc(sg.label)}</b><br>Population : ${fmt(sg.pop)} hab. · ${fmt(sg.nc)} ${plural(sg.nc, 'commune')}${lv.k === 'commune' ? '' : ` dont ${fmt(sg.blanc)} sans ${O.un}`}<br>${O.des.charAt(0).toUpperCase() + O.des.slice(1)} : ${maskN(sg.n, pers)} · ${esc(ind.l)}${esc(relTxt)} : ${esc(vtxt(sg))}<div class="btnrow"><button type="button" class="reset" data-mapsel="${esc(sg.key)}">Désélectionner</button></div></div>` : '';
+    const ctl = `<div class="mapctl"><label>Découpage<select data-mopt="level">${LEVELS.map(l => `<option value="${esc(l.k)}"${l.k === lv.k ? ' selected' : ''}>${esc(l.l)}</option>`).join('')}</select></label>
+      <label>Indicateur<select data-mopt="ind">${IND.map(x => `<option value="${esc(x.k)}"${x.k === ind.k ? ' selected' : ''}>${esc(x.l)}</option>`).join('')}</select></label>
+      <label>Mesure<select data-mopt="rel"><option value="abs"${rel === 'abs' ? ' selected' : ''}>${ind.m && ind.m.agg === 'moyenne' ? 'Moyenne' : 'Nombre'}</option>${ind.rel ? `<option value="hab"${rel === 'hab' ? ' selected' : ''}>Pour 1 000 habitants</option>` : ''}${ind.part ? `<option value="part"${rel === 'part' ? ' selected' : ''}>Part des ${esc(O.des)} (%)</option>` : ''}</select></label></div>`;
+    const warn1 = rel === 'hab' && lv.k === 'commune' ? ' Attention : sur de petites populations, quelques lignes suffisent à faire monter le taux ; préférer un regroupement pour comparer.' : '';
+    const table1 = { head: [TERR_LABEL[lv.k], 'Communes', 'Population', O.des.charAt(0).toUpperCase() + O.des.slice(1), ind.l + relTxt], rows: groups.map(g => [g.label, g.nc, g.pop, maskN(g.n, pers), vtxt(g)]) };
+    const spec1 = { t: 'map', fills, borderLevel: lv.k === 'commune' ? null : lv.k, legendTitle: `Légende — ${ind.l}${relTxt}`, legend: legend1, markers, rank: rank1, rankTitle: `Classement — ${title1}`, notes: noteCommon.concat(warn1 ? [warn1.trim()] : []), tableTitle: `Détail — ${title1}`, tableMax: 45 };
+    h += card({ id: 'c-map', wide: true, spec: spec1, title: 'Carte — ' + title1, sub: `Cliquer sur un territoire pour le sélectionner.${warn1}`, body: `${ctl}<div class="mapwrap" data-mapid="1"><div>${svg1}${legHTML1}</div><div>${selHTML}${rkHTML}</div></div>`, table: table1 });
+
+    /* ===== Carte 2 : couverture, zones blanches et éloignement (CONFIG.couverture : false pour la retirer) ===== */
+    if (CONFIG.couverture !== false) {
+    const cnt = new Map(); for (const r of loc) bump(cnt, r.cm.code);
+    const coms = Object.keys(TERR.communes).map(code => ({ code, I: comInfo(code), pop: POP[code] || 0, n: cnt.get(code) || 0 }));
+    const byCode = new Map(coms.map(c => [c.code, c])), acc = coms.filter(c => c.n > 0), blancs = coms.filter(c => c.n === 0);
+    for (const c of coms) { c.dist = null; c.near = null; if (c.n > 0) { c.dist = 0; continue; } const a = cenOf(c.code); if (!a) continue; for (const x of acc) { const b = cenOf(x.code); if (!b) continue; const d = distKm(a, b); if (c.dist == null || d < c.dist) { c.dist = d; c.near = x; } } }
+    const popBl = blancs.reduce((s, c) => s + c.pop, 0), pop10 = blancs.filter(c => c.dist != null && c.dist >= 10).reduce((s, c) => s + c.pop, 0);
+    const cls = c => c.n > 0 ? 0 : c.dist == null ? 4 : c.dist < 10 ? 1 : c.dist < 20 ? 2 : 3;
+    const BL = [{ c: C_OK, l: `Au moins 1 ${O.un}` }, { c: C_D1, l: `Sans ${O.un}, à moins de 10 km d'une commune concernée` }, { c: C_ATT, l: `Sans ${O.un}, à 10 à 20 km` }, { c: C_BLANC, l: `Sans ${O.un}, à 20 km ou plus` }, { c: '#C9CFE0', l: `Sans ${O.un}, éloignement non calculable` }];
+    const cn = BL.map((_, i) => { const l = coms.filter(c => cls(c) === i); return { n: l.length, pop: l.reduce((s, c) => s + c.pop, 0) }; });
+    const zsel = byCode.has(mp.zsel) ? mp.zsel : null;
+    const tip2 = c => [c.I.name, `Population : ${fmt(c.pop)} hab.`, c.n > 0 ? `${maskN(c.n, pers)} ${objN(c.n)}` : (c.dist == null ? `Sans ${O.un}` : `Sans ${O.un} · ${fmt(Math.round(c.dist))} km de ${c.near.I.name}`)].join('\n');
+    const fills2 = new Map(); let paths2 = '';
+    for (const k in GEO.c) { const c = byCode.get(aliasOf(k)); if (!c) continue; const fill = BL[cls(c)].c; fills2.set(k, fill); paths2 += `<path class="mc${zsel && c.code !== zsel ? ' dim' : ''}" data-k="${esc(c.code)}" data-mapsel="${esc(c.code)}" d="${P.d[k]}" fill="${fill}" stroke="#fff" stroke-width=".5" style="--g:${P.row[k]}" data-tip="${esc(tip2(c))}"/>`; }
+    const svg2 = `<svg class="mapsvg" viewBox="0 0 ${P.W} ${P.H}" role="img" aria-label="Carte : communes concernées et zones blanches">${paths2}<path d="${P.outline}" fill="none" stroke="#283583" stroke-width="1.8" pointer-events="none"/>${zsel && P.d[zsel] ? `<path d="${P.d[zsel]}" fill="none" stroke="#1E2433" stroke-width="2.6" pointer-events="none"/>` : ''}</svg>`;
+    const leg2 = `<div class="mleg">${BL.map((x, i) => cn[i].n ? `<span><i style="background:${x.c}"></i>${esc(x.l)} : ${fmt(cn[i].n)}</span>` : '').join('')}</div>`;
+    const blS = blancs.slice().sort((a, b) => b.pop - a.pop || a.I.name.localeCompare(b.I.name, 'fr')), maxP = Math.max(1, ...blS.slice(0, 12).map(c => c.pop));
+    const rk2 = blS.slice(0, 12).map((c, i) => ({ n: i + 1, label: c.I.name, vtext: fmt(c.pop) + ' hab.' + (c.dist != null ? ' · ' + fmt(Math.round(c.dist)) + ' km' : ''), frac: c.pop / maxP, key: c.code }));
+    const rk2HTML = `<div class="rk"><h4>Plus grandes communes sans ${esc(O.un)} (population · distance)</h4>${rk2.map(r => `<div class="rk-row${r.key === zsel ? ' on' : ''}" data-mapsel="${esc(r.key)}"><span class="rk-n">${r.n}</span><span class="rk-l">${esc(r.label)}</span><span class="rk-b"><i style="width:${Math.round(100 * r.frac)}%;background:${C_BLANC}"></i></span><span class="rk-v">${esc(r.vtext)}</span></div>`).join('') || '<p class="note">Toutes les communes sont concernées.</p>'}</div>`;
+    const zc = zsel ? byCode.get(zsel) : null;
+    const zselHTML = zc ? `<div class="sel"><b>${esc(zc.I.name)}</b><br>Population : ${fmt(zc.pop)} hab.<br>${zc.n > 0 ? `${maskN(zc.n, pers)} ${esc(objN(zc.n))}` : (zc.dist == null ? `Sans ${esc(O.un)}` : `Sans ${esc(O.un)} · commune concernée la plus proche : ${esc(zc.near.I.name)}, à ${fmt(Math.round(zc.dist))} km à vol d'oiseau`)}<div class="btnrow"><button type="button" class="reset" data-mapsel="${esc(zc.code)}">Désélectionner</button></div></div>` : '';
+    const spec2 = { t: 'map', fills: fills2, borderLevel: null, legendTitle: 'Légende — communes concernées et zones blanches', legend: BL.map((x, i) => ({ c: x.c, l: `${x.l} : ${fmt(cn[i].n)} ${plural(cn[i].n, 'commune')} (${fmt(cn[i].pop)} hab.)` })).filter((x, i) => cn[i].n), markers: [], rank: rk2, rankTitle: `Plus grandes communes sans ${O.un}`, notes: noteCommon.concat([`Distances à vol d'oiseau entre centres de communes. Une zone blanche peut venir d'une saisie non reconnue autant que d'une absence.`]), tableTitle: `Communes sans ${O.un}`, tableMax: 45 };
+    h += card({ id: 'c-blanc', wide: true, spec: spec2, title: `${fmt(blancs.length)} ${plural(blancs.length, 'commune')} sans ${O.un} (${pct(popBl, popTot)} de la population) · ${fmt(pop10)} habitants à 10 km ou plus`, sub: 'Communes classées selon la distance à vol d\'oiseau à la commune concernée la plus proche. Cliquer sur une commune pour son détail.', body: `<div class="mapwrap" data-mapid="2"><div>${svg2}${leg2}</div><div>${zselHTML}${rk2HTML}</div></div>`, table: { head: ['Commune', 'Population', 'Commune concernée la plus proche', 'Distance (km)'], rows: blS.map(c => [c.I.name, c.pop, c.near ? c.near.I.name : '—', c.dist != null ? Math.round(c.dist) : '—']) } });
+    }
+  }
+  /* ===== Carte 3 : points (coordonnées) ===== */
+  if (M.RF.lat && M.RF.lon) {
+    if (pers) h += `<section class="card wide"><div class="card-h"><h3>Carte des points</h3></div><p class="sub">Non affichée : les lignes décrivent des personnes, et un point par adresse permettrait de les reconnaître. Les cartes par territoire ci-dessus respectent le secret statistique.</p></section>`;
+    else h += pointsCard(M, rows, P);
+  }
+  return h + '</div>';
+}
+function pointsCard(M, rows, P) {
+  const mp = App.mp, O = Objet(), G = new Map();
+  let out = 0, sans = 0;
+  for (const r of rows) {
+    if (r.lat == null || r.lon == null) { sans++; continue; }
+    if (r.lat < P.la0 - 0.05 || r.lat > P.la1 + 0.05 || r.lon < P.lo0 - 0.05 || r.lon > P.lo1 + 0.05) { out++; continue; }
+    const k = (r.lib || '') + '|' + r.lat.toFixed(5) + '|' + r.lon.toFixed(5);
+    let g = G.get(k); if (!g) G.set(k, g = { k, lib: r.lib || 'Point sans nom', lat: r.lat, lon: r.lon, n: 0, nal: 0, dv: new Map(), com: r.cm ? r.cm.name : (r.comV || '') });
+    g.n++; if (r.nal) g.nal++; if (M.DIMS[0] || mp.pcol.startsWith('d:')) { const dk = mp.pcol.startsWith('d:') ? mp.pcol.slice(2) : M.DIMS[0].key; bump(g.dv, r.dim[dk] || NR); }
+  }
+  const pts = [...G.values()];
+  const colorBy = mp.pcol === 'alerte' && M.AL.length ? 'alerte' : mp.pcol.startsWith('d:') && M.DIMS.some(d => 'd:' + d.key === mp.pcol) ? mp.pcol : (M.AL.length ? 'alerte' : M.DIMS[0] ? 'd:' + M.DIMS[0].key : 'un');
+  let cat = [];
+  if (colorBy.startsWith('d:')) { const all = new Map(); for (const g of pts) { const top = sortDesc(g.dv)[0]; g.cv = top ? top[0] : NR; bump(all, g.cv); } cat = sortDesc(all).slice(0, 7).map(x => x[0]); }
+  const colOf = g => colorBy === 'alerte' ? (g.nal ? C_BLANC : C_OK) : colorBy === 'un' ? COLORS.navy : (cat.indexOf(g.cv) >= 0 ? PAL[cat.indexOf(g.cv)] : '#9AA1B5');
+  const maxN = Math.max(1, ...pts.map(g => g.n)), rad = g => 3.2 + 5 * Math.sqrt(g.n / maxN);
+  const showLab = mp.plab !== 'non';
+  const sel = G.has(mp.psel) ? G.get(mp.psel) : null;
+  const tip = g => [g.lib, g.com, `${fmt(g.n)} ${objN(g.n)}${g.nal ? ' · ' + fmt(g.nal) + ' en alerte' : ''}`].filter(Boolean).join('\n');
+  let base = ''; for (const k in GEO.c) base += `<path d="${P.d[k]}" fill="#F4F6FB" stroke="#D5DAE8" stroke-width=".5" pointer-events="none"/>`;
+  const sorted = pts.slice().sort((a, b) => b.n - a.n);
+  const dots = sorted.map(g => { const q = P.proj(g.lat, g.lon); return `<circle class="pt${sel === g ? ' on' : ''}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${rad(g).toFixed(1)}" fill="${colOf(g)}" data-psel="${esc(g.k)}" data-tip="${esc(tip(g))}"/>`; }).join('');
+  const court = t => t.length > 28 ? t.slice(0, 27) + '…' : t, placed = [], lab = new Set();
+  if (showLab) for (const g of sorted) {                 // noms placés sans chevauchement (« Toujours affichés » : tous)
+    const q = P.proj(g.lat, g.lon), w = court(g.lib).length * 4.9, left = q[0] + rad(g) + 2 + w > P.W - 2;   // trop près du bord droit : nom à gauche
+    const x0 = left ? q[0] - rad(g) - 2 - w : q[0] + rad(g) + 2, box = [x0, q[1] - 6, x0 + w, q[1] + 4];
+    if (mp.plab === 'oui' || !placed.some(b => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) { placed.push(box); lab.add(g.k); if (left) g.left = true; }
+  }
+  const labs = sorted.filter(g => lab.has(g.k)).map(g => { const q = P.proj(g.lat, g.lon); return `<text class="plab" x="${(g.left ? q[0] - rad(g) - 2 : q[0] + rad(g) + 2).toFixed(1)}" y="${(q[1] + 3).toFixed(1)}"${g.left ? ' text-anchor="end"' : ''}>${esc(court(g.lib))}</text>`; }).join('');
+  const svg = `<svg class="mapsvg" viewBox="0 0 ${P.W} ${P.H}" role="img" aria-label="${esc('Carte des points : ' + O.des)}">${base}<path d="${P.outline}" fill="none" stroke="#283583" stroke-width="1.8" pointer-events="none"/>${dots}${labs}</svg>`;
+  const legend = colorBy === 'alerte' ? [{ c: C_BLANC, l: `Au moins 1 ${O.un} en alerte` }, { c: C_OK, l: 'Aucune alerte' }] : colorBy === 'un' ? [{ c: COLORS.navy, l: O.des }] : cat.map((v, i) => ({ c: PAL[i], l: v })).concat(pts.some(g => cat.indexOf(g.cv) < 0) ? [{ c: '#9AA1B5', l: 'Autres' }] : []);
+  const legHTML = `<div class="mleg">${legend.map(x => `<span><i style="background:${x.c};border-radius:50%"></i>${esc(x.l)}</span>`).join('')}<span>Taille du point : nombre de ${esc(O.des)}</span></div>`;
+  const rkL = sorted.slice().sort((a, b) => b.nal - a.nal || b.n - a.n).slice(0, 15), maxR = Math.max(1, ...rkL.map(g => colorBy === 'alerte' ? g.nal : g.n));
+  const rk = rkL.map((g, i) => ({ n: i + 1, label: g.lib, vtext: colorBy === 'alerte' ? `${fmt(g.nal)} / ${fmt(g.n)}` : fmt(g.n), frac: (colorBy === 'alerte' ? g.nal : g.n) / maxR, key: g.k }));
+  const rkHTML = `<div class="rk"><h4>${colorBy === 'alerte' ? `Lieux ayant le plus de ${esc(O.des)} en alerte (en alerte / total)` : `Lieux ayant le plus de ${esc(O.des)}`}</h4>${rk.map(r => `<div class="rk-row${sel && sel.k === r.key ? ' on' : ''}" data-psel="${esc(r.key)}"><span class="rk-n">${r.n}</span><span class="rk-l">${esc(r.label)}</span><span class="rk-b"><i style="width:${Math.round(100 * r.frac)}%${colorBy === 'alerte' ? ';background:' + C_BLANC : ''}"></i></span><span class="rk-v">${esc(r.vtext)}</span></div>`).join('')}</div>`;
+  const selHTML = sel ? `<div class="sel"><b>${esc(sel.lib)}</b>${sel.com ? ' · ' + esc(sel.com) : ''}<br>${fmt(sel.n)} ${esc(objN(sel.n))}${M.AL.length ? ' · ' + fmt(sel.nal) + ' en alerte' : ''}${sel.dv.size ? '<br>' + sortDesc(sel.dv).slice(0, 6).map(([v, n]) => esc(v) + ' : ' + fmt(n)).join(' · ') : ''}<div class="btnrow"><button type="button" class="reset" data-psel="${esc(sel.k)}">Désélectionner</button></div></div>` : '';
+  const ctl = `<div class="mapctl"><label>Couleur des points<select data-mopt="pcol">${M.AL.length ? `<option value="alerte"${colorBy === 'alerte' ? ' selected' : ''}>En alerte ou non</option>` : ''}${M.DIMS.map(d => `<option value="${esc('d:' + d.key)}"${colorBy === 'd:' + d.key ? ' selected' : ''}>${esc(d.l)}</option>`).join('')}</select></label>
+    <label>Noms des lieux<select data-mopt="plab"><option value="auto"${mp.plab === 'auto' ? ' selected' : ''}>Affichés s'ils ne se chevauchent pas</option><option value="oui"${mp.plab === 'oui' ? ' selected' : ''}>Toujours affichés</option><option value="non"${mp.plab === 'non' ? ' selected' : ''}>Masqués</option></select></label></div>`;
+  const fills = new Map(); for (const k in GEO.c) fills.set(k, '#F4F6FB');
+  const spec = { t: 'map', fills, borderLevel: null, legendTitle: 'Légende — ' + (colorBy === 'alerte' ? 'alertes' : colorBy === 'un' ? O.des : M.DIMS.find(d => 'd:' + d.key === colorBy).l), legend, markers: [], points: sorted.map(g => ({ lat: g.lat, lon: g.lon, c: colOf(g), r: rad(g) * 0.7, label: lab.has(g.k) ? court(g.lib) : '', left: !!g.left })), rank: rk, rankTitle: colorBy === 'alerte' ? `Lieux ayant le plus de ${O.des} en alerte` : `Lieux ayant le plus de ${O.des}`, notes: [`${fmt(pts.length)} lieux placés d'après « ${M.RF.lat.label} » et « ${M.RF.lon.label} ».${sans ? ' ' + fmt(sans) + ' ' + objN(sans) + ' sans coordonnées.' : ''}${out ? ' ' + fmt(out) + ' hors du territoire, non placé(e)s.' : ''}`], tableTitle: 'Lieux', tableMax: 90 };
+  return card({ id: 'c-pts', wide: true, spec, title: `Carte des lieux — ${fmt(pts.length)} ${plural(pts.length, 'lieu', 'lieux')}`, sub: `Un point par lieu (nom et coordonnées) ; sa taille dépend du nombre de ${O.des}. Les noms s'affichent quand la place le permet (« Toujours affichés » pour tous). Cliquer sur un point pour son détail.${sans ? ` ${fmt(sans)} ${objN(sans)} sans coordonnées.` : ''}${out ? ` ${fmt(out)} hors du territoire.` : ''}`,
+    body: `${ctl}<div class="mapwrap" data-mapid="3"><div>${svg}${legHTML}</div><div>${selHTML}${rkHTML}</div></div>`, table: { head: ['Lieu', 'Commune', O.des.charAt(0).toUpperCase() + O.des.slice(1), 'En alerte'], rows: sorted.map(g => [g.lib, g.com || '—', g.n, g.nal]) } });
+}
+
+/* =====================================================================
+   ONGLET 4 — DÉTAIL DES LIGNES
+   ===================================================================== */
+function detailView(M) {
+  const f = Widget.filt(M), O = Objet(), pers = M.C.personnes, q = norm(App.q || '');
+  const head = ['Ligne'].concat(M.RF.libelle ? [M.RF.libelle.label] : []).concat(M.RF.commune ? ['Commune'] : []).concat(M.RF.date ? [M.RF.date.label] : []).concat(M.RF.echeance ? [M.RF.echeance.label] : []).concat(M.DIMS.map(d => d.l)).concat(M.MES.map(m => m.l)).concat(M.AL.length ? ['Alertes'] : []);
+  const line = r => [r.id].concat(M.RF.libelle ? [r.lib || '—'] : []).concat(M.RF.commune ? [r.cm ? r.cm.name : (r.comV ? r.comV + ' (non reconnue)' : '—')] : []).concat(M.RF.date ? [r.d ? fdate(r.d) : '—'] : []).concat(M.RF.echeance ? [r.ech ? fdate(r.ech) : '—'] : []).concat(M.DIMS.map(d => r.dim[d.key])).concat(M.MES.map(m => fmtMes(m, r.mes[m.key]))).concat(M.AL.length ? [M.AL.filter((_, i) => r.al[i]).map(a => a.l).join(' · ')] : []);
+  let L = f.rows.map(line);
+  if (q) L = L.filter(l => norm(l.join(' ')).includes(q));
+  let h = f.bar + `<div class="pf-bar"><label class="pf-l">Rechercher dans les lignes<input class="pf-i" type="search" data-app="q" value="${esc(App.q || '')}" placeholder="un nom, une commune, une valeur…"></label><span class="sub">${fmt(L.length)} ${objN(L.length)}</span></div>`;
+  h += '<div class="grid">';
+  h += card({ id: 'l-rows', wide: true, nominatif: pers, spec: pers ? null : { t: 'rows', tableTitle: `${O.des.charAt(0).toUpperCase() + O.des.slice(1)} (filtres en cours)`, tableMax: 400, rowsTable: { head, rows: L } }, title: `${fmt(L.length)} ${objN(L.length)}`, sub: pers ? 'Lignes nominatives : affichées ici, jamais dans le PDF.' : 'Les 300 premières lignes sont affichées ; le PDF en reprend 400 au plus.', body: L.length ? tableHTML({ head, rows: L.slice(0, 300) }) : emptyMsg(), table: null });
+  return h + '</div>';
+}
+
+/* =====================================================================
+   ONGLET 5 — RÉGLAGES : rôle des colonnes, catégories, nombres, données personnelles
+   ===================================================================== */
+function reglagesView(M) {
+  const O = Objet(), F = M.F, P = M.P;
+  const fillTxt = f => { const p = P.get(f.key); return p && p.tot ? Math.round(100 * p.n / p.tot) + ' % rempli' : ''; };
+  const opt = (sel, f) => `<option value="${esc(f.key)}"${sel === f.key ? ' selected' : ''}>${esc(f.label)} — ${esc(fillTxt(f))}</option>`;
+  let h = '<div class="grid">';
+  h += `<section class="card wide"><div class="card-h"><h3>Lecture de la table</h3></div><p class="sub">${App.meta && App.meta.ok ? `Table « ${esc(App.meta.tableId)} » : types, libellés et colonnes Référence lus dans la structure du document${Object.keys(App.meta.tables).length ? ` ; tables liées suivies : ${esc(Object.keys(App.meta.tables).join(', '))}` : ''}.` : `Structure du document non lue${App.meta && App.meta.note ? ' (' + esc(App.meta.note) + ')' : ''} : les rôles sont devinés d'après le contenu des colonnes, et une colonne Référence est lue comme un numéro. Donner au widget l'accès complet, ou ajouter une colonne formule qui donne le texte ($Site.Commune).`}</p>
+    <p class="sub">${fmt(App.records.length)} lignes reçues · ${fmt(F.length)} colonnes disponibles${F.some(f => f.path.length > 1) ? ', dont celles des tables liées (« Site › Commune »)' : ''}. Les réglages ci-dessous sont gardés dans le widget, pour tous les utilisateurs du document.</p>
+    <p><button class="reset" data-reset-settings>Revenir à la reconnaissance automatique</button></p></section>`;
+  h += `<section class="card"><div class="card-h"><h3>Ce que représente une ligne</h3></div><p class="sub">Sert aux titres : « 120 équipements », « 3 dossiers en alerte ».</p>
+    <label class="opt">Au singulier <input class="pf-i" style="width:220px" data-set="un" value="${esc(O.un)}"></label><label class="opt">Au pluriel <input class="pf-i" style="width:220px" data-set="des" value="${esc(O.des)}"></label></section>`;
+  h += `<section class="card"><div class="card-h"><h3>Données personnelles</h3></div><p class="sub">Si les lignes décrivent des personnes, les effectifs de 1 à ${SEUIL - 1} sont masqués sur les cartes et dans les tableaux par territoire, la carte des points est retirée et les listes nominatives n'entrent jamais dans le PDF.${M.D.personnes ? ' <b>Reconnu automatiquement</b> d\'après le nom d\'une colonne.' : ''}</p>
+    <label class="opt"><input type="checkbox" data-set="personnes"${M.C.personnes ? ' checked' : ''}> Les lignes décrivent des personnes</label></section>`;
+  h += `<section class="card wide"><div class="card-h"><h3>Rôle des colonnes</h3></div><p class="sub">« auto » : reconnu par le widget. Une colonne d'une table liée s'écrit « Site › Commune ».</p><div class="tw"><table><tbody>${ROLES.map(r => {
+    const cur = M.C.roles[r.k], auto = M.D.roles[r.k];
+    const cands = F.filter(f => { const p = P.get(f.key), k = kindOf(f, p); return r.k === 'date' || r.k === 'echeance' ? k === 'date' : r.k === 'lat' || r.k === 'lon' ? k === 'num' : r.k === 'commune' ? k !== 'date' : k !== 'vide'; });
+    return `<tr><th>${esc(r.l)}</th><td><select data-role="${r.k}"><option value="">(aucune)</option>${cands.map(f => opt(cur, f)).join('')}</select></td><td class="mut">${cur && cur === auto ? 'auto' : cur ? 'choisi' : ''}${r.k === 'commune' && cur ? ' · ' + pct(M.rows.filter(x => x.cm).length, M.rows.length) + ' reconnues' : ''}</td></tr>`;
+  }).join('')}</tbody></table></div></section>`;
+  const dimC = F.filter(f => { const p = P.get(f.key); return p && p.n && kindOf(f, p) === 'cat' && p.distinct.size >= 2 && p.distinct.size <= 60; }).slice(0, 40);
+  h += `<section class="card"><div class="card-h"><h3>Catégories (filtres, répartitions, couleurs)</h3></div><p class="sub">Colonnes de valeurs répétées : statut, type, famille… Six au plus conseillées.</p>${dimC.map(f => `<label class="opt"><input type="checkbox" data-dim="${esc(f.key)}"${M.C.dims.includes(f.key) ? ' checked' : ''}> ${esc(f.label)} <span class="mut">(${fmt(P.get(f.key).distinct.size)} valeurs)</span></label>`).join('') || emptyMsg('Aucune colonne de catégories.')}</section>`;
+  const mesC = F.filter(f => { const p = P.get(f.key); return p && p.n && kindOf(f, p) === 'num' && f.path.length === 1; }).slice(0, 30);
+  h += `<section class="card"><div class="card-h"><h3>Nombres (totaux, moyennes, cartes)</h3></div><p class="sub">Montant, durée, quantité… « Total » additionne, « Moyenne » fait la moyenne des lignes renseignées.</p>${mesC.map(f => { const m = M.C.mes.find(x => x.key === f.key); return `<div class="opt"><label><input type="checkbox" data-mes="${esc(f.key)}"${m ? ' checked' : ''}> ${esc(f.label)}</label> <select data-mesagg="${esc(f.key)}" data-sans-recherche aria-label="${esc('Calcul pour ' + f.label)}"><option value="somme"${!m || m.agg !== 'moyenne' ? ' selected' : ''}>Total</option><option value="moyenne"${m && m.agg === 'moyenne' ? ' selected' : ''}>Moyenne</option></select></div>`; }).join('') || emptyMsg('Aucune colonne de nombres.')}</section>`;
+  const cnt = i => fmt(M.rows.filter(r => r.al[i]).length);
+  let alBody;
+  if (M.alMode === 'config') alBody = `<p class="sub">Définies dans le bloc CONFIG du widget (règles de date, de seuil ou de valeur).</p><ul class="checks">${M.AL.map((a, i) => `<li><span class="chip">${cnt(i)}</span> ${esc(a.l)}</li>`).join('')}</ul>`;
+  else {
+    const on = (k, v) => M.AL.some(a => a.col === k && a.v === v);
+    alBody = `<p class="sub">Cocher ce qui doit compter comme une alerte : chiffres clés, liste des lignes en alerte, cartes et couleur des points. ${M.alMode === 'auto' ? 'Proposé automatiquement : échéance dépassée et valeurs parlantes (« En retard », « Critique », « Non conforme »…).' : 'Choix enregistré dans le widget.'}</p>`
+      + (M.RF.echeance ? `<label class="opt"><input type="checkbox" data-al-ech${M.AL.some(a => a.ech) ? ' checked' : ''}> Échéance dépassée (${esc(M.RF.echeance.label)})${M.AL.some(a => a.ech) ? ` <span class="mut">· ${cnt(M.AL.findIndex(a => a.ech))} lignes</span>` : ''}</label>` : '')
+      + M.DIMS.map(d => { const vals = P.get(d.key) ? sortDesc(P.get(d.key).distinct).slice(0, 15) : []; return `<details${vals.some(([v]) => on(d.key, v)) ? ' open' : ''}><summary>${esc(d.l)}</summary>${vals.map(([v, n]) => `<label class="opt"><input type="checkbox" data-alv="${esc(d.key)}" data-alval="${esc(v)}"${on(d.key, v) ? ' checked' : ''}> ${esc(v)} <span class="mut">(${fmt(n)})</span></label>`).join('')}</details>`; }).join('')
+      + (M.DIMS.length ? '' : emptyMsg('Choisir d\'abord des catégories.'));
+  }
+  h += `<section class="card wide"><div class="card-h"><h3>Alertes</h3></div>${alBody}</section>`;
+  h += dateCard(M);
+  return h + '</div>';
+}
+
+/* ---------- Export PDF ---------- */
+async function exportPdf() {
+  const btn = document.querySelector('[data-pdf]'), txt = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = 'Création du PDF…'; }
+  try {
+    const M = App.cache, d = new Date().toLocaleDateString('fr-FR'), O = Objet();
+    const lab = k => k === 'year' ? 'Année' : k === 'epci' ? 'Intercommunalité' : k === 'canton' ? 'Canton' : k === 'commune' ? 'Commune' : ((M.DIMS.find(x => 'd:' + x.key === k) || {}).l || k);
+    const fl = Object.keys(App.filters).filter(k => App.filters[k]).map(k => lab(k) + ' : ' + App.filters[k]);
+    const tab = Widget.tabs.find(t => t.id === App.tab) || Widget.tabs[0];
+    const S = {
+      title: Widget.title + ' — ' + tab.label,
+      subtitle: CONFIG.organisation + ' · édité le ' + d + ' · ' + fmt(M.rows.length) + ' ' + O.des + ' dans la table' + (App.demo ? ' · DONNÉES DE DÉMONSTRATION' : '') + (fl.length ? ' · Filtres : ' + fl.join(' ; ') : ' · Aucun filtre'),
+      foot: 'Source : ' + CONFIG.source + ' · données du ' + d + (M.C.personnes ? ' · données nominatives exclues · effectifs de personnes inférieurs à ' + SEUIL + ' masqués' : '') + (App.tab === 'cartes' ? ' · fond de carte : ' + TERRITOIRE.nom + ' · population INSEE ' + POP_MILLESIME : ''),
+      kpis: PDFKPIS.slice(), cards: PDFCARDS.slice()
+    };
+    const blob = await PDFX.build(S);
+    const name = new Date().toISOString().slice(0, 10).replace(/-/g, '') + '_indicateurs_' + App.tab + '.pdf';
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    window.__lastPdf = { name, size: blob.size, blob };
+    toast('PDF créé : ' + esc(name) + ' (' + Math.round(blob.size / 1024) + ' Ko). Si le téléchargement ne démarre pas : <a href="' + url + '" target="_blank" rel="noopener" download="' + esc(name) + '">cliquer ici</a>.');
+  } catch (e) { console.error(e); toast('Le PDF n\'a pas pu être créé : ' + esc(e && e.message || e)); }
+  finally { const b = document.querySelector('[data-pdf]'); if (b) { b.disabled = false; b.textContent = txt || '⬇ PDF A4 paysage'; } }
+}
+
+/* ---------- Correction des dates : l'humain saisit et valide ; écrite au format de la colonne, puis relue ---------- */
+async function fixDates(keys) {
+  const list = [], skipped = [], recs = new Map(App.records.map(r => [r.id, r]));
+  for (const k of keys) {
+    const v = (App.fixes[k] || '').trim(); if (!v) continue;
+    const [id, ...rest] = k.split('|'), colId = rest.join('|');
+    const mm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v), y = mm ? +mm[1] : 0, m = mm ? +mm[2] : 0, d = mm ? +mm[3] : 0;
+    const t = y ? Date.UTC(y, m - 1, d) : NaN, dt = new Date(t);
+    if (!y || isNaN(t) || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) { skipped.push('ligne ' + id + ' : date illisible'); continue; }
+    if (y < MIN_AN) { skipped.push('ligne ' + id + ' : date avant ' + MIN_AN); continue; }
+    const col = App.meta && App.meta.ok ? App.meta.cols[colId] : null, brut = (recs.get(+id) || {})[colId];
+    const enTexte = col ? !/^Date/.test(col.type) : typeof brut === 'string';
+    list.push({ id: +id, colId, key: k, val: enTexte ? v : t / 1000, label: fmtJ(dt) });
+  }
+  if (!list.length) { toast(skipped.length ? 'Rien écrit : ' + esc(skipped.join(' ; ')) : 'Aucune date saisie à valider.'); return; }
+  if (typeof grist === 'undefined' || !grist.getTable) { toast('Écriture impossible ici (mode démonstration ou widget non relié à une table).'); return; }
+  document.querySelectorAll('[data-datefix],[data-datefixall]').forEach(b => b.disabled = true);
+  try {
+    await grist.getTable().update(list.map(x => ({ id: x.id, fields: { [x.colId]: x.val } })));
+    list.forEach(x => delete App.fixes[x.key]);
+    toast(fmt(list.length) + ' ' + (list.length > 1 ? 'dates corrigées' : 'date corrigée') + ' (ligne ' + esc(list.map(x => x.id + ' : ' + x.label).join(' ; ligne ')) + ').' + (skipped.length ? ' Non écrit : ' + esc(skipped.join(' ; ')) : ''));
+    setTimeout(() => {
+      const reste = ((App.cache && App.cache.iss && App.cache.iss.dates) || []).filter(x => list.some(y => y.id === x.id));
+      if (reste.length) toast('Relecture : ' + fmt(reste.length) + ' date(s) toujours douteuse(s) après écriture (ligne ' + esc(reste.map(x => x.id).join(', ')) + '). Vérifier le type de la colonne.');
+    }, 2500);
+  } catch (e) { console.error(e); toast('La correction a échoué : ' + esc(e && e.message || e) + '. Vérifier que le widget a l\'accès complet et que vous pouvez modifier la table.'); }
+  document.querySelectorAll('[data-datefix],[data-datefixall]').forEach(b => b.disabled = false);
+  render();
+}
+
+/* ---------- Événements ---------- */
+let _persistTimer;
+function persist() {
+  clearTimeout(_persistTimer);
+  _persistTimer = setTimeout(() => {
+    if (App.demo || !window.grist || !grist.setOptions) return;
+    try { Promise.resolve(grist.setOptions({ indicateurs: JSON.parse(JSON.stringify(Settings)) })).catch(() => {}); } catch (e) { /* lecture seule : gardé le temps de la page */ }
+  }, 300);
+}
+function settingsChanged() { App.cache = null; persist(); render(); }
+const curCfg = () => App.cache ? App.cache.C : { roles: {}, dims: [], mes: [] };
+let _hlK = null;
+function wire() {
+  const app = $('#app'), tip = $('#tip');
+  document.addEventListener('mousemove', e => {
+    const t = e.target.closest && e.target.closest('[data-tip]');
+    if (!t) { tip.style.display = 'none'; return; }
+    tip.innerHTML = esc(t.getAttribute('data-tip')).replace(/\n/g, '<br>');
+    tip.style.display = 'block';
+    const r = tip.getBoundingClientRect(); let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + r.width > innerWidth - 4) x = e.clientX - r.width - 14;
+    if (y + r.height > innerHeight - 4) y = e.clientY - r.height - 14;
+    tip.style.left = Math.max(2, x) + 'px'; tip.style.top = Math.max(2, y) + 'px';
+  });
+  document.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+  app.addEventListener('click', e => {
+    const t = e.target.closest('[data-tab]');
+    if (t) { App.tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
+    const tv = e.target.closest('[data-tv]');
+    if (tv) { App.tableView[tv.dataset.tv] = !App.tableView[tv.dataset.tv]; render(); return; }
+    if (e.target.closest('[data-reset]')) { App.filters = {}; render(); return; }
+    if (e.target.closest('[data-reset-settings]')) { Object.assign(Settings, { roles: null, dims: null, mes: null, objet: null, personnes: null, alertes: null, ech: null }); settingsChanged(); return; }
+    if (e.target.closest('[data-pdf]')) { exportPdf(); return; }
+    const df = e.target.closest('[data-datefix]');
+    if (df) { fixDates([df.dataset.datefix]); return; }
+    if (e.target.closest('[data-datefixall]')) { fixDates(Object.keys(App.fixes)); return; }
+    const ps = e.target.closest('[data-psel]');
+    if (ps) { App.mp.psel = App.mp.psel === ps.dataset.psel ? null : ps.dataset.psel; render(); return; }
+    const ms = e.target.closest('[data-mapsel]');
+    if (ms) { const k = ms.dataset.mapsel, w = ms.closest('[data-mapid]'); if (w && w.dataset.mapid === '2') App.mp.zsel = App.mp.zsel === k ? null : k; else App.mp.sel = App.mp.sel === k ? null : k; render(); return; }
+    const p = e.target.closest('.hb-row.pick, tr.pick');
+    if (p && p.dataset.dim) { const d = p.dataset.dim, v = p.dataset.val; App.filters[d] = App.filters[d] === v ? '' : v; render(); }
+  });
+  app.addEventListener('change', e => {
+    const el = e.target, C = curCfg();
+    if (el.dataset.app) { App[el.dataset.app] = el.value.trim(); render(); }
+    else if (el.dataset.mopt) { App.mp[el.dataset.mopt] = el.value; if (el.dataset.mopt === 'level') App.mp.sel = null; if (el.dataset.mopt === 'ind') App.mp.rel = 'abs'; render(); }
+    else if (el.dataset.filter) { App.filters[el.dataset.filter] = el.value; render(); }
+    else if (el.dataset.role) { Settings.roles = Object.assign({}, C.roles, Settings.roles || {}, { [el.dataset.role]: el.value }); settingsChanged(); }
+    else if (el.dataset.dim) { const s = new Set(C.dims); if (el.checked) s.add(el.dataset.dim); else s.delete(el.dataset.dim); Settings.dims = [...s]; settingsChanged(); }
+    else if (el.dataset.mes || el.dataset.mesagg) {
+      const k = el.dataset.mes || el.dataset.mesagg, L = C.mes.map(m => ({ key: m.key, agg: m.agg }));
+      const i = L.findIndex(m => m.key === k), agg = (app.querySelector(`[data-mesagg="${CSS.escape(k)}"]`) || {}).value || 'somme';
+      if (el.dataset.mes) { if (el.checked && i < 0) L.push({ key: k, agg }); if (!el.checked && i >= 0) L.splice(i, 1); } else if (i >= 0) L[i].agg = el.value;
+      Settings.mes = L; settingsChanged();
+    }
+    else if (el.dataset.alv != null || el.dataset.alEch != null) {
+      const M = App.cache, L = M.AL.filter(a => a.col && a.v != null).map(a => ({ col: a.col, v: a.v }));
+      let ech = M.AL.some(a => a.ech);
+      if (el.dataset.alEch != null) ech = el.checked;
+      else { const k = el.dataset.alv, v = el.dataset.alval, i = L.findIndex(a => a.col === k && a.v === v); if (el.checked && i < 0) L.push({ col: k, v }); if (!el.checked && i >= 0) L.splice(i, 1); }
+      Settings.alertes = L; Settings.ech = ech; settingsChanged();
+    }
+    else if (el.dataset.set === 'personnes') { Settings.personnes = el.checked; settingsChanged(); }
+    else if (el.dataset.set === 'un' || el.dataset.set === 'des') { const v = el.value.trim(); if (v) { Settings.objet = Object.assign({}, Objet(), { [el.dataset.set]: v }); settingsChanged(); } }
+  });
+  app.addEventListener('mouseover', e => {
+    const q = e.target.closest && e.target.closest('.mc'), k = q ? q.dataset.k : null;
+    if (k === _hlK) return;
+    app.querySelectorAll('.mc.hl').forEach(x => x.classList.remove('hl'));
+    _hlK = k;
+    if (k != null) app.querySelectorAll('.mc').forEach(x => { if (x.dataset.k === k) x.classList.add('hl'); });
+  });
+  app.addEventListener('input', e => { const f = e.target.dataset && e.target.dataset.fixkey; if (f) App.fixes[f] = e.target.value; });
+  if (window.ResizeObserver) { let lastW = 0; new ResizeObserver(() => { const w = app.clientWidth; if (Math.abs(w - lastW) > 4) { lastW = w; drawPending(); } }).observe(app); }
+}
+
+Widget.tabs = ['dash', 'terr', 'cartes', 'detail', 'reglages'].map(id => ({ id, label: CONFIG.onglets[id] }));
+Widget.views = { dash: m => Widget.dash(m), terr: terrView, cartes: cartesView, detail: detailView, reglages: reglagesView };
+
+/* ---------- Démarrage ---------- */
+let _metaFor = null;
+async function ensureMeta(recs) {
+  const keys = [...new Set(recs.slice(0, 50).flatMap(r => Object.keys(r)))].filter(k => !hidden(k)).sort().join('|');
+  if (App.meta && _metaFor === keys) return;
+  _metaFor = keys; App.meta = await loadMeta(keys ? keys.split('|') : []);
+}
+function boot() {
+  wire();
+  App.tab = Widget.tabs[0].id;
+  const dm = /[?&]demo=(\w+)/.exec(location.search);
+  if (dm) {
+    const D = DEMO(dm[1]); App.demo = true; if (D.objet) Settings.objet = D.objet;
+    SRC.lire = async n => { if (!D.tables[n]) throw new Error('table inconnue'); return JSON.parse(JSON.stringify(D.tables[n])); };
+    SRC.tableId = async () => D.main;
+    const T = D.tables[D.main]; App.records = T.id.map((id, i) => { const o = {}; for (const k in T) o[k] = T[k][i]; return o; });
+    ensureMeta(App.records).then(() => { App.updated = new Date(); App.cache = null; render(); });
+    return;
+  }
+  if (!window.grist) {
+    App.error = "API Grist introuvable : le script grist-plugin-api.js n'a pas pu être chargé. Vérifier l'adresse de la balise <script> en tête du fichier (utiliser l'adresse de l'instance Grist de l'organisation si le poste n'a pas accès à Internet), et que la page est bien ouverte comme widget personnalisé dans Grist.";
+    render(); return;
+  }
+  grist.ready({ requiredAccess: CONFIG.ACCESS });
+  grist.onOptions(opts => {
+    const s = opts && opts.indicateurs;
+    if (s && JSON.stringify(s) !== JSON.stringify(Settings)) { Object.assign(Settings, { roles: null, dims: null, mes: null, objet: null, personnes: null, alertes: null, ech: null }, s); App.cache = null; }
+    scheduleRender();
+  });
+  grist.onRecords(recs => {
+    App.records = recs || []; App.updated = new Date();
+    ensureMeta(App.records).then(() => { App.cache = null; scheduleRender(); });
+  }, { keepEncoded: true, includeColumns: 'normal', expandRefs: false });   // expandRefs : sans cela, Grist envoie le nom affiché au lieu du numéro de la ligne liée
+  render();
+}
+window.addEventListener('error', e => { App.error = 'Erreur : ' + e.message; try { render(); } catch (x) { /* ignore */ } });
+
+
+/* =====================================================================
+   DÉMONSTRATION — ?demo=equipements (tables liées), ?demo=subventions (sans structure lue), ?demo=personnes
+   Données entièrement fictives, tirées au hasard sur les communes du fond de carte.
+   ===================================================================== */
+function rng(seed) { return () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296; }
+function DEMO(kind) {
+  kind = kind === '1' ? 'equipements' : kind;
+  const R = rng(kind === 'subventions' ? 11 : kind === 'personnes' ? 23 : 7), pick = a => a[Math.floor(R() * a.length)];
+  const codes = Object.keys(TERRITOIRE.communes), nomC = c => TERRITOIRE.communes[c][0];
+  const big = codes.slice().sort((a, b) => TERRITOIRE.communes[b][1] - TERRITOIRE.communes[a][1]);
+  const wcode = () => R() < 0.55 ? pick(big.slice(0, Math.max(5, Math.ceil(big.length / 4)))) : pick(codes);
+  const day = (y, m, d) => Date.UTC(y, m, d) / 1000, now = Math.floor(Date.now() / 1000);
+  const tables = {}, meta = { T: { id: [], tableId: [] }, C: { id: [], parentId: [], colId: [], type: [], label: [], visibleCol: [] } };
+  let tN = 0, cN = 0;
+  const table = (tid, cols, data) => {                 // cols : [[colId, type, label, visibleColId]]
+    const t = ++tN; meta.T.id.push(t); meta.T.tableId.push(tid);
+    const ids = {};
+    for (const [colId, type, label] of cols) { ids[colId] = ++cN; meta.C.id.push(cN); meta.C.parentId.push(t); meta.C.colId.push(colId); meta.C.type.push(type); meta.C.label.push(label || colId.replace(/_/g, ' ')); meta.C.visibleCol.push(0); }
+    tables[tid] = Object.assign({ id: data.map((_, i) => i + 1) }, Object.fromEntries(cols.map(([c]) => [c, data.map(r => r[c] === undefined ? null : r[c])])));
+    return ids;
+  };
+  const setVis = (refColNum, visNum) => { meta.C.visibleCol[meta.C.id.indexOf(refColNum)] = visNum; };
+  if (kind === 'subventions') {
+    const disp = ['Aide aux communes', 'Voirie communale', 'Patrimoine', 'Équipements sportifs', 'Écoles'], st = ['Votée', 'Votée', 'Versée', 'Soldée', 'Caduque'];
+    const rows = [];
+    for (let i = 0; i < 320; i++) {
+      const c = wcode(), y = 2021 + Math.floor(R() * 5), v = Math.round((5 + R() * 120) * 1000);
+      let com = nomC(c);
+      if (i % 37 === 0) com = com.replace(/^Saint-/, 'St-').replace(/^Sainte-/, 'Ste ');
+      if (i % 53 === 0) com = com.toUpperCase();
+      if (i === 5) com = 'Commune inconnue (démo)';
+      const s = pick(st);
+      rows.push({ Porteur: (R() < 0.8 ? 'Commune de ' + nomC(c) : 'Association démo ' + (i % 17 + 1)), Commune: com, Dispositif: pick(disp), Date_decision: day(y, Math.floor(R() * 12), 1 + Math.floor(R() * 27)), Montant_vote: v, Montant_verse: s === 'Votée' ? 0 : s === 'Caduque' ? 0 : Math.round(v * (s === 'Soldée' ? 1 : 0.3 + R() * 0.5)), Statut: s });
+    }
+    rows[9].Date_decision = '31/02/2023';               // date impossible : « Dates à vérifier »
+    table('Subventions', [['Porteur', 'Text'], ['Commune', 'Text'], ['Dispositif', 'Choice'], ['Date_decision', 'Date', 'Date de décision'], ['Montant_vote', 'Numeric', 'Montant voté'], ['Montant_verse', 'Numeric', 'Montant versé'], ['Statut', 'Choice']], rows);
+    return { main: 'Subventions', tables, objet: { un: 'subvention', des: 'subventions' } };            // pas de structure du document : rôles devinés d'après le contenu
+  }
+  if (kind === 'personnes') {
+    const rows = [], disp = ['Accompagnement emploi', 'Mobilité', 'Logement', 'Numérique'], age = ['Moins de 26 ans', '26-44 ans', '45-59 ans', '60 ans et plus'], sit = ['En cours', 'En cours', 'Sortie vers l\'emploi', 'Sortie autre', 'Abandon'];
+    for (let i = 0; i < 380; i++) {
+      const c = R() < 0.85 ? wcode() : pick(codes);
+      rows.push({ Beneficiaire: 'Personne ' + String(i + 1).padStart(3, '0'), Commune_residence: nomC(c), Tranche_age: pick(age), Dispositif: pick(disp), Date_entree: day(2023 + Math.floor(R() * 3), Math.floor(R() * 12), 1 + Math.floor(R() * 27)), Situation: pick(sit), Duree_jours: 20 + Math.floor(R() * 300) });
+    }
+    table('Accompagnements', [['Beneficiaire', 'Text', 'Bénéficiaire'], ['Commune_residence', 'Text', 'Commune de résidence'], ['Tranche_age', 'Choice', 'Tranche d\'âge'], ['Dispositif', 'Choice'], ['Date_entree', 'Date', 'Date d\'entrée'], ['Situation', 'Choice'], ['Duree_jours', 'Int', 'Durée (jours)']], rows);
+    return { main: 'Accompagnements', objet: { un: 'accompagnement', des: 'accompagnements' }, tables: Object.assign(tables, { _grist_Tables: meta.T, _grist_Tables_column: meta.C }) };
+  }
+  /* Équipements suivis : Suivi → Site (Ref) → Commune (Ref) ; coordonnées sur le site */
+  const cIds = table('Communes', [['Nom', 'Text'], ['Code_INSEE', 'Text', 'Code INSEE']], codes.map(c => ({ Nom: nomC(c), Code_INSEE: c })));
+  const typo = ['Collège', 'Collège', 'Centre d\'exploitation', 'Bâtiment administratif', 'Site culturel'];
+  const sites = [];
+  for (let i = 0; i < 46; i++) {
+    const c = wcode(), cen = TERRITOIRE.centres[c], t = pick(typo);
+    sites.push({ Nom: t + ' ' + nomC(c).split(/[- ]/)[0] + ' ' + (i + 1) + ' (démo)', Commune: codes.indexOf(c) + 1, Typologie: t, Latitude: +(cen[0] + (R() - 0.5) * 0.02).toFixed(5), Longitude: +(cen[1] + (R() - 0.5) * 0.03).toFixed(5) });
+  }
+  const sIds = table('Sites', [['Nom', 'Text'], ['Commune', 'Ref:Communes'], ['Typologie', 'Choice'], ['Latitude', 'Numeric'], ['Longitude', 'Numeric']], sites);
+  setVis(sIds.Commune, cIds.Nom);
+  const fam = ['Portes et portails automatiques', 'Ascenseurs', 'Extincteurs', 'Éclairage de sécurité', 'Désenfumage', 'Système de sécurité incendie', 'Vidéoprotection'];
+  const fIds = table('Familles', [['Libelle', 'Text', 'Libellé']], fam.map(l => ({ Libelle: l })));
+  const rows = [];
+  sites.forEach((s, i) => {
+    const n = 3 + Math.floor(R() * 5), fs = fam.map((_, k) => k).sort(() => R() - 0.5).slice(0, n);
+    for (const f of fs) {
+      const last = now - Math.floor(R() * 420) * 86400, per = pick([182, 365, 365]), ech = last + per * 86400, retard = Math.max(0, Math.floor((now - ech) / 86400));
+      rows.push({ Site: i + 1, Famille: f + 1, Dernier_controle: day(new Date(last * 1000).getUTCFullYear(), new Date(last * 1000).getUTCMonth(), new Date(last * 1000).getUTCDate()), Echeance_retenue: ech - ech % 86400, Statut: retard > 0 ? 'En retard' : ech - now < 60 * 86400 ? 'Échéance sous 60 jours' : 'À jour', Jours_retard: retard, Penalite_estimee: retard > 30 ? Math.round(retard * 15) : 0 });
+    }
+  });
+  const uIds = table('Suivi', [['Site', 'Ref:Sites'], ['Famille', 'Ref:Familles'], ['Dernier_controle', 'Date', 'Dernier contrôle'], ['Echeance_retenue', 'Date', 'Échéance retenue'], ['Statut', 'Choice'], ['Jours_retard', 'Int', 'Jours de retard'], ['Penalite_estimee', 'Numeric', 'Pénalité estimée']], rows);
+  setVis(uIds.Site, sIds.Nom); setVis(uIds.Famille, fIds.Libelle);
+  return { main: 'Suivi', objet: { un: 'contrôle à suivre', des: 'contrôles à suivre' }, tables: Object.assign(tables, { _grist_Tables: meta.T, _grist_Tables_column: meta.C }) };
+}
+
+
+boot();
+</script></body></html>
