@@ -495,10 +495,10 @@ class TestDepot:
         racine = RACINE.parent
         interdits = ['loi' + 'ret', 'cd' + '45', 'mi' + 'pres']   # mots écrits en morceaux pour ne pas se détecter eux-mêmes
         for f in racine.rglob('*'):
-            if f.is_file() and f.suffix in ('.md', '.py', '.html', '.json', '.yml', '.js', '.txt'):
+            if f.is_file() and f.suffix in ('.md', '.py', '.html', '.json', '.yml', '.js', '.txt') and 'moteur' not in f.relative_to(racine).parts:      # le moteur de Grist Labs a ses propres empreintes
                 texte = f.read_text(encoding='utf-8', errors='ignore').lower()
-                for mot in interdits:
-                    assert mot not in texte, f'{mot} dans {f}'
+                trouve = [mot for mot in interdits if mot in texte]
+                assert not trouve, f'{trouve} dans {f}'
 
     def test_widgets_sans_lookbehind(self):
         for w in (A / 'widgets-modeles').glob('*.html'):

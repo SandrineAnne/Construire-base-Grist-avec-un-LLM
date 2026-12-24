@@ -315,8 +315,19 @@ def tout():
     return S
 
 
+def pareil(f, o):
+    """Une skill se compare par son contenu : d'une version de Python à l'autre, la même archive n'a pas les mêmes octets."""
+    p = RACINE / f
+    if not p.exists():
+        return False
+    if not f.endswith('.skill'):
+        return p.read_bytes() == o
+    a, b = zipfile.ZipFile(p), zipfile.ZipFile(io.BytesIO(o))
+    return a.namelist() == b.namelist() and all(a.read(n) == b.read(n) for n in a.namelist())
+
+
 def main():
-    S, essai = tout(), '--controle' in sys.argv; retard = [f for f, o in S.items() if not (RACINE / f).exists() or (RACINE / f).read_bytes() != o]
+    S, essai = tout(), '--controle' in sys.argv; retard = [f for f, o in S.items() if not pareil(f, o)]
     trop = [p.relative_to(RACINE).as_posix() for p in ICI.glob('*/ecrans/*.html') if p.relative_to(RACINE).as_posix() not in S]
     for f in [] if essai else retard:
         (RACINE / f).parent.mkdir(parents=True, exist_ok=True); (RACINE / f).write_bytes(S[f])

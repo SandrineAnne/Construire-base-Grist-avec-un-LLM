@@ -44,7 +44,7 @@ def test_skill_seule(i, tmp_path):
         assert (d / f).exists() or 'ma-base' in f, f
     r = subprocess.run([sys.executable, 'scripts/fabriquer_base.py', f'assets/bases-types/{i}.json', '--controle'], cwd=d, capture_output=True, text=True, encoding='utf-8')
     assert r.returncode == 0, r.stdout + r.stderr
-    assert not re.search(r'loiret|cd45', ' '.join(z.namelist()) + t.replace('SandrineAnne', ''), re.I)
+    assert not re.search('loi' + 'ret|cd' + '45', ' '.join(z.namelist()) + t.replace('SandrineAnne', ''), re.I)
 
 
 def test_accueil_du_site():
