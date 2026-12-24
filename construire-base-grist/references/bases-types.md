@@ -1,4 +1,4 @@
-# Dix bases prêtes à ouvrir, à reproduire, à adapter
+# Onze bases prêtes à ouvrir, à reproduire, à adapter
 
 Chaque base de `assets/bases-types/` existe en deux fichiers :
 - **`.grist`** : la base complète, à importer dans Grist (tables, calculs, guichet, tableaux de bord, données fictives). Aucune clé, aucune commande ;
@@ -12,6 +12,7 @@ Les communes, organismes, personnes et montants sont inventés.
 | `sante-etudiants-professionnels` | bourses, aides à l'installation, forfaits, projets santé ; versements, engagement de service, enveloppes | étudiant, médecin, bourse, démographie médicale |
 | `subventions` | demande, instruction, commission, décision, acomptes, bilan ; enveloppes par politique | association, aide aux communes, commission |
 | `relation-communes` | **relation usagers et partenaires (CRM)** : organisations, contacts, demandes avec délai, projets par étape, relances | CRM, maire, partenaire, relance, suivi des demandes |
+| `budget-collectivite` | **le budget d'une collectivité** : suivi ligne à ligne, tendances, décisions modificatives, budget suivant, synthèses pour les élus, rapports en Word ; se remplit depuis une extraction financière (`base-budget.md`) | BP, DM, crédits, engagé, finances, direction |
 | `achats-stock-budget` | **petite gestion intégrée (ERP)** : commande → budget engagé → réception → stock → facture rapprochée | ERP, achat, magasin, fournisseur, crédits |
 | `batiments-maintenance` | la plus complète : sites, équipements, contrôles, anomalies ; sept pages, dont cartes, fiche de commission et lecture d'un rapport PDF | contrôle, sécurité, patrimoine, mainteneur |
 | `ateliers-permanences` | séances, inscriptions, présences, salles ; statistiques, cartes et PDF pour les élus | atelier, médiation, permanence |
@@ -20,7 +21,7 @@ Les communes, organismes, personnes et montants sont inventés.
 | `pret-materiel` | réservations, sorties, retours en retard, disponibilité | barnum, prêt, association |
 | `parc-vehicules` | contrôles techniques, entretiens, coûts, problèmes signalés | flotte, garage |
 
-Un besoin qui n'y est pas se rapproche presque toujours de l'une d'elles : *des dossiers qu'on instruit* → `subventions` ; *des gens ou des organismes qu'on suit* → `relation-communes` ; *des choses qu'on contrôle* → `batiments-maintenance` ; *des quantités qui entrent et sortent* → `achats-stock-budget` ; *des dates à ne pas manquer* → `conventions-contrats`.
+Un besoin qui n'y est pas se rapproche presque toujours de l'une d'elles : *des dossiers qu'on instruit* → `subventions` ; *des gens ou des organismes qu'on suit* → `relation-communes` ; *des choses qu'on contrôle* → `batiments-maintenance` ; *des quantités qui entrent et sortent* → `achats-stock-budget` ; *des crédits votés, engagés, à ajuster* → `budget-collectivite` ; *des dates à ne pas manquer* → `conventions-contrats`.
 
 ## Montrer
 1. Remettre le `.grist`. Dans Grist : page d'accueil, **Ajouter** (ou « Nouveau ») > **Importer un document**, choisir le fichier.
@@ -39,9 +40,11 @@ L'espace est le numéro qui suit `/ws/` dans l'adresse de l'espace de travail. `
 1. **Copier** le `.json` le plus proche (les chemins des pièces jointes sont relatifs au fichier).
 2. **Tables** : même format que `valider_schema.py`. En plus : `couleurs` sur une liste de choix (`rouge`, `orange`, `jaune`, `vert`, `bleu`, `gris`) et `unite` sur un nombre (`"€"`).
 3. **Guichet** : `widgets[0].config`. Réécrire d'abord les situations du nouvel arrivant et les libellés, puis les actions (`guichet.md`).
-4. **Données fictives** : dates relatives (`"J-12"`, `"S+1.3"` pour le mercredi de la semaine prochaine), références par numéro de ligne ou par libellé. Prévoir au moins un cas en retard, un manquant, un dépassé, un à jour.
-5. **Contrôler**, sans réseau ni clé : `python3 scripts/fabriquer_base.py ma-base.json --controle`. Il dit quelle action vise une colonne absente, quel choix n'existe pas, quelle date est illisible.
-6. **Fabriquer, essayer**, puis poursuivre à l'étape 6 du déroulé (`SKILL.md`). La fiche des utilisateurs sort du même fichier : `python3 scripts/fiche_utilisateur.py ma-base.json -o fiche.html`.
+4. **Colonnes à valeur proposée** : `"defaut": "$Ligne.Direction if $Ligne else value"`, recalculée avec `"defaut_suit": ["Ligne"]`. À la différence d'une `formule`, l'agent peut la changer.
+5. **Écran propre à la base** : si aucun modèle ne convient, `"modele": "ma-base/ecran.html"` (rangé à côté du `.json`) et `"icone"`. Il se règle par les tables et passe les mêmes tests d'injection que les modèles.
+6. **Données fictives** : dates relatives (`"J-12"`, `"S+1.3"` pour le mercredi de la semaine prochaine), références par numéro de ligne ou par libellé. Prévoir au moins un cas en retard, un manquant, un dépassé, un à jour.
+7. **Contrôler**, sans réseau ni clé : `python3 scripts/fabriquer_base.py ma-base.json --controle`. Il dit quelle action vise une colonne absente, quel choix n'existe pas, quelle date est illisible.
+8. **Fabriquer, essayer**, puis poursuivre à l'étape 6 du déroulé (`SKILL.md`). La fiche des utilisateurs sort du même fichier : `python3 scripts/fiche_utilisateur.py ma-base.json -o fiche.html`.
 
 Avec les vraies données : fabriquer avec `--sans-donnees`, dans l'instance de l'organisation, puis reprise des données (`reprise-donnees.md`). Les listes de réglage gardent leurs valeurs de démonstration : les relire.
 

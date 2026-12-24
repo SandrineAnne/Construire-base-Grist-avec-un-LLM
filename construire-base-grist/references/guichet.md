@@ -15,7 +15,7 @@ L'idée revient souvent : « une seule table où l'on saisit tout ». Elle ne ti
 | une correction faite dans la vraie table n'y remonte pas | ce qu'on voit est la base elle-même |
 
 ## Voir des guichets complets
-Neuf des dix bases de `assets/bases-types/` ont le leur, réglé pour un métier : partir du plus proche (`bases-types.md`).
+Dix des onze bases de `assets/bases-types/` ont le leur, réglé pour un métier : partir du plus proche (`bases-types.md`).
 
 ## Quand le proposer
 - dès que la base dépasse six ou sept pages, ou que plusieurs personnes saisissent de temps en temps ;

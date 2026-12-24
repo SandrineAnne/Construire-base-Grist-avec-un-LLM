@@ -1,6 +1,6 @@
 ---
 name: construire-base-grist
-description: "Aide des agents non informaticiens à concevoir, construire puis alimenter une base Grist. Points de départ : réunion, captures, tableurs, formulaires, exports, base Grist à refondre, simple idée, ou l'une des dix bases prêtes à ouvrir (subventions, aides aux étudiants et professionnels de santé, relation avec les communes de type CRM, achats-stock-budget de type ERP, bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules). Construit avec des données fictives, installe dans l'instance cible, puis reprend les données réelles sur le poste sans que l'assistant les voie. Utiliser dès que quelqu'un veut créer, structurer, refondre, faire évoluer ou alimenter une base, un suivi, un CRM, un petit ERP, un tableau de bord, une carte, un widget ou un guichet dans Grist, remplacer des tableurs, importer des données existantes, migrer une base vers une nouvelle structure, rapatrier un document Grist, ou voir une démonstration."
+description: "Aide des agents non informaticiens à concevoir, construire puis alimenter une base Grist. Points de départ : réunion, captures, tableurs, formulaires, exports, base Grist à refondre, simple idée, ou l'une des onze bases prêtes à ouvrir (budget d'une collectivité, subventions, aides aux étudiants et professionnels de santé, relation avec les communes de type CRM, achats-stock-budget de type ERP, bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules). Construit avec des données fictives, installe dans l'instance cible, puis reprend les données réelles sur le poste sans que l'assistant les voie. Utiliser dès que quelqu'un veut créer, structurer, refondre, faire évoluer ou alimenter une base, un suivi, un CRM, un petit ERP, un tableau de bord, une carte, un widget ou un guichet dans Grist, remplacer des tableurs, importer des données existantes, migrer une base vers une nouvelle structure, rapatrier un document Grist, ou voir une démonstration."
 ---
 
 # Construire une base Grist : partir du besoin, livrer un outil utilisé
@@ -89,6 +89,7 @@ Sur le poste, jamais dans la conversation : `references/reprise-donnees.md`. L'a
 | Remplir une base neuve, **plusieurs tables liées** | `preparer-import-grist.html` | `modeles_import.py`, puis `preparer_import.py` |
 | Compléter une table **déjà remplie** | `comparateur-grist-excel.html` | |
 | Importer | interface de Grist, dans l'ordre indiqué | `importer_grist.py` (clé et accord du service informatique) |
+| **Extraction d'un logiciel financier** vers la base budget | | `preparer_budget.py` : `references/base-budget.md` |
 | Vérifier que rien ne manque | `atelier-excel.html`, « Comparer » avec l'export de la table | |
 | Ancienne base de structure différente | outil sur mesure : `references/reprise-ancienne-base.md` | |
 
@@ -103,7 +104,7 @@ Règle interne sur les données (confirmation à demander au démarrage), couleu
 ## Contenu
 | Dossier | Contenu |
 |---|---|
-| `assets/bases-types/` | dix bases complètes : `.grist` à importer, `.json` pour les reproduire et les adapter |
+| `assets/bases-types/` | onze bases complètes : `.grist` à importer, `.json` pour les reproduire et les adapter |
 | `assets/widgets-modeles/` | dix widgets à régler |
 | `assets/outils-navigateur/` | trois pages autonomes : préparer un tableur, préparer un import, comparer à une base |
 | `assets/reprise/`, `assets/exemples/`, `assets/pages-integrees/` | outil de reprise d'une ancienne base et guides ; schémas et fichiers fictifs ; page existante affichée dans le guichet |

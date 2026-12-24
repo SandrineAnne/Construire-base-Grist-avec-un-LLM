@@ -1,6 +1,6 @@
 # Technique
 
-[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Dix bases à ouvrir](demonstrations.md) · **Technique**
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · **Technique**
 
 Pour qui veut lire, vérifier, déployer, étendre ou auditer. Sommaire : [Démarrer](#démarrer) · [Architecture](#architecture) · [Une base dans un fichier](#une-base-dans-un-fichier) · [Choix de conception](#choix-de-conception) · [Pièges de Grist](#pièges-de-grist-mesurés) · [Outils](#outils) · [Tests](#tests) · [Sécurité](#sécurité) · [Limites](#limites-et-ce-qui-nest-pas-éprouvé) · [Contribuer](#contribuer)
 
@@ -31,9 +31,10 @@ Python 3.9 ou plus. Dépendances facultatives (`pip install -r requirements.txt`
 |---|---|
 | [`construire-base-grist/`](../construire-base-grist/) | la skill, autonome : c'est ce dossier qui est livré en `.skill` |
 | … [`SKILL.md`](../construire-base-grist/SKILL.md), [`references/`](../construire-base-grist/references/) | la méthode ; chaque référence n'est chargée qu'à son étape |
-| … [`assets/bases-types/`](../construire-base-grist/assets/bases-types/) | dix bases : `.json` (source) et `.grist` (fabriqué) |
+| … [`assets/bases-types/`](../construire-base-grist/assets/bases-types/) | onze bases : `.json` (source) et `.grist` (fabriqué) ; un dossier du même nom quand la base a ses propres écrans |
 | … [`assets/widgets-modeles/`](../construire-base-grist/assets/widgets-modeles/) | dix widgets, un fichier HTML chacun, réglés par un bloc `CONFIG` |
 | … [`scripts/`](../construire-base-grist/scripts/), [`lanceurs/`](../construire-base-grist/lanceurs/) | Python sans dépendance obligatoire ; menus Windows, Mac, Linux |
+| [`budget-collectivite-grist/`](../budget-collectivite-grist/SKILL.md) | skill dédiée au budget, assemblée depuis `construire-base-grist/` par `assembler.py` ; cas d'usage : [`cas-budget.md`](cas-budget.md) |
 | [`outils-navigateur/`](../outils-navigateur/README.md) | sources des trois outils HTML et leur assembleur |
 | [`tests/`](../tests/) | tests hors ligne, dans trois navigateurs, et contre un vrai Grist |
 | [`AGENTS.md`](../AGENTS.md) | les règles à respecter, pour un agent de code comme pour un humain |
@@ -120,7 +121,7 @@ Relevés sur Grist 1.7.23, utiles même sans ce projet :
 |---|---|---|
 | `python3 -m pytest tests/ -q` | plus de deux cents tests hors ligne (Chromium et Firefox) : doublons, saisies simultanées, relances, valeurs piégées, reprise de données mal tenues, bases cohérentes, documentation à jour | environ 6 min |
 | `python3 tests/verifier.py` | le parcours complet et les widgets, WebKit compris | environ 1 min |
-| les tests `*_grist_reel.py`, avec `GRIST_URL`, `GRIST_CLE`, `GRIST_ESPACE` et `GRIST_ETAT` | contre un vrai Grist : dix bases fabriquées et essayées comme par un visiteur, import d'un classeur, report d'une évolution sans perte | environ 2 min |
+| les tests `*_grist_reel.py`, avec `GRIST_URL`, `GRIST_CLE`, `GRIST_ESPACE` et `GRIST_ETAT` | contre un vrai Grist : onze bases fabriquées et essayées comme par un visiteur, import d'un classeur, report d'une évolution sans perte | environ 2 min |
 | tâche `windows` de l'intégration continue | le lanceur dans une vraie console, chemins avec espaces et accents | |
 
 Un Grist simulé ne prouve que ce qu'il imite : deux défauts sont passés au travers jusqu'à ce que les simulateurs reprennent les formes de données relevées sur un vrai Grist. D'où les tests `*_grist_reel.py`, à lancer avant chaque version. Dernier passage : 23/12/2026.

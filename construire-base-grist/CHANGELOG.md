@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.16.0 — 2026-12-24
+- **Onzième base prête : le budget d'une collectivité**, données fictives. Cinq pages : écran des directions (suivi ligne à ligne, points d'attention, tendances depuis 2019, besoins pour la DM et le BP suivant), consolidation des finances, synthèses pour les élus et rapports en Word, guichet, statistiques. Mode d'emploi et adaptation : `references/base-budget.md`.
+- **`preparer_budget.py`** : de l'extraction d'un logiciel financier (CSV ou Excel, commune, intercommunalité ou département) à la base remplie, puis mises à jour des seuls montants. Aucun montant dans les messages, contrôle d'équilibre, totaux relus. Exemple fourni : une ville inventée.
+- **`fabriquer_base.py`** : une base peut avoir ses propres écrans (`"modele": "ma-base/ecran.html"`, `"icone"`) ; dates et heures relatives aussi dans les colonnes DateTime.
+- **Valeurs proposées** dans un schéma (`"defaut"`, `"defaut_suit"`) : une colonne se remplit d'après une autre et reste modifiable. Listes de références dans les données fictives.
+- Tests : `test_base_budget.py` (totaux affichés égaux aux données, aucune injection, base vide), geste ajouté aux essais sur un vrai Grist.
+
 ## 1.15.1 — 2026-12-23
 - `README.md` ramené à l'essentiel, liens valables hors du dépôt ; mention de licence complétée. `references/bases-types.md` : limite de la formule gratuite de Grist en ligne.
 

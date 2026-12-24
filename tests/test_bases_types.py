@@ -36,8 +36,8 @@ def controle(fichier):
     return subprocess.run([sys.executable, str(SKILL / 'scripts' / 'fabriquer_base.py'), str(fichier), '--controle'], capture_output=True, text=True, encoding='utf-8')
 
 
-def test_dix_bases():
-    assert len(NOMS) == 10 and {'sante-etudiants-professionnels', 'subventions', 'relation-communes', 'achats-stock-budget'} <= set(NOMS)
+def test_onze_bases():
+    assert len(NOMS) == 11 and {'sante-etudiants-professionnels', 'subventions', 'relation-communes', 'achats-stock-budget', 'budget-collectivite'} <= set(NOMS)
 
 
 @pytest.mark.parametrize('nom', NOMS)
@@ -62,6 +62,9 @@ def test_base_coherente_et_fictive(nom):
     (lambda b: b['donnees_fictives']['Commandes'][0].update(Demandee_le='bientôt'), 'illisible'),
     (lambda b: b['widgets'][0].update(modele='absent.html'), 'absent.html'),
     (lambda b: b['menu']['premier'].append('Rien'), 'Rien'),
+    (lambda b: b['widgets'].append({'page': 'Ailleurs', 'modele': '../../../README.md', 'table': 'Budget'}), 'README.md'),      # un écran propre à la base reste dans son dossier
+    (lambda b: b['tables'][0]['colonnes'][0].update(defaut='1', formule='2'), 's\'excluent'),
+    (lambda b: b['tables'][0]['colonnes'][0].update(defaut='1', defaut_suit=['Nulle_part']), 'Nulle_part'),
 ])
 def test_fichier_abime_refuse(tmp_path, abime, message):
     b = copy.deepcopy(base('achats-stock-budget')); abime(b)
@@ -89,11 +92,11 @@ def tables(b, piege=False):
                 x = l.get(c['id'])
                 if c.get('formule'):
                     x = {'Numeric': 1234.5, 'Int': 3, 'Bool': False, 'Date': fabriquer_base.en_date('J+3', jour), 'Choice': (c.get('choix') or [''])[0]}.get(c['type'], 1 if c['type'].startswith('Ref:') else f'{t["id"]} {i + 1}')
-                elif c['type'] == 'Date':
+                elif c['type'] in ('Date', 'DateTime'):
                     x = fabriquer_base.en_date(x, jour) if x else None
                 elif c['type'].startswith('Ref:') and not isinstance(x, int):
                     x = 1 if x else 0
-                elif c['type'] == 'Attachments':
+                elif c['type'] == 'Attachments' or c['type'].startswith('RefList:'):
                     x = None
                 if piege and c['type'] == 'Text':
                     x = f'{PIEGE} {i}'

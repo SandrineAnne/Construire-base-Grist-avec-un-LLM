@@ -1,6 +1,6 @@
 # Réparer un fichier Excel avec l'Atelier Excel
 
-[Accueil](../../README.md) · [Découvrir](../decouvrir.md) · [Construire sa base](../construire.md) · [Exemples](../exemples.md) · [Dix bases à ouvrir](../demonstrations.md) · [Technique](../technique.md)
+[Accueil](../../README.md) · [Découvrir](../decouvrir.md) · [Construire sa base](../construire.md) · [Exemples](../exemples.md) · [Onze bases à ouvrir](../demonstrations.md) · [Technique](../technique.md)
 
 Un classeur tenu depuis des années cache souvent des pièges invisibles à l'ouverture : lignes masquées, totaux mêlés aux données, formules liées à un autre classeur, dates et nombres écrits comme du texte, lignes en double. Ces pièges font échouer l'import ou, pire, le laissent réussir avec des valeurs perdues.
 

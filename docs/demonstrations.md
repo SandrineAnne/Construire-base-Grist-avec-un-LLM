@@ -1,10 +1,10 @@
 # Démonstrations : tout ce qu'on peut faire avec Grist, à essayer soi-même
 
-[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · **Dix bases à ouvrir** · [Technique](technique.md)
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · **Onze bases à ouvrir** · [Technique](technique.md)
 
-Dix bases complètes, pensées pour des collectivités. Communes, organismes, personnes et montants sont **inventés**. Chaque base se télécharge, s'ouvre dans Grist et se manipule sans risque ; son code complet est fourni pour la reproduire ou en faire la vôtre.
+Onze bases complètes, pensées pour des collectivités. Communes, organismes, personnes et montants sont **inventés**. Chaque base se télécharge, s'ouvre dans Grist et se manipule sans risque ; son code complet est fourni pour la reproduire ou en faire la vôtre.
 
-![Six des dix bases : aides aux étudiants et professionnels de santé, subventions, relation avec les communes, achats-stock-budget, bâtiments, planning d'équipe](images/bases-pretes.png)
+![Six des onze bases : aides aux étudiants et professionnels de santé, subventions, relation avec les communes, achats-stock-budget, bâtiments, planning d'équipe](images/bases-pretes.png)
 
 ## Essayer en cinq minutes
 1. Télécharger un fichier `.grist` dans le tableau ci-dessous.
@@ -13,6 +13,7 @@ Dix bases complètes, pensées pour des collectivités. Communes, organismes, pe
 
 | Base | Essayer | Fichiers |
 |---|---|---|
+| **Budget d'une collectivité : suivi, DM et BP**<br>Chaque direction suit ses crédits et propose ses ajustements, les finances arbitrent, les synthèses pour les élus et les rapports se mettent à jour seuls. | • « Budget · directions » : choisir une direction, puis « Points d'attention » et « Tendances »<br>• Ajouter un besoin sur une ligne, puis le retrouver dans « Consolidation · finances »<br>• « Synthèses et rapports » : la feuille des élus, puis un rapport en Word | [Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/budget-collectivite.grist)<br>[Voir le code](../construire-base-grist/assets/bases-types/budget-collectivite.json) |
 | **Aides aux étudiants et professionnels de santé**<br>Bourses, aides à l’installation, forfaits kilométriques et projets santé : de la demande au dernier versement, avec l’engagement de service et les enveloppes. | • Guichet, « Voir une personne » : la fiche à 360° avec ses aides, ses versements et ses contacts<br>• Guichet, « Faire les versements » : les échéances en retard remontent toutes seules<br>• « Nouvelle demande de bourse » : la même demande deux fois de suite est refusée | [Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/sante-etudiants-professionnels.grist)<br>[Voir le code](../construire-base-grist/assets/bases-types/sante-etudiants-professionnels.json) |
 | **Subventions, de la demande au bilan**<br>Demandes, instruction, commission, décisions, acomptes, soldes et bilans, avec les enveloppes par politique. | • « Enregistrer une décision » : le dossier change de situation tout seul<br>• « Voir un organisme » : toutes ses aides, année après année<br>• Tableau de bord, onglet « Cartes » : montants par commune ou intercommunalité | [Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/subventions.grist)<br>[Voir le code](../construire-base-grist/assets/bases-types/subventions.json) |
 | **Relation avec les communes et partenaires**<br>Un CRM de collectivité : fiche à 360°, contacts, visites, demandes avec délai de réponse, projets par étape et relances. | • « Voir une organisation », puis cliquer sur un contact : les fiches s’enchaînent<br>• Le chiffre « sans échange depuis 6 mois »<br>• Tableau de bord des projets : le montant par étape | [Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/relation-communes.grist)<br>[Voir le code](../construire-base-grist/assets/bases-types/relation-communes.json) |
@@ -25,6 +26,21 @@ Dix bases complètes, pensées pour des collectivités. Communes, organismes, pe
 | **Parc de véhicules**<br>Contrôles techniques, entretiens, coûts et problèmes signalés par les conducteurs. | • « Signaler un problème », puis « Régler les problèmes »<br>• « Voir un véhicule » : prochain contrôle technique calculé | [Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/parc-vehicules.grist)<br>[Voir le code](../construire-base-grist/assets/bases-types/parc-vehicules.json) |
 
 Les dates sont calculées le jour de la fabrication : avec le temps, la démonstration affiche de plus en plus de retards. La refabriquer (voir plus bas) les remet au jour.
+
+## Le budget d'une collectivité, de bout en bout
+Le logiciel financier sait tout, mais seules les finances l'ouvrent. Ici, un directeur choisit sa direction et lit en une phrase où en est son budget : ce qui est voté, engagé, payé, et vers quoi l'année se dirige.
+
+![Écran d'une direction fictive : 37,6 M€ de budget, 68 % engagés, 35 % payés à la moitié de l'année, une ligne en tension, et trois actions proposées pour commencer](images/base-budget-directions.png)
+
+**D'où vient le budget, et est-il juste ?** Huit années de réalisé, ce qui a fait bouger le total, et les lignes où le prévu s'écarte de ce qui se dépense vraiment.
+
+![Tendances d'une direction fictive : les dépenses de 2019 à 2026 en barres, les thématiques qui expliquent l'évolution, puis chaque ligne du budget comparée à ses trois dernières années](images/base-budget-tendances.png)
+
+**De la demande au vote.** Une équipe note un besoin, la direction le valide, les finances arbitrent. La feuille pour les élus et les rapports en Word se mettent à jour à chaque étape, pour autant de décisions modificatives qu'il y en a dans l'année.
+
+![Synthèse pour les élus d'une décision modificative fictive : 800 k€ de dépenses en plus, le passage du budget primitif au budget après décision, les mouvements par commission](images/base-budget-synthese.png)
+
+**[Le cas complet : modèle, code source, et la skill pour la refaire avec vos chiffres →](cas-budget.md)**
 
 ## Un vrai CRM, un vrai petit ERP
 ### Relation avec les communes et partenaires (CRM)
@@ -75,13 +91,16 @@ Dit avant de commencer, pour éviter les déceptions :
 | Poser ses congés en trois temps, solde annoncé | `planning-equipe` | « Poser des jours » |
 | Saisie de terrain, pièces jointes | `batiments-maintenance` | « Saisie de terrain » |
 | **Calculer, alerter** | | |
+| Fin d'année probable, dépassement annoncé avant décembre | `budget-collectivite` | « Points d'attention » |
 | Situation, échéance et retard calculés, en couleur | toutes | colonnes « Situation », « Alerte » |
 | Enveloppe suivie, dépassement signalé | `subventions`, `sante-…`, `achats-…` | « Dispositifs et enveloppes », « Budget » |
 | Stock et disponibilité réelle | `achats-stock-budget`, `pret-materiel` | « Stock », « Matériel » |
 | Préavis avant tacite reconduction | `conventions-contrats` | « Décider des échéances » |
 | Effectif minimum, en rouge | `planning-equipe` | la grille |
 | **Piloter** | | |
-| Tableau de bord qui lit seul la structure de la table | huit bases | « Tableau de bord », onglet « Réglages » |
+| Prévu face au réalisé des trois dernières années | `budget-collectivite` | « Tendances » |
+| Feuille pour les élus et rapport en Word, toujours à jour | `budget-collectivite` | « Synthèses et rapports » |
+| Tableau de bord qui lit seul la structure de la table | neuf bases | « Tableau de bord », onglet « Réglages » |
 | Cartes par commune, canton, intercommunalité | `subventions` | onglet « Cartes » |
 | Zones blanches, bassin d'origine, PDF A4 pour les élus | `ateliers-permanences` | « Statistiques et cartes » |
 | Carte de lieux, noms lisibles, couleur selon l'état | `batiments-maintenance` | « Carte des sites » |

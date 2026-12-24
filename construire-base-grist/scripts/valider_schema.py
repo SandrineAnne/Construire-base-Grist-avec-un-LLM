@@ -12,11 +12,14 @@ Format du schéma (voir assets/exemples/schema-exemple.json) :
        {"id": "Typologie", "type": "Choice", "choix": ["Collège", "Bureau"]},
        {"id": "Site", "type": "Ref:Sites"},
        {"id": "Statut", "type": "Choice", "choix": ["En retard", "À jour"], "formule": "...",
-        "couleurs": {"En retard": "rouge", "À jour": "vert"}}
+        "couleurs": {"En retard": "rouge", "À jour": "vert"}},
+       {"id": "Section", "type": "Text", "defaut": "$Ligne.Section if $Ligne else value", "defaut_suit": ["Ligne"]}
     ]}
   ],
   "pages": [{"nom": "Échéances dépassées", "table": "Suivi", "affichage": "table"}]
 }
+« formule » : colonne calculée, jamais saisie. « defaut » : valeur proposée à la création d'une ligne, que l'on peut changer ;
+« defaut_suit » la recalcule quand une de ces colonnes change ; "defaut_suit": "tout" la recalcule à chaque modification.
 Rôles : referentiel, objet, evenement, suivi, alerte, document.
 Types : Text, Numeric, Int, Bool, Date, DateTime, Choice, ChoiceList, Attachments, Ref:Table, RefList:Table.
 
@@ -87,6 +90,13 @@ def main() -> int:
                     refs[tid].add(cible)
             elif typ not in TYPES:
                 erreurs.append(f'{tid}.{cid} : type « {typ} » inconnu.')
+            if c.get('defaut') and c.get('formule'):
+                erreurs.append(f'{tid}.{cid} : « formule » et « defaut » s\'excluent (calculée, ou saisie avec une valeur proposée).')
+            for x in c.get('defaut_suit') or [] if c.get('defaut_suit') != 'tout' else []:
+                if x not in ids:
+                    erreurs.append(f'{tid}.{cid} : « defaut_suit » cite la colonne inconnue « {x} ».')
+            if c.get('defaut_suit') and not c.get('defaut'):
+                erreurs.append(f'{tid}.{cid} : « defaut_suit » sans « defaut ».')
             if typ in ('Choice', 'ChoiceList') and not c.get('choix'):
                 erreurs.append(f'{tid}.{cid} : liste de choix vide.')
             for v, teinte in (c.get('couleurs') or {}).items():
@@ -174,6 +184,10 @@ def main() -> int:
                     o.update({'formula': c['formule'], 'formula_type': 'regular'})
                 if c.get('description'):
                     o['description'] = c['description']
+                if c.get('defaut'):
+                    o['defaut'] = c['defaut']
+                    if c.get('defaut_suit'):
+                        o['defaut_suit'] = c['defaut_suit']
                 # Une formule qui lit une table créée plus tard s'ajoute en second passage (grist_add_table_column)
                 (differees if c.get('formule') and any(re.search(r'\b' + x + r'\b', c['formule']) for x in plus_tard) else cols).append({'id': c['id'], 'column_options': o})
             plan.append({'table_id': tid, 'cle': cle_par_table[tid], 'skip_page': t.get('role') == 'referentiel', 'columns': cols, 'colonnes_second_passage': differees})
