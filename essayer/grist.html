@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: EUPL-1.2
+     Ouvre une base du dépôt dans Grist, sans serveur. Le fichier .grist est lu tel quel ; ses écrans sur mesure (« Widget Creator »),
+     que ce moteur ne connaît pas encore, sont montrés par ecran.html. Rien n'est écrit nulle part. -->
+<html lang="fr"><head><meta charset="utf-8"><title>Grist</title>
+<style>
+/* sans objet dans un essai : enregistrer, partager, droits, historique, paramètres du serveur, importer */
+.test-tb-share-action,.test-tb-share,.test-unsaved-tag,.test-tools-access-rules,.test-tools-log,.test-tools-settings,.test-dp-import-option,.test-dm-account{display:none!important}
+[class*=_cssAppHeaderBox]{visibility:hidden}
+</style></head><body>
+<script src="catalogue.js"></script>
+<script src="../outils-navigateur/comparateur-grist-excel/vendor/sql-wasm.js"></script>
+<script>
+window.ECRANS = {};
+(async function () {
+  var q = new URLSearchParams(location.search).get('base'), b = window.BASES.find(function (x) { return x.id === q; });
+  var dire = function (t, x) { if (parent !== window) parent.postMessage({ essai: t, detail: x || '' }, location.origin); };
+  try {
+    if (!b) throw Error('Base inconnue.');
+    var r = await fetch('../construire-base-grist/assets/bases-types/' + b.id + '.grist');
+    if (!r.ok) throw Error('Le fichier de la base est introuvable.');
+    var S = await initSqlJs({ locateFile: function (f) { return '../outils-navigateur/comparateur-grist-excel/vendor/' + f; } });
+    var db = new S.Database(new Uint8Array(await r.arrayBuffer())), l = db.exec("select id, options from _grist_Views_section where parentKey = 'creator'");
+    (l[0] ? l[0].values : []).forEach(function (v) {
+      var o = JSON.parse(v[1]), acces = JSON.parse(o.customView || '{}').access || 'none';
+      window.ECRANS[v[0]] = o.html.replace('src="grist-plugin-api.js"', 'src="' + new URL('moteur/grist-plugin-api.js', location.href).href + '"');
+      delete o.html;
+      o.customView = JSON.stringify({ mode: 'url', url: new URL('ecran.html?n=' + v[0], location.href).href, access: acces, pluginId: '', sectionId: '' });
+      db.run("update _grist_Views_section set parentKey = 'custom', options = ? where id = ?", [JSON.stringify(o), v[0]]);
+    });
+    var octets = db.export(); db.close();
+    var s = document.createElement('script'); s.src = 'moteur/latest.js';
+    s.onerror = function () { dire('erreur', 'Le moteur ne s’est pas chargé.'); };
+    s.onload = function () {
+      window.bootstrapGrist({ initialFile: octets, name: b.titre });
+      var t = setInterval(function () { if (document.querySelector('.viewsection_content')) { clearInterval(t); dire('pret'); } }, 150);
+    };
+    document.body.appendChild(s);
+  } catch (e) { dire('erreur', e.message); if (parent === window) document.body.textContent = 'La base ne s’est pas ouverte : ' + e.message; }
+})();
+</script></body></html>

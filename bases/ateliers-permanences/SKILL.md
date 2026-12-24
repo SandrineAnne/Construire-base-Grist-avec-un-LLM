@@ -1,0 +1,86 @@
+---
+name: ateliers-permanences-grist
+description: "Refait et adapte la base Grist « Ateliers et permanences » pour une collectivité ou une association : Séances, inscriptions, présences, salles à réserver et personnes prioritaires, avec statistiques, cartes et PDF pour les élus. Utiliser dès que quelqu'un veut remplacer la feuille d'inscription, la feuille de présence, le bilan annuel compté à la main, refaire cette base avec ses propres mots et ses propres données, l'adapter à des permanences sociales, ou parle de : atelier, séance, permanence, inscription, présence, médiation, statistiques."
+license: EUPL-1.2
+---
+
+# Ateliers et permanences : refaire et adapter la base
+
+Les séances, les inscrits, les présents, les salles. Et ce que les élus demandent toujours : combien de personnes, venues d'où, et quelles communes ne sont pas couvertes.
+
+Tout est dans ce dossier : la base avec des données inventées (`assets/bases-types/ateliers-permanences.grist`), sa description complète (`assets/bases-types/ateliers-permanences.json`), le code final de ses écrans (`ecrans/`), leurs modèles réglables et les scripts.
+
+## Règles
+1. **Les vraies données ne passent jamais par l'assistant.** On construit avec des données inventées ; la personne importe les siennes sur son poste. Ne jamais demander un fichier rempli : ses titres de colonnes suffisent.
+2. **Une question à la fois**, avec une proposition par défaut. Des mots du métier : jamais « clé étrangère » ni « schéma ».
+3. **Rien n'est construit avant l'accord** sur un résumé d'une page.
+4. Clé d'API : dans la variable `GRIST_API_KEY`, jamais dans une commande ni dans la conversation.
+5. Dire ce qui a été vérifié et ce qui ne l'a pas été.
+
+## Ce que contient la base
+| Table | Ce que c'est | Colonnes | dont calculées |
+|---|---|---|---|
+| Thèmes | liste de réglage | 1 | – |
+| Salles | liste de réglage | 4 | – |
+| Habitants | ce qu'on suit | 7 | 1 |
+| Séances | ce qui se passe | 12 | 5 |
+| Inscriptions et présences | ce qui se passe | 17 | 13 |
+| Demandes de salle | ce qui se passe | 6 | 1 |
+| Notes entre intervenants | ce qui se passe | 5 | – |
+
+Écrans : « Guichet unique » (`ecrans/guichet-unique.html`) ; « Statistiques et cartes » (`ecrans/statistiques-et-cartes.html`) ; « Carte des séances » (`ecrans/carte-des-seances.html`).
+Actions du guichet : « voir », « voir-seance », « inscrire », « seance », « habitant », « reservation », « note », « pointer », « salles », « reste », « importer », « dossier ».
+
+## Déroulé
+### 1. Montrer
+Remettre `assets/bases-types/ateliers-permanences.grist` (dans Grist : **Ajouter > Importer un document**), ou l'essai sans compte : https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=ateliers-permanences
+À faire essayer :
+- « Noter les présences » : la séance passée non pointée apparaît
+- Page « Statistiques et cartes » : zones blanches, bassin d’origine, puis PDF A4 paysage
+- Page « Carte des séances » : filtres de dates, d’intervenant et de thème
+
+Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
+
+### 2. Questionner
+1. Quels thèmes, quels lieux, combien de places ?
+2. Faut-il se réinscrire à chaque séance ?
+3. Que doit dire le bilan de fin d'année ?
+4. Sur quel territoire dessiner les cartes ?
+5. Avez-vous déjà un tableau ? Quels sont ses titres de colonnes ?
+6. Qui saisira, qui regardera seulement ?
+
+Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écrans, qui fait quoi. Attendre l'accord. Pour creuser : `references/questionnaire.md`.
+
+### 3. Adapter
+Copier `assets/bases-types/ateliers-permanences.json` sous un autre nom, à côté, et modifier la copie :
+- **les listes d'abord** : « Thèmes », « Salles » ;
+- **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
+- **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
+- **les données inventées** : au moins un cas en retard, un incomplet, un à jour.
+
+Contrôler sans réseau, corriger jusqu'à ce que tout passe :
+```bash
+python3 scripts/fabriquer_base.py assets/bases-types/ma-base.json --controle
+```
+Le format complet et les pièges : `references/bases-types.md`.
+
+### 4. Fabriquer et faire essayer
+```bash
+python3 scripts/fabriquer_base.py assets/bases-types/ma-base.json --serveur https://… --espace 12345
+python3 scripts/fiche_utilisateur.py assets/bases-types/ma-base.json -o fiche.html
+```
+Sans clé d'API : garder la base importée et la modifier dans Grist (listes, libellés), puis coller les écrans modifiés (menu ⋯ de la vue, « Edit source »). Donner à la personne trois choses à essayer et le résultat attendu.
+
+### 5. Reprendre les vraies données
+Sur le poste de la personne, dans l'instance de son organisation, base fabriquée avec `--sans-donnees` : `references/reprise-donnees.md`. `scripts/modeles_import.py` donne un fichier vide par table ; `scripts/preparer_import.py` contrôle avant tout import, et son `rapport.md`, sans donnée, est le seul fichier à lire.
+
+### 6. Ouvrir à l'équipe
+Aucun droit n'est posé dans la base livrée. Décider qui voit et qui modifie, poser les droits, les essayer avec un compte de chaque profil (`references/guichet.md`). Informatique interne : `references/fiche-service-informatique.md`.
+
+## À dire avant de se lancer
+- Des habitants y figurent : prévenir votre délégué à la protection des données et fixer une durée de conservation.
+- Les cartes masquent les petits nombres : garder ce réglage.
+- La même base sert aussi pour : des permanences sociales, des formations internes, des animations en médiathèque.
+
+Un besoin plus large, une refonte, une carte d'un autre territoire : skill `construire-base-grist`, même dépôt. Certaines références citées dans ce dossier en viennent et peuvent renvoyer à des fichiers qui n'y sont pas.
+Source, tests et versions : https://github.com/SandrineAnne/construire-base-grist-avec-un-llm

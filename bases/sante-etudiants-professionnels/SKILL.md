@@ -1,0 +1,87 @@
+---
+name: sante-etudiants-professionnels-grist
+description: "Refait et adapte la base Grist « Aides aux étudiants et professionnels de santé » pour une collectivité ou une association : Bourses, aides à l’installation, forfaits kilométriques et projets santé : de la demande au dernier versement, avec l’engagement de service et les enveloppes. Utiliser dès que quelqu'un veut remplacer un tableau par dispositif, l'échéancier des versements, le suivi des engagements, refaire cette base avec ses propres mots et ses propres données, l'adapter à des bourses d'études, ou parle de : santé, bourse, installation, médecin, étudiant, aide, versement."
+license: EUPL-1.2
+---
+
+# Aides aux étudiants et professionnels de santé : refaire et adapter la base
+
+Bourses, aides à l'installation, forfaits kilométriques, projets : de la demande au dernier versement, avec l'engagement de service et l'enveloppe de chaque dispositif.
+
+Tout est dans ce dossier : la base avec des données inventées (`assets/bases-types/sante-etudiants-professionnels.grist`), sa description complète (`assets/bases-types/sante-etudiants-professionnels.json`), le code final de ses écrans (`ecrans/`), leurs modèles réglables et les scripts.
+
+## Règles
+1. **Les vraies données ne passent jamais par l'assistant.** On construit avec des données inventées ; la personne importe les siennes sur son poste. Ne jamais demander un fichier rempli : ses titres de colonnes suffisent.
+2. **Une question à la fois**, avec une proposition par défaut. Des mots du métier : jamais « clé étrangère » ni « schéma ».
+3. **Rien n'est construit avant l'accord** sur un résumé d'une page.
+4. Clé d'API : dans la variable `GRIST_API_KEY`, jamais dans une commande ni dans la conversation.
+5. Dire ce qui a été vérifié et ce qui ne l'a pas été.
+
+## Ce que contient la base
+| Table | Ce que c'est | Colonnes | dont calculées |
+|---|---|---|---|
+| Universités | liste de réglage | 1 | – |
+| Lieux d’exercice | liste de réglage | 3 | – |
+| Dispositifs et enveloppes | liste de réglage | 5 | 3 |
+| Personnes accompagnées | ce qu'on suit | 12 | 3 |
+| Aides | ce qui se passe | 13 | 5 |
+| Versements | ce qui se passe | 9 | 3 |
+| Demandes et contacts | ce qui se passe | 7 | – |
+
+Écrans : « Guichet unique » (`ecrans/guichet-unique.html`) ; « Tableau de bord des aides » (`ecrans/tableau-de-bord-des-aides.html`).
+Actions du guichet : « voir », « bourse », « installation », « forfait », « projet », « personne », « contact », « prevoir », « instruire », « verser », « rappeler », « importer », « dossier ».
+
+## Déroulé
+### 1. Montrer
+Remettre `assets/bases-types/sante-etudiants-professionnels.grist` (dans Grist : **Ajouter > Importer un document**), ou l'essai sans compte : https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=sante-etudiants-professionnels
+À faire essayer :
+- Guichet, « Voir une personne » : la fiche à 360° avec ses aides, ses versements et ses contacts
+- Guichet, « Faire les versements » : les échéances en retard remontent toutes seules
+- « Nouvelle demande de bourse » : la même demande deux fois de suite est refusée
+- Page « Dispositifs et enveloppes » : l’enveloppe dépassée passe au rouge
+
+Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
+
+### 2. Questionner
+1. Quels dispositifs, quels montants, quelles enveloppes ?
+2. Combien de versements par aide, et à quel rythme ?
+3. Quel engagement en échange, et combien d'années ?
+4. Qui rappelle les personnes, et à quel moment ?
+5. Avez-vous déjà un tableau ? Quels sont ses titres de colonnes ?
+6. Qui saisira, qui regardera seulement ?
+
+Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écrans, qui fait quoi. Attendre l'accord. Pour creuser : `references/questionnaire.md`.
+
+### 3. Adapter
+Copier `assets/bases-types/sante-etudiants-professionnels.json` sous un autre nom, à côté, et modifier la copie :
+- **les listes d'abord** : « Universités », « Lieux d’exercice », « Dispositifs et enveloppes » ;
+- **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
+- **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
+- **les données inventées** : au moins un cas en retard, un incomplet, un à jour.
+
+Contrôler sans réseau, corriger jusqu'à ce que tout passe :
+```bash
+python3 scripts/fabriquer_base.py assets/bases-types/ma-base.json --controle
+```
+Le format complet et les pièges : `references/bases-types.md`.
+
+### 4. Fabriquer et faire essayer
+```bash
+python3 scripts/fabriquer_base.py assets/bases-types/ma-base.json --serveur https://… --espace 12345
+python3 scripts/fiche_utilisateur.py assets/bases-types/ma-base.json -o fiche.html
+```
+Sans clé d'API : garder la base importée et la modifier dans Grist (listes, libellés), puis coller les écrans modifiés (menu ⋯ de la vue, « Edit source »). Donner à la personne trois choses à essayer et le résultat attendu.
+
+### 5. Reprendre les vraies données
+Sur le poste de la personne, dans l'instance de son organisation, base fabriquée avec `--sans-donnees` : `references/reprise-donnees.md`. `scripts/modeles_import.py` donne un fichier vide par table ; `scripts/preparer_import.py` contrôle avant tout import, et son `rapport.md`, sans donnée, est le seul fichier à lire.
+
+### 6. Ouvrir à l'équipe
+Aucun droit n'est posé dans la base livrée. Décider qui voit et qui modifie, poser les droits, les essayer avec un compte de chaque profil (`references/guichet.md`). Informatique interne : `references/fiche-service-informatique.md`.
+
+## À dire avant de se lancer
+- Des personnes et des montants d'aide : registre des traitements et avis du délégué à la protection des données avant toute vraie donnée.
+- Aucune information médicale n'a sa place dans cette base.
+- La même base sert aussi pour : des bourses d'études, des aides à l'emploi, toute aide versée en plusieurs fois contre un engagement.
+
+Un besoin plus large, une refonte, une carte d'un autre territoire : skill `construire-base-grist`, même dépôt. Certaines références citées dans ce dossier en viennent et peuvent renvoyer à des fichiers qui n'y sont pas.
+Source, tests et versions : https://github.com/SandrineAnne/construire-base-grist-avec-un-llm

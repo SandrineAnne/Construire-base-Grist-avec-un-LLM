@@ -24,5 +24,7 @@ rapport.txt
 !construire-base-grist/assets/bases-types/*.grist
 # Exception : extraction budgétaire d'une ville entièrement inventée, utilisée par l'exemple et les tests
 !construire-base-grist/assets/exemples/extraction-budget-fictive.csv
-# Exception : skill dédiée au budget, téléchargeable depuis le dépôt (fabriquée par budget-collectivite-grist/assembler.py)
-!budget-collectivite-grist/budget-collectivite-grist.skill
+# Exception : une skill par base, téléchargeable depuis le dépôt (fabriquée par bases/assembler.py)
+!bases/*/*-grist.skill
+# Exception : moteur de la page d'essai, version figée (essayer/installer_moteur.py)
+!essayer/moteur/**/dist/

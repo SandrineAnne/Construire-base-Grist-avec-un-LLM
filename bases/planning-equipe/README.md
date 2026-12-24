@@ -1,0 +1,79 @@
+<!-- Page fabriquée par bases/assembler.py : modifier catalogue.json ou la base, puis relancer. -->
+# 📅 Planning d'équipe
+
+[Accueil](../../README.md) · [Les onze bases](../README.md)
+
+Le tableau où chacun colorie ses jours, en mieux : on voit qui est là, l'effectif minimum passe en rouge quand il n'est plus tenu, et le solde est annoncé avant de poser.
+
+[![Aperçu de la base « Planning d'équipe », avec des données inventées](apercu.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-equipe)
+
+**[▶ Essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-equipe)** · **[Télécharger la base Grist](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/planning-equipe.grist)** · **[Télécharger la skill](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/bases/planning-equipe/planning-equipe-grist.skill)** · [Le code](../../construire-base-grist/assets/bases-types/planning-equipe.json) · [Les écrans](ecrans/)
+
+L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Noms et montants sont inventés, rien n'est enregistré, on ne peut rien casser.
+
+**À la place de** : le fichier Excel des congés que tout le monde ouvre en même temps.
+
+**À essayer**
+- Onglet « Poser des jours » : trois temps, solde annoncé avant d’enregistrer
+- La grille : effectif présent en rouge sous le minimum
+- Tableau de bord : taux d’absence et jours en tension
+
+| Je débute | Je connais un peu Grist | Je développe |
+|---|---|---|
+| [La refaire pas à pas](#je-débute--la-refaire-pas-à-pas) | [L'adapter à mon service](#je-connais-un-peu-grist--ladapter) | [Le code et les outils](#je-développe--le-code-et-les-outils) |
+
+## Je débute : la refaire pas à pas
+1. **[Essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-equipe)**, cinq minutes, en suivant « À essayer » ci-dessus.
+2. **[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/planning-equipe.grist)**. Dans Grist, choisir **Ajouter > Importer un document** et prendre ce fichier. Elle est à vous. Pas encore de Grist ? [Comment en ouvrir un gratuitement](../../docs/decouvrir.md).
+3. **Se faire aider par un assistant IA.** [Télécharger la skill](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/bases/planning-equipe/planning-equipe-grist.skill), l'ajouter aux skills de Claude, puis lui dire :
+   > Je voudrais adapter cette base à mon service. Pose-moi tes questions une par une, puis montre-moi un résumé avant de construire.
+
+   Avec un autre assistant : lui joindre [`SKILL.md`](SKILL.md) et [le code de la base](../../construire-base-grist/assets/bases-types/planning-equipe.json), puis dire la même phrase.
+4. **Préparer vos réponses.** L'assistant vous demandera :
+   - Quelles équipes, et quel effectif minimum ?
+   - Quels codes : congés, télétravail, formation… ?
+   - Qui pose, qui valide ?
+   - Quels jours de fermeture dans l'année ?
+5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. [`preparer-import-grist.html`](../../construire-base-grist/assets/outils-navigateur/) prépare toutes les tables d'un coup, sur votre poste. [Comment s'en servir](../../construire-base-grist/references/reprise-donnees.md).
+
+## Je connais un peu Grist : l'adapter
+**D'abord les listes.** Remplacer les valeurs inventées de : « Équipes », « Codes (légende) », « Calendrier (fermetures et vacances) ». Le reste suit.
+
+| Table | Ce que c'est | Colonnes | dont calculées |
+|---|---|---|---|
+| Équipes | liste de réglage | 4 | – |
+| Codes (légende) | liste de réglage | 7 | – |
+| Agents | ce qu'on suit | 5 | – |
+| Calendrier (fermetures et vacances) | liste de réglage | 5 | – |
+| Planning (une ligne par agent et par jour) | ce qui se passe | 9 | 3 |
+
+**Les écrans, à copier-coller.** Ouvrir le code, tout copier. Dans Grist : ajouter une vue « Widget Creator » (« Custom Widget Builder » sur une ancienne version), coller, choisir la table et donner l'accès complet. Les réglages (tables, colonnes, mots) sont dans le bloc `CONFIG`, en tête du code.
+
+| Page | Ce qu'elle fait | Code prêt à coller | Modèle d'origine |
+|---|---|---|---|
+| Planning de l’équipe | La grille du mois, la pose des jours et les soldes | [`planning-de-lequipe.html`](ecrans/planning-de-lequipe.html) | [`planning-equipe.html`](../../construire-base-grist/assets/widgets-modeles/planning-equipe.html) |
+
+Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/guichet.md).
+
+## Je développe : le code et les outils
+**La base entière tient dans [`planning-equipe.json`](../../construire-base-grist/assets/bases-types/planning-equipe.json)** : 5 tables, 30 colonnes dont 3 calculées, 1 écran, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+
+```bash
+cd construire-base-grist
+python3 scripts/fabriquer_base.py assets/bases-types/planning-equipe.json --controle          # vérifie le fichier, sans réseau
+
+export GRIST_API_KEY=…        # Windows : set GRIST_API_KEY=…      ne la donner à personne
+python3 scripts/fabriquer_base.py assets/bases-types/planning-equipe.json --serveur https://docs.getgrist.com --espace 12345
+```
+`--sans-donnees` ne garde que la structure et les listes ; `--sortie base.grist` télécharge le résultat. Pour votre version : copier le `.json`, le modifier, contrôler, fabriquer.
+
+- **Lire les formules** sans rien installer : [essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-equipe), puis « Vue du code » dans le menu de gauche.
+- **Tests** : `python3 -m pytest tests/test_bases_types.py -k planning-equipe` ; sur un vrai Grist, `tests/test_bases_types_grist_reel.py`.
+- **Contribuer** : [les règles](../../AGENTS.md), [comment proposer](../../CONTRIBUTING.md). Licence EUPL 1.2.
+
+## Avant de se lancer
+- Ce n'est pas le logiciel des ressources humaines : les soldes officiels restent chez elles.
+- Jamais de motif d'absence médical : « absent » suffit.
+- La base livrée ne pose aucun droit d'accès : décider qui voit et qui modifie avant d'ouvrir.
+
+**La même base peut servir pour** : un tableau d'astreintes, l'accueil d'une maison de services, l'occupation de salles ou de véhicules.

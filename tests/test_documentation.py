@@ -13,7 +13,7 @@ import pytest
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 SKILL = RACINE / 'construire-base-grist'
-PAGES = sorted([*RACINE.glob('*.md'), *RACINE.glob('docs/**/*.md'), RACINE / 'outils-navigateur' / 'README.md', *SKILL.glob('*.md'), *SKILL.glob('references/*.md')])
+PAGES = sorted([*RACINE.glob('*.md'), *RACINE.glob('docs/**/*.md'), *RACINE.glob('bases/**/README.md'), RACINE / 'essayer' / 'LISEZMOI.md', RACINE / 'outils-navigateur' / 'README.md', *SKILL.glob('*.md'), *SKILL.glob('references/*.md')])
 JARGON = re.compile(r'\b(API|JSON|CONFIG|CSV|widgets?|skill|instance|script|schéma|référentiel|prototype|dépôt|commit)\b', re.I)
 
 
@@ -58,7 +58,7 @@ def test_telechargements_directs():
     for p in PAGES:
         t = p.read_text(encoding='utf-8')
         assert '?raw=true' not in t, p.name
-        for c in re.findall(re.escape(base) + r'([^)\s]+)', t):
+        for c in re.findall(re.escape(base) + r'([^)\s"]+)', t):
             assert (RACINE / c).exists(), c; n += 1
     assert n >= 13
 

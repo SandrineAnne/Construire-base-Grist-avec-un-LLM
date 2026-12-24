@@ -23,18 +23,21 @@ Probablement pas, si votre fichier tient sur un écran, si vous êtes seul à vo
 | Retrouver tout ce qui concerne quelqu'un | ouvrir quatre fichiers | ouvrir sa fiche |
 | Une erreur | espérer qu'il existe une sauvegarde | l'annuler, et retrouver qui a changé quoi dans l'historique |
 
-## Essayer en trois gestes
-![1. Télécharger une base. 2. Dans Grist, cliquer sur Ajouter puis Importer un document. 3. Cliquer partout : rien n'est réel](images/essayer-trois-gestes.png)
+## Essayer tout de suite
+Un clic, et la base s'ouvre dans cette fenêtre. Ni compte, ni installation, rien n'est enregistré. Trois bons choix pour commencer :
 
-**1. Choisir une base et la télécharger.** Trois bons choix pour commencer :
+| Si votre quotidien, c'est… | Essayer en ligne | La garder |
+|---|---|---|
+| des dossiers à instruire | **[Subventions](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)** | [Télécharger](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/subventions.grist) |
+| des communes, des partenaires, des demandes | **[Relation avec les communes](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=relation-communes)** | [Télécharger](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/relation-communes.grist) |
+| des congés, des présences | **[Planning d'équipe](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-equipe)** | [Télécharger](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/planning-equipe.grist) |
 
-| Si votre quotidien, c'est… | Télécharger |
-|---|---|
-| des dossiers à instruire | **[Subventions](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/subventions.grist)** |
-| des communes, des partenaires, des demandes | **[Relation avec les communes](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/relation-communes.grist)** |
-| des congés, des présences | **[Planning d'équipe](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/planning-equipe.grist)** |
+**[Voir les onze bases](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)**, ou [la page de chacune](../bases/README.md).
 
-Les sept autres sont dans la [page des démonstrations](demonstrations.md).
+## Essayer en trois gestes, dans votre Grist
+![1. Télécharger une base. 2. Dans Grist, cliquer sur Ajouter puis Importer un document. 3. Cliquer partout : rien n'est réel](images/essayer-trois-gestes.png)
+
+**1. Télécharger une base**, dans le tableau ci-dessus.
 
 **2. L'ouvrir dans Grist.** Prenez le Grist de votre organisation s'il existe, sinon créez un compte gratuit sur [docs.getgrist.com](https://docs.getgrist.com). Bouton **Ajouter**, puis **Importer un document**, puis le fichier téléchargé. (En anglais : *Add new*, *Import document*.)
 

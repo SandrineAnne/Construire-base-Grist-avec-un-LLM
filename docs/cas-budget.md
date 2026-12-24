@@ -6,6 +6,8 @@
 
 **La réponse.** Une base Grist, alimentée par l'extraction du logiciel financier. Chacun y a sa page. Rien n'est ressaisi.
 
+**[Essayer en ligne, sans compte ni installation →](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=budget-collectivite)**
+
 ![Écran d'une direction fictive : 37,6 M€ de budget, 68 % engagés, 35 % payés à la moitié de l'année, une ligne en tension, et trois actions proposées pour commencer](images/base-budget-directions.png)
 
 ## Ce que chacun y trouve
@@ -23,14 +25,14 @@
 ## Tout récupérer
 | | Pour | |
 |---|---|---|
-| **Le modèle** | essayer tout de suite, avec un département inventé | [Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/budget-collectivite.grist), puis dans Grist : **Ajouter > Importer un document** |
-| **La skill** | refaire la base avec les chiffres de sa collectivité, guidé par un assistant IA | [Télécharger la skill](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/budget-collectivite-grist/budget-collectivite-grist.skill) · [la lire](../budget-collectivite-grist/SKILL.md) |
+| **Le modèle** | l'avoir dans son Grist, avec un département inventé | [Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/budget-collectivite.grist), puis dans Grist : **Ajouter > Importer un document** |
+| **La skill** | refaire la base avec les chiffres de sa collectivité, guidé par un assistant IA | [Télécharger la skill](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/bases/budget-collectivite/budget-collectivite-grist.skill) · [la lire](../bases/budget-collectivite/SKILL.md) |
 | **Le code source** | adapter, vérifier, contribuer | voir plus bas |
 
 ## Refaire la base avec vos chiffres
 Commune, intercommunalité ou département, quel que soit le logiciel financier : il suffit d'un tableau où chaque ligne est une ligne de crédits.
 
-1. **Demander l'extraction aux finances.** Le minimum : sens ou nature, budget voté. Très utile : engagé, payé, fonction ou action, service, libellé, réalisé des années passées. Un modèle de demande est dans la [skill](../budget-collectivite-grist/SKILL.md#demande-à-faire-aux-finances).
+1. **Demander l'extraction aux finances.** Le minimum : sens ou nature, budget voté. Très utile : engagé, payé, fonction ou action, service, libellé, réalisé des années passées. Un modèle de demande est dans la [skill](../bases/budget-collectivite/SKILL.md#demande-à-faire-aux-finances).
 2. **Essayer, sans rien envoyer.** Le script reconnaît les colonnes, écarte les opérations d'ordre, réunit les doublons et dit si le budget est équilibré.
    ```bash
    cd construire-base-grist

@@ -25,7 +25,9 @@ Accents cassés, doublons, dates illisibles, fichier trop lourd : l'**Atelier E
 
 ## Onze bases à ouvrir tout de suite
 
-[![Six des onze bases : aides aux étudiants et professionnels de santé, subventions, relation avec les communes, achats-stock-budget, bâtiments, planning d'équipe](docs/images/bases-pretes.png)](docs/demonstrations.md)
+**[Les essayer dans le navigateur, sans compte ni installation →](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)**
+
+[![Six des onze bases : aides aux étudiants et professionnels de santé, subventions, relation avec les communes, achats-stock-budget, bâtiments, planning d'équipe](docs/images/bases-pretes.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)
 
 **La dernière née : le budget d'une collectivité.** Chaque direction lit en une phrase où en sont ses crédits et note ses besoins. Les finances arbitrent, la feuille pour les élus se met à jour seule.
 
@@ -33,7 +35,7 @@ Accents cassés, doublons, dates illisibles, fichier trop lourd : l'**Atelier E
 
 **[Le modèle, le code, et comment la refaire avec les chiffres de votre collectivité →](docs/cas-budget.md)**
 
-Et aussi : subventions, aides en santé, relation avec les communes, achats et budget, bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules. Tout y est inventé, vous ne pouvez rien casser. **[Les télécharger et les essayer →](docs/demonstrations.md)**
+Et aussi : subventions, aides en santé, relation avec les communes, achats et budget, bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules. Tout y est inventé, vous ne pouvez rien casser. **[Chacune a sa page, pour la refaire chez vous : débutant, un peu à l'aise, ou développeur →](bases/README.md)**
 
 ## Ce que ça change
 - **Pour l'équipe** : une page d'entrée dans les mots du métier, une aide intégrée, et la même chose saisie deux fois est refusée.

@@ -5,3 +5,5 @@
 *.grist binary
 *.skill binary
 extraction-budget-fictive.csv -text
+essayer/moteur/** -text linguist-vendored
+bases/*/ecrans/* -text linguist-generated

@@ -34,7 +34,8 @@ Python 3.9 ou plus. Dépendances facultatives (`pip install -r requirements.txt`
 | … [`assets/bases-types/`](../construire-base-grist/assets/bases-types/) | onze bases : `.json` (source) et `.grist` (fabriqué) ; un dossier du même nom quand la base a ses propres écrans |
 | … [`assets/widgets-modeles/`](../construire-base-grist/assets/widgets-modeles/) | dix widgets, un fichier HTML chacun, réglés par un bloc `CONFIG` |
 | … [`scripts/`](../construire-base-grist/scripts/), [`lanceurs/`](../construire-base-grist/lanceurs/) | Python sans dépendance obligatoire ; menus Windows, Mac, Linux |
-| [`budget-collectivite-grist/`](../budget-collectivite-grist/SKILL.md) | skill dédiée au budget, assemblée depuis `construire-base-grist/` par `assembler.py` ; cas d'usage : [`cas-budget.md`](cas-budget.md) |
+| [`bases/`](../bases/README.md) | un dossier par base : page, écrans extraits, skill ; fabriqué par `assembler.py` d'après `catalogue.json` et les bases. Cas d'usage détaillé : [`cas-budget.md`](cas-budget.md) |
+| [`essayer/`](../essayer/LISEZMOI.md), `index.html` | le site d'essai : Grist dans le navigateur, sans serveur |
 | [`outils-navigateur/`](../outils-navigateur/README.md) | sources des trois outils HTML et leur assembleur |
 | [`tests/`](../tests/) | tests hors ligne, dans trois navigateurs, et contre un vrai Grist |
 | [`AGENTS.md`](../AGENTS.md) | les règles à respecter, pour un agent de code comme pour un humain |
