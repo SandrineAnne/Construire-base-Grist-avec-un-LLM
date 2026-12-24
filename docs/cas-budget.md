@@ -13,7 +13,7 @@
 ## Ce que chacun y trouve
 | | |
 |---|---|
-| **Une directrice, un chef de service** | Où en est le budget, en une phrase. Les lignes qui demandent une décision, avec la raison. D'où vient le budget depuis plusieurs années. Un bouton pour demander ou rendre des crédits. |
+| **Une directrice, un chef de service** | Où en est le budget, en une phrase. Les lignes qui demandent une décision, avec la raison. D'où vient le budget depuis plusieurs années. Une question écrite comme on parle, une réponse avec les chiffres de la base. Un bouton pour demander ou rendre des crédits. |
 | **Les finances** | Toutes les propositions validées, au même endroit. Les arbitrages, les totaux, l'export pour Excel. Autant de décisions modificatives qu'il en faut, jamais comptées deux fois. |
 | **Les élus** | Une feuille recto verso par décision et par commission, toujours à jour. |
 | **Qui rédige** | Les rapports budgétaires en Word, montants déjà en place. |
@@ -62,6 +62,6 @@ Les écrans n'ont aucun réglage dans le code et n'utilisent aucune bibliothèqu
 ## Avant de se lancer
 - **La base ne remplace pas le logiciel financier.** Elle lit une extraction et n'y renvoie rien.
 - **Un budget non voté est un document préparatoire.** Choisir où héberger la base et qui y inviter avant d'y mettre de vrais chiffres.
-- **Aucun droit n'est posé dans le modèle.** Qui voit quoi, qui arbitre : à régler et à essayer avant d'ouvrir ([comment](../construire-base-grist/references/base-budget.md#avant-douvrir-aux-directions)).
+- **Aucun droit n'est posé dans le modèle**, mais les règles sont prêtes : finances, correspondants de direction, lecteurs. À poser d'une commande et à essayer avant d'ouvrir ([comment](../construire-base-grist/references/droits.md)).
 - **Les rapports Word** suivent la forme d'un conseil départemental. Une commune garde les synthèses et adapte les rapports.
 - Essayé sur Grist 1.7.23 auto-hébergé. Pas encore éprouvé avec les extractions de tous les logiciels financiers : si une colonne n'est pas reconnue, [le dire ici](../../../issues), sans joindre de vraies données.

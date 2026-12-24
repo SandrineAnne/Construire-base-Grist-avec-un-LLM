@@ -45,6 +45,7 @@ L'espace est le numéro qui suit `/ws/` dans l'adresse de l'espace de travail. `
 6. **Données fictives** : dates relatives (`"J-12"`, `"S+1.3"` pour le mercredi de la semaine prochaine), références par numéro de ligne ou par libellé. Prévoir au moins un cas en retard, un manquant, un dépassé, un à jour.
 7. **Contrôler**, sans réseau ni clé : `python3 scripts/fabriquer_base.py ma-base.json --controle`. Il dit quelle action vise une colonne absente, quel choix n'existe pas, quelle date est illisible.
 8. **Fabriquer, essayer**, puis poursuivre à l'étape 6 du déroulé (`SKILL.md`). La fiche des utilisateurs sort du même fichier : `python3 scripts/fiche_utilisateur.py ma-base.json -o fiche.html`.
+9. **Poser les droits** avant d'inviter qui que ce soit : `python3 scripts/poser_droits.py --base ma-base.json --simulation` dit ce que chacun pourra faire, puis la même commande les pose (`droits.md`). Cas particuliers dans la clé `"droits"` du fichier.
 
 Avec les vraies données : fabriquer avec `--sans-donnees`, dans l'instance de l'organisation, puis reprise des données (`reprise-donnees.md`). Les listes de réglage gardent leurs valeurs de démonstration : les relire.
 
@@ -55,7 +56,7 @@ Avec les vraies données : fabriquer avec `--sans-donnees`, dans l'instance de l
 
 **Non** :
 - pas de **comptabilité** publique ni générale, de paie, de facturation à valeur légale, de signature électronique, de télétransmission : ces fonctions restent dans les logiciels agréés. La base prépare et suit ; elle ne remplace pas le logiciel financier, et ses montants engagés n'ont pas valeur d'engagement comptable ;
-- pas de **circuit de validation infalsifiable** : un statut est une cellule. Qui peut le changer se règle par les droits d'accès de Grist, à faire poser et tester ;
+- pas de **circuit de validation infalsifiable** : un statut est une cellule. Qui peut le changer se règle par les droits d'accès de Grist, à poser (`scripts/poser_droits.py`) et à tester (`droits.md`) ;
 - pas de **courriels automatiques** sans un outil à côté (automatisations de Grist selon la version, ou service informatique) ;
 - **volume** : à l'aise jusqu'à quelques dizaines de milliers de lignes par document (5 000 avec la formule gratuite de Grist en ligne, en décembre 2026). Au-delà, archiver par année ou choisir un autre outil ;
 - **données sensibles** (santé, social) : avis du délégué à la protection des données avant toute vraie donnée, quelle que soit la qualité de la base.

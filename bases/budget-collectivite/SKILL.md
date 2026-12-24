@@ -41,7 +41,7 @@ Même commande, avec `--serveur https://… --espace 12345`. Le script crée la 
 ### 5. Vérifier, puis ouvrir
 1. La personne compare `controle.md` aux totaux de son logiciel (mouvements réels), direction par direction.
 2. Elle ouvre deux ou trois lignes qu'elle connaît bien.
-3. Poser les **droits** et les essayer avec un compte de chaque profil (`references/base-budget.md`, « Avant d'ouvrir aux directions »). La base livrée n'en pose aucun.
+3. Poser les **droits** : `scripts/poser_droits.py --base assets/bases-types/budget-collectivite.json …` (finances, correspondants de direction, lecteurs ; personne absente : rien), puis les essayer avec un compte de chaque profil (`references/droits.md`). La base livrée n'en pose aucun, et un formulaire de saisie ne protège rien.
 4. Commencer par une ou deux directions volontaires.
 
 ### 6. Mettre à jour les chiffres

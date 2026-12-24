@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2
      Suivre le budget, le comprendre, préparer les ajustements : l’écran des directions
      Page d'une base Grist : elle lit et écrit les tables, rien ne sort de la base. Aucun réglage dans le code : commissions, directions,
-     thématiques et regroupements viennent des tables. Version 2.6.0. Mode d'emploi : references/base-budget.md -->
+     thématiques et regroupements viennent des tables. Version 2.7.1. Mode d'emploi : references/base-budget.md -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -338,6 +338,9 @@ body{font-family:var(--police);background:var(--fond);letter-spacing:-.005em;-we
 .hero .k.alerte{background:rgba(255,107,87,.16);border-color:rgba(255,138,120,.4)}
 .hero .k.alerte .v{color:#ffc2b8}
 .hero .k .l i{box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.hero .k .l i.en{background:#3fd0dc}
+.hero .k .l i.pa{background:#b7c0ff}
+.hero .k .l i.di{background:rgba(255,255,255,.12);box-shadow:0 0 0 1px rgba(255,255,255,.6)}
 #palette{position:fixed;inset:0;z-index:80;background:rgba(14,20,51,.38);backdrop-filter:blur(3px);display:flex;justify-content:center;align-items:flex-start;padding-top:11vh}
 #palette .boite{width:min(720px,94vw);background:#fff;border-radius:18px;box-shadow:0 30px 80px rgba(14,20,51,.35);overflow:hidden}
 #palette input{width:100%;border:0;padding:18px 20px;font-size:17px;outline:0;border-bottom:1px solid var(--trait)}
@@ -682,7 +685,52 @@ main .seg{max-width:100%;flex-wrap:wrap}
 .th>.li.cle>.nom{margin-left:0;padding-left:9px}}@container (max-width:46px){.tm b{display:none}}@media screen and (max-width:640px){#tiroir table,.carte table,.dossier table{display:block;overflow-x:auto}
 .dossier{padding:18px 15px}
 .dossier .ent{flex-wrap:wrap;gap:10px}
-.dossier h1{font-size:18.5px}}
+.dossier h1{font-size:18.5px}}#vue{padding-bottom:104px}
+#as-ouvre{position:fixed;right:22px;bottom:20px;z-index:34;display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:8px 18px 8px 13px;border:0;border-radius:26px;background:linear-gradient(135deg,#141b4d,#3340b8);color:#fff;font-weight:600;font-size:14.5px;cursor:pointer;box-shadow:0 8px 24px rgba(20,27,77,.32)}
+#as-ouvre:hover{background:linear-gradient(135deg,#1c2566,#3d4cd0)}
+#as-p{position:fixed;right:22px;bottom:20px;z-index:35;width:min(430px,calc(100vw - 24px));height:min(640px,calc(100vh - 40px));display:flex;flex-direction:column;background:#fff;border:1px solid #d9deee;border-radius:18px;box-shadow:0 18px 50px rgba(20,27,77,.28);overflow:hidden;animation:entre .16s ease-out}
+.as-e{display:flex;align-items:center;gap:11px;padding:12px 10px 12px 16px;background:linear-gradient(135deg,#0f1440,#2a35a0);color:#fff}
+.as-e>div{flex:1}
+.as-e b{display:block;font-size:16px}
+.as-e small{font-size:12.5px;color:#cfd6f7}
+#as-x{width:40px;height:40px;border:0;border-radius:50%;background:0 0;color:#fff;font-size:24px;line-height:1;cursor:pointer}
+#as-x:hover{background:rgba(255,255,255,.16)}
+#as-fil{flex:1;overflow:auto;padding:14px 14px 18px;background:#f5f7fc;position:relative;font-size:14.5px;line-height:1.5}
+#as-fil:focus-visible{outline-offset:-3px}
+.as-q{margin:16px 0 8px auto;width:fit-content;max-width:88%;padding:9px 14px;border-radius:15px 15px 4px 15px;background:#3340b8;color:#fff;overflow-wrap:anywhere}
+.as-r{max-width:96%;padding:11px 14px;border-radius:15px 15px 15px 4px;background:#fff;border:1px solid #e1e6f2;overflow-wrap:anywhere}
+.as-r>p{margin:0}
+.as-r small{color:var(--doux);font-size:12.5px}
+.as-p{margin:8px 0 0;font-size:12.5px;color:var(--doux)}
+.as-n{white-space:nowrap;color:var(--doux);font-size:12.5px}
+.as-bs{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.as-b,.as-s{min-height:36px;padding:6px 13px;border-radius:18px;cursor:pointer;font-size:13.5px;text-align:left}
+.as-b{border:1px solid #3340b8;background:#3340b8;color:#fff;font-weight:600}
+.as-b:hover{background:#28339a}
+.as-s{border:1px solid #c5cdea;background:#fff;color:#28339a}
+.as-s:hover{background:#eef1fd;border-color:#3340b8}
+.as-l{list-style:none;margin:9px 0 0;padding:0}
+.as-l li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:6px 0;border-top:1px solid #edf0f7}
+.as-l li>span:last-child{flex:none;max-width:48%;text-align:right;font-weight:600}
+.as-l .lien{text-align:left;font-size:14px}
+.as-t{flex:1}
+.as-c{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 0}
+.as-c div{padding:7px 10px;border-radius:9px;background:#f2f4fb}
+.as-c dt{font-size:12px;color:var(--doux)}
+.as-c dd{margin:0;font-weight:600;font-size:14px}
+.as-h{list-style:none;margin:10px 0 0;padding:0}
+.as-h li{display:grid;grid-template-columns:38px 1fr 72px;gap:9px;align-items:center;font-size:13px;padding:2px 0}
+.as-h li span:last-child{text-align:right}
+.as-h i{height:12px;border-radius:4px;background:#edf0f7;overflow:hidden}
+.as-h i b{display:block;height:100%;background:#3340b8}
+.as-h i b.bu{background:#1fb3c0}
+#as-f{display:flex;gap:8px;padding:11px 12px;border-top:1px solid #e1e6f2;background:#fff}
+#as-i{flex:1;min-width:0;min-height:44px;padding:8px 14px;border:1px solid #b9c2dc;border-radius:22px;font-size:16px}
+#as-f .btn{min-width:46px;min-height:44px;justify-content:center;border-radius:22px;font-size:18px}
+.as-c1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#as-ouvre[hidden],#as-p[hidden]{display:none!important}
+@media (max-width:700px){#as-ouvre{right:12px;bottom:12px}
+#as-p{right:0;bottom:0;width:100vw;height:min(92vh,100%);border-radius:18px 18px 0 0}}@media (prefers-reduced-motion:reduce){#as-p{animation:none}}@media print{#as{display:none!important}}
 .pastille-logo{font-size:30px;line-height:1}
 </style>
 </head>
@@ -1200,7 +1248,7 @@ window.CB_LANCER = function () {
   themes: {}
  };
  let TX = window.CB_TEXTES && window.CB_TEXTES.cles || {};
- const ANNEE = window.CB_ANNEE, AN1 = ANNEE + 1, NS = "mb" + ANNEE + "-", VERSION = "2.6.0 · Grist";
+ const ANNEE = window.CB_ANNEE, AN1 = ANNEE + 1, NS = "mb" + ANNEE + "-", VERSION = "2.7.1 · Grist";
  const SRC = window.CB_SOURCE || null, MEM = {};
  const lire = (k, d) => {
   if (SRC) return k in MEM ? JSON.parse(MEM[k]) : d;
@@ -2404,6 +2452,10 @@ window.CB_LANCER = function () {
  }
  function rendre() {
   const avec = !!EX;
+  {
+   const b = $("#as-ouvre");
+   if (b) b.hidden = !avec || AS.ouvert;
+  }
   $("#menu").hidden = !avec || !S.dir;
   $("#cadre").classList.toggle("sans", !avec || !S.dir);
   $("#b-dir").hidden = !avec || !S.dir;
@@ -2572,9 +2624,9 @@ window.CB_LANCER = function () {
   const k = [];
   k.push('<div class="k fort" data-tip="' + (OUV && !DEMO ? "Budget primitif (BP) proposé au vote, tel que saisi dans la comptabilité" : "Budget primitif (BP) voté, plus ou moins les décisions modificatives (DM) de l’année") + '"><div class="l def">Budget ' + ANNEE + '<\/div><div class="v">' + M(t.vo) + "<\/div><small>" + (t.vo - t.bp ? "dont DM " + Ms(t.vo - t.bp) : OUV && !DEMO ? "budget primitif proposé" : "budget primitif voté") + "<\/small><\/div>");
   if (AV != null) {
-   k.push('<div class="k" data-tip="Commandes passées, conventions signées, arrêtés pris : la dépense est décidée, le paiement suivra."><div class="l def"><i style="background:#1fb3c0"><\/i>Déjà engagé<\/div><div class="v">' + M(t.en) + "<\/div><small>" + P(t.en, t.vo) + " du budget<\/small><\/div>");
-   k.push('<div class="k" data-tip="Factures et aides payées (mandatées)."><div class="l def"><i style="background:#3340b8"><\/i>Déjà payé<\/div><div class="v">' + M(t.re) + "<\/div><small>" + P(t.re, t.vo) + " du budget<\/small><\/div>");
-   k.push('<div class="k" data-tip="Budget moins engagé : ce qui peut encore être décidé cette année."><div class="l def"><i style="background:#e6e9f0;border:1px solid #cfd3dd"><\/i>Reste à engager<\/div><div class="v">' + M(t.vo - t.en) + "<\/div><small>" + P(t.vo - t.en, t.vo) + " du budget<\/small><\/div>");
+   k.push('<div class="k" data-tip="Commandes passées, conventions signées, arrêtés pris : la dépense est décidée, le paiement suivra."><div class="l def"><i class="en"><\/i>Déjà engagé<\/div><div class="v">' + M(t.en) + "<\/div><small>" + P(t.en, t.vo) + " du budget<\/small><\/div>");
+   k.push('<div class="k" data-tip="Factures et aides payées (mandatées)."><div class="l def"><i class="pa"><\/i>Déjà payé<\/div><div class="v">' + M(t.re) + "<\/div><small>" + P(t.re, t.vo) + " du budget<\/small><\/div>");
+   k.push('<div class="k" data-tip="Budget moins engagé : ce qui peut encore être décidé cette année."><div class="l def"><i class="di"><\/i>Reste à engager<\/div><div class="v">' + M(t.vo - t.en) + "<\/div><small>" + P(t.vo - t.en, t.vo) + " du budget<\/small><\/div>");
    k.push('<div class="k' + (t.pb > t.vo * 1.005 ? " alerte" : "") + '" data-tip="Ligne par ligne : le plus grand de l’engagé (déjà dû) et du payé prolongé au rythme actuel."><div class="l def">Fin d’année probable<\/div><div class="v">' + P(t.pb, t.vo) + "<\/div><small>" + (t.pb > t.vo ? M(t.pb - t.vo) + " au-delà du budget" : M(t.vo - t.pb) + " non consommés") + "<\/small><\/div>");
   }
   if (t.vo1 || t.r1) k.push('<div class="k memo" data-tip="Réalisé ' + (ANNEE - 1) + " sur les mêmes lignes" + (OUV ? ", au " + jour(BRUT.dateArrete) : "") + '"><div class="l">Pour mémoire ' + (ANNEE - 1) + '<\/div><div class="v">' + P(t.r1, t.vo1 || t.r1) + "<\/div><small>réalisé " + M(t.r1) + (t.vo1 ? " sur " + M(t.vo1) : "") + "<\/small><\/div>");
@@ -2812,12 +2864,10 @@ window.CB_LANCER = function () {
  }
  function vueLignes() {
   const q = sansAcc(S.q).split(/\s+/).filter(Boolean);
-  if (!l_index) l_index = new Map;
   let L = lignesVue().filter(l => {
    if (!q.length) return true;
-   if (!l_index.has(l.id)) l_index.set(l.id, sansAcc([ l.nl, l.th, l.polL, l.acL, l.cles.join(" "), l.dir, texteRecherche(l) ].join(" ")));
-   const t = l_index.get(l.id);
-   return q.every(m => t.includes(m));
+   const t = foin(l);
+   return q.every(m => contient(t, m));
   });
   const SV = [ ...new Set(lignesVue().flatMap(svcDe)) ].sort((a, b) => a.localeCompare(b, "fr"));
   if (S.svc && !SV.includes(S.svc)) S.svc = "";
@@ -3451,8 +3501,10 @@ window.CB_LANCER = function () {
   if (m) m.hidden = true;
   $("#voile").hidden = true;
  }
+ const FAQ = () => [ [ "D’où viennent les chiffres ?", "De l’extraction du logiciel financier, sans retouche : budget, engagé, payé, réalisé des années passées. Les textes (opérations, argumentaires) viennent de la table « Ce que finance chaque ligne »." ], [ "Les chiffres datent de quand ?", SRC ? "De la date de l’extraction, indiquée en haut et en bas du menu." : "De la date de l’extraction, indiquée en bas du menu. Pour les actualiser : « Mettre à jour les chiffres », en haut à droite." ], [ "Je ne retrouve pas une ligne.", "Tapez Ctrl K puis un mot : intitulé, opération, service, code de clé. Vérifiez aussi que vous êtes sur la bonne direction (en haut à droite)." ], [ "D’où part « Tendances » ?", "C’est la première année que donne l’extraction comptable. Le réalisé de l’année passée reste provisoire jusqu’au 31 janvier, le temps que les dernières factures soient payées. Les reports, l’affectation du résultat et la dette neutre n’y sont pas comptés." ], [ "Les besoins sont-ils partagés ?", SRC ? "Oui. Tant que la base est ouverte à tous les agents, chacun voit et note les besoins de toutes les directions. Quand elle ne l’est plus, une direction ne voit que les siens, et les finances voient l’ensemble." : "Ils restent sur ce poste. Pour les transmettre, l’étape 3 de la DM ou du BP imprime le dossier d’audition et prépare un fichier à verser dans la base Grist « Propositions budgétaires »." ], [ "Une ligne affiche un point rouge.", "Elle dépasse son budget, ou le paiement dépasse ce qui est inscrit. Ouvrez-la : la fiche dit pourquoi et propose d’en faire un besoin pour la DM." ] ];
+ const LEXIQUE = () => [ [ "Budget de l’année (voté)", "Les crédits ouverts pour l’année : le BP, plus ou moins les décisions modificatives." ], [ "BP · budget primitif", "Le budget voté avant le début de l’année (ou en tout début d’année)." ], [ "DM · décision modificative", "Un vote en cours d’année qui ajuste le budget : crédits en plus, en moins, ou déplacés d’une ligne à l’autre." ], [ "Déjà engagé", "La dépense est décidée : bon de commande, marché, convention, arrêté. Le paiement suivra." ], [ "Déjà payé", "La facture ou l’aide est payée (mandatée). Pour une recette : la somme est encaissée (titrée)." ], [ "Reste à engager", "Budget moins engagé : ce qui peut encore être décidé cette année." ], [ "Fin d’année probable", "Estimation, ligne par ligne : le plus grand de l’engagé (déjà dû) et du payé prolongé au rythme actuel. Pour l’investissement : l’engagé." ], [ "Fonctionnement", "Les dépenses courantes : personnel, aides aux personnes, achats, subventions." ], [ "Investissement", "Ce qui dure : travaux, bâtiments, routes, équipements, subventions d’équipement." ], [ "Clé", "Le code la comptabilité d’une ligne de crédits (exemple : D10001). Une ligne budgétaire de l’outil peut réunir plusieurs clés." ], [ "Audition budgétaire", "La rencontre où la direction présente ses demandes aux élus et aux finances." ], [ "Extraction comptable", "Le fichier tiré du logiciel financier, qui alimente l’outil. Une nouvelle extraction = des chiffres à jour." ], [ "Thématique", "Un regroupement de lignes par grand sujet (routes, collèges, aides…), pour lire le budget comme un directeur, pas comme un comptable." ], [ "Nature", "Le type de dépense ou de recette dans la nomenclature comptable : énergie, entretien, subventions, salaires." ], [ "Mandat, titre", "Le mandat est l’ordre de payer une dépense ; le titre, l’ordre d’encaisser une recette.", "mandaté titré" ], [ "Virement de crédits", "Déplacer des crédits d’une ligne à une autre sans attendre une décision modificative, dans les limites que l’assemblée a fixées." ], [ "Report", "Des crédits engagés mais pas encore payés au 31 décembre, repris l’année suivante.", "reports reste à réaliser" ], [ "AP et CP · autorisation de programme, crédits de paiement", "L’AP est le montant maximal qu’on peut engager sur plusieurs années pour une opération ; les CP sont la part à payer dans l’année.", "ap cp autorisation programme" ] ];
  function aide() {
-  $("#tiroir").innerHTML = '<button class="fermer" data-act="fermer" aria-label="Fermer">×<\/button><h2>Aide<\/h2>' + '<div class="aide-l"><button data-act="visite"><b>Revoir la visite guidée<\/b><small>Les trois montants, les six écrans, en deux minutes<\/small><\/button><button data-act="lexique"><b>Les mots du budget<\/b><small>Engagé, payé, DM, BP, clé…<\/small><\/button><\/div>' + '<h3>Questions fréquentes<\/h3><dl class="lexique">' + [ [ "D’où viennent les chiffres ?", "De l’extraction du logiciel financier, sans retouche : budget, engagé, payé, réalisé des années passées. Les textes (opérations, argumentaires) viennent de la table « Ce que finance chaque ligne »." ], [ "Les chiffres datent de quand ?", SRC ? "De la date de l’extraction, indiquée en haut et en bas du menu." : "De la date de l’extraction, indiquée en bas du menu. Pour les actualiser : « Mettre à jour les chiffres », en haut à droite." ], [ "Je ne retrouve pas une ligne.", "Tapez Ctrl K puis un mot : intitulé, opération, service, code de clé. Vérifiez aussi que vous êtes sur la bonne direction (en haut à droite)." ], [ "D’où part « Tendances » ?", "C’est la première année que donne l’extraction comptable. Le réalisé de l’année passée reste provisoire jusqu’au 31 janvier, le temps que les dernières factures soient payées. Les reports, l’affectation du résultat et la dette neutre n’y sont pas comptés." ], [ "Les besoins sont-ils partagés ?", SRC ? "Oui. Tant que la base est ouverte à tous les agents, chacun voit et note les besoins de toutes les directions. Quand elle ne l’est plus, une direction ne voit que les siens, et les finances voient l’ensemble." : "Ils restent sur ce poste. Pour les transmettre, l’étape 3 de la DM ou du BP imprime le dossier d’audition et prépare un fichier à verser dans la base Grist « Propositions budgétaires »." ], [ "Une ligne affiche un point rouge.", "Elle dépasse son budget, ou le paiement dépasse ce qui est inscrit. Ouvrez-la : la fiche dit pourquoi et propose d’en faire un besoin pour la DM." ] ].map(x => "<dt>" + x[0] + "<\/dt><dd>" + x[1] + "<\/dd>").join("") + "<\/dl>";
+  $("#tiroir").innerHTML = '<button class="fermer" data-act="fermer" aria-label="Fermer">×<\/button><h2>Aide<\/h2>' + '<div class="aide-l"><button data-act="visite"><b>Revoir la visite guidée<\/b><small>Les trois montants, les six écrans, en deux minutes<\/small><\/button><button data-act="lexique"><b>Les mots du budget<\/b><small>Engagé, payé, DM, BP, clé…<\/small><\/button><\/div>' + '<h3>Questions fréquentes<\/h3><dl class="lexique">' + FAQ().map(x => "<dt>" + x[0] + "<\/dt><dd>" + x[1] + "<\/dd>").join("") + "<\/dl>";
   $("#tiroir").hidden = false;
   $("#voile").hidden = false;
  }
@@ -3470,10 +3522,820 @@ window.CB_LANCER = function () {
   S.vue = v;
  }
  function lexique() {
-  $("#tiroir").innerHTML = '<button class="fermer" data-act="fermer" aria-label="Fermer">×<\/button><button class="lien retour" data-act="aide">← Aide<\/button><h2>Les mots du budget, en clair<\/h2><dl class="lexique">' + [ [ "Budget de l’année (voté)", "Les crédits ouverts pour l’année : le BP, plus ou moins les décisions modificatives." ], [ "BP · budget primitif", "Le budget voté avant le début de l’année (ou en tout début d’année)." ], [ "DM · décision modificative", "Un vote en cours d’année qui ajuste le budget : crédits en plus, en moins, ou déplacés d’une ligne à l’autre." ], [ "Déjà engagé", "La dépense est décidée : bon de commande, marché, convention, arrêté. Le paiement suivra." ], [ "Déjà payé", "La facture ou l’aide est payée (mandatée). Pour une recette : la somme est encaissée (titrée)." ], [ "Reste à engager", "Budget moins engagé : ce qui peut encore être décidé cette année." ], [ "Fin d’année probable", "Estimation, ligne par ligne : le plus grand de l’engagé (déjà dû) et du payé prolongé au rythme actuel. Pour l’investissement : l’engagé." ], [ "Fonctionnement", "Les dépenses courantes : personnel, aides aux personnes, achats, subventions." ], [ "Investissement", "Ce qui dure : travaux, bâtiments, routes, équipements, subventions d’équipement." ], [ "Clé", "Le code la comptabilité d’une ligne de crédits (exemple : D10001). Une ligne budgétaire de l’outil peut réunir plusieurs clés." ], [ "Audition budgétaire", "La rencontre où la direction présente ses demandes aux élus et aux finances." ], [ "Extraction comptable", "Le fichier tiré du logiciel financier, qui alimente l’outil. Une nouvelle extraction = des chiffres à jour." ], [ "Thématique", "Un regroupement de lignes par grand sujet (routes, collèges, aides…), pour lire le budget comme un directeur, pas comme un comptable." ] ].map(x => "<dt>" + x[0] + "<\/dt><dd>" + x[1] + "<\/dd>").join("") + "<\/dl>";
+  $("#tiroir").innerHTML = '<button class="fermer" data-act="fermer" aria-label="Fermer">×<\/button><button class="lien retour" data-act="aide">← Aide<\/button><h2>Les mots du budget, en clair<\/h2><dl class="lexique">' + LEXIQUE().map(x => "<dt>" + x[0] + "<\/dt><dd>" + x[1] + "<\/dd>").join("") + "<\/dl>";
   $("#tiroir").hidden = false;
   $("#voile").hidden = false;
  }
+ const AS = {
+  fil: [],
+  ctx: null,
+  go: [],
+  ouvert: false,
+  vocab: null,
+  sav: null
+ };
+ const contient = (t, m) => {
+  if (m.length < 3 || /\d/.test(m)) return t.includes(m);
+  for (let i = t.indexOf(m); i >= 0; i = t.indexOf(m, i + 1)) if (!i || !/[a-z0-9]/.test(t[i - 1])) return true;
+  return false;
+ };
+ const foin = l => {
+  if (!l_index) l_index = new Map;
+  if (!l_index.has(l.id)) l_index.set(l.id, sansAcc([ l.nl, l.th, l.polL, l.acL, l.cles.join(" "), l.dir, texteRecherche(l) ].join(" ")));
+  return l_index.get(l.id);
+ };
+ const normQ = t => sansAcc(t).replace(/œ/g, "oe").replace(/n°/g, " ").replace(/[^a-z0-9%]+/g, " ").trim();
+ const racine = m => m.length > 4 && !/\d/.test(m) ? m.replace(/[sx]$/, "") : m;
+ const eu = c => nf0.format(Math.round(c / 100)) + " €";
+ const ME = c => "<b>" + M(c) + "<\/b>" + (Math.abs(c) >= 1e6 ? " <small>(" + eu(c) + ")<\/small>" : "");
+ const MOTS_Q = new Set(("a ai as au aux avec ca ce cela ces cet cette combien comment d dans de des dis dois doit donc donne donner du elle en encore est et etre faire fait faut il ils j je jusqu l la le les leur " + "lui m ma me mes moi mon montre montrer n ne nos notre nous on ou ouvre ouvrir par pas peut peux plus pour pourquoi puis qu quand que quel quelle quelles quels qui quoi s sa se ses si son sont sur svp t te toi total tous tout toute toutes tu un une " + "va vers veut veux voir voudrais vos votre vous y affiche afficher cherche chercher trouve trouver aujourd hui jour actuellement ici aussi alors bien tres entre etait ete avait avoir aura avons sera seront exactement environ svp merci bonjour stp " + "budget budgets budgetaire budgetaires credit credits montant montants somme euro euros argent enveloppe chiffre chiffres ligne lignes poste postes vote votes votee prevu prevus prevue inscrit inscrits " + "reste restent rester restant restants restante restantes cout couts coute coutent couter disponible disponibles dispo marge solde engage engages engagee engagees engager engagement engagements paye payes payee payees payer paiement paiements mandate mandates mandater depense depenses depenser depensee deja " + "recette recettes encaisse encaisses encaisser encaissement percu percus annee annees an ans dernier derniere derniers dernieres passe passee passees precedent precedente fin finir finira finirait atterrissage projection decembre probable prevision previsions " + "evolution evolutions evolue evoluer augmente augmentation augmenter hausse hausses baisse baisses baisser diminue diminution depuis historique tendance tendances comparaison comparer compare rapport " + "gros grosse grosses grands grand grande cher important importants importante principal principaux principales premier premiers premieres repartition repartit top depasse depassent depassement depassements depasser tension tensions alerte alertes point points attention probleme problemes risque risquent rouge urgent urgence urgences surveiller manque manquent " + "utilise utilises utilisee utilisees consomme consommes consommation consommer inutilise inutilises dorment dormants dormant peu rendre rien realise realises reel execution taux pourcentage part situation bilan point etat commission commissions " + "direction directions service departement collectivite ensemble thematique thematiques demande demandes demander besoin besoins proposition propositions proposer ajouter noter rajouter inscrire dm bp").split(" "));
+ const DEMANDES = {
+  def: /\b(c est quoi|cest quoi|qu est ce que? (?!qui)|que (veut|signifie)|veut dire|veulent dire|definition|signifie|difference entre|qu appelle t on)/,
+  aide: /\b(comment(?! (a|ont|evolu\w*|va|vont)\b)|ou (est|sont|trouver|trouve|se|voir|apparai\w+|vont)(?! (le budget|on en)\b)|pourquoi|qui (peut|valide|decide|voit|choisit|arbitre)|a quoi (sert|servent)|es tu|est ce que|peut on|puis je|que sais tu)\b/,
+  dormant: /\b(peu (utilise|consomme|engage)\w*|sous consomm\w*|inutilise\w*|dorm\w*|a rendre|rendre|rien d engage|pas (encore )?(utilise|consomme|engage|depense)\w*)\b/,
+  alerte: /\b(depass\w*|tensions?|alertes?|points? d attention|problemes?|risque(nt)? (de|d|pas)|a risque|quels? risques?|rouges?|urgen\w*|surveiller)\b/,
+  top: /\b(plus (gros|grosse|grand|cher|important)\w*|principa\w*|premiers? postes?|ou va|repartition|repartit)\b/,
+  fin: /\b(fin d annee|finir\w*|atterri\w*|projection|d ici decembre|fin decembre|probable)\b/,
+  evol: /\b(evolu\w*|augment\w*|hausses?|baiss\w*|diminu\w*|depuis|an(nee)? (derniere?|passee?|precedente?)|histori\w*|tendances?|compar\w*|par rapport|realise)\b/,
+  reste: /\b(rest\w*|disponibles?|dispo|marge|solde|encore (depenser|engager))\b/,
+  engage: /\bengag\w*/,
+  paye: /\b(paye\w*|payer|paiements?|mandat\w*|depense|depensee?s?|encaiss\w*|percus?|consomm\w*|execution)\b/,
+  recette: /\b(recettes?|encaiss\w*|percus?)\b/,
+  besoins: /\b(besoins?|propositions?|demandes?)\b/,
+  date: /\b(date\w*|a jour|actualis\w*|quand)\b.*\b(chiffres?|donnees|requete|extraction|montants)\b|\b(chiffres?|donnees|requete|extraction)\b.*\b(date\w*|a jour|quand)\b/
+ };
+ const SYN = [ "demander ajouter noter manque manquer supplementaire", "rendre redeployer inutile", "imprimer impression papier pdf dossier", "elu elus synthese syntheses rapport rapports presentation", "valider decider arbitrer retenir choisir", "chercher retrouver trouver rechercher", "supprimer retirer effacer annuler corriger modifier", "confidentialite donnees question enregistree prive", "telephone smartphone mobile tablette", "signifie sens mot" ].map(g => g.split(" ").map(racine));
+ function savoirs() {
+  if (AS.sav) return AS.sav;
+  const vers = (v, etape) => () => {
+   allerA(v);
+   if (etape && v === "dm") S.eDM = etape;
+   if (etape && v === "bp") S.eBP = etape;
+   if (!S.dir) S.dir = "all";
+   rendre();
+  };
+  const G = [ {
+   t: "Demander des crédits en plus (DM)",
+   v: "comment demander des crédits supplémentaires en cours d’année, noter un besoin pour la DM, faire une proposition, il manque des crédits",
+   r: "Écran <b>Décision modificative " + ANNEE + "<\/b>, bouton <b>+ Ajouter un besoin<\/b> : la ligne, le montant, la raison. On peut aussi partir de la fiche d’une ligne. La direction retient, ajuste ou écarte ensuite chaque besoin.<br>Plus rapide : écrire ici « il faut 20 000 € de plus pour… », le formulaire s’ouvre rempli.",
+   b: [ "Ouvrir la DM", vers("dm", 1) ]
+  }, {
+   t: "Rendre des crédits qui ne serviront pas",
+   v: "comment rendre des crédits, redéployer, baisser une ligne, crédits inutiles",
+   r: "Même geste que pour demander, avec un montant <b>négatif<\/b> : écran <b>Décision modificative " + ANNEE + "<\/b>, <b>+ Ajouter un besoin<\/b>. Les crédits peu utilisés sont signalés dans <b>Points d’attention<\/b>.",
+   b: [ "Voir les points d’attention", vers("attention") ]
+  }, {
+   t: "Préparer le budget " + AN1,
+   v: "comment préparer le budget primitif, le BP de l’an prochain, proposer pour " + AN1,
+   r: "Écran <b>Budget primitif " + AN1 + "<\/b>, en trois étapes : noter les besoins, décider dans l’enveloppe de cadrage, imprimer le dossier d’audition. Chaque ligne repart du budget " + ANNEE + ".",
+   b: [ "Ouvrir le BP " + AN1, vers("bp", 1) ]
+  }, {
+   t: "Corriger ou retirer un besoin",
+   v: "comment modifier, supprimer, annuler une proposition ou un besoin déjà noté",
+   r: "Dans la liste des besoins, un bouton le retire tant que les finances ne l’ont pas repris ; le noter ensuite à nouveau avec le bon montant.",
+   b: [ "Voir les besoins de la DM", vers("dm", 1) ]
+  }, {
+   t: "Qui décide ?",
+   v: "qui valide les besoins, qui arbitre, qui choisit, circuit de validation",
+   r: "La <b>direction<\/b> retient, ajuste ou écarte à l’étape 2. Les <b>finances<\/b> arbitrent l’ensemble. Les <b>élus<\/b> votent la DM ou le budget.",
+   b: [ "Voir les décisions de la DM", vers("dm", 2) ]
+  }, {
+   t: "Imprimer le dossier d’audition",
+   v: "comment imprimer le dossier, PDF pour l’audition budgétaire",
+   r: "Écran de la DM ou du BP, <b>étape 3<\/b>. Le dossier reprend les besoins retenus et leurs montants ; il s’imprime ou s’enregistre en PDF.",
+   b: [ "Ouvrir le dossier", vers("dm", 3) ]
+  }, {
+   t: "Changer de direction",
+   v: "comment changer de direction, voir une autre direction, voir toutes les directions",
+   r: "En haut à droite, bouton <b>Direction<\/b>. « Tout » réunit l’ensemble des directions.",
+   b: [ "Choisir une direction", () => {
+    S.dir = null;
+    rendre();
+   } ]
+  }, {
+   t: "Retrouver une ligne",
+   v: "comment chercher une ligne, une opération, un service, une clé",
+   r: "<b>Ctrl K<\/b>, puis un mot : intitulé, opération, service ou code de clé. Ou l’écrire ici, tout simplement."
+  }, {
+   t: "La commission d’une ligne semble fausse",
+   v: "mauvaise commission, erreur de rattachement, changer la commission d’une ligne",
+   r: "Ouvrir la fiche de la ligne et survoler le nom de la commission : l’origine du rattachement s’affiche. La direction des finances le corrige dans la base, et tous les écrans suivent."
+  }, {
+   t: "Sur un téléphone",
+   v: "utiliser sur smartphone, tablette, mobile",
+   r: "Les écrans s’adaptent au téléphone : le menu passe en haut, les fiches occupent toute la largeur."
+  }, {
+   t: "Cet assistant est-il une IA ?",
+   v: "qui es-tu, es-tu une intelligence artificielle, robot, chatbot, que sais-tu faire",
+   r: "Non. Il reconnaît les mots de la question et lit les montants de cette page : il n’en fabrique aucun. Il répond sur les crédits, l’engagé, le payé, les tensions, l’évolution, les besoins, et explique les mots du budget."
+  }, {
+   t: "Où vont les questions posées ici ?",
+   v: "confidentialité, mes questions sont-elles enregistrées, envoyées, données personnelles",
+   r: "Nulle part : elles restent dans cette page et disparaissent à la fermeture. Rien n’est envoyé, rien n’est enregistré."
+  } ];
+  if (SRC) G.push({
+   t: "Qui voit quoi ?",
+   v: "droits d’accès, qui peut voir ou modifier les propositions, puis-je modifier les chiffres, accès aux tables",
+   r: "Les chiffres se lisent mais ne se modifient pas : ils viennent de la comptabilité. Les propositions se saisissent dans ces écrans ; une fois arbitrées, seules les finances les modifient. Le propriétaire de la base règle qui voit et propose."
+  }, {
+   t: "Synthèses pour les élus et rapports",
+   v: "où sont les synthèses pour les élus, les rapports budgétaires, comment présenter aux élus",
+   r: "Page <b>Synthèses et rapports<\/b>, dans le menu de Grist à gauche. Elles suivent les propositions validées, pour chaque DM et pour le BP."
+  }, {
+   t: "La vue des finances",
+   v: "où voir toutes les propositions, consolidation, tableau des finances",
+   r: "Page <b>Consolidation · finances<\/b>, dans le menu de Grist à gauche : toutes les propositions validées, les arbitrages et les totaux."
+  });
+  const X = G.concat(FAQ().map(x => ({
+   t: x[0],
+   v: "",
+   r: x[1]
+  })), LEXIQUE().map(x => ({
+   t: x[0],
+   v: x[2] || "",
+   r: x[1],
+   def: true
+  })));
+  X.forEach(x => {
+   const m = s => normQ(s).split(" ").filter(w => w.length > 1).map(racine);
+   x.fort = new Set(m(x.t + " " + x.v));
+   x.faible = new Set(m(x.r.replace(/<[^>]+>/g, " ")));
+  });
+  const df = w => X.filter(x => x.fort.has(w) || x.faible.has(w)).length;
+  X.poids = w => Math.log(1 + X.length / (1 + df(w)));
+  return AS.sav = X;
+ }
+ const PETITS = new Set("a ai as au aux ca ce ces cet cette d dans de des du elle en est et etre faire fait faut il j je l la le les leur m ma me mes mon n ne nous on ou par pas pour qu que quel quelle qui quoi s sa se ses si son sont sur t te tu un une va veut veulent dire c y comment signifie definition cest".split(" ").map(racine));
+ function savoir(n, defSeule) {
+  const X = savoirs(), q = [ ...new Set(n.split(" ").map(racine)) ].filter(w => w.length > 1 && !PETITS.has(w));
+  if (!q.length) return null;
+  const proche = (E, w) => {
+   if (E.has(w)) return 1;
+   for (const g of SYN) if (g.includes(w) && g.some(s => E.has(s))) return .8;
+   if (w.length >= 5) for (const e of E) if (e.length >= 5 && (e.startsWith(w) || w.startsWith(e))) return .7;
+   return 0;
+  };
+  let mieux = null;
+  for (const x of X) {
+   if (defSeule && !x.def) continue;
+   let s = 0, tot = 0;
+   for (const w of q) {
+    const p = X.poids(w);
+    tot += p;
+    s += p * Math.max(proche(x.fort, w), .45 * proche(x.faible, w));
+   }
+   const note = s / tot + (x.def && defSeule ? 0 : 0);
+   if (!mieux || note > mieux.note) mieux = {
+    x: x,
+    note: note
+   };
+  }
+  return mieux && mieux.note >= (defSeule ? .6 : .62) ? mieux.x : null;
+ }
+ function vocabulaire() {
+  if (AS.vocab && AS.vocab.n === LIG) return AS.vocab.V;
+  const V = new Map;
+  LIG.forEach(l => new Set(foin(l).split(/[^a-z0-9]+/)).forEach(w => {
+   if (w.length > 2) V.set(w, (V.get(w) || 0) + 1);
+  }));
+  AS.vocab = {
+   n: LIG,
+   V: V
+  };
+  return V;
+ }
+ function ecart(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let p = Array.from({
+   length: b.length + 1
+  }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+   const c = [ i ];
+   for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+   p = c;
+  }
+  return p[b.length];
+ }
+ const actives = L => L.filter(l => actif(l.m.D) || actif(l.m.R));
+ function cible(n) {
+  const r = cibleDe(n);
+  if (r.nq === void 0) r.nq = n;
+  return r;
+ }
+ function cibleDe(n) {
+  const brut = n.split(" "), cle = brut.find(w => /^[dr]\d{4,6}$/.test(w) && KEYS.has(w.toUpperCase()));
+  if (cle) {
+   const l = LIG.find(x => x.cles.includes(cle.toUpperCase()));
+   if (l) return {
+    L: [ l ],
+    nom: "« " + l.nl + " »",
+    ligne: l,
+    cle: cle.toUpperCase()
+   };
+  }
+  let base = S.dir && S.dir !== "all" ? lignesDir() : LIG, dir = S.dir && S.dir !== "all" ? S.dir : null, dite = false, reste = brut.slice(), nq = n;
+  if (/\b(toutes les directions|chaque direction|quelles directions|(tout )?(le|du) departement|toute la collectivite|la collectivite|budget general)\b/.test(n)) {
+   base = LIG;
+   dir = null;
+   dite = true;
+  }
+  const D = [ ...new Set(LIG.map(l => l.dir)) ], motsDir = d => normQ(aff(d).replace(/\([^)]*\)/, "")).split(" ").filter(w => w.length > 3 && !/^(direction|service|maison|departemental|departementale|generale?)$/.test(w));
+  let trouvee = D.find(d => {
+   const s = normQ(sigle(d));
+   return s !== normQ(aff(d)) && s.length > 1 && s.split(" ").every(w => brut.includes(w));
+  });
+  if (!trouvee && (/\b(direction|service|maison)\b/.test(n) || !dir)) {
+   const C2 = D.map(d => {
+    const W = motsDir(d), k = W.filter(w => brut.some(b => racine(b) === racine(w)));
+    return {
+     d: d,
+     W: W,
+     k: k
+    };
+   }).filter(x => x.k.length && x.k.length >= Math.ceil(x.W.length / 2)).sort((a, b) => b.k.length / b.W.length - a.k.length / a.W.length || b.k.length - a.k.length);
+   if (C2.length && !(C2[1] && C2[1].k.length / C2[1].W.length === C2[0].k.length / C2[0].W.length)) trouvee = C2[0].d;
+  }
+  if (trouvee) {
+   const ot = new Set(motsDir(trouvee).concat(normQ(sigle(trouvee)).split(" ")).map(racine));
+   reste = reste.filter(w => !ot.has(racine(w)));
+   nq = reste.join(" ");
+   dir = trouvee;
+   dite = true;
+   base = LIG.filter(l => l.dir === trouvee);
+  }
+  const com = (/\bcommission ([a-z])\b/.exec(n) || [])[1];
+  let nomCom = "", horsCom = false;
+  if (com && COMS.has(com.toUpperCase())) {
+   nomCom = comLib(com.toUpperCase());
+   {
+    const B = base.filter(l => l.com === com.toUpperCase());
+    if (actives(B).length || trouvee) base = B; else {
+     base = LIG.filter(l => l.com === com.toUpperCase());
+     horsCom = !!dir;
+     dir = null;
+    }
+   }
+   reste = reste.filter(w => w !== com);
+   dite = true;
+  }
+  const dit = new Map;
+  String(AS.texte || "").split(/[^A-Za-zÀ-ÿœŒ0-9]+/).forEach(w => {
+   const k = racine(normQ(w));
+   if (k && !dit.has(k)) dit.set(k, w.toLowerCase() === w || w.length <= 5 ? w : w.toLowerCase());
+  });
+  let mots = [ ...new Set(reste.filter(w => w.length > 1 && !MOTS_Q.has(w) && !/^\d+$/.test(w)).map(racine)) ];
+  const lib = () => [ nomCom, dir ? leSigle(dir) : nomCom ? "" : S.dir === "all" || dite || !S.dir ? leDirTout() : "" ].filter(Boolean).join(", ");
+  if (!mots.length) return {
+   L: actives(base),
+   nom: lib(),
+   dir: dir,
+   dite: dite,
+   tout: true,
+   hors: horsCom,
+   nq: nq,
+   com: com && nomCom ? com.toUpperCase() : null
+  };
+  const V = vocabulaire(), corr = [];
+  mots = mots.map(w => {
+   if ([ ...V.keys() ].some(v => v.startsWith(w) || /\d/.test(w) && v.includes(w))) return w;
+   const max = w.length >= 9 ? 2 : w.length >= 5 ? 1 : 0;
+   if (!max) return w;
+   let b = null;
+   V.forEach((k, v) => {
+    const e = ecart(w, racine(v), max);
+    if (e <= max && (!b || e < b.e || e === b.e && k > b.k)) b = {
+     v: racine(v),
+     e: e,
+     k: k
+    };
+   });
+   if (b) {
+    corr.push(b.v);
+    return b.v;
+   }
+   return w;
+  });
+  const passe = (B, W) => actives(B).filter(l => W.every(w => contient(foin(l), w)));
+  const themes = B => {
+   const g = new Map;
+   actives(B).forEach(l => {
+    const k = l.th;
+    if (!g.has(k)) g.set(k, []);
+    g.get(k).push(l);
+   });
+   return [ ...g ].map(([nom, L]) => {
+    const T = normQ(nom).split(" ").filter(w => w.length > 2 && !/^(des|les|aux|pour|dans|sur|avec|par|une|autres?)$/.test(w)).map(racine), k = T.filter(t => mots.some(m => t === m || m.length > 4 && t.startsWith(m))).length;
+    return {
+     nom: nom,
+     L: L,
+     tous: mots.every(m => T.some(t => t === m || m.length > 4 && t.startsWith(m))),
+     r: T.length ? k / T.length : 0
+    };
+   }).filter(x => x.tous && x.r >= .5).sort((a, b) => b.r - a.r || b.L.length - a.L.length)[0];
+  };
+  const dits = W => W.map(w => dit.get(w) || w).join(" "), dire = corr.length ? {
+   compris: dits(corr)
+  } : {}, ou = d => d && !dite ? "" : d ? ", " + leSigle(d) : "";
+  const essai = (B, hors) => {
+   const t = themes(B);
+   if (t) return Object.assign({
+    L: t.L,
+    nom: "« " + t.nom + " »" + (hors ? "" : ou(dir)),
+    theme: t.L.every(l => l.thId === t.L[0].thId) ? t.L[0].thId : null,
+    hors: hors,
+    mots: mots,
+    nq: nq
+   }, dire);
+   const L = passe(B, mots);
+   if (L.length) return Object.assign({
+    L: L,
+    nom: L.length === 1 ? "« " + L[0].nl + " »" : "les lignes « " + dits(mots) + " »" + (hors ? "" : ou(dir)),
+    ligne: L.length === 1 ? L[0] : null,
+    hors: hors,
+    mots: mots,
+    nq: nq
+   }, dire);
+   return null;
+  };
+  let r = essai(base, false);
+  if (r) return r;
+  if (base !== LIG) {
+   r = essai(LIG, true);
+   if (r) return r;
+  }
+  if (mots.length > 1) for (const B of base === LIG ? [ LIG ] : [ base, LIG ]) {
+   const E = mots.map(w => [ w, passe(B, [ w ]).length ]).filter(x => x[1]).sort((a, b) => a[1] - b[1]);
+   if (E.length) {
+    let W = [ E[0][0] ];
+    for (const [w] of E.slice(1)) if (passe(B, W.concat(w)).length) W.push(w);
+    const L = passe(B, W);
+    return {
+     L: L,
+     nom: L.length === 1 ? "« " + L[0].nl + " »" : "les lignes « " + dits(W) + " »",
+     ligne: L.length === 1 ? L[0] : null,
+     hors: B === LIG && base !== LIG,
+     mots: W,
+     compris: dits(W)
+    };
+   }
+  }
+  return {
+   vide: true,
+   mots: mots
+  };
+ }
+ const leDirTout = () => "l’ensemble des directions";
+ const asGo = (t, f) => ({
+  t: t,
+  f: f
+ }), allerDir = d => {
+  if (d && S.dir !== d) {
+   S.dir = d;
+   accueilDir();
+  }
+ };
+ function boutons(c) {
+  if (c.ligne) return [ asGo("Ouvrir la fiche", () => {
+   ouvrirFiche(c.ligne.id);
+  }) ];
+  if (c.theme) {
+   const d = [ ...new Set(c.L.map(l => l.dir)) ];
+   return [ asGo("Voir ses lignes", () => {
+    if (d.length === 1 && S.dir !== "all") allerDir(d[0]); else if (!S.dir || d.length > 1) S.dir = "all";
+    allerA("lignes");
+    S.filtre = "tout";
+    S.svc = null;
+    S.th = c.theme;
+    S.ouverts[c.theme] = true;
+    rendre();
+   }) ];
+  }
+  if (c.tout) return c.com ? [ asGo("Voir ses lignes", () => {
+   if (c.dir) allerDir(c.dir); else S.dir = "all";
+   allerA("lignes");
+   S.com = c.com;
+   rendre();
+  }) ] : [ asGo("Ouvrir la vue d’ensemble", () => {
+   if (c.dir) allerDir(c.dir); else if (c.dite || !S.dir) {
+    S.dir = "all";
+    accueilDir();
+   }
+   allerA("accueil");
+   rendre();
+  }) ];
+  return [ asGo("Voir ces lignes", () => {
+   const d = [ ...new Set(c.L.map(l => l.dir)) ];
+   if (S.dir !== "all" && (c.hors || !S.dir || c.dir)) if (d.length === 1) allerDir(d[0]); else {
+    S.dir = "all";
+    accueilDir();
+   }
+   allerA("lignes");
+   S.filtre = "tout";
+   S.svc = null;
+   S.sec = "all";
+   S.q = c.mots.join(" ");
+   rendre();
+  }) ];
+ }
+ const listeL = (L, s, val, n) => '<ul class="as-l">' + L.slice(0, n || 5).map(l => '<li><button type="button" class="lien" data-ligne="' + esc(l.id) + '">' + esc(l.nl) + "<\/button><span>" + val(l) + "<\/span><\/li>").join("") + "<\/ul>" + (L.length > (n || 5) ? '<p class="as-p">et ' + (L.length - (n || 5)) + " autre" + (L.length - (n || 5) > 1 ? "s" : "") + ".<\/p>" : "");
+ const quandC = () => AV == null ? "Budget " + ANNEE + (OUV && !DEMO ? " proposé au vote" : "") + "." : "Situation au " + jour(DATE) + (DEMO ? ", exécution fictive" : "") + ".";
+ function chiffres(c, n) {
+  const nom0 = esc(c.nom).replace(/^l/, "l"), T = k => DEMANDES[k].test(n), aD = c.L.some(l => actif(l.m.D)), aR = c.L.some(l => actif(l.m.R)), R = T("recette") ? aR : !aD, s = R ? "R" : "D", L = c.L.filter(l => actif(l.m[s])), t = somme(L, s);
+  if (!L.length) return {
+   h: "Aucun crédit pour " + nom0 + ".",
+   b: []
+  };
+  const nom = nom0.replace(/^les lignes /, L.length > 1 ? "les " + L.length + " lignes " : "la ligne "), nl = L.length > 1 && !c.tout && nom === nom0 ? ' <span class="as-n">(' + L.length + " lignes)<\/span>" : "", quoi = R ? "recettes" : "dépenses", B = boutons(c);
+  if (T("recette") && !aR) return {
+   h: "Aucune recette n’est inscrite pour " + nom + ".",
+   b: B
+  };
+  if (T("dormant") || T("alerte")) {
+   const X = L.flatMap(l => [ "D", "R" ].map(x => ({
+    l: l,
+    s: x,
+    a: alerte(l, x)
+   }))).concat(R ? [] : c.L.filter(l => !L.includes(l)).map(l => ({
+    l: l,
+    s: "R",
+    a: alerte(l, "R")
+   }))).filter(x => x.a);
+   if (AV == null) return {
+    h: "Les tensions se calculent quand l’exécution " + ANNEE + " a commencé. Pour l’instant, seul le budget est connu : " + ME(t.vo) + ".",
+    b: B
+   };
+   if (T("dormant")) {
+    const Y = X.filter(x => x.s === "D" && /peu utilisés|Rien d’engagé/.test(x.a.t)).sort((a, b) => a.a.ecart - b.a.ecart);
+    return Y.length ? {
+     h: "<b>" + Y.length + " ligne" + (Y.length > 1 ? "s" : "") + "<\/b> à surveiller : crédits peu utilisés pour le moment de l’année." + listeL(Y.map(x => x.l), "D", l => M(l.m.D.vo - l.m.D.en) + " non engagés"),
+     b: [ asGo("Voir les points d’attention", () => {
+      allerA("attention");
+      rendre();
+     }) ]
+    } : {
+     h: "Aucun crédit peu utilisé n’est signalé pour " + nom + ".",
+     b: B
+    };
+   }
+   const Y = X.filter(x => x.a.k === "crit" || x.a.k === "tens").sort((a, b) => a.a.o - b.a.o || Math.abs(b.a.ecart) - Math.abs(a.a.ecart)), vig = X.length - Y.length;
+   if (!Y.length) return {
+    h: "Aucun dépassement ni risque de dépassement pour " + nom + "." + (vig ? " " + vig + " point" + (vig > 1 ? "s" : "") + " de vigilance, sans urgence." : ""),
+    b: vig ? [ asGo("Voir les points d’attention", () => {
+     if (c.dir) allerDir(c.dir);
+     allerA("attention");
+     rendre();
+    }) ] : B
+   };
+   const G = new Map;
+   if (c.tout && !c.dir) Y.forEach(x => G.set(x.l.dir, (G.get(x.l.dir) || 0) + 1));
+   return {
+    h: "<b>" + Y.length + " ligne" + (Y.length > 1 ? "s" : "") + " en tension<\/b> pour " + nom + "." + listeL(Y.map(x => x.l), "D", l => esc(Y.find(x => x.l === l).a.t)) + (G.size > 1 ? '<p class="as-p">Par direction : ' + [ ...G ].sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => esc(sigle(x[0])) + " " + x[1]).join(", ") + ".<\/p>" : ""),
+    b: [ asGo("Voir les points d’attention", () => {
+     if (c.dir) allerDir(c.dir); else if (!S.dir) S.dir = "all";
+     allerA("attention");
+     rendre();
+    }) ]
+   };
+  }
+  if (T("top") && L.length > 1) {
+   const parDir = c.tout && !c.dir && !/\blignes?\b/.test(n), G = parDir ? [ ...L.reduce((m, l) => m.set(l.dir, (m.get(l.dir) || 0) + l.m[s].vo), new Map) ].map(([d, v]) => ({
+    nom: aff(d),
+    v: v
+   })) : c.tout ? groupesTh(L, s).map(g => ({
+    nom: g.nom,
+    v: g.t.vo
+   })) : L.map(l => ({
+    nom: l.nl,
+    v: l.m[s].vo
+   }));
+   G.sort((a, b) => b.v - a.v);
+   return {
+    h: "Les plus gros postes, pour " + nom + ' :<ul class="as-l">' + G.slice(0, 5).map(g => '<li><span class="as-t">' + esc(g.nom) + "<\/span><span>" + M(g.v) + " · " + P(g.v, t.vo) + "<\/span><\/li>").join("") + '<\/ul><p class="as-p">Sur ' + M(t.vo) + " de " + quoi + ".<\/p>",
+    b: B
+   };
+  }
+  const an = (n.match(/\b20\d\d\b/g) || []).map(Number).filter(y => y !== ANNEE);
+  if (!an.length && /\ban(nee)? (derniere?|passee?|precedente?)\b/.test(n) && !/\b(evolu|augment|compar|hausse|baiss|diminu|depuis|rapport)/.test(n)) an.push(ANNEE - 1);
+  if (T("evol") || an.length) {
+   const Y0 = ansReels(), dep = /\bdepuis\b/.test(n) && an.length && Y0.includes(Math.min(...an)) ? Math.min(...an) : 0, Y = Y0.filter(y => y >= dep), H = Y.map(y => [ y, L.reduce((a, l) => a + realise(l, y, s), 0) ]), ilya = dep ? null : an.find(y => Y.includes(y)), prov = provisoire();
+   const avant = an.length && ilya == null && !dep && !an.includes(AN1) ? "Le réalisé est connu de " + Y[0] + " à " + Y[Y.length - 1] + " : " + an[0] + " n’y est pas. " : "";
+   if (avant && !T("evol")) return {
+    h: avant,
+    b: B
+   };
+   if (an.includes(AN1)) {
+    const pj = L.reduce((a, l) => a + (l.m[s].pj || 0), 0);
+    return {
+     h: pj ? "Projet " + AN1 + " pour " + nom + " : " + ME(pj) + ", contre " + M(t.vo) + " en " + ANNEE + "." : "Le budget " + AN1 + " se prépare dans l’écran <b>Budget primitif " + AN1 + "<\/b>. Pour repère, " + nom + " : " + ME(t.vo) + " en " + ANNEE + ".",
+     b: [ asGo("Ouvrir le BP " + AN1, () => {
+      if (!S.dir) S.dir = "all";
+      allerA("bp");
+      rendre();
+     }) ]
+    };
+   }
+   const fragilite = y => {
+    const N0 = L.filter(l => l.m[s].vo > 0 && !realise(l, y, s));
+    return N0.reduce((a, l) => a + l.m[s].vo, 0) > .3 * t.vo ? " <b>Comparaison fragile<\/b> : " + (N0.length > 1 ? N0.length + " lignes sans réalisé en " + y + ", nouvelles ou suivies alors sous un autre code." : "une ligne sans réalisé en " + y + ", nouvelle ou suivie alors sous un autre code.") : "";
+   };
+   if (ilya != null) {
+    const v = H.find(x => x[0] === ilya)[1], fr = fragilite(ilya);
+    return {
+     h: "Réalisé " + ilya + " pour " + nom + nl + " : " + ME(v) + (prov && ilya === ANNEE - 1 ? ", chiffre provisoire" : "") + ". Budget " + ANNEE + " : " + M(t.vo) + (v && !fr ? ", soit " + Pt(t.vo / v - 1) : "") + "." + (fr ? '<p class="as-p">' + fr + "<\/p>" : ""),
+     b: B
+    };
+   }
+   const P0 = H.filter(x => x[1]), d = P0[0], f = P0[P0.length - 1];
+   if (!d) return {
+    h: "Aucune " + (R ? "recette" : "dépense") + " réalisée les années passées pour " + nom + ". Budget " + ANNEE + " : " + ME(t.vo) + ".",
+    b: B
+   };
+   const mx = Math.max(...H.map(x => x[1]), t.vo, 1), fragile = fragilite(d[0]);
+   return {
+    h: avant + (d === f ? "Réalisé " + d[0] + " pour " + nom + nl + " : " + ME(d[1]) + ". " : "De " + d[0] + " à " + f[0] + ", les " + quoi + " pour " + nom + nl + " sont passées de <b>" + M(d[1]) + "<\/b> à <b>" + M(f[1]) + "<\/b>" + (fragile ? ". " : " (" + Pt(f[1] / d[1] - 1) + "). ")) + "Budget " + ANNEE + " : <b>" + M(t.vo) + "<\/b>." + '<ul class="as-h">' + H.concat([ [ ANNEE, t.vo ] ]).map(x => "<li><span>" + x[0] + '<\/span><i><b style="width:' + Math.max(0, Math.round(100 * x[1] / mx)) + '%"' + (x[0] === ANNEE ? ' class="bu"' : "") + "><\/b><\/i><span>" + M(x[1]) + "<\/span><\/li>").join("") + '<\/ul><p class="as-p">Réalisé' + (prov ? ", " + (ANNEE - 1) + " provisoire" : "") + " ; " + ANNEE + " : budget. Hors opérations d’ordre." + fragile + "<\/p>",
+    b: c.tout ? [ asGo("Voir l’écran Tendances", () => {
+     if (c.dir) allerDir(c.dir); else if (!S.dir) S.dir = "all";
+     allerA("tendances");
+     rendre();
+    }) ] : B
+   };
+  }
+  const fiche = AV == null ? "" : '<dl class="as-c"><div><dt>Budget<\/dt><dd>' + M(t.vo) + "<\/dd><\/div><div><dt>Engagé<\/dt><dd>" + M(t.en) + " · " + P(t.en, t.vo) + "<\/dd><\/div><div><dt>" + (R ? "Encaissé" : "Payé") + "<\/dt><dd>" + M(t.re) + " · " + P(t.re, t.vo) + "<\/dd><\/div><div><dt>Fin d’année probable<\/dt><dd>" + M(t.pb) + "<\/dd><\/div><\/dl>";
+  const det = !c.tout && !c.ligne && L.length > 1 ? listeL(L.slice().sort((a, b) => b.m[s].vo - a.m[s].vo), s, l => M(l.m[s].vo), 4) : "", q = '<p class="as-p">' + quandC() + "<\/p>";
+  if (AV == null) return {
+   h: "Budget " + ANNEE + (OUV && !DEMO ? " proposé au vote" : "") + ", " + quoi + " pour " + nom + nl + " : " + ME(t.vo) + "." + (t.vo1 ? " Voté " + (ANNEE - 1) + " : " + M(t.vo1) + " (" + Ms(t.vo - t.vo1) + ")." : "") + (t.r1 ? " Réalisé " + (ANNEE - 1) + (provisoire() ? " provisoire" : "") + " : " + M(t.r1) + "." : "") + (T("reste") || T("engage") || T("paye") || T("fin") ? '<p class="as-p">L’engagé et le payé ' + ANNEE + " apparaîtront au premier chargement des chiffres de l’année.<\/p>" : "") + det,
+   b: B
+  };
+  if (T("fin")) return {
+   h: "Au rythme actuel, pour " + nom + nl + ", l’année finirait vers " + ME(t.pb) + ", pour " + M(t.vo) + " de budget : " + (t.pb > t.vo ? "<b>" + M(t.pb - t.vo) + " de trop<\/b>." : M(t.vo - t.pb) + " non consommés.") + '<p class="as-p">Estimation ligne par ligne, d’après l’engagé et le payé.<\/p>' + det + q,
+   b: B
+  };
+  if (T("reste")) {
+   const r = t.vo - t.en;
+   return {
+    h: r >= 0 ? "Il reste " + ME(r) + (R ? " à constater" : " à engager") + " sur " + nom + nl + "." : "Plus de crédits sur " + nom + nl + " : l’engagé dépasse le budget de " + ME(-r) + ".",
+    f: fiche,
+    h2: det + q,
+    b: B
+   };
+  }
+  if (T("engage")) return {
+   h: "Engagé pour " + nom + nl + " : " + ME(t.en) + ", soit " + P(t.en, t.vo) + " du budget.",
+   f: fiche,
+   h2: det + q,
+   b: B
+  };
+  if (T("paye")) return {
+   h: (R ? "Encaissé" : "Payé") + " pour " + nom + nl + " : " + ME(t.re) + ", soit " + P(t.re, t.vo) + " du budget, à " + Pv(AV) + " de l’année.",
+   f: fiche,
+   h2: det + q,
+   b: B
+  };
+  return {
+   h: "Budget " + ANNEE + ", " + quoi + " pour " + nom + nl + " : " + ME(t.vo) + (t.vo !== t.bp ? ", dont DM " + Ms(t.vo - t.bp) : "") + ".",
+   f: fiche,
+   h2: det + q,
+   b: B
+  };
+ }
+ function montantDit(t) {
+  const m = /([+-]?)\s*(\d[\d\s\u00a0\u202f.]*(?:,\d+)?)\s*(m€|millions?(?: d.euros)?|k€|mille|€|euros?)/i.exec(String(t).replace(/[−–]/g, "-"));
+  if (!m) return null;
+  const v = parseFloat(m[2].replace(/[\s\u00a0\u202f]/g, "").replace(/\.(?=\d{3}\b)/g, "").replace(",", "."));
+  if (!isFinite(v) || !v) return null;
+  return {
+   v: euros(v * (/^m/i.test(m[3]) && !/^mille/i.test(m[3]) ? 1e6 : /^(k|mille)/i.test(m[3]) ? 1e3 : 1)) * (m[1] === "-" ? -1 : 1),
+   txt: m[0]
+  };
+ }
+ function repondre(t) {
+  AS.texte = t;
+  const n = normQ(t), T = k => DEMANDES[k].test(n), mots = n.split(" ");
+  if (!n) return {
+   h: "Écrire une question, par exemple « " + suggestions()[0] + " »."
+  };
+  if (mots.length <= 3 && /^(bonjour|bonsoir|salut|coucou|hello)\b/.test(n)) return {
+   h: "Bonjour. Une question sur les crédits, une ligne, un mot du budget ?",
+   sug: true
+  };
+  if (mots.length <= 4 && /^(merci|super|parfait|ok|top|genial)\b/.test(n)) return {
+   h: "Avec plaisir."
+  };
+  const mt = montantDit(t);
+  if (mt && /\b(demand\w*|ajout\w*|not(er|e)|faut|faudrait|manque\w*|besoin|rajout\w*|inscri\w*|propos\w*|rendre|rend|baiss\w*|reduire|retirer|enlever)\b/.test(n)) {
+   const type = new RegExp("\\b(bp|budget primitif|" + AN1 + "|an prochain|annee prochaine)\\b").test(n) ? "BP" : "DM", aj = /\b(rendre|rend|baiss\w*|reduire|retirer|enlever|de moins)\b/.test(n) ? -Math.abs(mt.v) : mt.v, c = cible(normQ(t.replace(mt.txt, " ")).replace(/\b(plus|moins|supplementaires?|faudrait|manque\w*|bp|dm|an prochain|annee prochaine)\b/g, " ").replace(/\s+/g, " ").trim());
+   const q = type === "DM" ? S.dm + " " + ANNEE : "BP " + AN1;
+   if (c.vide || c.tout) return {
+    h: "Pour " + (aj > 0 ? "demander " : "rendre ") + "<b>" + M(Math.abs(aj)) + "<\/b> : sur quelle ligne ? Par exemple « il faut " + esc(mt.txt.trim()) + " de plus pour… ».",
+    b: [ asGo("Ouvrir le formulaire", () => {
+     if (!S.dir) {
+      S.dir = null;
+      return rendre();
+     }
+     ouvrirBesoin(type, null, "D", 0);
+    }) ]
+   };
+   const L = c.L.filter(l => actif(l.m.D)), X = (L.length ? L : c.L).slice().sort((a, b) => b.m.D.vo - a.m.D.vo);
+   return {
+    h: (aj > 0 ? "Demander " : "Rendre ") + "<b>" + M(Math.abs(aj)) + "<\/b> pour la <b>" + esc(q).replace(/^BP/, "préparation du BP") + "<\/b>" + (X.length === 1 ? " sur « " + esc(X[0].nl) + " »." : " : sur laquelle de ces lignes ?") + '<p class="as-p">Le formulaire s’ouvre rempli ; rien n’est enregistré avant de l’avoir relu et validé.<\/p>',
+    b: X.slice(0, 5).map(l => asGo(X.length === 1 ? "Ouvrir le formulaire" : l.nl, () => {
+     if (S.dir !== "all" && l.dir !== S.dir && !prepDir().some(x => x.id === l.id)) allerDir(l.dir); else if (!S.dir) allerDir(l.dir);
+     ouvrirBesoin(type, l.id, actif(l.m.D) ? "D" : "R", aj);
+    }))
+   };
+  }
+  const expl = x => ({
+   h: "<b>" + x.t + "<\/b><br>" + x.r,
+   b: x.b ? [ asGo(x.b[0], x.b[1]) ] : []
+  });
+  const deux = /difference entre (?:le |la |les |l |un |une )?(.+?) et (?:le |la |les |l |un |une )?(.+)$/.exec(n);
+  if (deux) {
+   const a = savoir(deux[1], true), b = savoir(deux[2], true);
+   if (a && b && a !== b) return {
+    h: "<b>" + a.t + "<\/b><br>" + a.r + "<br><br><b>" + b.t + "<\/b><br>" + b.r
+   };
+  }
+  if (T("def")) {
+   const x = savoir(n.replace(DEMANDES.def, " "), true);
+   if (x) return expl(x);
+  }
+  if (T("date")) return {
+   h: "Les chiffres sont ceux du <b>" + jour(BRUT.dateArrete) + "<\/b>" + (AV != null && !DEMO ? ", à " + Pv(AV) + " de l’année " + ANNEE : "") + "." + (SRC ? "" : " Pour les actualiser : « Mettre à jour les chiffres », en haut à droite.")
+  };
+  if (T("aide") && !/^combien/.test(n)) {
+   const x = savoir(n);
+   if (x) return expl(x);
+  }
+  if (T("besoins") && !T("aide")) {
+   if (!voitDir()) return {
+    h: "Les propositions de " + esc(leDir()) + " sont réservées à cette direction et aux finances."
+   };
+   const type = /\b(bp|budget primitif|an prochain)\b/.test(n) || n.includes(String(AN1)) ? "BP" : "DM", B = S.dir ? besoins(type, true) : BES.filter(b => b.budget === type), nd = B.filter(b => b.dec).length, q = type === "DM" ? "DM " + ANNEE : "BP " + AN1;
+   return {
+    h: B.length ? "<b>" + B.length + " besoin" + (B.length > 1 ? "s" : "") + "<\/b> pour la " + q.replace(/^BP/, "préparation du BP") + " : " + resumeBesoins(B) + ". " + (nd === B.length ? "Tous sont décidés." : nd + " décidé" + (nd > 1 ? "s" : "") + ", " + (B.length - nd) + " en attente.") : "Aucun besoin noté pour la " + q.replace(/^BP/, "préparation du BP") + " pour l’instant.",
+    b: [ asGo("Ouvrir " + (type === "DM" ? "la DM" : "le BP " + AN1), () => {
+     if (!S.dir) S.dir = "all";
+     allerA(type === "DM" ? "dm" : "bp");
+     rendre();
+    }) ]
+   };
+  }
+  let c = cible(n);
+  if (c.tout && !c.dite && AS.ctx && /^et\b/.test(n)) c = Object.assign({}, AS.ctx, {
+   suite: true,
+   compris: ""
+  });
+  const parle = [ "dormant", "alerte", "top", "fin", "evol", "reste", "engage", "paye", "recette" ].some(T) || /\b(budget|credits?|combien|montant|commissions?|depenses?|20\d\d|situation|ou en est)\b/.test(n);
+  if (!c.vide && c.tout && !c.dite && !c.suite && !parle) {
+   const x = savoir(n);
+   if (x) return expl(x);
+   c = {
+    vide: true,
+    mots: []
+   };
+  }
+  if (!c.vide && !c.tout && !parle && (c.compris || c.L.length > 40)) {
+   const x = savoir(n);
+   if (x) return expl(x);
+  }
+  if (c.vide) {
+   const x = savoir(n);
+   if (x) return expl(x);
+   const w = c.mots.join(" ");
+   return {
+    h: "Pas de réponse sûre à cette question." + (w ? " Aucune ligne ne parle de « " + esc(w) + " »." : "") + " Essayer avec un autre mot, ou :",
+    sug: true
+   };
+  }
+  if (/\bcommissions?\b/.test(n) && !c.com && !/\b(reste|engage|paye)/.test(n) && !T("top")) {
+   if (c.ligne) return {
+    h: "« " + esc(c.ligne.nl) + " » : <b>" + esc(comLib(c.ligne.com)) + "<\/b>.",
+    b: boutons(c)
+   };
+   const g = new Map;
+   c.L.forEach(l => {
+    const x = g.get(l.com) || {
+     D: 0,
+     R: 0
+    };
+    x.D += l.m.D.vo;
+    x.R += l.m.R.vo;
+    g.set(l.com, x);
+   });
+   AS.ctx = c;
+   return {
+    h: majP(c.nom) + ', par commission :<ul class="as-l">' + [ ...g ].filter(x => x[1].D || x[1].R).sort((a, b) => String(a[0]).localeCompare(String(b[0]))).map(x => '<li><span class="as-t">' + esc(comLib(x[0])) + "<\/span><span>" + M(x[1].D) + (x[1].R ? "<small> · recettes " + M(x[1].R) + "<\/small>" : "") + "<\/span><\/li>").join("") + "<\/ul>",
+    b: boutons(c)
+   };
+  }
+  AS.ctx = c;
+  const r = chiffres(c, c.suite ? n : c.nq);
+  if (c.suite) ; else if (c.hors && !c.ligne) r.h = '<span class="as-p">Rien ' + "dans " + esc(leSigle(S.dir)) + " : cherché dans toutes les directions.<\/span> " + r.h; else if (c.hors) r.h = "Ligne portée par " + esc(article(c.ligne.dir)) + ". " + r.h;
+  if (c.compris) r.h = '<span class="as-p">Compris : « ' + esc(c.compris) + " ».<\/span> " + r.h;
+  return r;
+ }
+ function ouvrirBesoin(type, lig, sens, aj) {
+  S.vue = type === "DM" ? "dm" : "bp";
+  if (type === "DM") S.eDM = 1; else S.eBP = 1;
+  fermerTiroir();
+  rendre();
+  const f = $("#form-besoin");
+  if (!f) return;
+  f.innerHTML = formBesoin(type, lig, sens, aj);
+  f.scrollIntoView({
+   block: "center"
+  });
+  const i = f.querySelector("input[name=objet]");
+  if (i) i.focus({
+   preventScroll: true
+  });
+ }
+ const suggestions = () => AV == null ? [ "Quel est le budget " + ANNEE + " ?", "Quels sont les plus gros postes ?", "Comment a évolué le budget ?", "Comment préparer le BP " + AN1 + " ?" ] : {
+  attention: [ "Qu’est-ce qui dépasse ?", "Quels crédits sont peu utilisés ?", "Comment demander des crédits ?" ],
+  tendances: [ "Comment a évolué le budget ?", "Quels sont les plus gros postes ?", "C’est quoi la fin d’année probable ?" ],
+  dm: [ "Comment demander des crédits ?", "Quels crédits sont peu utilisés ?", "Qui valide les besoins ?" ],
+  bp: [ "Comment préparer le BP " + AN1 + " ?", "Quels sont les plus gros postes ?", "Qui valide les besoins ?" ]
+ }[S.dir ? S.vue : ""] || [ "Combien reste-t-il à engager ?", "Qu’est-ce qui dépasse ?", "Quels sont les plus gros postes ?", "Comment demander des crédits ?" ];
+ const BULLE = '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false"><path d="M7 4h18a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5h-9l-7 6v-6H7a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5z" fill="#fff"/><circle cx="11" cy="13" r="2" fill="#3340b8"/><circle cx="21" cy="13" r="2" fill="#3340b8"/><path d="M11 17q5 4 10 0" stroke="#3340b8" stroke-width="2" fill="none" stroke-linecap="round"/><\/svg>';
+ function peindreAssistant() {
+  const z = $("#as-fil");
+  if (!z) return;
+  AS.go = [];
+  const bt = x => {
+   AS.go.push(x.f);
+   return '<button type="button" class="as-b" data-asgo="' + (AS.go.length - 1) + '"' + (x.t.length > 64 ? ' title="' + esc(x.t) + '">' + esc(x.t.slice(0, 60).replace(/[\s·:–—-]+\S*$/, "")) + "…" : ">" + esc(x.t)) + "<\/button>";
+  }, sg = () => '<div class="as-bs">' + suggestions().map(s => '<button type="button" class="as-s" data-asq="' + esc(s) + '">' + esc(s) + "<\/button>").join("") + "<\/div>";
+  z.innerHTML = '<div class="as-r"><p>Les crédits, une ligne, un mot du budget : écrire la question comme elle vient.<\/p>' + (AS.fil.length ? "" : sg()) + "<\/div>" + AS.fil.map(x => '<div class="as-q">' + esc(x.q) + '<\/div><div class="as-r"><div>' + x.r.h + (x.r.f || "") + (x.r.h2 || "") + "<\/div>" + (x.r.b && x.r.b.length ? '<div class="as-bs">' + x.r.b.map(bt).join("") + "<\/div>" : "") + (x.r.sug ? sg() : "") + "<\/div>").join("");
+  const d = z.lastElementChild, h = z.querySelectorAll(".as-q");
+  if (h.length) z.scrollTop = h[h.length - 1].offsetTop - 12; else if (d) z.scrollTop = 0;
+ }
+ function demanderAssistant(q) {
+  q = String(q || "").trim().slice(0, 300);
+  if (!q || !EX) return;
+  AS.fil.push({
+   q: q,
+   r: repondre(q)
+  });
+  if (AS.fil.length > 30) AS.fil.shift();
+  peindreAssistant();
+ }
+ function ouvrirAssistant(v) {
+  AS.ouvert = v;
+  const p = $("#as-p"), b = $("#as-ouvre");
+  p.hidden = !v;
+  b.hidden = v || !EX;
+  b.setAttribute("aria-expanded", String(v));
+  if (v) {
+   peindreAssistant();
+   $("#as-i").focus();
+  } else b.focus({
+   preventScroll: true
+  });
+ }
+ function installerAssistant() {
+  const d = document.createElement("div");
+  d.id = "as";
+  d.innerHTML = '<button type="button" id="as-ouvre" hidden aria-expanded="false" aria-controls="as-p">' + BULLE + "<span>Une question ?<\/span><\/button>" + '<section id="as-p" hidden role="dialog" aria-labelledby="as-h"><div class="as-e">' + BULLE + '<div><b id="as-h">Une question ?<\/b><small>Répond avec les chiffres de cette page<\/small><\/div><button type="button" id="as-x" aria-label="Fermer l’assistant">×<\/button><\/div><div id="as-fil" role="log" aria-live="polite" tabindex="0" aria-label="Questions et réponses"><\/div>' + '<form id="as-f"><label class="as-c1" for="as-i">Question<\/label><input id="as-i" maxlength="300" autocomplete="off" placeholder="Combien reste-t-il pour… ?"><button type="submit" class="btn pt" aria-label="Envoyer la question">→<\/button><\/form><\/section>';
+  document.body.appendChild(d);
+  d.addEventListener("click", e => {
+   const q = s => e.target.closest(s);
+   let x;
+   if (q("#as-ouvre")) return ouvrirAssistant(true);
+   if (q("#as-x")) return ouvrirAssistant(false);
+   if (x = q("[data-asq]")) return demanderAssistant(x.dataset.asq);
+   if (x = q("[data-asgo]")) {
+    const f = AS.go[+x.dataset.asgo];
+    if (innerWidth < 900) ouvrirAssistant(false);
+    f();
+    return;
+   }
+   if (q("[data-ligne]") && innerWidth < 900) ouvrirAssistant(false);
+  });
+  d.addEventListener("submit", e => {
+   e.preventDefault();
+   e.stopPropagation();
+   const i = $("#as-i");
+   demanderAssistant(i.value);
+   i.value = "";
+   i.focus();
+  });
+  d.addEventListener("keydown", e => {
+   if (e.key === "Escape") {
+    e.stopPropagation();
+    ouvrirAssistant(false);
+   }
+  });
+  d.addEventListener("input", e => e.stopPropagation());
+ }
+ installerAssistant();
+ window.CB_DEMANDER = q => {
+  const r = repondre(q);
+  return {
+   h: r.h + (r.f || "") + (r.h2 || ""),
+   b: (r.b || []).map(x => x.t),
+   sug: !!r.sug
+  };
+ };
  document.addEventListener("click", e => {
   const t = e.target, q = s => t.closest(s);
   let x;

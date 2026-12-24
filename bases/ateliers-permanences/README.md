@@ -57,7 +57,7 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | Statistiques et cartes | Statistiques, zones blanches et PDF pour les élus | [`statistiques-et-cartes.html`](ecrans/statistiques-et-cartes.html) | [`statistiques.html`](../../construire-base-grist/assets/widgets-modeles/statistiques.html) |
 | Carte des séances | Carte des séances, filtrée par dates, thème et intervenant | [`carte-des-seances.html`](ecrans/carte-des-seances.html) | [`carte-seances.html`](../../construire-base-grist/assets/widgets-modeles/carte-seances.html) |
 
-Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/guichet.md).
+Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
 **La base entière tient dans [`ateliers-permanences.json`](../../construire-base-grist/assets/bases-types/ateliers-permanences.json)** : 7 tables, 52 colonnes dont 20 calculées, 3 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
@@ -78,6 +78,6 @@ python3 scripts/fabriquer_base.py assets/bases-types/ateliers-permanences.json -
 ## Avant de se lancer
 - Des habitants y figurent : prévenir votre délégué à la protection des données et fixer une durée de conservation.
 - Les cartes masquent les petits nombres : garder ce réglage.
-- La base livrée ne pose aucun droit d'accès : décider qui voit et qui modifie avant d'ouvrir.
+- **La base livrée ne pose aucun droit d'accès.** Décider qui voit, qui saisit, qui décide, avant d'inviter : [le guide, et la commande qui pose les règles](../../construire-base-grist/references/droits.md).
 
 **La même base peut servir pour** : des permanences sociales, des formations internes, des animations en médiathèque.

@@ -50,7 +50,8 @@ Ce qui est sûr est corrigé seul ; ce qui est douteux vous est demandé **une 
 
 ## 5. Avant d'ouvrir à toute l'équipe
 - [ ] Trois dossiers pris au hasard sont identiques à l'ancien fichier.
-- [ ] Chaque profil (gestionnaire, contributeur, lecteur) a été essayé avec un vrai compte.
+- [ ] Les **droits** sont posés : qui voit, qui saisit, qui décide ([le guide](../construire-base-grist/references/droits.md)). Un formulaire ou une page masquée ne protège rien.
+- [ ] Chaque profil (responsable, contributeur, lecteur) a été essayé avec un vrai compte, et une personne non prévue ne voit rien.
 - [ ] Le délégué à la protection des données a donné son avis, si la base parle de personnes.
 - [ ] Chacun a reçu la **fiche d'une page** : ce qui arrive et où cliquer, ce que disent les couleurs, qui appeler.
 - [ ] L'ancien fichier est passé en lecture seule. Sans cela, les deux vivront en parallèle.

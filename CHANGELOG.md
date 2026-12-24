@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 2.19.0 — 2026-12-24
+- **Les droits, prêts à poser** (skill 1.17.0) : `poser_droits.py` lit la description d'une base et pose les règles d'accès (propriétaire, responsable, contributeur, lecteur ; personne absente de la table « Accès » : rien). Périmètre par direction, étape figée, colonnes réservées. Guide : `references/droits.md`, dont la question « et si on ne donnait que les formulaires ? ». Dans la skill générale et dans chaque skill de base.
+- **Base budget : « Une question ? »**, l'assistant de l'écran des directions. Sans IA : il lit les montants de la base, n'en invente aucun, n'envoie rien.
+- Base budget : la recherche se fait au début des mots (« apa » ne trouve plus « capacité »).
+- Tests : `test_droits.py`, `test_droits_grist_reel.py` (quatre bases, cinq comptes, un vrai Grist), questions à l'assistant dans `test_base_budget.py`.
+
 ## 2.18.0 — 2026-12-24
 - **Les onze bases s'essaient en ligne**, dans un vrai Grist, sans compte ni installation : page d'accueil `index.html`, un bouton « Essayer en ligne » et un bouton « Télécharger la base Grist » par base. Tout se passe dans le navigateur, rien n'est enregistré. Le moteur (grist-static 0.1.6, Grist Labs) est hébergé avec le site, version figée.
 - **Un dossier par base** (`bases/`), avec tout pour la refaire à trois niveaux : pas à pas pour débuter, tables et écrans prêts à coller pour adapter, code et commandes pour développer.

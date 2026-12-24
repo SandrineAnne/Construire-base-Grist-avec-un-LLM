@@ -72,7 +72,7 @@ Recueillir les actions dans les mots du métier et qui s'en servira, puis régle
 - **aucun doublon** (« P 12 » = « p-12 », double clic, deux collègues en même temps) ;
 - **tout s'y termine** : aucune action ne renvoie vers une autre page ;
 - **relu avec les yeux d'un nouvel arrivant** : situations du métier, lexique, aide intégrée.
-Menu : guichet en tête, pages rares sous « Pour aller plus loin ». Droits par profil, testés avec un compte de chaque profil.
+Menu : guichet en tête, pages rares sous « Pour aller plus loin ». **Droits** : jamais oubliés, jamais remplacés par un formulaire ou une page masquée, qui simplifient mais ne protègent pas. `scripts/poser_droits.py` les pose d'après la description de la base (propriétaire, responsable, contributeur, lecteur ; personne absente : rien) ; les tester avec un compte de chaque profil avant d'inviter (`references/droits.md`).
 
 ### 6. Faire essayer, puis installer
 - **Essai** par une personne qui saisira vraiment, sans aide : là où elle hésite, renommer ou simplifier.

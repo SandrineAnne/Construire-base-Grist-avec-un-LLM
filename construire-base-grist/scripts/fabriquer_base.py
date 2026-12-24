@@ -23,6 +23,7 @@ puis --controle. Le fichier contient :
   donnees_fictives   { Table: [ { Colonne: valeur } ] } ; pour une référence : numéro de ligne (1, 2…) ou texte de la colonne clé ;
                      pour une date : AAAA-MM-JJ, "J-12" (il y a 12 jours) ou "S+1.3" (mercredi de la semaine prochaine) ;
                      pour une pièce jointe : "fichier:chemin" (relatif au fichier de la base)
+  droits             facultatif, lu par poser_droits.py : qui modifie quoi (aucune règle n'est posée ici)
 Ne jamais y mettre de données réelles. Bibliothèque standard Python uniquement.
 """
 import argparse

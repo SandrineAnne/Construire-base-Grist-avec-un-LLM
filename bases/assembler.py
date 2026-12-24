@@ -34,9 +34,9 @@ ECRANS = {'guichet.html': 'La page d\'entrée : chercher, voir une fiche, saisir
           'budget-collectivite/consolidation.html': 'Toutes les propositions validées : arbitrages, totaux, export',
           'budget-collectivite/syntheses.html': 'La feuille pour les élus et les rapports en Word'}
 COMMUNS = ['LICENSE', 'references/bases-types.md', 'references/guichet.md', 'references/widgets.md', 'references/questionnaire.md', 'references/reprise-donnees.md', 'references/rapatriement-local.md',
-           'references/fiche-service-informatique.md', 'scripts/fabriquer_base.py', 'scripts/creer_base_grist.py', 'scripts/valider_schema.py', 'scripts/modeles_import.py',
+           'references/fiche-service-informatique.md', 'references/droits.md', 'scripts/poser_droits.py', 'scripts/fabriquer_base.py', 'scripts/creer_base_grist.py', 'scripts/valider_schema.py', 'scripts/modeles_import.py',
            'scripts/preparer_import.py', 'scripts/importer_grist.py', 'scripts/inspecter_grist.py', 'scripts/fiche_utilisateur.py', 'scripts/analyser_tableurs.py']
-BUDGET = ['LICENSE', 'references/base-budget.md', 'scripts/preparer_budget.py', 'scripts/fabriquer_base.py', 'scripts/creer_base_grist.py', 'scripts/valider_schema.py', 'assets/exemples/extraction-budget-fictive.csv']
+BUDGET = ['LICENSE', 'references/base-budget.md', 'references/droits.md', 'scripts/poser_droits.py', 'scripts/preparer_budget.py', 'scripts/fabriquer_base.py', 'scripts/creer_base_grist.py', 'scripts/valider_schema.py', 'assets/exemples/extraction-budget-fictive.csv']
 
 
 def lire(i):
@@ -138,7 +138,7 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 
 {tableau_ecrans(i, E)}
 
-{'Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous.' if not budget else 'Partir de votre extraction plutôt que des données inventées : [mode d’emploi](../../construire-base-grist/references/base-budget.md).'} Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/guichet.md).
+{'Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous.' if not budget else 'Partir de votre extraction plutôt que des données inventées : [mode d’emploi](../../construire-base-grist/references/base-budget.md).'} Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
 **La base entière tient dans [`{i}.json`](../../construire-base-grist/assets/bases-types/{i}.json)** : {len(b['tables'])} tables, {sum(len(t['colonnes']) for t in b['tables'])} colonnes dont {sum('formule' in x for t in b['tables'] for x in t['colonnes'])} calculées, {len(E)} écran{'s' if len(E) > 1 else ''}, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
@@ -158,7 +158,7 @@ python3 scripts/fabriquer_base.py assets/bases-types/{i}.json --serveur https://
 
 ## Avant de se lancer
 {puces(c['vigilance'])}
-- La base livrée ne pose aucun droit d'accès : décider qui voit et qui modifie avant d'ouvrir.
+- **La base livrée ne pose aucun droit d'accès.** Décider qui voit, qui saisit, qui décide, avant d'inviter : [le guide, et la commande qui pose les règles](../../construire-base-grist/references/droits.md).
 
 **La même base peut servir pour** : {', '.join(c['aussi'])}.
 """
@@ -264,7 +264,12 @@ Sans clé d'API : garder la base importée et la modifier dans Grist (listes, li
 Sur le poste de la personne, dans l'instance de son organisation, base fabriquée avec `--sans-donnees` : `references/reprise-donnees.md`. `scripts/modeles_import.py` donne un fichier vide par table ; `scripts/preparer_import.py` contrôle avant tout import, et son `rapport.md`, sans donnée, est le seul fichier à lire.
 
 ### 6. Ouvrir à l'équipe
-Aucun droit n'est posé dans la base livrée. Décider qui voit et qui modifie, poser les droits, les essayer avec un compte de chaque profil (`references/guichet.md`). Informatique interne : `references/fiche-service-informatique.md`.
+Aucun droit n'est posé dans la base livrée. Montrer à la personne ce que chacun pourra faire, en discuter, puis poser les règles :
+```bash
+python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --simulation
+python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --serveur https://… --doc IDENTIFIANT --responsable prenom.nom@exemple.fr
+```
+Un formulaire ou une page masquée simplifie, mais ne protège pas. Essayer avec un compte de chaque profil avant d'inviter (`references/droits.md`). Informatique interne : `references/fiche-service-informatique.md`.
 
 ## À dire avant de se lancer
 {puces(c['vigilance'])}
