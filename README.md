@@ -6,7 +6,7 @@
 
 La base est faite avec [Grist](https://www.getgrist.com/), un logiciel libre qui ressemble à un tableur, mais où les tableaux se parlent : le nom d'une commune s'écrit une fois, et tous ses dossiers le retrouvent.
 
-> 🟢 **Utilisable dès maintenant.** Les onze bases ont été essayées sur un vrai Grist. Avant d'inviter une équipe, poser les [droits d'accès](construire-base-grist/references/droits.md).
+> 🟢 **Utilisable dès maintenant.** Les onze bases ont été essayées sur un vrai Grist. Les serrures d'abord, les invités ensuite : poser les [droits d'accès](construire-base-grist/references/droits.md) avant d'ouvrir à une équipe.
 >
 > Un défaut, une idée ? [Le dire ici](../../issues) : une correction peut arriver le jour même.
 
