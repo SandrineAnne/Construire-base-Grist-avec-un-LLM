@@ -45,12 +45,21 @@ Le bandeau « Démonstration » s'affiche tant que le nom du dernier fichier cha
 **Commune ou intercommunalité** : les écrans parlent de « la collectivité » et fonctionnent tels quels avec ses propres directions et commissions. Les rapports Word suivent, eux, la forme d'un rapport de conseil départemental : les adapter dans `syntheses.html`, ou n'utiliser que les synthèses.
 
 ## Avant d'ouvrir aux directions
-La démonstration ne pose **aucune règle d'accès** : tout compte invité comme éditeur peut tout modifier. À faire poser et essayer avec un compte de chaque profil :
-- tables de structure et lignes de crédits en lecture seule, sauf pour la personne qui importe ;
-- états « Arbitrée », « Inscrite », « Non retenue » et montant retenu réservés aux finances ;
-- au choix, chaque direction limitée à ses propositions. Un total partiel serait trompeur : le dire à l'écran ou réserver la page aux finances.
+La démonstration ne pose **aucune règle d'accès** : tout compte invité comme éditeur peut tout modifier. Les règles sont prêtes, il faut les poser :
+```bash
+python3 scripts/poser_droits.py --base assets/bases-types/budget-collectivite.json --serveur https://… --doc IDENTIFIANT --responsable prenom.nom@exemple.fr
+```
+Elles s'appuient sur une table « Accès », une ligne par personne :
+- **finances** (profil « Responsable ») : tout, sauf la structure ; elles seules arbitrent, fixent le montant retenu et modifient une proposition arbitrée ;
+- **correspondant de direction** (profil « Contributeur », et sa direction dans « Périmètre ») : lit tout, ne crée et ne modifie que les propositions de sa direction, plus celles qu'il note pour une autre ; ne supprime que les siennes ;
+- **lecteur** : lit ; **personne absente de la table** : rien.
+
+Les lignes de crédits, les listes et les dates des DM ne sont modifiées que par les responsables. Un total partiel serait trompeur : c'est pourquoi tout le monde lit tout. Pour limiter aussi la lecture, et pour vérifier profil par profil : `droits.md`.
 
 Un budget non voté est un document préparatoire : choisir l'instance (celle de l'organisation de préférence) et les personnes invitées avant d'y mettre de vrais chiffres.
+
+## « Une question ? »
+L'écran des directions a son assistant, en bas à droite. On écrit comme on parle : « combien reste-t-il pour les collèges ? », « qu'est-ce qui dépasse ? », « et l'an dernier ? », « il faut 20 000 € de plus pour… ». **Ce n'est pas une IA** : il reconnaît de quoi on parle, puis lit les montants de l'écran. Il n'invente aucun chiffre, dit quand il ne sait pas, n'envoie et n'enregistre rien. Une demande de crédits ouvre le formulaire rempli, que la personne relit et valide.
 
 ## Limites
 - Le temps à prévoir est surtout celui des listes : la qualité des écrans dépend des intitulés, à écrire en clair.

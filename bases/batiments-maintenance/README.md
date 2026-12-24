@@ -62,7 +62,7 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | Lire un rapport PDF | Lit un rapport PDF et propose les anomalies à enregistrer | [`lire-un-rapport-pdf.html`](ecrans/lire-un-rapport-pdf.html) | [`analyseur-pdf.html`](../../construire-base-grist/assets/widgets-modeles/analyseur-pdf.html) |
 | Saisie de terrain | Saisie sur place, au téléphone ou à la tablette | [`saisie-de-terrain.html`](ecrans/saisie-de-terrain.html) | [`formulaire-saisie.html`](../../construire-base-grist/assets/widgets-modeles/formulaire-saisie.html) |
 
-Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/guichet.md).
+Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
 **La base entière tient dans [`batiments-maintenance.json`](../../construire-base-grist/assets/bases-types/batiments-maintenance.json)** : 7 tables, 66 colonnes dont 15 calculées, 7 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
@@ -83,6 +83,6 @@ python3 scripts/fabriquer_base.py assets/bases-types/batiments-maintenance.json 
 ## Avant de se lancer
 - La base rappelle les échéances ; la liste des contrôles obligatoires reste à établir avec votre préventeur.
 - Un rapport lu automatiquement se relit : c'est l'agent qui valide les anomalies trouvées.
-- La base livrée ne pose aucun droit d'accès : décider qui voit et qui modifie avant d'ouvrir.
+- **La base livrée ne pose aucun droit d'accès.** Décider qui voit, qui saisit, qui décide, avant d'inviter : [le guide, et la commande qui pose les règles](../../construire-base-grist/references/droits.md).
 
 **La même base peut servir pour** : des aires de jeux, des ouvrages d'art, des poteaux d'incendie, tout ce qu'on contrôle à date fixe.

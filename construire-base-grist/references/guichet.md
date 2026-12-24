@@ -161,9 +161,10 @@ Le modèle embarque le module de prise en main de la fabrique d'outils (`assets/
 Tout est **fabriqué à partir de `CONFIG`** : une question par action, par situation du nouvel arrivant, par geste du tableur, par mot du lexique, plus les questions courantes (annuler, doublon refusé, revenir à l'accueil, chercher dans une liste, droits, imprimer, sécurité de l'import). Bien écrire `debut`, `tableur` et les `intro` suffit donc à le rendre utile dès le premier jour. `CONFIG.aide` ajoute : `appli` (identifiant propre à la base), `referent`, `suppleant`, `lienDoc`, `signalement`, `synonymes` (les mots du service), `questions` (celles qui reviennent vraiment : essais, recette, tickets ; jamais inventées), `nouveautes`. `aide: false` pour s'en passer.
 À tester (`tests/test_guichet.py`) : une liste de questions écrites comme un agent les taperait, dont deux hors sujet qui doivent rester sans réponse (`PriseEnMain.assistant.verifier`).
 Dans les tests, un bouton de l'encadré replié porte le même repère que la tuile visible : viser la tuile (`.action[data-action="…"]`), sinon le test clique un bouton caché.
+- **Sur un écran de chiffres**, le même bouton répond avec les montants de la base (« combien reste-t-il pour… ? », « qu'est-ce qui dépasse ? ») : modèle dans `assets/bases-types/budget-collectivite/directions.html` (`repondre()`). Trois règles : il ne lit que ce que l'écran a déjà calculé, il dit la date des chiffres, il avoue quand il n'a pas compris. Le contrôler en recalculant chaque réponse d'après la table, pas à l'œil.
 
 ## Les droits des utilisateurs
-À proposer dès que d'autres personnes que les auteurs utiliseront la base. Profils types (à adapter, à faire valider par l'organisation) :
+Le guide complet, et le script qui pose les règles : `droits.md`. À proposer dès que d'autres personnes que les auteurs utiliseront la base. Profils types (à adapter, à faire valider par l'organisation) :
 | Profil | Rôle Grist | Peut |
 |---|---|---|
 | Mainteneur | propriétaire | tout, y compris la structure et les règles d'accès ; deux personnes au moins |
@@ -173,4 +174,4 @@ Dans les tests, un bouton de l'encadré replié porte le même repère que la tu
 Points d'attention :
 - **« On ne supprime que ce qu'on a créé soi-même »** : ajouter une colonne « Créé par » remplie à la création (formule de déclenchement `user.Email`, à la création seulement) et une règle d'accès sur la suppression. Cette règle est compatible avec la seconde vérification, qui ne retire que la ligne qu'on vient de créer.
 - **Les règles d'accès s'appliquent aussi aux widgets** : un widget ne lit et n'écrit que ce que la personne connectée a le droit de lire et d'écrire. Un widget à accès complet qui lit plusieurs tables peut donc échouer pour un profil restreint ; certaines fonctions demandent un accès complet en lecture au document. Pour un profil restreint, prévoir une entrée à part (formulaire Grist, ou petit guichet qui ne lit que ce qui est permis) et **tester avec un vrai compte de chaque profil** avant de promettre.
-- Les règles se décident avec l'organisation et vont dans la fiche pour le service informatique ; ne pas les activer par défaut dans un modèle diffusé.
+- Les règles se décident avec l'organisation et vont dans la fiche pour le service informatique ; ne pas les activer par défaut dans un modèle diffusé, mais dire comment les poser.

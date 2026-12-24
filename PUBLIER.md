@@ -26,7 +26,7 @@ Avant de commencer : dézipper `construire-base-grist-depot-github.zip` sur le p
 1. Sur la page du dépôt vide : lien **uploading an existing file**.
 2. Glisser **le contenu** du dossier dézippé (les fichiers et sous-dossiers, pas le dossier lui-même) dans la fenêtre. Edge et Chrome acceptent les dossiers.
 3. Vérifier que `.github/` et `.gitignore` sont bien partis : l'explorateur Windows masque parfois les fichiers commençant par un point ; sinon, les créer ensuite par **Add file** → **Create new file** en recopiant leur contenu.
-4. Message de validation : « Version 2.18.0 » → **Commit changes**.
+4. Message de validation : « Version 2.19.0 » → **Commit changes**.
 
 ### 1.4 Présentation et vérification
 1. Roue dentée à côté de **About** : ajouter les sujets `grist`, `base-de-donnees`, `ia`, `agent-skills`, `collectivites`, `secteur-public`, `francais`.
@@ -35,17 +35,17 @@ Avant de commencer : dézipper `construire-base-grist-depot-github.zip` sur le p
 
 ### 1.5 La version téléchargeable (Release)
 1. Colonne de droite → **Releases** → **Create a new release**.
-2. **Choose a tag** : taper `V2.18.0` → **Create new tag**.
-3. Titre : « 2.18.0 » ; texte : recopier la section 2.18.0 de `CHANGELOG.md`.
+2. **Choose a tag** : taper `V2.19.0` → **Create new tag**.
+3. Titre : « 2.19.0 » ; texte : recopier la section 2.19.0 de `CHANGELOG.md`.
 4. Glisser le fichier `construire-base-grist.skill` dans la zone des fichiers joints, **attendre la fin de l'envoi**, puis **Publish release**. Sans lui, le README renvoie les utilisateurs de Claude vers une page vide : vérifier qu'il apparaît sous **Assets** (oublié ? bouton crayon, glisser le fichier, **Update release**).
 
 ### 1.6 Variante en ligne de commande (pour un informaticien)
 ```bash
 cd construire-base-grist            # dossier dézippé
-git init -b main && git add . && git commit -m "Version 2.18.0"
+git init -b main && git add . && git commit -m "Version 2.19.0"
 git remote add origin https://github.com/<organisation>/construire-base-grist.git
 git push -u origin main
-git tag V2.18.0 && git push origin V2.18.0
+git tag V2.19.0 && git push origin V2.19.0
 ```
 
 ### 1.7 Le site d'essai (une seule fois)
@@ -78,10 +78,10 @@ Ces documents ne contiennent que des données fictives : ne jamais y mettre autr
 3. Déposer les fichiers : dans le projet vide, **Envoyer un fichier**, ou (plus simple pour un dossier entier) utiliser la variante en ligne de commande ci-dessous.
 ```bash
 git remote add forge https://<adresse-de-la-forge>/<groupe>/construire-base-grist.git
-git push -u forge main && git push forge V2.18.0
+git push -u forge main && git push forge V2.19.0
 ```
 4. Le fichier `.gitlab-ci.yml` lance la vérification à chaque dépôt : **Compilation** (ou CI/CD) → **Pipelines**, attendre le statut « réussi ». Si la forge n'a pas d'exécuteur de pipelines disponible, le pipeline restera « en attente » : ce n'est pas une erreur du dépôt.
-5. **Déploiement** → **Versions** → **Nouvelle version** : étiquette `V2.18.0`, notes reprises du `CHANGELOG.md`, et joindre `construire-base-grist.skill` (dans la description, glisser le fichier, ou l'ajouter comme lien vers le fichier).
+5. **Déploiement** → **Versions** → **Nouvelle version** : étiquette `V2.19.0`, notes reprises du `CHANGELOG.md`, et joindre `construire-base-grist.skill` (dans la description, glisser le fichier, ou l'ajouter comme lien vers le fichier).
 
 ### 2.3 Le miroir vers GitHub
 Dans le projet de la forge : **Paramètres** → **Dépôt** → **Mise en miroir des dépôts** :
@@ -102,5 +102,5 @@ Dans le projet de la forge : **Paramètres** → **Dépôt** → **Mise en miroi
 
 ## 4. Après la publication
 - **Répondre aux tickets** selon l'engagement affiché dans le README (même « sans support garanti », un mot de réponse est apprécié).
-- **Nouvelle version** : modifier, `python3 tests/verifier.py`, mettre à jour `CHANGELOG.md`, nouvelle étiquette (`V2.18.0`), nouvelle version publiée avec le fichier `.skill` régénéré.
+- **Nouvelle version** : modifier, `python3 tests/verifier.py`, mettre à jour `CHANGELOG.md`, nouvelle étiquette (`V2.19.0`), nouvelle version publiée avec le fichier `.skill` régénéré.
 - **Jamais de données réelles** dans les exemples, les tests ou les tickets.

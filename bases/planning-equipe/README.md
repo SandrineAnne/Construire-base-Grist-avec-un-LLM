@@ -53,7 +53,7 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 |---|---|---|---|
 | Planning de l’équipe | La grille du mois, la pose des jours et les soldes | [`planning-de-lequipe.html`](ecrans/planning-de-lequipe.html) | [`planning-equipe.html`](../../construire-base-grist/assets/widgets-modeles/planning-equipe.html) |
 
-Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/guichet.md).
+Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
 **La base entière tient dans [`planning-equipe.json`](../../construire-base-grist/assets/bases-types/planning-equipe.json)** : 5 tables, 30 colonnes dont 3 calculées, 1 écran, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
@@ -74,6 +74,6 @@ python3 scripts/fabriquer_base.py assets/bases-types/planning-equipe.json --serv
 ## Avant de se lancer
 - Ce n'est pas le logiciel des ressources humaines : les soldes officiels restent chez elles.
 - Jamais de motif d'absence médical : « absent » suffit.
-- La base livrée ne pose aucun droit d'accès : décider qui voit et qui modifie avant d'ouvrir.
+- **La base livrée ne pose aucun droit d'accès.** Décider qui voit, qui saisit, qui décide, avant d'inviter : [le guide, et la commande qui pose les règles](../../construire-base-grist/references/droits.md).
 
 **La même base peut servir pour** : un tableau d'astreintes, l'accueil d'une maison de services, l'occupation de salles ou de véhicules.

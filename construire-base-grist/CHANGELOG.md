@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.17.0 — 2026-12-24
+- **`poser_droits.py` et `references/droits.md`** : les règles d'accès d'une base, posées d'après sa description et vérifiables profil par profil. Clé `"droits"` du `.json` : lecture, périmètre, étape figée, colonnes réservées.
+- Base budget : assistant « Une question ? », recherche au début des mots.
+
 ## 1.16.0 — 2026-12-24
 - **Onzième base prête : le budget d'une collectivité**, données fictives. Cinq pages : écran des directions (suivi ligne à ligne, points d'attention, tendances depuis 2019, besoins pour la DM et le BP suivant), consolidation des finances, synthèses pour les élus et rapports en Word, guichet, statistiques. Mode d'emploi et adaptation : `references/base-budget.md`.
 - **`preparer_budget.py`** : de l'extraction d'un logiciel financier (CSV ou Excel, commune, intercommunalité ou département) à la base remplie, puis mises à jour des seuls montants. Aucun montant dans les messages, contrôle d'équilibre, totaux relus. Exemple fourni : une ville inventée.

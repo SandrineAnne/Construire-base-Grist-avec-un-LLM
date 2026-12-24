@@ -56,7 +56,7 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | Tableau de bord des demandes | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`tableau-de-bord-des-demandes.html`](ecrans/tableau-de-bord-des-demandes.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
 | Tableau de bord des projets | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`tableau-de-bord-des-projets.html`](ecrans/tableau-de-bord-des-projets.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
 
-Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/guichet.md).
+Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
 **La base entière tient dans [`relation-communes.json`](../../construire-base-grist/assets/bases-types/relation-communes.json)** : 6 tables, 42 colonnes dont 9 calculées, 3 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
@@ -77,6 +77,6 @@ python3 scripts/fabriquer_base.py assets/bases-types/relation-communes.json --se
 ## Avant de se lancer
 - Contacts et comptes rendus : des faits, jamais d'appréciation sur une personne. Chacun peut demander à lire sa fiche.
 - Prévoir qui supprime les contacts qui ont quitté leurs fonctions.
-- La base livrée ne pose aucun droit d'accès : décider qui voit et qui modifie avant d'ouvrir.
+- **La base livrée ne pose aucun droit d'accès.** Décider qui voit, qui saisit, qui décide, avant d'inviter : [le guide, et la commande qui pose les règles](../../construire-base-grist/references/droits.md).
 
 **La même base peut servir pour** : le suivi des usagers d'un service, un réseau de partenaires, des entreprises accompagnées.

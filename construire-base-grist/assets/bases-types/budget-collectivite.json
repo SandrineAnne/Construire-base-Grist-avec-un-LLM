@@ -1,6 +1,12 @@
 {
  "base": "Budget : suivi, DM et BP (démo)",
  "resume": "Chaque direction suit son budget et propose ses ajustements ; les finances arbitrent ; les synthèses pour les élus et les rapports se mettent à jour seuls. Département inventé.",
+ "droits": {
+  "lecture": ["Cles", "Lignes_de_lecture", "Precisions", "AP_AE", "Budgets"],
+  "perimetre": {"table": "Directions", "colonnes": {"Propositions": "Direction"}, "aussi": {"Propositions": "Exprimee_par"}},
+  "fige": {"Propositions": {"colonne": "Etat", "valeurs": ["Arbitrée", "Inscrite", "Non retenue"]}},
+  "reserve": {"Propositions": ["Ajustement_retenu", "Commentaire_arbitrage"]}
+ },
  "a_essayer": [
   "« Budget · directions » : choisir une direction, puis « Points d’attention » et « Tendances »",
   "Ajouter un besoin sur une ligne, puis le retrouver dans « Consolidation · finances »",

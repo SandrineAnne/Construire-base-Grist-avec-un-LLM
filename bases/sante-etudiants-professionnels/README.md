@@ -57,7 +57,7 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | Guichet unique | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
 | Tableau de bord des aides | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`tableau-de-bord-des-aides.html`](ecrans/tableau-de-bord-des-aides.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
 
-Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/guichet.md).
+Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
 **La base entière tient dans [`sante-etudiants-professionnels.json`](../../construire-base-grist/assets/bases-types/sante-etudiants-professionnels.json)** : 7 tables, 50 colonnes dont 14 calculées, 2 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
@@ -78,6 +78,6 @@ python3 scripts/fabriquer_base.py assets/bases-types/sante-etudiants-professionn
 ## Avant de se lancer
 - Des personnes et des montants d'aide : registre des traitements et avis du délégué à la protection des données avant toute vraie donnée.
 - Aucune information médicale n'a sa place dans cette base.
-- La base livrée ne pose aucun droit d'accès : décider qui voit et qui modifie avant d'ouvrir.
+- **La base livrée ne pose aucun droit d'accès.** Décider qui voit, qui saisit, qui décide, avant d'inviter : [le guide, et la commande qui pose les règles](../../construire-base-grist/references/droits.md).
 
 **La même base peut servir pour** : des bourses d'études, des aides à l'emploi, toute aide versée en plusieurs fois contre un engagement.

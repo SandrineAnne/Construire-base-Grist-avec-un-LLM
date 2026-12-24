@@ -71,7 +71,7 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | Guichet unique | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
 | Statistiques | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`statistiques.html`](ecrans/statistiques.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
 
-Partir de votre extraction plutôt que des données inventées : [mode d’emploi](../../construire-base-grist/references/base-budget.md). Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/guichet.md).
+Partir de votre extraction plutôt que des données inventées : [mode d’emploi](../../construire-base-grist/references/base-budget.md). Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
 **La base entière tient dans [`budget-collectivite.json`](../../construire-base-grist/assets/bases-types/budget-collectivite.json)** : 17 tables, 130 colonnes dont 13 calculées, 5 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
@@ -92,6 +92,6 @@ python3 scripts/fabriquer_base.py assets/bases-types/budget-collectivite.json --
 ## Avant de se lancer
 - Un budget non voté est un document préparatoire : choisir l'hébergement et les invités avant d'y mettre de vrais chiffres.
 - La base lit une extraction du logiciel financier ; elle ne le remplace pas et n'y renvoie rien.
-- La base livrée ne pose aucun droit d'accès : décider qui voit et qui modifie avant d'ouvrir.
+- **La base livrée ne pose aucun droit d'accès.** Décider qui voit, qui saisit, qui décide, avant d'inviter : [le guide, et la commande qui pose les règles](../../construire-base-grist/references/droits.md).
 
 **La même base peut servir pour** : le budget d'un établissement ou d'un syndicat, un plan pluriannuel d'investissement.

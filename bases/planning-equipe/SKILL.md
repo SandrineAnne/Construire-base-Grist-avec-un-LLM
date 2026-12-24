@@ -72,7 +72,12 @@ Sans clé d'API : garder la base importée et la modifier dans Grist (listes, li
 Sur le poste de la personne, dans l'instance de son organisation, base fabriquée avec `--sans-donnees` : `references/reprise-donnees.md`. `scripts/modeles_import.py` donne un fichier vide par table ; `scripts/preparer_import.py` contrôle avant tout import, et son `rapport.md`, sans donnée, est le seul fichier à lire.
 
 ### 6. Ouvrir à l'équipe
-Aucun droit n'est posé dans la base livrée. Décider qui voit et qui modifie, poser les droits, les essayer avec un compte de chaque profil (`references/guichet.md`). Informatique interne : `references/fiche-service-informatique.md`.
+Aucun droit n'est posé dans la base livrée. Montrer à la personne ce que chacun pourra faire, en discuter, puis poser les règles :
+```bash
+python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --simulation
+python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --serveur https://… --doc IDENTIFIANT --responsable prenom.nom@exemple.fr
+```
+Un formulaire ou une page masquée simplifie, mais ne protège pas. Essayer avec un compte de chaque profil avant d'inviter (`references/droits.md`). Informatique interne : `references/fiche-service-informatique.md`.
 
 ## À dire avant de se lancer
 - Ce n'est pas le logiciel des ressources humaines : les soldes officiels restent chez elles.

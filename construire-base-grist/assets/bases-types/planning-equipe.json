@@ -6,6 +6,7 @@
   "La grille : effectif présent en rouge sous le minimum",
   "Tableau de bord : taux d’absence et jours en tension"
  ],
+ "droits": { "lecture": ["Agents"] },
  "mots_cles": ["planning", "congés", "équipe", "télétravail", "présence", "absence"],
  "tables": [
   {

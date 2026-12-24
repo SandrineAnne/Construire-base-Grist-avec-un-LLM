@@ -86,7 +86,7 @@ Relevés sur Grist 1.7.23, utiles même sans ce projet :
 - **Déposer une pièce jointe** depuis un widget exige l'en-tête `X-Requested-With`, sinon « Failed to fetch ».
 - **Une colonne numérique accepte du texte** : un nombre s'échappe comme le reste avant d'être affiché.
 - **`window.print()` peut ne rien faire**, sans erreur, dans le cadre isolé du widget : le détecter par `beforeprint` et proposer un téléchargement.
-- **Un widget ne sait pas qui est connecté.** Restreindre une saisie relève des règles d'accès, pas du widget.
+- **Un widget ne sait pas qui est connecté**, et masquer une page ou une colonne ne ferme pas la table. Restreindre relève des règles d'accès : [`droits.md`](../construire-base-grist/references/droits.md).
 - **Un `.grist` téléchargé garde son historique** : anciennes valeurs, adresses des auteurs. Utiliser `?nohistory=true`, vérifier avec `inspecter_grist.py`.
 
 ## Outils
@@ -98,6 +98,7 @@ Relevés sur Grist 1.7.23, utiles même sans ce projet :
 | `analyser_formats.py` | JSON, XML, structure SQL, ODS |
 | `valider_schema.py` | contrôles du modèle et plan de création |
 | `fabriquer_base.py` | base complète à partir d'un seul fichier : tables, formules, couleurs, guichet, tableaux de bord, menu, données fictives ; `--controle` sans réseau |
+| `poser_droits.py` | règles d'accès d'après la description de la base : propriétaire, responsable, contributeur, lecteur ; personne absente de la table « Accès » : rien. Périmètre, étape figée, colonnes réservées ; `--simulation`, `--retirer` |
 | `fiche_utilisateur.py` | fiche d'une page pour les utilisateurs de la base, modifiable et imprimable |
 | `creer_base_grist.py` | construction des tables par l'API (simulation, certificat interne, fuseau) |
 | `tester_widget.py` | test d'un widget dans un Grist simulé qui garde les écritures ; plusieurs navigateurs |
