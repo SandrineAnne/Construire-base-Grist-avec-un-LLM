@@ -1,0 +1,81 @@
+# Des écrans, pas des tableaux
+
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+
+![Avant : la table des équipements telle que Grist l'affiche, seize lignes et des titres de colonnes. Après : la même table en écran, avec le titre « 16 équipements : 2 en retard, 3 bientôt », douze mois d'échéances et une carte par équipement](images/ecran-avant-apres.png)
+*Les deux images montrent les mêmes seize lignes, dans le même Grist. Données inventées.*
+
+> **La règle.** Personne ne doit avoir à comprendre la base pour faire son travail.
+>
+> **Le garde-fou.** Si on ne sait pas dire qui ouvre un écran, et quand, on ne le construit pas : on le regroupe avec un autre.
+
+## Pourquoi
+Un tableau convient à la personne qui l'a construit. Pour les autres, il pose des questions avant de rendre service : que veut dire cette colonne ? où dois-je écrire ? ai-je le droit de changer ça ? Alors on ne l'ouvre plus, et l'ancien fichier Excel revient.
+
+Un écran répond avant qu'on demande : où on en est, ce qui presse, quoi faire.
+
+**Les tableaux ne disparaissent pas.** Ils restent dans « Données source », en bas du menu de Grist, pour qui veut trier, comparer ou coller cinquante lignes.
+
+## Ce que fait chaque écran
+| De haut en bas | Exemple |
+|---|---|
+| son rôle, en une phrase | « Voir ce qui est à contrôler, et noter un contrôle fait. » |
+| où on en est, en grand | « 16 équipements : 2 en retard, 3 bientôt » |
+| une image choisie pour la question du jour | douze mois, un point par équipement |
+| une carte par ligne, avec le geste le plus courant | « Contrôlé aujourd'hui » |
+| un bouton pour ajouter, avec le verbe du métier | « Signaler une anomalie » |
+
+Partout les mêmes gestes : ajouter, corriger, retirer, **annuler**. Un texte commencé n'est jamais perdu. Un refus s'explique en français.
+
+![Écran « Anomalies » : trois anomalies ouvertes dont une critique, un chemin en trois étapes, signalée, confiée, réparée, avec un point par anomalie, puis une carte par anomalie avec le bouton « C'est réparé »](images/ecran-anomalies.png)
+*Une autre table, une autre question, une autre image : ici, où en est chaque anomalie sur son chemin.*
+
+## « Entretenir la base », dans toutes les bases
+Une base que personne n'entretient se dégrade sans bruit. Cette page est dans tous les menus :
+
+![Page « Entretenir la base » : « La base est saine », quatre contrôles refaits tout seuls, puis les gestes du mois avec leur jauge et le bouton « Fait aujourd'hui »](images/ecran-entretenir.png)
+
+- **ce qui cloche** : des contrôles qui se refont tout seuls, et la page où corriger ;
+- **les gestes à refaire** : pourquoi, comment, tous les combien, qui, et qui remplace ;
+- **les exemples à effacer**, d'un coup, avant de commencer pour de vrai ;
+- **les écrans à mettre à jour**, en un clic.
+
+## Mettre à jour les écrans en un clic
+Le code des écrans vit dans un dépôt : un dossier en ligne qui garde toutes les versions. La page « Entretenir la base » compare, dit ce qui change en une phrase, et remplace les écrans cochés.
+
+- **Jamais tout seul** : une personne clique.
+- **Jamais les données** : seul le code des écrans change.
+- **Toujours réversible** : la flèche « Annuler » de Grist remet les anciens.
+- **Un écran retouché sur place** est signalé, et n'est jamais remplacé sans accord.
+
+### GitHub, GitLab : au choix
+| | GitHub | GitLab de votre organisation |
+|---|---|---|
+| Pour | montrer, partager avec tous | garder la main, chez soi |
+| Mettre en ligne | *Settings > Pages* | le fichier `.gitlab-ci.yml` fourni |
+| À vérifier | rien | que le serveur accepte d'être lu depuis Grist (c'est le réglage d'origine de GitLab Pages, un administrateur peut le couper) |
+| Essayé | oui, sur une vraie base | **pas encore** : dites-nous si vous le faites |
+
+L'adresse se change dans la page elle-même. Une organisation peut donc partir de ce dépôt, tenir sa propre copie, et ne plus dépendre de personne. **C'est le sens du projet : un commun, que chacun peut reprendre chez soi.**
+
+À savoir : un écran lit toute la base. On ne prend donc ses écrans que d'une adresse de confiance.
+
+## Le faire pour votre base
+Dites à l'assistant : « **Remplace les tableaux du menu par des écrans. Commence par un seul, celui que nous ouvrons le plus.** »
+
+Il vous demandera qui ouvre chaque page, et quand. Puis :
+1. il fait **un** écran, avec des données inventées ;
+2. trois à cinq collègues l'essaient, quinze minutes, sans aide ;
+3. il corrige, et seulement après il fait les autres.
+
+Cet essai compte plus que tous les contrôles automatiques. Dans une base réelle, deux pages annonçaient l'une 9 questions, l'autre 12. Aucun contrôle ne l'avait vu ; une utilisatrice, en dix secondes.
+
+## Ce qu'un écran ne fait pas
+- **Protéger.** Cacher un tableau ne le ferme pas : il faut poser les [droits d'accès](../construire-base-grist/references/droits.md).
+- **Savoir qui est connecté.** Une fonction choisie dans une liste n'est pas une signature.
+- **Remplacer une IA, ni en avoir besoin.** L'assistant aide à fabriquer l'écran. Ensuite, l'écran tourne sans aucune IA, sans abonnement, et rien ne sort de la base.
+
+## Pour les personnes techniques
+Un moteur commun, un court réglage par page : [`assets/ecrans/LISEZMOI.md`](../construire-base-grist/assets/ecrans/LISEZMOI.md). La règle complète et la liste de contrôle : [`references/ecrans.md`](../construire-base-grist/references/ecrans.md). Coût à prévoir : ces écrans sont du code. Un seul moteur les rend tenables ; dix moteurs différents, non.
+
+**Où en sont les onze bases prêtes ?** Elles datent d'avant cette règle. Elles s'ouvrent sur un guichet, un planning ou des écrans soignés, mais leur menu montre encore des tableaux, et la page « Entretenir la base » n'y est pas. C'est le prochain chantier.

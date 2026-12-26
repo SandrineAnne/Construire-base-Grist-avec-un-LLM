@@ -1,6 +1,12 @@
 # Journal des versions
 
-## Non publié
+## 2.20.0 — 2026-12-26
+- **Des écrans, pas des tableaux** (skill 1.18.0) : la règle, son garde-fou, un moteur d'écrans prêt à régler avec trois exemples, et la page « Entretenir la base ». Page illustrée : `docs/ecrans.md`.
+- **Mise à jour des écrans en un clic**, depuis GitHub, un GitLab ou tout site qui se laisse lire depuis Grist. Essayée sur une vraie base avec GitHub ; GitLab reste à essayer.
+- **`.gitlab-ci.yml`** : annoncé par `PUBLIER.md`, il manquait. Contrôles et site d'essai, pour qui tient sa propre copie.
+- Nouveau modèle « suivi des demandes », contrôle des liens d'une base, nettoyage d'un modèle avant de le partager. Détail : `construire-base-grist/CHANGELOG.md`.
+- Tests : `test_ecrans.py`, `test_suivi.py`.
+- **Connu** : les onze bases prêtes ne suivent pas encore la nouvelle règle.
 - Page d'accueil du site : protection contre le code injecté (politique de sécurité du contenu), sans aucun script autorisé.
 - Contrôles automatiques : actions GitHub figées sur une version vérifiée.
 

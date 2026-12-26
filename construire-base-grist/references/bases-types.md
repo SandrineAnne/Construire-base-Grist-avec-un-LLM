@@ -6,6 +6,8 @@ Chaque base de `assets/bases-types/` existe en deux fichiers :
 
 Les communes, organismes, personnes et montants sont inventés.
 
+**À savoir avant d'en partir** : ces bases datent d'avant la règle « des écrans, pas des tableaux » (`ecrans.md`). Leur menu montre encore des tableaux, et la page « Entretenir la base » n'y est pas. En partant de l'une d'elles, remplacer ces pages par des écrans et ajouter `assets/ecrans/ecrans/entretenir.js`.
+
 ## Laquelle
 | Base | Pour | Mots de l'agent |
 |---|---|---|

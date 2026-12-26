@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>À quoi sert cette page</title>
+<!-- Bandeau de rôle, version 1.0. À poser en haut d'une page qui montre un tableau : à quoi elle sert, qui la remplit, le geste à faire.
+     Widget Creator relié à la table de la page, accès « Lire la table ». Il ne lit aucune donnée et n'écrit rien. Hauteur conseillée : 24 dans la mise en page.
+     Sur un écran bas, il passe tout seul à une version courte : il doit se lire en entier, sans défiler. -->
+<script src="grist-plugin-api.js"></script>
+<style>
+:root { --encre: #1a2145; --second: #515a7c; --carte: #fff; --trait: #dbe0f0; --bleu: #283583; --pale: #e6eafa; --jaune-p: #fdeec9; --ocre: #6b4a00; }  /* couleurs à adapter */
+[data-grist-appearance=dark] { --encre: #eef1f8; --second: #b9c1d6; --carte: #282d40; --trait: #434a66; --bleu: #b7c1ff; --pale: #39426a; --jaune-p: #4d3d16; --ocre: #ffdf96; }
+* { box-sizing: border-box; } body, h1, p { margin: 0; } body { color: var(--encre); font: 400 16px/1.5 var(--grist-theme-font-family, 'Segoe UI', system-ui, sans-serif); }
+html { font-size: 16px; height: 100%; } body { background: var(--carte); font-size: 1rem !important; } main { padding: .7rem 1.3rem .75rem; } .titre { display: flex; align-items: center; gap: .3rem 1rem; } .titre i { font-style: normal; font-size: 2rem; line-height: 1; } .titre > div { flex: 1 1 auto; min-width: 0; } h1 { font-size: 1.45rem; line-height: 1.15; font-weight: 750; letter-spacing: -.022em; } .titre p { margin-top: .1rem; line-height: 1.35; } .titre > span { border-radius: 99px; padding: .3rem 1rem; font-weight: 650; white-space: nowrap; flex: none; } .tous { background: var(--jaune-p); color: var(--ocre); } .equipe { background: var(--pale); color: var(--bleu); } .geste { display: none; }
+dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem 1.6rem; margin: .55rem 0 0; } dl div { border-top: 3px solid var(--trait); padding-top: .25rem; } dt { font-weight: 650; color: var(--second); font-size: .94rem; } dd { margin: 0; line-height: 1.35; font-size: .98rem; }
+.court main { padding: .45rem 1.1rem; } .court dl, .court .ligne { display: none; } .court .geste { display: block; } .court h1 { font-size: 1.32rem; } .court .titre i { font-size: 1.8rem; }
+@media (max-width: 760px) { dl { grid-template-columns: minmax(0, 1fr); } .titre { flex-wrap: wrap; } .titre > div { flex-basis: 60%; } }
+</style></head><body><main></main>
+<script>
+(function () {
+  'use strict';
+  /* À RÉGLER : une ligne par table affichée. Le bandeau reconnaît sa page à la table à laquelle il est relié (données du widget).
+     table : [emoji, à quoi sert la page (verbe à l'infinitif), ce qu'est une ligne, qui la remplit, le geste à faire ici, qui la lit, à savoir] */
+  const LECTEURS = { tous: '👀 Lu par tout le service', equipe: '🔒 Réservé à l’équipe' };
+  const ROLES = {
+    Equipements: ['🧯', 'Tenir la liste des équipements', 'Une ligne = un équipement.', 'Le responsable du bâtiment.', 'Ajouter l’équipement, puis choisir son site dans la liste.', 'tous', 'Le tableau de bord s’en sert.'],
+    Controles: ['🗓️', 'Noter chaque contrôle fait', 'Une ligne = un contrôle.', 'La personne qui reçoit le rapport.', 'Écrire la date, puis choisir le résultat. L’échéance suivante se calcule toute seule.', 'equipe', 'Une échéance proche passe en orange.'],
+  };
+  const $ = s => document.querySelector(s), esc = v => String(v).replace(/ ([?!:;»=…])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+  /* Tout doit se lire sans faire défiler, quelle que soit la hauteur de l'écran : la version longue si elle tient, sinon la courte, sinon en plus petit. */
+  function tenir() {
+    const h = document.documentElement, trop = () => document.body.scrollHeight > h.clientHeight + 1; h.style.fontSize = ''; document.body.className = ''; if (!trop()) return; document.body.className = 'court';
+    for (let n = 15.5; trop() && n >= 11; n -= .5) h.style.fontSize = n + 'px';
+  }
+  addEventListener('resize', tenir);
+  function montrer(t) {
+    const r = ROLES[t]; if (!r) { $('main').textContent = 'Cette page n’a pas encore de mode d’emploi.'; return; }
+    $('main').innerHTML = `<div class="titre"><i aria-hidden="true">${r[0]}</i><div><h1>${esc(r[1])}</h1><p class="ligne">${esc(r[2])}</p><p class="geste"><b>À faire ici :</b> ${esc(r[4])}</p></div><span class="${r[5]}">${esc(LECTEURS[r[5]] || '')}</span></div>
+    <dl><div><dt>Qui remplit ?</dt><dd>${esc(r[3])}</dd></div><div><dt>Que faire ici ?</dt><dd>${esc(r[4])}</dd></div><div><dt>À savoir</dt><dd>${esc(r[6])}</dd></div></dl>`; tenir();
+  }
+  grist.ready({ requiredAccess: 'read table' });
+  grist.selectedTable.getTableId().then(montrer).catch(() => montrer(''));
+})();
+</script></body></html>

@@ -32,7 +32,8 @@ Python 3.9 ou plus. Dépendances facultatives (`pip install -r requirements.txt`
 | [`construire-base-grist/`](../construire-base-grist/) | la skill, autonome : c'est ce dossier qui est livré en `.skill` |
 | … [`SKILL.md`](../construire-base-grist/SKILL.md), [`references/`](../construire-base-grist/references/) | la méthode ; chaque référence n'est chargée qu'à son étape |
 | … [`assets/bases-types/`](../construire-base-grist/assets/bases-types/) | onze bases : `.json` (source) et `.grist` (fabriqué) ; un dossier du même nom quand la base a ses propres écrans |
-| … [`assets/widgets-modeles/`](../construire-base-grist/assets/widgets-modeles/) | dix widgets, un fichier HTML chacun, réglés par un bloc `CONFIG` |
+| … [`assets/widgets-modeles/`](../construire-base-grist/assets/widgets-modeles/) | douze widgets, un fichier HTML chacun, réglés par un bloc `CONFIG` |
+| … [`assets/ecrans/`](../construire-base-grist/assets/ecrans/LISEZMOI.md) | les écrans qui remplacent les tableaux : un moteur, un réglage par page, assembleur, essais, mise à jour en un clic ([présentation](ecrans.md)) |
 | … [`scripts/`](../construire-base-grist/scripts/), [`lanceurs/`](../construire-base-grist/lanceurs/) | Python sans dépendance obligatoire ; menus Windows, Mac, Linux |
 | [`bases/`](../bases/README.md) | un dossier par base : page, écrans extraits, skill ; fabriqué par `assembler.py` d'après `catalogue.json` et les bases. Cas d'usage détaillé : [`cas-budget.md`](cas-budget.md) |
 | [`essayer/`](../essayer/LISEZMOI.md), `index.html` | le site d'essai : Grist dans le navigateur, sans serveur |
@@ -87,6 +88,8 @@ Relevés sur Grist 1.7.23, utiles même sans ce projet :
 - **Une colonne numérique accepte du texte** : un nombre s'échappe comme le reste avant d'être affiché.
 - **`window.print()` peut ne rien faire**, sans erreur, dans le cadre isolé du widget : le détecter par `beforeprint` et proposer un téléchargement.
 - **Un widget ne sait pas qui est connecté**, et masquer une page ou une colonne ne ferme pas la table. Restreindre relève des règles d'accès : [`droits.md`](../construire-base-grist/references/droits.md).
+- **L'accès d'un widget** est rangé dans `options.customView`, un texte JSON (`{"access":"full"}`), pas à côté de son code.
+- **Le menu affiche une lettre** devant une page dont le nom n'a pas d'emoji, et coupe un nom de plus de 22 signes.
 - **Un `.grist` téléchargé garde son historique** : anciennes valeurs, adresses des auteurs. Utiliser `?nohistory=true`, vérifier avec `inspecter_grist.py`.
 
 ## Outils
@@ -102,6 +105,8 @@ Relevés sur Grist 1.7.23, utiles même sans ce projet :
 | `fiche_utilisateur.py` | fiche d'une page pour les utilisateurs de la base, modifiable et imprimable |
 | `creer_base_grist.py` | construction des tables par l'API (simulation, certificat interne, fuseau) |
 | `tester_widget.py` | test d'un widget dans un Grist simulé qui garde les écritures ; plusieurs navigateurs |
+| `verifier_liens.py` | carte des liens d'une base : liens cassés, erreurs, valeurs hors liste, doublons, textes à transformer en liens |
+| `nettoyer_modele.py` | retirer l'historique et les adresses d'un .grist avant de le partager |
 | `inspecter_grist.py` | contenu d'un .grist et, avant partage : historique, adresses de courriel, langue et fuseau |
 | `modeles_import.py` | fichiers d'import vides et valeurs acceptées, à partir du modèle |
 | `convertir_grille.py` | grille « personnes × jours » (avec ou sans matin / après-midi), comme un planning → une ligne par personne et par jour |

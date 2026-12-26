@@ -67,4 +67,8 @@ Une formule qui lit une table créée plus tard s'ajoute en second passage : `sc
 - Une page par table (consultation, corrections), plus les pages métier : retards ou échéances dépassées, tableau de bord, carte, saisie, fiche de préparation, outil intégré.
 - **Un seul affichage par page** : si une sélection est nécessaire, elle est intégrée au widget (liste déroulante) plutôt que dans un tableau lié.
 - **Ordre du menu** : une page d'entrée « Guichet » en tête (ou juste après l'accueil) quand la base a plus de six pages ; les pages métier du quotidien au premier niveau ; tables complètes, référentiels, imports et historique rangés en sous-pages de « Pour aller plus loin » (`guichet.md`).
+- **Une page de suivi** dès qu'une table a un statut et deux dates (arrivée, fin) : modèle `suivi.html` (`widgets.md`), juste après le guichet, le tableau complet rangé dessous. Prévoir au schéma : date d'arrivée, date limite, statut à trois valeurs, texte de la suite donnée, date de fin.
 - **Une clé métier par table saisie** : les colonnes qui, ensemble, désignent la même chose (site + repère, site + date…). Grist n'impose pas l'unicité : ce sont les widgets et les imports qui la font respecter, en comparant une forme simplifiée (sans accents, majuscules, espaces ni ponctuation).
+
+## Avant de valider le modèle
+Relire chaque colonne de texte : désigne-t-elle une ligne d'une autre table, ou de la même ? Alors c'est une Référence. Prévoir pour chaque lien ce qui arrive si la ligne visée est supprimée ou ne sert plus : `clarte-et-liens.md`, C.

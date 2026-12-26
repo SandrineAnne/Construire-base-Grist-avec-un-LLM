@@ -1,0 +1,8 @@
+{
+ "dit": "Le menu de la base : une famille par verbe. Une page, un écran, aucun tableau. Titre de famille en capitales avec une icône bien visible ; pages avec un petit repère discret, d'une couleur par famille.",
+ "pages": [
+  {"nom": "🛠️ SUIVRE LE MATÉRIEL", "ecran": "equipements"},
+  {"nom": "🔹 Anomalies", "ecran": "anomalies", "dans": 1},
+  {"nom": "🔧 ENTRETENIR LA BASE", "ecran": "entretenir"}
+ ]
+}

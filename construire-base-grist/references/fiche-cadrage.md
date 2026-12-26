@@ -13,9 +13,14 @@
 - Échéance = … ; statut : en retard / bientôt (… jours) / à jour / jamais fait
 - Autres alertes : document manquant, anomalie critique, …
 
-**Pages (un seul affichage chacune)**
-- … (table) · retards · tableau de bord · carte · saisie · fiche · outil intégré
-- Guichet (si plus de six pages ou plusieurs personnes qui saisissent) : actions … ; clé de chaque action (ce qui désigne « la même chose ») : … ; pages rangées sous « Pour aller plus loin » : …
+**Écrans** (aucun tableau dans le menu ; pas de réponse à « qui, quand », pas d'écran)
+| Écran | Qui l'ouvre, et quand | Le geste | L'image | Tables |
+|---|---|---|---|---|
+| … | … | … | … | … |
+| Entretenir la base | la personne qui la tient, chaque semaine | lire les contrôles, noter les gestes | jauges | Controles_base, Entretien |
+
+**Le premier écran à faire essayer :** … ; **par qui** (3 à 5 personnes) : … ; **le :** …
+- Guichet, s'il est justifié (trois gestes ou plus par personne, usage rare, autres services) : actions … ; clé de chaque action (ce qui désigne « la même chose ») : … ; pages rangées sous « Pour aller plus loin » : …
 
 **Qui utilise la base :** maintenant … ; plus tard … ; profils et droits proposés : mainteneur / chargé / lecteur / contributeur
 

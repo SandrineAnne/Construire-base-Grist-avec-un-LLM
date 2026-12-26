@@ -1,0 +1,23 @@
+# Pour qui tient sa propre copie sur un GitLab (forge de l'ADULLACT, GitLab de l'organisation).
+# Écrit d'après la documentation de GitLab ; pas encore essayé sur une vraie instance : dites-nous.
+stages: [verifier, publier]
+
+verification:
+  stage: verifier
+  image: mcr.microsoft.com/playwright/python:v1.55.0-noble
+  script:
+    - pip install --break-system-packages openpyxl python-docx pypdf pytest reportlab playwright==1.55.0
+    - python3 -m pytest tests/ -q
+    - python3 tests/verifier.py
+
+# Le site d'essai et les écrans des bases : https://<groupe>.<domaine des pages>/<projet>/
+pages:
+  stage: publier
+  image: alpine:3.22
+  script:
+    - mkdir -p public
+    - cp -r index.html essayer bases docs construire-base-grist public/
+  artifacts:
+    paths: [public]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

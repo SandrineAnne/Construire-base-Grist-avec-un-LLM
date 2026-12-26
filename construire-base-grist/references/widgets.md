@@ -59,6 +59,8 @@ On part toujours d'un modèle de `assets/widgets-modeles/` et on ne règle que s
 
 | Besoin dit par l'agent | Modèle | Ce qu'il fait |
 |---|---|---|
+| Remplacer un tableau du menu, quel qu'il soit | `assets/ecrans/` (`ecrans.md`) | un écran par geste, un court réglage par page ; ajouter, corriger, retirer, annuler |
+| « Où en est chaque demande ? », un statut et deux dates | `suivi.html` | un fil par demande, trois colonnes, relances, sujets qui reviennent |
 | « Une seule page pour tout faire », plusieurs personnes saisissent | `guichet.html` | page d'entrée : consulter, saisir, suivre, importer un fichier ou un dossier ; aide intégrée ; aucun doublon |
 | « Des chiffres », « un tableau de bord », « une carte », quelle que soit la table | `indicateurs.html` | reconnaît seul la commune (même dans une table liée), les dates, catégories, nombres, alertes ; tableau de bord, territoires, cartes, PDF |
 | Une activité faite de séances et de participants | `statistiques.html`, `carte-seances.html` | statistiques d'activité prêtes pour les élus, zones blanches, bassin d'origine, PDF |
@@ -105,6 +107,48 @@ Deux modèles issus de widgets utilisés en service, pour toute activité faite 
 - **Ouvrir une pièce jointe depuis un widget** : jeton `grist.docApi.getAccessToken({ readOnly: true })` (il expire en quelques minutes : le redemander), puis `fetch(baseUrl + '/attachments/' + id + '/download?auth=' + jeton)` → `blob` → `URL.createObjectURL`. Afficher une photo depuis cette adresse et l'agrandir dans le widget ; télécharger un PDF par un lien `download` sur cette adresse. **Ne pas compter sur un nouvel onglet** (`target="_blank"`, `window.open`) : sur une instance réelle, le cadre du widget n'avait pas `allow-popups` (`allow-scripts allow-modals allow-downloads allow-forms`), et rien ne s'ouvre, sans erreur.
 - **Tester qu'une image est affichée** : `img.complete` vaut `true` pour une image **sans adresse** ; attendre une adresse posée et `naturalWidth > 0`, sinon le test conclut trop tôt (cas réel : un contrôle en échec à tort, puis réussi).
 - **Lire une liste de références ou de pièces jointes** : l'API REST renvoie `["L", 12, 13]`, le point d'accès SQL renvoie `[12,13]` (texte JSON, sans `"L"`). Ne garder que les nombres.
+- **Ce que le cadre d'un widget ne sait pas faire** (`sandbox="allow-scripts allow-modals allow-downloads allow-forms"`) : ouvrir un onglet, changer d'adresse, ouvrir une autre page de la base, garder quelque chose d'une visite à l'autre. Ne pas écrire « cliquer pour aller à la page X » : dire le nom de la page, ou faire le geste sur place.
+- **Afficher une page extérieure dans un widget** : une `iframe` dans un `<dialog>` fonctionne, et les deux pages se parlent par `postMessage`. L'origine reçue vaut « null » : contrôler `e.source === iframe.contentWindow`, donner une forme fixe aux messages, limiter la longueur du texte rendu. Rien ne part sur le réseau. Dire d'où vient la page, et prévoir le cas où elle ne s'ouvre pas.
+- **Un message dans une fenêtre ouverte** (`showModal`) : tout ce qui est hors de la fenêtre est inerte. Un bouton « Annuler » placé dans la page ne se clique plus : déplacer la zone de message dans la fenêtre ouverte, puis la remettre à la fermeture.
+- **Glisser-déposer** : dans Firefox, un `<button>` ne se glisse pas. Mettre `draggable` sur l'élément de liste et un `div role="button" tabindex="0"` dedans, avec Entrée et Espace. Offrir toujours le même geste au clavier, dans la fiche.
+- **64 Ko par widget** par le connecteur : si la page dépasse, raccourcir avec terser (deux ou trois passes), retirer les commentaires, et surtout **en faire deux pages** quand elles répondent à deux questions.
+- **L'ouvrir pour de vrai avant de dire « en ligne »** : relire le code enregistré ne suffit pas. Si le document n'est plus public, l'essai sans compte affiche « Accès refusé » : le dire à la personne, elle seule règle le partage.
+
+## Suivre des demandes : le modèle `suivi.html`
+Pour tout ce qui arrive, attend, puis se termine : demandes de communes, signalements, dossiers, anomalies, réservations. À proposer dès qu'une base a un statut et deux dates.
+- **Ce que la page montre** : une phrase (« 12 questions en cours, dont 1 en retard et 1 à relancer »), **un fil par demande** du jour d'arrivée au jour de réponse, trois colonnes (à faire, attend l'autre, terminé), les sujets qui reviennent. Un clic ouvre la fiche : le parcours de la demande, la réponse, les réponses déjà données sur le même sujet.
+- **Ce qu'on règle** : le bloc `CONFIG` seulement (table, colonnes, états, délais, textes). Sans état d'attente, la colonne disparaît ; une colonne Texte ou Choix remplace une Référence. Accès « complet » au document. Essayé avec une base de demandes et une base d'anomalies, Chrome et Firefox.
+- **Les règles à garder** :
+  - une demande qui attend l'autre a **une date de relance** ; à cette date elle remonte, avec le message prêt à copier. Sans date, elle s'oublie ;
+  - « terminé » exige un texte : c'est lui qu'on retrouvera la prochaine fois ;
+  - **relire la ligne avant d'écrire** : si un collègue l'a changée, ne rien écraser et garder le texte saisi ;
+  - chaque geste **s'annule d'un clic** ; un texte commencé ne se perd pas en fermant ;
+  - le délai affiché est la **médiane de l'équipe**. Jamais par personne, et aucun classement des demandeurs ;
+  - une ancienne réponse **prévient** si la règle a changé depuis (table des changements, date d'effet postérieure à la réponse) ;
+  - ne pas y noter ce qui ne doit pas laisser de trace (nom d'agent, santé, situation de danger) : le refuser dans la page où l'on saisit.
+- **Avant de le poser, demander ce qui existe** : beaucoup de services ont déjà un logiciel de suivi. Ne pas le refaire : question à poser au cadrage (`questionnaire.md`, 7 bis).
+
+## Répondre pendant la frappe (barre de recherche en tête d'une base)
+
+Quand des personnes répondent au téléphone, la base commence par **une seule barre**. On tape deux mots, la bonne fiche s'affiche avec son essentiel, sans clic.
+
+- **La fiche d'abord, entière** : les cas (« fonctionnaire », « contractuel »…), puis les étapes avec leur source. Jamais une liste de titres à ouvrir. Autour, sur une seconde colonne : documents, réponses déjà données, autres fiches.
+- **Rien trouvé : le dire**, et vider la zone. Une ancienne réponse qui reste affichée trompe plus qu'une page vide. À essayer : taper une question connue, puis un mot sans réponse.
+- **Comparer sans accent, sans majuscule**, avec les mots des gens (« enfant malade » mène à « absence pour la famille ») et les fautes courantes. Viser moins de 40 ms par frappe : préparer l'index une fois, au chargement.
+- **Deux sujets dans une phrase** : « Ladon arrêt maladie » donne la commune et la fiche.
+- **Beaucoup de contenu public** (fiches, modèles) : un fichier JSON publié à côté, lu une fois avec `fetch`, évite de recopier des centaines de lignes dans la base. Le site doit autoriser la lecture depuis ailleurs (GitHub Pages le fait). Prévoir le message quand il est injoignable. Jamais de donnée interne dans ce fichier.
+- **Ordre d'arrivée** : le fichier peut arriver avant les tables, ou après. Ne rien calculer tant que les deux ne sont pas là, et essayer avec une base lente (retarder `fetchTable` de 700 ms dans le Grist simulé).
+- **Un lien ne s'ouvre pas** depuis un widget : copier l'adresse et le dire.
+
+## Un prompt d'expert, rempli par la base
+
+Pour une question que la base ne sait pas trancher : une table `Prompts_experts` (Ordre, Prompt, Quand s'en servir, Texte, Clé) et une page qui remplit les mots entre accolades (`{question}`, `{fiche}`, `{textes}`…) puis copie le tout. Le widget n'appelle aucune IA.
+
+- **Les règles communes sur une seule ligne** (`{regles}`), reprises par tous les prompts : jamais de mémoire, sources ouvertes, arrêt si l'IA n'y a pas accès, lecture entière, avis contraire montré, niveau de certitude, aucun nom.
+- **Une chaîne complète** : analyser, faire contrôler dans une conversation neuve, relire, écrire la réponse simple. La personne décide.
+- **Ce qui part est écrit** : la page liste ce que le prompt contient déjà, retire le nom de l'organisme concerné et refuse un nom de personne.
+- **Le remplacement se fait par une fonction**, pas par une chaîne : un « $& » dans une question abîmerait le texte.
+- **Essayer le prompt sur un vrai cas difficile avant de le livrer.** L'essai trouve souvent un oubli dans la base elle-même.
 
 ## Planning d'équipe (`planning-equipe.html`)
 Remplace le tableau Excel partagé où chacun colorie ses cases (agents en lignes, jours en colonnes, matin et après-midi). Un seul widget, trois onglets, posé sur la table du planning avec l'accès complet :

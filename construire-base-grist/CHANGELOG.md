@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 1.18.0 — 2026-12-26
+**Des écrans, pas des tableaux.** Personne ne doit avoir à comprendre la base pour faire son travail.
+- **`references/ecrans.md`** (nouveau) : partir du geste, trois niveaux d'interface, quand un guichet est justifié, ce que contient chaque écran, l'image juste selon la question, la première utilisation, le menu, « Entretenir la base » dans toutes les bases, la mise à jour en un clic, ce qui doit rester dans Grist.
+- **`assets/ecrans/`** (nouveau) : un moteur commun et un court réglage par page. Trois écrans d'exemple, la charte en un seul fichier, l'assembleur, l'essai automatique (Chrome, Edge, Firefox ; clair et sombre ; de 320 à 1920 pixels ; contraste ; refus ; code piégé ; colonne perdue ou ajoutée), la publication pour GitHub ou GitLab.
+- **Le premier écran s'essaie avec de vraies personnes** avant de faire les autres (`SKILL.md`, étape 4). Questionnaire et fiche de cadrage : qui ouvre, quand, pour quel geste, et qui essaiera.
+- **`references/clarte-et-liens.md`** (nouveau) : le rôle de chaque page en une seconde, un même nombre partout, des liens solides. `scripts/verifier_liens.py` et `scripts/nettoyer_modele.py`.
+- **`assets/widgets-modeles/suivi.html`** (nouveau) : où en est chaque demande, un fil par demande, relances, sujets qui reviennent. `bandeau-role.html` : dépannage, au-dessus d'une page qu'on ne peut pas encore remplacer.
+- **Widgets** (`references/widgets.md`) : répondre pendant la frappe, un message d'expert rempli par la base, limites du cadre et parades.
+- **Connecteur** (`references/connecteur-grist.md`) : refaire le menu, poser des écrans dans l'ordre, l'accès d'un widget, les icônes et le repli du menu, changer un texte en Référence.
+- **Une seule lignée** : la version publique et la version interne d'une organisation partent maintenant du même code.
+- **Connu** : les onze bases prêtes montrent encore des tableaux dans leur menu et n'ont pas la page « Entretenir la base ».
+
 ## 1.17.0 — 2026-12-24
 - **`poser_droits.py` et `references/droits.md`** : les règles d'accès d'une base, posées d'après sa description et vérifiables profil par profil. Clé `"droits"` du `.json` : lecture, périmètre, étape figée, colonnes réservées.
 - Base budget : assistant « Une question ? », recherche au début des mots.

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Suivi des demandes</title>
+<script src="grist-plugin-api.js"></script>
+<script>
+/* recherche-listes (modèle 2.7.5) : un champ de recherche au-dessus de chaque liste déroulante d'au moins 7 choix du widget.
+   On tape quelques mots, dans n'importe quel ordre, sans accents ni majuscules : la liste se déplie avec les seuls choix qui les contiennent tous.
+   Entrée choisit le seul choix restant ; Flèche bas passe dans la liste. Le choix en cours reste toujours dans la liste (la ligne vide, elle, disparaît pendant la recherche).
+   Les options sont des copies des options d'origine (jamais de HTML recomposé à partir des données). Une liste peut s'en passer : data-sans-recherche.
+   Source : assets/widgets-modeles/recherche-listes.js ; à recopier tel quel dans un <script> juste après celui de grist-plugin-api.js (tests/verifier.py contrôle les copies). */
+(function () {
+  'use strict';
+  if (window.__rechercheListes) return; window.__rechercheListes = true;
+  var MIN = 7, memo = {};
+  function sa(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function libelle(sel) {
+    var l = sel.id && document.querySelector('label[for="' + (window.CSS && CSS.escape ? CSS.escape(sel.id) : sel.id) + '"]');
+    return ((l && l.textContent) || sel.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+  }
+  function equiper(sel) {
+    if (sel.getAttribute('data-recherche-faite') || sel.hasAttribute('data-sans-recherche') || sel.multiple || sel.options.length < MIN || !sel.parentNode) return;
+    sel.setAttribute('data-recherche-faite', '1');
+    var tous = [], obs = null, cle = sel.id || sel.name || sel.getAttribute('data-f') || '';
+    function copier() { tous = Array.prototype.map.call(sel.options, function (o) { return o.cloneNode(true); }); }
+    copier();
+    function total() { return tous.filter(function (o) { return o.value !== ''; }).length; } // la ligne vide « — Choisir — » n'est pas un choix
+    var champ = document.createElement('input');
+    if (sel.id) champ.id = sel.id + '__recherche'; // même identifiant après un réaffichage : le curseur y revient
+    champ.type = 'search'; champ.autocomplete = 'off'; champ.className = 'recherche-liste';
+    champ.placeholder = 'Rechercher parmi les ' + total() + ' choix…';
+    champ.setAttribute('aria-label', 'Rechercher dans la liste' + (libelle(sel) ? ' « ' + libelle(sel) + ' »' : ''));
+    champ.style.cssText = (sel.closest('td') ? 'min-width:9em;' : '') + 'display:block;width:100%;box-sizing:border-box;margin:2px 0 4px;padding:6px 8px;font:inherit;font-size:0.95em;border:1px solid #c5cad6;border-radius:6px;background:#fff';
+    var compte = document.createElement('div');
+    compte.setAttribute('aria-live', 'polite'); compte.style.cssText = 'font-size:0.85em;color:#5e6478;margin:0 0 3px;min-height:0';
+    sel.parentNode.insertBefore(champ, sel); sel.parentNode.insertBefore(compte, sel);
+    function filtrer() {
+      var mots = sa(champ.value).split(/[\s,;]+/).filter(Boolean), courant = sel.value, n = 0;
+      var garde = tous.filter(function (o) {
+        var t = sa(o.textContent), ok = mots.every(function (m) { return t.indexOf(m) >= 0; });
+        if (ok && mots.length && o.value !== '') n++;
+        return ok && (o.value !== '' || !mots.length) || (o.value === courant && courant !== '');
+      });
+      while (sel.options.length) sel.remove(0);
+      garde.forEach(function (o) { sel.appendChild(o.cloneNode(true)); });
+      sel.value = courant;
+      if (obs) obs.takeRecords(); // nos propres changements ne sont pas « la vue a changé la liste »
+      sel.size = mots.length ? Math.max(2, Math.min(8, garde.length)) : 0; if (mots.length && courant === '') sel.selectedIndex = -1; // liste dépliée tant qu'on cherche
+      compte.textContent = mots.length ? (n ? n + ' choix sur ' + total() + ' : cliquez sur le bon.' : 'Aucun choix ne contient tous ces mots.') : '';
+      if (cle) { if (champ.value) memo[cle] = champ.value; else delete memo[cle]; }
+    }
+    function choisir(v) { sel.value = v; champ.value = ''; filtrer(); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    champ.addEventListener('input', filtrer);
+    champ.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); sel.focus(); return; }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        var mots = sa(champ.value).split(/[\s,;]+/).filter(Boolean);
+        var l = tous.filter(function (o) { var t = sa(o.textContent); return o.value !== '' && mots.length && mots.every(function (m) { return t.indexOf(m) >= 0; }); });
+        if (l.length === 1) choisir(l[0].value); else sel.focus();
+      }
+      if (e.key === 'Escape' && champ.value) { e.stopPropagation(); champ.value = ''; filtrer(); }
+    });
+    // un choix fait : la recherche s'efface et la liste se replie (avant les autres écouteurs, qui voient la valeur choisie)
+    sel.addEventListener('change', function () { if (champ.value) { var v = sel.value; champ.value = ''; filtrer(); sel.value = v; } }, true);
+    // la vue remplace elle-même les options (autre site, autre prestation) : on reprend la nouvelle liste
+    obs = new MutationObserver(function () { copier(); champ.placeholder = 'Rechercher parmi les ' + total() + ' choix…'; if (champ.value) filtrer(); });
+    obs.observe(sel, { childList: true });
+    if (cle && memo[cle]) { champ.value = memo[cle]; filtrer(); }
+  }
+  function balayer(racine) { Array.prototype.forEach.call((racine || document).querySelectorAll('select:not([data-recherche-faite])'), equiper); }
+  function demarrer() {
+    balayer(document);
+    new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) { balayer(document); return; } }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+})();
+</script>
+<style>
+/* Modèle « suivi » : où en est chaque demande, un fil par demande. Couleurs en tête. Sans bibliothèque, sans appel réseau. */
+:root { --encre: #1a2145; --second: #515a7c; --fond: #f3f5fc; --carte: #fff; --voile: #f3f5fc; --trait: #dbe0f0; --bord: #76809c; --bleu: #283583; --sur: #fff; --pale: #e6eafa; --turq: #44bdd0; --turq-p: #dff3f7; --turq-t: #0f5a6b; --saumon-p: #fde6e2; --rouge: #a3201c; --jaune-p: #fdeec9; --ocre: #6b4a00; --vert-p: #e0f3e6; --vert: #2b7349; --ombre: 0 1px 2px #1b256312, 0 5px 18px #1b256312; }
+[data-grist-appearance=dark] { --encre: #eef1f8; --second: #b9c1d6; --fond: #1d2131; --carte: #282d40; --voile: #31374d; --trait: #434a66; --bord: #96a0bc; --bleu: #b7c1ff; --sur: #141a3a; --pale: #39426a; --turq-p: #17404b; --turq-t: #a8e6f1; --saumon-p: #5a2a2c; --rouge: #ffb9b5; --jaune-p: #4d3d16; --ocre: #ffdf96; --vert-p: #1e4630; --vert: #7fd3a0; --ombre: none; }
+*, ::before, ::after { box-sizing: border-box; } [hidden] { display: none !important; } a { color: var(--bleu); }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 400 16px/1.5 var(--grist-theme-font-family, 'Segoe UI', system-ui, sans-serif); font-variant-numeric: tabular-nums; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; } ul, ol { list-style: none; } h2 { font-size: 1.16rem; line-height: 1.3; letter-spacing: -.01em; } h3 { font-size: 1rem; }
+:focus-visible { outline: 3px solid var(--encre); outline-offset: 2px; border-radius: 6px; } .sec { color: var(--second); }
+button { font: inherit; } .b { font-weight: 650; cursor: pointer; border: 1.5px solid var(--bleu); background: var(--bleu); color: var(--sur); border-radius: 12px; padding: .5rem 1.05rem; min-height: 44px; } .b.l { background: transparent; color: var(--bleu); } .b:hover { box-shadow: 0 4px 14px #28358340; } .b.l:hover { background: var(--pale); box-shadow: none; }
+.lien { color: var(--bleu); background: none; border: 0; padding: .3rem 0; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; cursor: pointer; text-align: left; } .lien:hover { text-decoration-thickness: 2px; }
+/* Le ciel des demandes : une question, un fil */
+body > header { background: linear-gradient(#0a0f2c, #161e4d); color: #fff; padding: 1rem max(1.4rem, calc(50vw - 620px)) 1.1rem; } body > header :focus-visible { outline-color: #ffd66b; }
+.tete { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; } .tete strong { font-size: 1.14rem; letter-spacing: -.01em; } .ex { background: #ffd66b; color: #3d2d00; border-radius: 99px; padding: .05rem .7rem; font-size: .88rem; font-weight: 600; } .tete label { margin-left: auto; font-size: .94rem; color: #cfd6f6; } .tete select { font: inherit; max-width: 19rem; padding: .32rem .6rem; margin-left: .4rem; background: #ffffff1f; color: #fff; border: 1.5px solid #ffffff52; border-radius: 9px; } option { color: #1a2145; background: #fff; }
+h1 { font-size: clamp(1.7rem, 3.6vw, 2.75rem); line-height: 1.08; font-weight: 750; letter-spacing: -.032em; text-wrap: balance; margin: 1.1rem 0 .35rem; } #rythme { color: #cfd6f6; font-size: 1.06rem; min-height: 1.6em; }
+#fil { margin-top: .6rem; } #fil svg { display: block; width: 100%; overflow: visible; } #fil text { font-size: 13.5px; fill: #fff; } #fil .j { fill: #aeb8ee; font-size: 12.5px; } #fil .auj { fill: #ffd66b; font-weight: 650; } #fil .cou { paint-order: stroke; stroke: #10173f; stroke-width: 7px; stroke-linejoin: round; font-weight: 600; } #fil .fin { fill: #cfd6f6; } #fil .fin.r { fill: #ffa292; font-weight: 650; } #fil .fin.j2 { fill: #ffd66b; font-weight: 650; }
+#fil line { stroke-linecap: round; } #fil .t { cursor: pointer; outline: none; } #fil .t .touche { stroke: transparent; stroke-width: 24; } #fil .f .touche { stroke-width: 11; } #fil .c0 { stroke: #e4e9ff; } #fil .c1 { stroke: #4fd0e0; } #fil .c2 { stroke: #ffcf6b; } #fil .c3 { stroke: #ff8d78; } #fil .c4 { stroke: #7f8fe6; } #fil .p0 { fill: #e4e9ff; } #fil .p1 { fill: #4fd0e0; } #fil .p4 { fill: #a9b5fb; } #fil .t:hover .touche { stroke: #ffffff17; } #fil .t:focus-visible .touche { stroke: #ffffff3d; } #fil .pale { opacity: .16; }
+#cle { display: flex; flex-wrap: wrap; gap: .1rem 1.4rem; font-size: .9rem; color: #cfd6f6; margin-top: .55rem; } #cle span { display: flex; align-items: center; gap: .5rem; } #cle span::before { content: ''; width: 20px; height: 4px; border-radius: 4px; background: #e4e9ff; } #cle .k1::before { background: #4fd0e0; } #cle .k2::before { background: #ffcf6b; } #cle .k3::before { background: #ff8d78; } #cle .k4::before { background: #7f8fe6; }
+#bulle { position: fixed; z-index: 20; max-width: 21rem; background: #fff; color: #1a2145; border-radius: 12px; padding: .6rem .85rem .65rem; font-size: .95rem; line-height: 1.4; pointer-events: none; box-shadow: 0 14px 40px #0008; } #bulle b { display: block; } #bulle span { color: #515a7c; display: block; }
+#manque { background: var(--saumon-p); padding: .8rem 1.4rem; }
+/* Le tableau */
+main { padding: 1.4rem max(1.4rem, calc(50vw - 620px)) 2rem; } .barre { display: flex; flex-wrap: wrap; gap: .7rem .9rem; align-items: center; } .barre label { font-weight: 650; } input[type=search], input[type=date], main select, dialog select, textarea { font: inherit; color: var(--encre); background: var(--carte); border: 1.5px solid var(--bord); border-radius: 11px; padding: .52rem .8rem; } #cherche { flex: 1 1 18rem; max-width: 30rem; } ::placeholder { color: var(--second); opacity: 1; } #point { margin-left: auto; } #sujet { border: 0; border-radius: 99px; background: var(--pale); color: var(--encre); padding: .4rem 1rem; cursor: pointer; font-weight: 600; } #sujet::after { content: '\00a0 ×'; }
+#tableau { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 1.1rem 1.6rem; margin-top: 1.4rem; align-items: start; } .col { border-radius: 20px; min-height: 10rem; } .col > h2 { display: flex; align-items: baseline; gap: .6rem; font-size: 1.24rem; } .col > h2 b { margin-left: auto; font-size: 1.24rem; } .col > p { color: var(--second); font-size: .95rem; padding-bottom: .55rem; border-bottom: 3px solid var(--bleu); margin-bottom: .75rem; } .col.c1 > p { border-color: var(--turq); } .col.c2 > p { border-color: var(--trait); } .col.vise { outline: 3px dashed var(--bleu); outline-offset: 8px; }
+.col li { margin-bottom: .65rem; } .q { background: var(--carte); border-radius: 14px; box-shadow: var(--ombre); padding: .8rem 1rem .85rem; cursor: pointer; border: 2px solid transparent; } .q:hover { border-color: var(--bord); } [draggable=true] .q:active { cursor: grabbing; } .tire { opacity: .4; } .q strong { display: block; line-height: 1.35; } .q p { margin: .15rem 0 .5rem; line-height: 1.42; } .q small { font-size: .9rem; color: var(--second); display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: center; }
+.c2 .q { background: none; box-shadow: none; border-radius: 10px; padding: .35rem .5rem .6rem; margin: 0 -.5rem; } .c2 li { border-bottom: 1px solid var(--trait); margin-bottom: .3rem; } .c2 li:last-of-type { border: 0; } .c2 .q p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: .3rem; } .vide { color: var(--second); padding: .6rem 0; }
+.et { display: inline-block; border-radius: 99px; padding: .06rem .65rem; font-size: .88rem; font-weight: 600; white-space: nowrap; color: var(--second); background: var(--voile); } .et.r { background: var(--saumon-p); color: var(--rouge); } .et.j { background: var(--jaune-p); color: var(--ocre); }
+/* Les sujets qui reviennent */
+#sujets { margin-top: 2.2rem; } #sujets ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.6rem; margin-top: .5rem; } #sujets button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1rem; align-items: center; background: none; border: 0; color: inherit; text-align: left; padding: .6rem 0 .75rem; cursor: pointer; } #sujets button:hover span { text-decoration: underline; text-underline-offset: .2em; } #sujets i { grid-column: 1 / -1; height: 8px; border-radius: 0 4px 4px 0; background: var(--turq); } #sujets .et { margin-left: .6rem; }
+/* La fiche d'une demande */
+dialog { border: 0; padding: 0; color: var(--encre); background: var(--carte); max-width: none; max-height: none; } dialog::backdrop { background: #0a103080; } #fiche { margin: 0 0 0 auto; width: min(37rem, 100vw); height: 100vh; height: 100dvh; overflow: auto; padding: 1.3rem 1.6rem 2rem; box-shadow: -20px 0 60px #0a103055; } .haut { display: flex; gap: 1rem; justify-content: space-between; align-items: flex-start; } .haut h2 { font-size: 1.5rem; letter-spacing: -.02em; } .haut .b { flex: none; min-height: 40px; padding: .3rem .85rem; }
+blockquote { margin: 1.1rem 0 0; background: var(--pale); border-radius: 4px 18px 18px 18px; padding: .9rem 1.15rem 1rem; font-size: 1.16rem; line-height: 1.42; font-weight: 600; } blockquote + p { margin-top: .5rem; }
+.route { margin: 1.3rem 0 0; } .route li { position: relative; padding: 0 0 1.05rem 2rem; } .route li::before { content: ''; position: absolute; left: .1rem; top: .28rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--bleu); } .route li:not(:last-child)::after { content: ''; position: absolute; left: .52rem; top: 1.5rem; bottom: -.15rem; border-left: 2.5px solid var(--trait); } .route .ici::before { background: var(--carte); border: 4px solid var(--turq); } .route .apres::before { background: var(--carte); border: 2.5px solid var(--bord); } .route .tard::before { border-color: var(--rouge); } .route li:last-child { padding-bottom: 0; } .route b { font-weight: 650; } .route select, .route input { padding: .35rem .6rem; margin-top: .3rem; max-width: 100%; display: block; } .route label { font-weight: 650; }
+.rep { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 1.5rem 0 .4rem; } .rep label { font-weight: 700; font-size: 1.08rem; } .rep .b { min-height: 38px; padding: .25rem .85rem; font-size: .96rem; } textarea { width: 100%; min-height: 6.6rem; field-sizing: content; resize: vertical; line-height: 1.5; } .actes { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; margin-top: 1rem; } .faux { color: var(--rouge); font-weight: 650; margin-top: .7rem; } .faux:empty { display: none; }
+#deja { margin-top: 1.8rem; border-top: 1px solid var(--trait); padding-top: 1.1rem; } .dit { background: var(--voile); border-radius: 12px; padding: .7rem .95rem .75rem; margin-top: .65rem; } .dit small { color: var(--second); font-size: .92rem; display: block; } 
+#mot { position: fixed; left: 50%; bottom: 1.4rem; transform: translateX(-50%); background: #141a3a; color: #fff; border-radius: 13px; padding: .65rem 1.2rem; max-width: min(92vw, 42rem); z-index: 9; box-shadow: 0 12px 34px #0a103055; } #mot:empty { display: none; } #mot button { background: none; border: 0; color: #ffd66b; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; margin-left: .8rem; cursor: pointer; } #version { padding: 0 max(1.4rem, calc(50vw - 620px)) 1.4rem; font-size: .92rem; }
+@media (max-width: 980px) { #tableau { gap: 1.1rem .9rem; } .q { padding: .7rem .8rem .75rem; } .col > h2 { font-size: 1.12rem; } #sujets ul { gap: 0 1.6rem; } }
+@media (max-width: 680px) { #tableau, #sujets ul { grid-template-columns: minmax(0, 1fr); } .col { min-height: 0; } }
+@media (max-width: 860px) { .tete label { margin-left: 0; } #point { margin-left: 0; } body > header, main { padding-left: 1rem; padding-right: 1rem; } #fiche { padding: 1rem 1.1rem 2rem; } }
+@media (prefers-reduced-motion: no-preference) { .q { transition: border-color .15s; } .neuf .file { stroke-dasharray: 1; animation: file 1s cubic-bezier(.3, .7, .2, 1) backwards; } @keyframes file { from { stroke-dashoffset: 1; } } #fiche[open] { animation: entre .24s cubic-bezier(.2, .8, .2, 1); } @keyframes entre { from { transform: translateX(3rem); opacity: 0; } } }
+</style></head><body>
+<header><div class="tete"><strong>Suivi des demandes</strong><span class="ex" hidden>Exemples inventés</span><label>Fonction <select id="qui"><option value="0">Toutes</option></select></label></div>
+<h1 id="phrase">La base se charge…</h1><p id="rythme"></p><div id="fil"></div><p id="cle" hidden><span class="k0">en cours</span><span class="k1">attend la commune</span><span class="k2">à relancer</span><span class="k3">en retard</span><span class="k4">répondue</span></p></header>
+<p id="manque" role="alert" hidden></p>
+<main hidden><div class="barre"><label for="cherche">Chercher</label><input type="search" id="cherche" autocomplete="off" placeholder="Une commune, un sujet, un mot de la question"><button id="sujet" hidden></button><button class="b l" id="point">Copier le point d’équipe</button></div>
+<div id="tableau"></div><section id="sujets"></section></main>
+<dialog id="fiche" aria-labelledby="fiche-t"><div id="corps"></div></dialog>
+<div id="bulle" aria-hidden="true" hidden></div><div id="mot" role="status"></div><p id="version" class="sec"></p>
+<script>
+/* ===== À ADAPTER : ce bloc seulement ===== */
+const CONFIG = {
+  table: 'Demandes',
+  /* À gauche, ce que la page attend ; à droite, le nom de la colonne dans la base. Mettre '' si la colonne n'existe pas (facultatives : par, sujet, confiee, exemple). */
+  colonnes: { recue: 'Recue_le', objet: 'Commune', texte: 'Question', sujet: 'Situation', par: 'Par', confiee: 'Confiee_a', avant: 'Repondre_avant', etat: 'Etat', suite: 'Reponse', faite: 'Repondue_le', exemple: 'Exemple' },
+  /* Pour une colonne Référence : la table visée et la colonne à afficher (et un téléphone, facultatif, pour l'objet). Rien pour une colonne Texte ou Choix. */
+  liens: { objet: { table: 'Communes', nom: 'Commune', telephone: 'Telephone' }, sujet: { table: 'Situations', nom: 'Situation' }, confiee: { table: 'Equipe', nom: 'Fonction' } },
+  /* Les trois états, tels qu'écrits dans la colonne. « attente » : on attend l'autre. Le mettre à '' s'il n'existe pas : la colonne disparaît. */
+  etats: { ouvert: 'À répondre', attente: 'Attend la commune', fait: 'Répondue' },
+  /* Jours ouvrés avant l'échéance, et avant de relancer. */
+  delais: { reponse: 3, relance: 5 },
+  textes: {
+    titre: 'Suivi des demandes', encours: ['question en cours', 'questions en cours'], faites: ['réponse donnée', 'réponses données'], rien: 'Toutes les communes ont leur réponse', delai: 'Une question sur deux a sa réponse',
+    colOuvert: ['À répondre', 'Le service doit une réponse'], colAttente: ['Attend la commune', 'Une information manque'], colFait: ['Répondues', 'Douze derniers mois'], jamais: 'Tout est répondu.',
+    recue: 'Reçue le', confiee: 'Confiée à', avant: 'Répondre avant le', relancer: 'Relancer la commune le', faite: 'Répondue le', suite: 'La réponse', suiteAide: 'Ce que la commune doit faire, en deux ou trois phrases', clore: 'Réponse donnée', attendre: 'Demander un complément',
+    faut: 'Écrire la réponse donnée, même courte.', manque: 'Écrire ce qui manque : la pièce ou l’information demandée.', relance: 'Pour vous répondre, il nous manque :', sujets: 'Les sujets qui reviennent', chercher: 'Une commune, un sujet, un mot de la question', deja: 'Déjà répondu sur ce sujet',
+  },
+};
+/* ===== Fin du bloc à adapter ===== */
+(function () {
+  'use strict';
+  const X = CONFIG.textes, K = CONFIG.colonnes, COL = { Recue_le: K.recue, Commune: K.objet, Question: K.texte, Situation: K.sujet, Par: K.par, Confiee_a: K.confiee, Repondre_avant: K.avant, Etat: K.etat, Reponse: K.suite, Repondue_le: K.faite, Exemple: K.exemple };
+  const $ = s => document.querySelector(s), J = 86400, NB = '\u00a0', RELANCE = CONFIG.etats.attente, FAIT = CONFIG.etats.fait, OUVERTE = CONFIG.etats.ouvert;
+  const brut = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), esc = v => brut(v).replace(/ ([?!:;»€%])/g, NB + '$1').replace(/« /g, '«' + NB);
+  const simple = t => String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim();
+  /* Dates : des secondes à minuit, temps universel, comme Grist */
+  const auj = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 1000; }, iso = s => (s ? new Date(s * 1000).toISOString().slice(0, 10) : ''), de = v => (/^\d{4}-\d\d-\d\d$/.test(v) ? Date.parse(v + 'T00:00:00Z') / 1000 : null), ecart = s => Math.round((s - auj()) / J);
+  const dit = (s, court) => (s ? new Date(s * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: court ? 'short' : 'long', year: court || new Date(s * 1000).getUTCFullYear() === new Date().getFullYear() ? undefined : 'numeric', timeZone: 'UTC' }).replace(/^1 /, '1er ').replace(' ', NB) : ''), ouvres = n => { let d = auj(); while (n) { d += J; const j = new Date(d * 1000).getUTCDay(); if (j && j < 6) n--; } return d; }, pl = (n, un, des) => n + NB + (n > 1 ? des : un);
+
+  let B = {}, manques = [], qui = 0, mots = '', sujet = 0, plus = 0, occupe = false, vue = null, tire = 0, neuf = true;
+  /* La base est ramenée à des noms fixes à la lecture, et rendue à ses vrais noms à l'écriture : le reste du code ne connaît pas la base. */
+  const LIEN = { Commune: CONFIG.liens.objet, Situation: CONFIG.liens.sujet, Confiee_a: CONFIG.liens.confiee }, par = (t, id) => B[t].find(x => x.id === id), nom = (k, v) => { const l = LIEN[k]; if (!v || !l) return v ? String(v) : ''; const x = (B[l.table] || []).find(y => y.id === v); return x ? String(x[l.nom] || '') : ''; };
+  const nomF = v => nom('Confiee_a', v), nomC = v => nom('Commune', v) || 'À préciser', nomS = v => nom('Situation', v) || 'Sujet à préciser', reel = f => Object.fromEntries(Object.entries(f).filter(([k]) => COL[k]).map(([k, v]) => [COL[k], v]));
+  const equipe = () => (LIEN.Confiee_a ? (B[LIEN.Confiee_a.table] || []).map(e => [e.id, e[LIEN.Confiee_a.nom]]) : [...new Set(B.Demandes.map(d => d.Confiee_a).filter(Boolean))].sort().map(v => [v, v])), lireChoix = v => (LIEN.Confiee_a ? +v : v === '0' ? '' : v);
+  async function lire() {
+    const T = [CONFIG.table, ...new Set(Object.values(LIEN).filter(Boolean).map(l => l.table))], r = await Promise.all(T.map(t => grist.docApi.fetchTable(t).catch(x => ({ id: [], erreur: x })))); if (r[0].erreur) throw r[0].erreur;
+    manques = Object.values(COL).filter(c => c && !(c in r[0])).map(c => 'la colonne « ' + c + ' »').concat(T.filter((t, i) => r[i].erreur).map(t => 'la table « ' + t + ' »'));
+    T.forEach((t, i) => { const c = Object.keys(r[i]).filter(x => x !== 'erreur'); B[t] = r[i].id.map((_, k) => Object.fromEntries(c.map(n => [n, r[i][n][k]]))); });
+    const brutes = B[CONFIG.table]; B.Demandes = brutes.map(d => Object.assign({ id: d.id }, Object.fromEntries(Object.entries(COL).map(([k, c]) => [k, c ? d[c] : null])))); for (const d of B.Demandes) for (const k of ['Recue_le', 'Repondre_avant', 'Repondue_le']) if (d[k]) d[k] = Math.floor(d[k] / J) * J;
+  }
+
+  /* ---------- Où en est une demande ---------- */
+  const attend = d => !!RELANCE && d.Etat === RELANCE, faite = d => d.Etat === FAIT, an = d => d.Recue_le >= auj() - 365 * J, passe = d => !faite(d) && !!d.Repondre_avant && (attend(d) ? ecart(d.Repondre_avant) <= 0 : ecart(d.Repondre_avant) < 0);
+  const alerte = (d, court) => { if (faite(d)) return ''; if (!d.Repondre_avant) return 'Sans date'; const e = ecart(d.Repondre_avant); return attend(d) ? (e > 0 ? 'Relancer le ' + dit(d.Repondre_avant, court) : 'À relancer') : e < 0 ? pl(-e, 'jour', 'jours') + ' de retard' : e ? 'Avant le ' + dit(d.Repondre_avant, court) : 'À répondre aujourd’hui'; };
+  const pastille = d => `<span class="et ${passe(d) ? (attend(d) ? 'j' : 'r') : d.Repondre_avant && !ecart(d.Repondre_avant) ? 'j' : ''}">${esc(alerte(d, 1))}</span>`;
+  const siennes = () => B.Demandes.filter(d => !qui || d.Confiee_a === qui), presse = (a, b) => passe(b) - passe(a) || (a.Repondre_avant || 9e12) - (b.Repondre_avant || 9e12) || a.Recue_le - b.Recue_le;
+  const garde = d => { if (sujet && d.Situation !== sujet) return false; if (!mots) return true; const t = ' ' + simple([nomC(d.Commune), d.Question, d.Reponse, nomS(d.Situation), nomF(d.Confiee_a)].join(' ')); return mots.split(' ').every(m => t.includes(' ' + m)); };
+
+  /* ---------- Écrire : une relecture d'abord, un retour en arrière ensuite ---------- */
+  const mot = (t, defaire) => { const m = $('#mot'); ($('#fiche').open ? $('#fiche') : document.body).append(m); /* dans la fiche ouverte : ailleurs, le bouton « Annuler » serait inerte */ m.textContent = t; if (defaire) { const b = document.createElement('button'); b.textContent = 'Annuler'; b.onclick = defaire; m.append(b); } clearTimeout(mot.m); mot.m = setTimeout(() => { m.textContent = ''; }, defaire ? 9000 : 6000); }, faux = t => { const f = $('#faux'); if (f && $('#fiche').open) { f.textContent = t; f.scrollIntoView({ block: 'nearest' }); } else mot(t); };
+  async function ecrire(id, champs, fait, lu) {
+    if (occupe) return false; occupe = true;
+    try {
+      await lire(); const d = par('Demandes', id); if (!d) { faux('Cette ligne n’est plus dans la base.'); return false; }
+      if (lu && (d.Etat !== lu.Etat || (d.Reponse || '') !== (lu.Reponse || ''))) { const t = $('#rep') && $('#rep').value; vue = { ...d }; montrer(); if ($('#fiche').open) { fiche(); $('#rep').value = t; sale = true; } faux('Cette ligne vient de changer ailleurs. Rien n’a été enregistré : la relire avant de continuer.'); return false; }
+      const avant = Object.fromEntries(Object.keys(champs).map(k => [k, d[k]])); await grist.docApi.applyUserActions([['UpdateRecord', CONFIG.table, id, reel(champs)]]); await lire(); montrer();
+      mot(fait, async () => { mot(''); occupe = true; try { await grist.docApi.applyUserActions([['UpdateRecord', CONFIG.table, id, reel(avant)]]); await lire(); montrer(); mot('Changement annulé.'); } catch (e) { mot('L’annulation a échoué. Message de Grist : ' + e.message); } occupe = false; }); return true;
+    } catch (e) { faux('Rien n’a été enregistré. ' + (/access|denied|permission/i.test(e.message || '') ? 'Ce compte peut lire la base, pas la modifier.' : 'Message de Grist : ' + e.message)); return false; } finally { occupe = false; }
+  }
+  const copier = async (t, m) => { try { await navigator.clipboard.writeText(t); } catch (x) { const z = document.createElement('textarea'); z.value = t; z.style.cssText = 'position:fixed;opacity:0'; ($('#fiche').open ? $('#fiche') : document.body).append(z); z.select(); const bon = document.execCommand('copy'); z.remove(); if (!bon) { faux('La copie est refusée ici. Sélectionner le texte, puis Ctrl et C.'); return false; } } if (m) mot(m); return true; };
+  const attente = () => ({ Etat: RELANCE, Repondre_avant: ouvres(CONFIG.delais.relance), Repondue_le: null }), rouvrir = () => ({ Etat: OUVERTE, Repondre_avant: ouvres(CONFIG.delais.reponse), Repondue_le: null });
+
+  /* ---------- Le haut : la phrase, puis les fils ---------- */
+  function phrase() {
+    const L = siennes(), o = L.filter(d => !faite(d)), r = o.filter(d => passe(d) && !attend(d)).length, l = o.filter(d => passe(d) && attend(d)).length, a = o.filter(d => !attend(d) && d.Repondre_avant && !ecart(d.Repondre_avant)).length, z = o.filter(d => !d.Repondre_avant).length, m = [r && r + ' en retard', l && l + ' à relancer', a && a + ' pour aujourd’hui', z && z + ' sans date'].map(x => x && x.replace(/ /g, NB)).filter(Boolean);
+    $('#phrase').textContent = !o.length ? X.rien : pl(o.length, ...X.encours) + (m.length ? ', dont ' + (m.length > 1 ? m.slice(0, -1).join(', ') + ' et ' + m[m.length - 1] : m[0]) : ', dans les temps');
+    const f = L.filter(d => faite(d) && d.Repondue_le >= auj() - 30 * J), D = L.filter(d => faite(d) && an(d) && d.Repondue_le).map(d => Math.round((d.Repondue_le - d.Recue_le) / J)).sort((x, y) => x - y), md = D[D.length >> 1];
+    $('#rythme').textContent = [f.length ? pl(f.length, ...X.faites) + ' en trente jours.' : '', D.length ? X.delai + ' ' + (md ? 'en ' + pl(md, 'jour', 'jours') + ' ou moins' : 'le jour même') + '.' : ''].join(' ');
+  }
+  function fil() {
+    const z = $('#fil'), W = Math.max(300, z.clientWidth), etroit = W < 700, t0 = auj() - (etroit ? 21 : 42) * J, t1 = auj() + (etroit ? 8 : 13) * J, G = 9, D = 76, x = t => G + (Math.max(t0, Math.min(t1, t)) - t0) / (t1 - t0) * (W - G - D), n = x(auj()), L = siennes(), tous = L.filter(d => !faite(d)).sort(presse), o = tous.slice(0, etroit ? 7 : 12).sort((a, b) => a.Recue_le - b.Recue_le), f = L.filter(d => faite(d) && d.Repondue_le >= t0).sort((a, b) => a.Recue_le - b.Recue_le), bouts = []; let y = 40, s = '', q = '';
+    const place = f.map(d => { const a = x(d.Recue_le); let k = bouts.findIndex(e => e + 15 < a); if (k < 0) k = bouts.length < 6 ? bouts.length : bouts.indexOf(Math.min(...bouts)); bouts[k] = Math.max(bouts[k] || 0, x(d.Repondue_le)); return k; });
+    const R = etroit ? 42 : 24, H0 = (y += etroit ? 14 : 0) + o.length * R + (o.length && f.length ? 4 : 0), bas = H0 + bouts.length * 13 + 6, trait = (a, b, h, c, e, plusz) => `<line x1="${a.toFixed(1)}" x2="${(b === a ? a + .01 : b).toFixed(1)}" y1="${h}" y2="${h}" class="${c}" stroke-width="${e}"${plusz || ''}/>`;
+    for (let t = t0, i = 0; t <= t1; t += J) if (new Date(t * 1000).getUTCDay() === 1) { s += `<line x1="${x(t)}" x2="${x(t)}" y1="24" y2="${bas}" stroke="#fff" stroke-opacity=".09"/>`; if (!etroit || !(i % 2)) s += `<text class="j" x="${x(t)}" y="${bas + 17}" text-anchor="middle">${dit(t, 1)}</text>`; i++; }
+    s += `<line x1="${n}" x2="${n}" y1="24" y2="${bas}" stroke="#ffd66b" stroke-width="2"/><text class="auj" x="${n}" y="15" text-anchor="middle">aujourd’hui</text>`;
+    for (const d of o) {
+      const a = x(d.Recue_le), e = d.Repondre_avant ? x(d.Repondre_avant) : n, w = attend(d), c = w ? 1 : 0, p = passe(d), nom = nomC(d.Commune), large = nom.length * 7.4 + 16, avant = a > large, fin = p ? (w ? 'à relancer' : alerte(d)) : d.Repondre_avant ? (ecart(d.Repondre_avant) ? dit(d.Repondre_avant, 1) : 'aujourd’hui') : '';
+      q += `<g class="t${garde(d) ? '' : ' pale'}" data-d="${d.id}" tabindex="0" role="button" aria-label="${brut(nom + '. ' + d.Question + ' ' + alerte(d))}">${trait(avant ? a - large : a, n + D, y, 'touche', 24)}${trait(a, p ? Math.max(a, e) : n, y, 'file c' + c, 3.5, ' pathLength="1"')}${p ? trait(Math.max(a, e), n, y, 'file c' + (w ? 2 : 3), 5, ' pathLength="1"') : e > n ? trait(n, e, y, 'c' + c, 2, ' stroke-dasharray="1 6"') + `<circle cx="${e}" cy="${y}" r="4.5" fill="#10173f" stroke-width="2.2" class="c${c}"/>` : ''}<circle cx="${a}" cy="${y}" r="4.5" class="p${c}"/><text class="cou" x="${etroit ? Math.max(G, Math.min(a - 4, n - large + 8)) : avant ? a - 12 : a + 14}" y="${y + (etroit ? -11 : 4.6)}"${avant && !etroit ? ' text-anchor="end"' : ''}>${esc(nom)}</text><text class="fin${p ? (w ? ' j2' : ' r') : ''}" x="${(p ? n : Math.max(e, n)) + 11}" y="${y + 4.6}">${esc(fin)}</text></g>`; y += R;
+    }
+    const F = f.map((d, i) => { const h = H0 + place[i] * 13; return `<g class="t f${garde(d) ? '' : ' pale'}" data-d="${d.id}">${trait(x(d.Recue_le) - 4, x(d.Repondue_le) + 4, h, 'touche', 11)}${trait(x(d.Recue_le), x(d.Repondue_le), h, 'file c4', 3.5, ' pathLength="1"')}<circle cx="${x(d.Repondue_le)}" cy="${h}" r="4" class="p4"/></g>`; }).join('');
+    z.innerHTML = `<svg height="${bas + 24}" viewBox="0 0 ${W} ${bas + 24}" role="group" aria-label="Les questions dans le temps"${neuf ? ' class="neuf"' : ''}>${s}<g aria-hidden="true">${F}</g>${q}</svg>${tous.length > o.length ? `<p class="j">Les ${o.length} plus pressées. Les ${tous.length - o.length} autres sont dans le tableau.</p>` : ''}`; $('#cle').hidden = !o.length && !f.length;
+  }
+
+  /* ---------- Le tableau ---------- */
+  function carte(d) {
+    const c = nomC(d.Commune); if (faite(d)) return `<li draggable="true" data-l="${d.id}"><div class="q" role="button" tabindex="0" data-d="${d.id}"><strong>${esc(d.Question)}</strong><p>${esc(d.Reponse)}</p><small>${esc(c)}, le ${dit(d.Repondue_le)}</small></div></li>`;
+    return `<li draggable="true" data-l="${d.id}"><div class="q" role="button" tabindex="0" data-d="${d.id}"><strong>${esc(c)}</strong><p>${esc(d.Question)}</p><small>${pastille(d)}${d.Confiee_a ? esc(nomF(d.Confiee_a)) : COL.Confiee_a ? 'À confier' : ''}</small></div></li>`;
+  }
+  function tableau() {
+    const L = siennes().filter(garde), filtre = mots || sujet, f = L.filter(d => faite(d) && (filtre || an(d))).sort((a, b) => b.Repondue_le - a.Repondue_le), autres = L.filter(d => !faite(d)), n = Math.max(5, Math.min(9, Math.max(autres.filter(attend).length, autres.filter(d => !attend(d)).length))) + plus;
+    const C = [['c0', OUVERTE, X.colOuvert, L.filter(d => !faite(d) && !attend(d)).sort(presse), filtre ? 'Rien ici.' : X.jamais], ['c1', RELANCE, X.colAttente, L.filter(attend).sort(presse), filtre ? 'Rien ici.' : 'Rien à relancer.'], ['c2', FAIT, X.colFait, f, filtre ? 'Rien trouvé.' : 'Ce qui est terminé se range ici.']].filter(c => c[1]); $('#tableau').style.setProperty('--n', C.length);
+    $('#tableau').innerHTML = C.map(([k, t, [u, p], l, v]) => `<section class="col ${k}" data-etat="${esc(t)}"><h2>${esc(u)}<b>${l.length}</b></h2><p>${esc(p)}</p><ul>${(k === 'c2' ? l.slice(0, n) : l).map(carte).join('')}</ul>${l.length ? '' : `<p class="vide" style="border:0">${v}</p>`}${k === 'c2' && l.length > n ? `<button class="lien" id="plus">Montrer ${l.length - n > 10 ? 'dix de plus' : l.length - n > 1 ? `les ${l.length - n} autres` : 'la dernière'}</button>` : ''}</section>`).join('');
+    const s = $('#sujet'); s.hidden = !sujet; if (sujet) { s.textContent = nomS(sujet); s.setAttribute('aria-label', 'Retirer le filtre : ' + nomS(sujet)); }
+  }
+  function sujets() {
+    const M = new Map(); for (const d of siennes()) if (an(d) && d.Situation) M.set(d.Situation, (M.get(d.Situation) || 0) + 1); const l = [...M].sort((a, b) => b[1] - a[1] || nomS(a[0]).localeCompare(nomS(b[0]), 'fr')).slice(0, 6), m = l.length ? l[0][1] : 1;
+    $('#sujets').innerHTML = l.length ? `<h2>${esc(X.sujets)}</h2><p class="sec">Douze derniers mois. Un clic montre les lignes.</p><ul>${l.map(([id, k]) => `<li><button data-s="${esc(id)}"><span>${esc(nomS(id))}</span><b>${k}</b><i style="width:${k / m * 100}%"></i></button></li>`).join('')}</ul>` : '';
+  }
+  function montrer() {
+    const q = $('#qui'); q.innerHTML = '<option value="0">Toutes</option>' + equipe().map(([v, t]) => `<option value="${esc(v)}"${v === qui ? ' selected' : ''}>${esc(t)}</option>`).join(''); $('.ex').hidden = !B.Demandes.some(d => d.Exemple);
+    $('#manque').hidden = !manques.length; $('#manque').innerHTML = manques.length ? '<strong>La structure de la base a changé.</strong> Il manque ' + manques.slice(0, 3).map(esc).join(', ') + '. Annuler le dernier changement (bouton retour, en haut), ou prévenir la personne qui tient la base.' : '';
+    const ou = document.activeElement && document.activeElement.closest('[data-d]'), id = ou && ou.dataset.d, bloc = ou && (ou.closest('#fil') ? '#fil' : '#tableau'); $('main').hidden = false; phrase(); fil(); tableau(); sujets(); if (id) { const r = $(`${bloc} [data-d="${id}"]`); if (r) r.focus({ preventScroll: true }); }
+    $('#version').textContent = 'Cette page lit et écrit la table « ' + CONFIG.table + ' ». Rien ne part ailleurs.';
+  }
+
+  /* ---------- La fiche d'une demande ---------- */
+  let sale = false, retour = null;
+  function ouvrir(id) { const d = par('Demandes', id); if (!d) return; vue = { ...d }; retour = document.activeElement && document.activeElement.closest('[data-d]') ? [document.activeElement.closest('#fil') ? '#fil' : '#tableau', id] : null; $('#bulle').hidden = true; fiche(); if (!$('#fiche').open) $('#fiche').showModal(); $('#fiche').scrollTop = 0; }
+  const fermer = () => $('#fiche').close();
+  function fiche() {
+    const d = vue, l = LIEN.Commune, c = (l && (B[l.table] || []).find(x => x.id === d.Commune)) || {}, w = attend(d), ok = faite(d), n = ok && d.Repondue_le ? Math.round((d.Repondue_le - d.Recue_le) / J) : 0, t = l && l.telephone && c[l.telephone], deja = d.Situation ? B.Demandes.filter(x => x.Situation === d.Situation && x.id !== d.id && faite(x) && x.Reponse).sort((a, b) => b.Repondue_le - a.Repondue_le).slice(0, 4) : []; sale = false;
+    $('#corps').innerHTML = `<div class="haut"><div><h2 id="fiche-t">${esc(nomC(d.Commune))}</h2>${t ? `<p class="sec"><a href="tel:${esc(String(t).replace(/[^\d+]/g, ''))}"><strong>${esc(t)}</strong></a></p>` : ''}</div><button class="b l" id="fermer">Fermer</button></div>
+    <blockquote>${esc(d.Question)}</blockquote>${COL.Situation ? `<p class="sec">Sujet : ${esc(nomS(d.Situation))}</p>` : ''}
+    <ol class="route"><li><b>${esc(X.recue)} ${dit(d.Recue_le)}</b>${d.Par ? ', par ' + esc(String(d.Par).toLowerCase()) : ''}</li>${COL.Confiee_a ? `<li class="${d.Confiee_a ? '' : 'ici'}">${ok ? `<b>${esc(X.confiee)}</b> : ${esc(nomF(d.Confiee_a) || 'non précisé')}` : `<label for="conf">${esc(X.confiee)}</label><select id="conf"><option value="0">À décider</option>${equipe().map(([v, x]) => `<option value="${esc(v)}"${v === d.Confiee_a ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`}</li>` : ''}
+    ${w ? `<li class="ici"><b>${esc(X.colAttente[0])}</b>${d.Reponse ? '<br>' + esc(d.Reponse) : ''}</li>` : ''}${ok ? `<li><b>${esc(X.faite)} ${dit(d.Repondue_le)}</b>, ${n ? 'en ' + pl(n, 'jour', 'jours') : 'le jour même'}</li>` : `<li class="${w ? 'apres' : 'ici'}${passe(d) ? ' tard' : ''}"><label for="avant">${esc(w ? X.relancer : X.avant)}</label> ${passe(d) ? pastille(d) : ''}<input type="date" id="avant" value="${iso(d.Repondre_avant)}"></li>`}</ol>
+    <div class="rep"><label for="rep">${esc(X.suite)}</label><button class="b l" id="copie">Copier</button></div><textarea id="rep" placeholder="${esc(X.suiteAide)}">${brut(d.Reponse)}</textarea><p id="faux" class="faux" role="alert"></p>
+    <div class="actes">${ok ? '<button class="b" id="garder">Enregistrer la correction</button><button class="b l" id="rouvrir">Rouvrir</button>' : `<button class="b" id="clore" title="Ctrl + Entrée">${esc(X.clore)}</button>${w ? '<button class="b l" id="relancer">Copier la relance</button>' : RELANCE ? `<button class="b l" id="attend">${esc(X.attendre)}</button>` : ''}`}</div>
+    ${deja.length ? `<div id="deja"><h2>${esc(X.deja)}</h2>${deja.map(x => `<div class="dit"><small>${dit(x.Repondue_le)} : ${esc(x.Question)}</small>${esc(x.Reponse)}${ok ? '' : `<br><button class="lien" data-reprendre="${x.id}">Reprendre ce texte</button>`}</div>`).join('')}</div>` : ''}`;
+  }
+  const lettre = (m, ...l) => copier(['Bonjour,', ...l].join('\n\n'), m);
+  const suite = async (champs, m, reste) => { const r = $('#rep').value.trim(); if (champs.Etat === FAIT && !r) { $('#rep').focus(); return faux(X.faut); } if (champs.Etat === RELANCE && !r) { $('#rep').focus(); return faux(X.manque); } if (await ecrire(vue.id, { ...champs, Reponse: r }, m, vue)) { sale = false; if (reste) { vue = { ...par('Demandes', vue.id) }; fiche(); } else fermer(); } };
+  const petit = async (champs, m) => { const t = $('#rep').value, s = sale; if (await ecrire(vue.id, champs, m)) { vue = { ...par('Demandes', vue.id) }; fiche(); if (s) { $('#rep').value = t; sale = true; } } };
+  const GESTES = {
+    fermer, copie: () => copier($('#rep').value.trim(), 'Texte copié, prêt à coller dans un courriel.'),
+    clore: () => suite({ Etat: FAIT, Repondue_le: auj() }, 'Enregistré.'), attend: () => suite(attente(), 'En attente. Rappel le ' + dit(attente().Repondre_avant) + '.'), garder: () => suite({}, 'Correction enregistrée.', true), rouvrir: () => suite(rouvrir(), 'Rouverte.', true),
+    relancer: async () => { const q = attente().Repondre_avant; if (await lettre('', `Le ${dit(vue.Recue_le)} : « ${vue.Question} »`, `${X.relance} ${$('#rep').value.trim() || '[À COMPLÉTER : la pièce ou l’information]'}`, 'Un courriel ou un appel suffit. Si c’est réglé, dites-le-nous.', 'Bien à vous,\n[À COMPLÉTER : nom, ligne directe]')) await petit({ Repondre_avant: q }, 'Relance copiée, à coller dans un courriel. Prochain rappel le ' + dit(q) + '.'); },
+  };
+  $('#fiche').addEventListener('click', e => { if (e.target === $('#fiche')) { const r = $('#fiche').getBoundingClientRect(); if (e.clientX < r.left) partir(); return; } const b = e.target.closest('button'); if (!b) return; if (b.id === 'fermer') return partir(); if (b.dataset.reprendre) { $('#rep').value = par('Demandes', +b.dataset.reprendre).Reponse; sale = true; $('#rep').focus(); } else if (GESTES[b.id]) GESTES[b.id](); });
+  $('#fiche').addEventListener('input', e => { if (e.target.id === 'rep') sale = true; }); $('#fiche').addEventListener('change', e => { if (e.target.id === 'conf') petit({ Confiee_a: lireChoix(e.target.value) }, lireChoix(e.target.value) ? X.confiee + ' : ' + nomF(lireChoix(e.target.value)) + '.' : 'À confier.'); if (e.target.id === 'avant' && de(e.target.value)) petit({ Repondre_avant: de(e.target.value) }, 'Date changée : ' + dit(de(e.target.value)) + '.'); });
+  $('#fiche').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && $('#clore')) { e.preventDefault(); GESTES.clore(); } }); $('#fiche').addEventListener('cancel', e => { e.preventDefault(); partir(); }); $('#fiche').addEventListener('close', () => { vue = null; document.body.append($('#mot')); if (retour) { const r = $(`${retour[0]} [data-d="${retour[1]}"]`); if (r) r.focus({ preventScroll: true }); } });
+  /* Un texte commencé ne se perd pas sur un clic à côté : la première fois, la page le dit ; la seconde, elle ferme. */
+  function partir() { if (!sale) return fermer(); sale = false; faux('Le texte n’est pas enregistré. Fermer encore une fois pour l’abandonner.'); }
+
+  /* ---------- Les gestes de la page ---------- */
+  const agir = e => { const x = e.target.closest('[data-d]'); if (x) { x.focus({ preventScroll: true }); ouvrir(+x.dataset.d); return true; } };
+  for (const z of ['#fil', '#tableau']) { $(z).addEventListener('click', agir); $(z).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-d]')) { e.preventDefault(); agir(e); } }); }
+  $('#tableau').addEventListener('click', e => { if (e.target.id === 'plus') { const deja = T.querySelectorAll('.c2 .q').length; plus += 10; tableau(); const q = T.querySelectorAll('.c2 .q')[deja]; if (q) q.focus(); } });
+  /* Glisser une question d'une colonne à l'autre. Au clavier, les mêmes gestes sont dans la fiche. */
+  const T = $('#tableau'), vise = c => T.querySelectorAll('.col').forEach(x => x.classList.toggle('vise', x === c));
+  T.addEventListener('dragstart', e => { const l = e.target.closest('[data-l]'); if (!l) return; tire = +l.dataset.l; e.dataTransfer.setData('text/plain', 'demande'); e.dataTransfer.effectAllowed = 'move'; setTimeout(() => l.classList.add('tire')); }); T.addEventListener('dragend', () => { tire = 0; vise(null); T.querySelectorAll('.tire').forEach(x => x.classList.remove('tire')); });
+  T.addEventListener('dragover', e => { const c = e.target.closest('.col'); if (tire && c) { e.preventDefault(); vise(c.dataset.etat === par('Demandes', tire).Etat ? null : c); } }); T.addEventListener('drop', async e => { const c = e.target.closest('.col'), d = tire && par('Demandes', tire); if (!c || !d) return; e.preventDefault(); vise(null); const v = c.dataset.etat; if (v === d.Etat) return; if (v === OUVERTE) return ecrire(d.id, rouvrir(), 'À traiter avant le ' + dit(rouvrir().Repondre_avant) + '.'); ouvrir(d.id); $('#rep').focus(); faux(v === FAIT ? X.faut : X.manque); });
+  $('#fil').addEventListener('pointermove', e => { const g = e.target.closest('[data-d]'), b = $('#bulle'), d = g && par('Demandes', +g.dataset.d); b.hidden = !d || e.pointerType === 'touch'; if (b.hidden) return; b.innerHTML = `<b>${esc(d.Question)}</b><span>${esc(nomC(d.Commune))}, ${dit(d.Recue_le)}</span><span>${faite(d) ? esc(X.faite) + ' ' + dit(d.Repondue_le) : esc(alerte(d))}</span>`; const r = b.getBoundingClientRect(); b.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, e.clientX + 14)) + 'px'; b.style.top = (e.clientY + 18 + r.height > innerHeight ? e.clientY - r.height - 12 : e.clientY + 18) + 'px'; }); $('#fil').addEventListener('pointerleave', () => { $('#bulle').hidden = true; });
+  $('#qui').addEventListener('change', e => { qui = lireChoix(e.target.value) || 0; plus = 0; montrer(); }); $('#cherche').addEventListener('input', e => { mots = simple(e.target.value); plus = 0; neuf = false; fil(); tableau(); }); $('#sujet').addEventListener('click', () => { sujet = 0; neuf = false; fil(); tableau(); $('#cherche').focus(); });
+  $('#sujets').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; sujet = LIEN.Situation ? +b.dataset.s : b.dataset.s; plus = 0; neuf = false; fil(); tableau(); $('#sujet').focus({ preventScroll: true }); $('.barre').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  $('#point').addEventListener('click', () => { const L = siennes(), o = L.filter(d => !faite(d)).sort(presse), bloc = (t, l) => (l.length ? '\n' + t + '\n' + l.map(d => `- ${nomC(d.Commune)} : ${d.Question}${d.Confiee_a ? ' (' + nomF(d.Confiee_a) + ')' : ' (à confier)'}, ${alerte(d).replace(/^./, m => m.toLowerCase())}`).join('\n') + '\n' : ''), s = o.filter(d => passe(d)); copier(`${X.titre}, ${dit(auj())}${qui ? ', ' + nomF(qui) : ''}\n${$('#phrase').textContent}. ${$('#rythme').textContent}\n` + bloc('En retard ou à relancer', s) + bloc(X.colOuvert[0], o.filter(d => !passe(d) && !attend(d))) + bloc(X.colAttente[0], o.filter(d => !passe(d) && attend(d))), 'Point d’équipe copié, prêt à coller dans un courriel.'); });
+  let large = 0; new ResizeObserver(() => { const w = $('#fil').clientWidth; if (B.Demandes && w !== large) { large = w; fil(); } }).observe($('#fil'));
+
+  const charger = async () => { try { if (occupe) return; await lire(); large = $('#fil').clientWidth; montrer(); setTimeout(() => { neuf = false; }, 1200); if (vue && !sale && $('#fiche').open) { const d = par('Demandes', vue.id); if (d) { vue = { ...d }; if (!$('#fiche').contains(document.activeElement) || document.activeElement.id !== 'rep') fiche(); } else fermer(); } } catch (e) { $('#phrase').textContent = 'La base ne répond pas'; $('#rythme').textContent = /access|denied/i.test(e.message || '') ? 'Cette page a besoin de l’accès complet au document : à autoriser dans les réglages du widget.' : 'Message de Grist : ' + e.message; } };
+  document.title = $('.tete strong').textContent = X.titre; $('#cherche').placeholder = X.chercher; $('.k1').hidden = $('.k2').hidden = !RELANCE; $('.k1').textContent = X.colAttente[0].toLowerCase(); $('.k4').textContent = 'terminé'; if (!COL.Confiee_a) $('.tete label').hidden = true;
+  grist.ready({ requiredAccess: 'full' }); let m = 0; grist.onRecords(() => { clearTimeout(m); m = setTimeout(charger, 60); });
+})();
+</script></body></html>

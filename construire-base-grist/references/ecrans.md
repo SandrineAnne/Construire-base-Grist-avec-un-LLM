@@ -1,0 +1,148 @@
+# Des écrans, pas des tableaux
+
+> **Règle n° 1.** Personne ne doit avoir à comprendre la base pour faire son travail.
+> **Garde-fou.** Si on ne sait pas dire qui ouvre un écran, et quand, on ne le construit pas : on le regroupe.
+
+Une page du menu ne montre jamais un tableau brut. Elle montre un écran pensé pour la personne qui s'en sert, pas pour celle qui gère la base, et réussi dès la première ouverture. Les tableaux existent toujours, dans « Données source », en bas du menu : ils servent à dépanner, à trier, à coller cinquante lignes.
+
+Modèle prêt à régler : `assets/ecrans/` (moteur commun, trois écrans d'exemple, assembleur, essais). Mode d'emploi : `assets/ecrans/LISEZMOI.md`.
+
+## A. Partir du geste, pas de la table
+
+Avant la fiche de cadrage, écrire une ligne par geste :
+
+| Qui | Quand | Fait quoi | Tables touchées | Si on se trompe |
+|---|---|---|---|---|
+| l'agent de maintenance | chaque lundi | voir ce qui arrive à échéance, noter un contrôle | équipements, contrôles | une échéance manquée |
+
+Puis choisir le niveau, geste par geste :
+
+| Geste | Interface | Pourquoi |
+|---|---|---|
+| fréquent, ou l'erreur coûte cher | **écran réglé** (`assets/ecrans/`) | on y passe chaque jour |
+| rare et simple | formulaire ou fiches de Grist, présentés avec le même soin | aucun code à entretenir |
+| en masse : coller, trier, comparer | le tableau, dans « Données source » | rien ne fait mieux |
+
+- **Un geste peut croiser plusieurs tables.** Les pages les plus utiles ne correspondent à aucune table.
+- **Deux gestes de la même personne au même moment** tiennent sur le même écran, en deux parties.
+- **Une table que personne n'ouvre** (liste de référence) se règle dans l'écran « Réglages », pas dans une page à elle.
+
+## B. Le guichet unique
+
+Un guichet est la première page de la base quand il est justifié. Alors on le privilégie, et on y met le plus de soin.
+
+**Justifié** si une même personne fait au moins trois gestes différents, ou si elle vient rarement, ou si d'autres services viendront signaler quelque chose.
+**Inutile** si la base ne sert qu'à un geste : il ajouterait un clic. La première page est alors l'écran de ce geste.
+
+Une seule barre de recherche, les gestes dits avec les mots du métier, ce qui presse aujourd'hui. Tout ce qui y commence s'y termine. Modèle et règles : `guichet.md`.
+
+## C. Ce que contient chaque écran
+
+De haut en bas, toujours dans cet ordre :
+1. **Le nom et qui le lit** : « 🔒 Réservé au service », « 👀 Visible par les mairies ». Jamais une étiquette qu'il faut deviner : « Lu par… » n'a pas été compris, « Visible par… » l'est.
+2. **Le rôle**, une phrase courte qui commence par un verbe : ce qu'on vient y faire.
+3. **Où on en est**, en grand : « 16 équipements : 2 en retard, 3 bientôt ». Jamais un titre vide comme « Gestion des équipements ».
+4. **Une image faite pour cette table** (D).
+5. **Des cartes.** Un clic ouvre la fiche.
+6. **Un bouton pour ajouter**, avec le verbe du métier : « Signaler une anomalie ».
+
+Et les mêmes gestes partout : ajouter, corriger, retirer ou supprimer, annuler.
+- Un texte commencé n'est jamais perdu, même avec la touche Échap.
+- Supprimer demande deux clics, et s'annule.
+- Un refus de Grist s'explique en français, et la fiche reste ouverte.
+- Un champ obligatoire vide depuis toujours n'empêche pas de corriger le reste de la ligne.
+- Une liste vide dit quoi faire : « Aucun équipement. Ajouter le premier. »
+- Une colonne ajoutée plus tard par le service apparaît toute seule en bas de la fiche.
+
+## D. L'image juste
+
+Une image se choisit pour la question que l'on se pose devant cette table. **Un point est une ligne : il se survole, il s'ouvre.** Rien n'est décoratif.
+
+| La question | L'image | Dans le moteur |
+|---|---|---|
+| Qu'est-ce qui arrive, et quand ? | douze mois, un point par ligne | `o.colonnes` |
+| Où en est chaque chose, sur un chemin ? | des stations reliées, un point par ligne | `o.parcours` |
+| Qu'est-ce qui a changé, qu'est-ce qui vient ? | une ligne avec « aujourd'hui » | `o.ligne` |
+| Quels jours sont pris ? | le calendrier de l'année, on clique sur un jour | grille `.mois` |
+| Combien reste-t-il avant de refaire ? | une jauge sur chaque carte | `jauge` |
+| Quelle part est couverte ? | une jauge et ses deux nombres, « 262 sur 325 » | `jauge` |
+| Qui porte quoi ? | un point par tâche sous chaque nom | `nb` |
+| Où ? | une carte claire | `indicateurs.html` |
+| Que verra le destinataire ? | un aperçu, pendant la frappe | `apercu` |
+| Que change ce réglage ? | une phrase avec de vraies dates : « réponse avant le 30 décembre » | `carte` |
+
+Une couleur a un seul sens dans toute la base : rouge, à traiter ; jaune, bientôt ou à relire ; vert, fait ; bleu, en attente d'un autre ; gris, rien à faire. Une légende à chaque image.
+
+## E. La première fois
+
+La personne ouvre la base sans formation, un lundi matin. Elle doit réussir son premier geste seule.
+- **Le premier écran** est celui du geste le plus courant.
+- **Une visite de neuf bulles au plus** (`GristDocTour`) : le menu, le premier geste, ce qui se passe ensuite.
+- **Des exemples inventés**, marqués comme tels, et un bouton qui les efface tous avant l'usage réel.
+- **Un essai qui n'écrit rien** pour tout ce qui se fait en plusieurs étapes.
+- **Des mots simples.** Un sigle, un mot du service ou un mot d'informatique se remplace ou s'explique.
+
+**L'essai qui compte : de vraies personnes.** Après le **premier** écran, pas à la fin : trois à cinq personnes qui n'ont pas vu la base, trois tâches, quinze minutes chacune. Regarder sans aider. Noter où elles hésitent. Les essais automatiques trouvent les pannes ; elles seules trouvent les incompréhensions.
+
+Vécu : deux pages annonçaient 9 et 12 questions, « mettre à jour » sans dire quoi, une famille du menu que personne ne comprenait. Aucun essai automatique ne l'avait vu. Une utilisatrice, si, en dix secondes.
+
+## F. Le menu
+
+- **Une famille par verbe** : « Répondre », « Informer », « Entretenir ». Trois à cinq familles.
+- **Le titre d'une famille se comprend seul.** Le lire à quelqu'un qui n'a pas vu la base et lui demander ce qu'il y a dessous.
+- **Titre en capitales, avec une icône bien visible.** Grist ne connaît pas le gras. Les fausses lettres grasses (Unicode) sont mal lues par les lecteurs d'écran et introuvables par la recherche.
+- **Les pages d'une famille : un petit repère discret, d'une couleur par famille** (🔹, 🔸, ▪️). Jamais de lettre : Grist en affiche une quand le nom n'a pas d'icône.
+- **Tout ouvert à l'arrivée.** Cliquer sur un titre ouvre sa page mais ne déplie rien : seule une petite flèche déplie, et un débutant ne la voit pas.
+- **Des noms de 22 signes au plus** pour une page en retrait, sinon la fin est coupée.
+- **Dix-huit pages sont déjà beaucoup.** Regrouper avant d'ajouter.
+- **« Entretenir la base » est dans le menu de toutes les bases** (G).
+
+## G. « Entretenir la base », toujours
+
+Une base sans entretien se dégrade sans que personne ne le voie. La page réunit :
+1. **Ce qui cloche** : des contrôles, écrits en formules dans la base, qui se refont tout seuls. Un par lien, un par oubli possible. Chacun dit le défaut, la liste, et la page où le corriger.
+2. **Les gestes à refaire** : lire les contrôles, garder une copie, rouvrir une copie, revoir les accès. Pour chacun : pourquoi, comment, tous les combien, qui, et **qui remplace**.
+3. **La mise à jour des écrans en un clic** (H).
+4. **Effacer les exemples** d'un coup, avant l'usage réel.
+
+Deux tables suffisent : `Controles_base` et `Entretien` (colonnes et formules : `assets/ecrans/LISEZMOI.md`).
+
+## H. Tenir les écrans à jour
+
+Le code des écrans vit dans un dépôt, GitHub ou GitLab, avec ses versions. La page « Entretenir la base » compare, dit ce qui change, et remplace les écrans cochés en une seule action.
+- **Jamais tout seul.** Une personne clique.
+- **Jamais les données.** Seul le code change ; la flèche « Annuler » de Grist revient en arrière.
+- **Un écran modifié sur place** est signalé, et jamais remplacé sans être coché.
+- **L'adresse se change** : une organisation peut tenir sa propre copie. À dire clairement : un écran lit toute la base, on ne prend donc que d'une adresse de confiance.
+
+`python3 assembler.py --publier <dossier du site>` écrit les écrans et `versions.json`.
+
+## I. Les règles vivent dans Grist, pas dans l'écran
+
+Un import, un tableau ou un autre outil contourne l'écran. Donc :
+- **Les droits** sont des règles d'accès. Cacher une table ne la protège pas.
+- **Les calculs et les états** sont des formules. L'écran les lit, il ne les refait pas.
+- **Les oublis** sont signalés par des contrôles, même quand l'écran les empêche déjà.
+- **Une fonction choisie dans une liste n'est pas une preuve d'identité.** Le dire. Pour une vraie preuve : les comptes de Grist et son historique.
+
+## J. L'IA fabrique, l'outil tourne sans elle
+
+L'assistant écrit les réglages, les essais et les notices. Une fois livrés, les écrans n'appellent aucune IA : pas de coût à l'usage, pas de donnée qui sort, pas de fournisseur obligé. Si une IA aide le service, c'est par un message prêt à copier, dans l'outil que le service a choisi, et une personne signe.
+
+Le prix d'un écran doit rester bas : **un seul moteur, un court réglage par page**. Dès qu'un écran demande son propre moteur, se demander s'il le vaut.
+
+## K. Avant de dire « c'est prêt »
+
+```bash
+cd assets/ecrans
+python3 assembler.py --types types.json
+python3 tester.py --donnees donnees.json --types types.json      # puis --firefox
+```
+- [ ] pour chaque page : qui l'ouvre, et quand ;
+- [ ] aucun tableau dans le menu, « Entretenir la base » présente ;
+- [ ] chaque nombre est le même partout où il apparaît ;
+- [ ] chaque page a été regardée à 990 × 475, 1280 × 640 et 1920 × 1080 ;
+- [ ] la même charte partout : bandeau, titre, boutons, cartes, étiquettes ;
+- [ ] chaque texte qui cite une page cite un nom qui existe ;
+- [ ] ajouter, corriger, supprimer, annuler essayés dans un **vrai Grist**, sur une copie, avec un compte qui n'est pas propriétaire ;
+- [ ] trois personnes ont réussi leur premier geste sans aide, ou l'on dit clairement que cela reste à faire.

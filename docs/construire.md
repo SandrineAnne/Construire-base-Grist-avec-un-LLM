@@ -32,6 +32,8 @@ Vous avez ouvert une base ou deux, vous vous servez parfois d'un assistant IA, e
 | **Remplir** | Préparez vos fichiers sur votre poste (étape 4) | Vous guide d'après les rapports, sans voir vos données |
 | **Faire vivre** | Dites ce qui manque ou ce qui coince (étape 6) | Prépare le changement sur une copie sans données |
 
+**Demandez des écrans, pas des tableaux.** « Commence par un seul écran, celui que nous ouvrons le plus. » [Pourquoi, et à quoi cela ressemble](ecrans.md).
+
 **Le bon réflexe** : faites essayer le prototype à la personne la moins à l'aise de l'équipe, sans l'aider. Là où elle hésite, c'est la base qu'il faut changer.
 
 ## 4. Y mettre ses vraies données

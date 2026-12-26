@@ -17,11 +17,15 @@ L'idée revient souvent : « une seule table où l'on saisit tout ». Elle ne ti
 ## Voir des guichets complets
 Dix des onze bases de `assets/bases-types/` ont le leur, réglé pour un métier : partir du plus proche (`bases-types.md`).
 
-## Quand le proposer
-- dès que la base dépasse six ou sept pages, ou que plusieurs personnes saisissent de temps en temps ;
-- quand d'autres utilisateurs viendront plus tard (agents sur le terrain, techniciens qui signalent un problème) ;
-- quand l'utilisateur dit « c'est compliqué », « je ne sais pas où saisir ».
-Inutile pour une base de deux ou trois tables utilisée par une seule personne.
+## Quand le faire
+**Justifié**, il passe en premier et reçoit le plus de soin :
+- une même personne fait au moins trois gestes différents ;
+- ou elle vient rarement : elle a oublié où sont les choses ;
+- ou d'autres services viendront signaler, demander, déposer.
+
+**Inutile** si la base ne sert qu'à un geste : la première page est alors l'écran de ce geste. Un guichet ajouterait un clic.
+
+Signes dans la conversation : « c'est compliqué », « je ne sais pas où saisir », « et les collègues du terrain ? ».
 
 ## Recueillir le besoin (une question à la fois, avec une proposition par défaut)
 1. **Les actions**, dans les mots de l'utilisateur. *Défaut : une action par objet (« ajouter un site ») et par événement ou alerte du modèle (« enregistrer un contrôle », « signaler une anomalie »), plus les tâches qui demandent aujourd'hui d'ouvrir plusieurs tables (« préparer une commission »).*
@@ -134,12 +138,16 @@ Plus : un seul enregistrement à la fois (double clic sans effet), annonce de ce
 À tester (modèle : `tests/test_guichet.py`) : la même chose écrite autrement, le double clic, deux enregistrements simultanés (un « collègue » simulé écrit pendant l'envoi), une date à quelques jours près, un texte très proche, un fichier déjà déposé ; pour l'import : fichier réimporté, doublon dans le fichier, valeur saisie jamais remplacée, import simultané d'un collègue. Puis dans un vrai Grist de test : `tests/test_guichet_grist_reel.py` (le cadre isolé du widget, les écritures groupées, la lecture d'un fichier du poste ne se prouvent que là).
 
 ## Ranger le menu
-- **Guichet** en tête du menu (ou juste après une page d'accueil ou un tableau de bord). L'appeler d'un nom qui dit la promesse (« Guichet unique »).
-- **Icônes** : seulement des symboles Unicode 6.0 (2010) ; les plus récents s'affichent comme un carré vide sur les postes sous Windows ancien (`compatibilite-navigateurs.md`).
-- **Retour au guichet toujours visible** quand une action est ouverte : barre collée en haut (gros bouton, titre de l'action), même bouton en bas, touche Échap ; confirmation si une saisie n'est pas enregistrée ; bandeau « C'est enregistré » après chaque écriture.
-- **Accueil du guichet** : une recherche (un site ou une action, par les mots du métier), les chiffres du jour qui ouvrent l'action utile, un encadré « Je faisais ça dans mon tableur : où est-ce ici ? ».
-- Une page **« Pour aller plus loin »**, avec une phrase par sous-page, sous laquelle on range en retrait les pages rarement utiles : tables complètes, référentiels, imports, historique. Dans Grist, faire glisser une page vers la droite sous une autre la range en sous-page (colonne `indentation` de `_grist_Pages` par l'API).
-- Garder les pages métier utiles au quotidien (retards, tableau de bord, carte) au premier niveau.
+Les règles du menu valent pour toutes les bases : `ecrans.md`, F. En plus, avec un guichet :
+- **Il est en tête**, nommé par ce qu'il promet, avec les mots du métier.
+- **Retour au guichet toujours visible** quand une action est ouverte : barre collée en haut, même bouton en bas, touche Échap ; confirmation si une saisie n'est pas enregistrée ; « C'est enregistré » après chaque écriture.
+- **Son accueil** : une recherche, les chiffres du jour qui ouvrent l'action utile, un encadré « Je faisais ça dans mon tableur : où est-ce ici ? ».
+- **Une question courante = une page qui porte son nom.** Si quelqu'un demande « où est… ? », la réponse n'est pas une explication : créer la page, ou la renommer avec les mots de la question.
+- **Icônes** : des symboles Unicode 6.0 (2010) ; les plus récents s'affichent comme un carré vide sur les postes anciens (`compatibilite-navigateurs.md`).
+- **Changer un nom de page, c'est le changer partout** : visite guidée (`GristDocTour`), textes des écrans, contrôles, gestes d'entretien, notices, images. Chercher l'ancien nom avant de livrer.
+- **Relire le menu à voix haute**, de haut en bas : il raconte la journée de la personne, pas la liste des tables.
+
+Comment le faire par le connecteur : `connecteur-grist.md`, « Refaire le menu ».
 
 ## Relire le guichet avec les yeux d'un nouvel arrivant
 Les auteurs de la base connaissent les sigles, les tables et l'ordre des gestes ; la personne qui arrive dans l'équipe, non. Avant de livrer, refaire tout le parcours comme si l'on arrivait le matin même, sans rien connaître du service. Ce que ce regard a fait ajouter dans le cas réel, et que le modèle contient (les textes sont dans `CONFIG.debut`, `tableur`, `intro` : les écrire avec les mots du service) :

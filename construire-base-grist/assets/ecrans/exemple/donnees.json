@@ -1,0 +1,343 @@
+{
+ "Sites": {
+  "id": [
+   1,
+   2,
+   3
+  ],
+  "Nom": [
+   "École des Tilleuls (inventée)",
+   "Gymnase du Lac (inventé)",
+   "Mairie annexe (inventée)"
+  ],
+  "Commune": [
+   "Ville-Exemple",
+   "Bourg-Test",
+   "Ville-Exemple"
+  ]
+ },
+ "Equipe": {
+  "id": [
+   1,
+   2,
+   3
+  ],
+  "Fonction": [
+   "Maintenance",
+   "Responsable des bâtiments",
+   "Ancien prestataire"
+  ],
+  "Ne_sert_plus": [
+   false,
+   false,
+   true
+  ]
+ },
+ "Equipements": {
+  "id": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16
+  ],
+  "Repere": [
+   "P1",
+   "A2",
+   "E3",
+   "C4",
+   "P5",
+   "A6",
+   "E7",
+   "C8",
+   "P9",
+   "A10",
+   "E11",
+   "C12",
+   "P13",
+   "A14",
+   "E15",
+   "C16"
+  ],
+  "Site": [
+   1,
+   2,
+   3,
+   1,
+   2,
+   3,
+   1,
+   2,
+   3,
+   1,
+   2,
+   3,
+   1,
+   2,
+   3,
+   1
+  ],
+  "Famille": [
+   "Porte",
+   "Ascenseur",
+   "Extincteur",
+   "Chaudière",
+   "Porte",
+   "Ascenseur",
+   "Extincteur",
+   "Chaudière",
+   "Porte",
+   "Ascenseur",
+   "Extincteur",
+   "Chaudière",
+   "Porte",
+   "Ascenseur",
+   "Extincteur",
+   "Chaudière"
+  ],
+  "Dernier_controle": [
+   1763683200,
+   1768003200,
+   1769731200,
+   1780963200,
+   1790467200,
+   1795651200,
+   1797379200,
+   1768867200,
+   1775779200,
+   1785283200,
+   1787875200,
+   1793059200,
+   1794355200,
+   1796515200,
+   1797811200,
+   1766102400
+  ],
+  "Tous_les": [
+   365,
+   365,
+   365,
+   365,
+   365,
+   365,
+   365,
+   365,
+   365,
+   365,
+   365,
+   365,
+   365,
+   365,
+   365,
+   365
+  ],
+  "Prochain_controle": [
+   1795219200,
+   1799539200,
+   1801267200,
+   1812499200,
+   1822003200,
+   1827187200,
+   1828915200,
+   1800403200,
+   1807315200,
+   1816819200,
+   1819411200,
+   1824595200,
+   1825891200,
+   1828051200,
+   1829347200,
+   1797638400
+  ],
+  "Etat": [
+   "En service",
+   "En service",
+   "En service",
+   "En service",
+   "En service",
+   "En service",
+   "En service",
+   "En service",
+   "En service",
+   "En service",
+   "En service",
+   "En service",
+   "Hors service",
+   "En service",
+   "En service",
+   "En service"
+  ]
+ },
+ "Anomalies": {
+  "id": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "Description": [
+   "La porte ne se referme plus",
+   "Voyant éteint",
+   "Bruit au démarrage",
+   "Joint à changer",
+   "Cabine bloquée"
+  ],
+  "Equipement": [
+   1,
+   3,
+   4,
+   8,
+   2
+  ],
+  "Gravite": [
+   "Critique",
+   "Mineure",
+   "Majeure",
+   "Majeure",
+   "Critique"
+  ],
+  "Statut": [
+   "Signalée",
+   "Signalée",
+   "Confiée",
+   "Réparée",
+   "Réparée"
+  ],
+  "Confiee_a": [
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  "Constatee_le": [
+   1798156800,
+   1797897600,
+   1797465600,
+   1795651200,
+   1793059200
+  ],
+  "Relu_par": [
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "Relu_le": [
+   null,
+   null,
+   null,
+   null,
+   1793491200
+  ]
+ },
+ "Controles_base": {
+  "id": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "Cle": [
+   "doublons",
+   "sans_date",
+   "retard",
+   "exemples"
+  ],
+  "Controle": [
+   "Aucun repère en double sur un site",
+   "Chaque équipement a une date de contrôle",
+   "Aucun contrôle en retard",
+   "Il ne reste aucun exemple inventé"
+  ],
+  "Que_faire": [
+   "Changer un des deux repères.",
+   "Ouvrir l’équipement et écrire la date.",
+   "Faire le contrôle, puis le noter.",
+   "Avant l’usage réel, les effacer."
+  ],
+  "Nombre": [
+   0,
+   0,
+   2,
+   16
+  ],
+  "Detail": [
+   "",
+   "",
+   "P1, C16",
+   "16 équipements inventés"
+  ],
+  "Etat": [
+   "Tout va bien",
+   "Tout va bien",
+   "À suivre",
+   "À suivre"
+  ]
+ },
+ "Entretien": {
+  "id": [
+   1,
+   2,
+   3
+  ],
+  "Geste": [
+   "Lire les contrôles et corriger",
+   "Garder une copie de la base",
+   "Revoir qui a accès"
+  ],
+  "Pourquoi": [
+   "Une erreur vue le lendemain se corrige en une minute.",
+   "Une panne ne prévient pas.",
+   "Les équipes changent."
+  ],
+  "Comment": [
+   "Sur cette page, commencer par « À corriger ».",
+   "Bouton « Partager », « Télécharger ».",
+   "Bouton « Partager », « Gérer les accès »."
+  ],
+  "Tous_les": [
+   7,
+   30,
+   180
+  ],
+  "Fonction": [
+   1,
+   2,
+   2
+  ],
+  "Suppleant": [
+   2,
+   1,
+   1
+  ],
+  "Fait_le": [
+   1797811200,
+   null,
+   1796515200
+  ],
+  "Prochaine_fois": [
+   1798416000,
+   null,
+   1812067200
+  ],
+  "Etat": [
+   "Bientôt",
+   "Première fois",
+   "À jour"
+  ]
+ }
+}

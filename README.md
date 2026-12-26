@@ -27,6 +27,13 @@ Accents cassés, doublons, dates illisibles, fichier trop lourd : l'**Atelier E
 
 **[Le récupérer et s'en servir →](docs/astuces/diagnostic-excel-avant-import.md)**
 
+## Des écrans, pas des tableaux
+Personne ne devrait avoir à comprendre la base pour faire son travail. Chaque page dit où on en est, ce qui presse, et quoi faire.
+
+[![Avant : un tableau de seize lignes à déchiffrer. Après : le même, avec « 16 équipements : 2 en retard, 3 bientôt », les échéances de l'année et une carte par équipement](docs/images/ecran-avant-apres.png)](docs/ecrans.md)
+
+**[Comment, et ce que cela change →](docs/ecrans.md)**
+
 ## Onze bases à ouvrir tout de suite
 
 **[Les essayer dans le navigateur, sans compte ni installation →](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)**

@@ -28,3 +28,7 @@ rapport.txt
 !bases/*/*-grist.skill
 # Exception : moteur de la page d'essai, version figée (essayer/installer_moteur.py)
 !essayer/moteur/**/dist/
+# Exception : écrans d'exemple prêts à coller (assets/ecrans/assembler.py)
+!construire-base-grist/assets/ecrans/sortie/
+!construire-base-grist/assets/ecrans/ecrans/anomalies.js
+!construire-base-grist/assets/ecrans/sortie/anomalies.html

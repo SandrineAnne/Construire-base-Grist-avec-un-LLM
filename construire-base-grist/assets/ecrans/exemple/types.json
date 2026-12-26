@@ -1,0 +1,48 @@
+{
+ "Sites": {
+  "Nom": "Text",
+  "Commune": "Text"
+ },
+ "Equipe": {
+  "Fonction": "Text",
+  "Ne_sert_plus": "Bool"
+ },
+ "Equipements": {
+  "Repere": "Text",
+  "Site": "Ref:Sites",
+  "Famille": "Choice",
+  "Dernier_controle": "Date",
+  "Tous_les": "Int",
+  "Prochain_controle": "Date",
+  "Etat": "Choice"
+ },
+ "Anomalies": {
+  "Description": "Text",
+  "Equipement": "Ref:Equipements",
+  "Gravite": "Choice",
+  "Statut": "Choice",
+  "Confiee_a": "Ref:Equipe",
+  "Constatee_le": "Date",
+  "Relu_par": "Ref:Equipe",
+  "Relu_le": "Date"
+ },
+ "Controles_base": {
+  "Cle": "Text",
+  "Controle": "Text",
+  "Que_faire": "Text",
+  "Nombre": "Int",
+  "Detail": "Text",
+  "Etat": "Choice"
+ },
+ "Entretien": {
+  "Geste": "Text",
+  "Pourquoi": "Text",
+  "Comment": "Text",
+  "Tous_les": "Int",
+  "Fonction": "Ref:Equipe",
+  "Suppleant": "Ref:Equipe",
+  "Fait_le": "Date",
+  "Prochaine_fois": "Date",
+  "Etat": "Choice"
+ }
+}

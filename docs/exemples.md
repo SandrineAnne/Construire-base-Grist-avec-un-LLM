@@ -7,7 +7,9 @@ Toutes les captures montrent des **données inventées**. Chaque exemple est un 
 ## Quel modèle pour quel besoin
 | Ce que dit l'agent | Modèle |
 |---|---|
+| « Personne ne comprend nos tableaux » | [des écrans à la place des tableaux](ecrans.md) (`assets/ecrans/`) |
 | « Une seule page pour tout faire » | `guichet.html` |
+| « Où en est chaque demande ? » | `suivi.html` |
 | « Qui est là quand ? » | `planning-equipe.html` |
 | « Des chiffres, une carte » sur n'importe quelle table | `indicateurs.html` |
 | « Le bilan de nos ateliers pour les élus » | `statistiques.html`, `carte-seances.html` |
