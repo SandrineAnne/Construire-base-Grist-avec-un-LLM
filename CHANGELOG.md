@@ -2,7 +2,7 @@
 
 ## 2.23.1 — 2026-12-27
 - **« Planning en temps annualisé »** : la date de relecture des textes est une vraie date, le 27 décembre 2026. Elle était calculée le jour de la fabrication : refabriquer la base faisait croire à une relecture.
-- Un [robot](https://sandrineanne.github.io/fraicheur-des-outils/) surveille désormais cette date.
+- Au bout d'un an, « Entretenir la base » demande de relire les textes.
 
 ## 2.23.0 — 2026-12-27
 - **Onzième base : « Planning en temps annualisé »** (skill 1.21.0), pour une piscine, un office de tourisme, des ATSEM. La semaine à tenir, qui peut remplacer sans gêner un repos, et les 1 607 heures de chacun, expliquées ligne par ligne sur une feuille à remettre. [L'essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-annualise).
