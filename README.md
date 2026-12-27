@@ -8,7 +8,7 @@ La base est faite avec [Grist](https://www.getgrist.com/), un logiciel libre qui
 
 > 🟢 **Utilisable dès maintenant.** Les onze bases ont été essayées sur un vrai Grist. Les serrures d'abord, les invités ensuite : poser les [droits d'accès](construire-base-grist/references/droits.md) avant d'ouvrir à une équipe.
 >
-> Un défaut, une idée ? [Le dire ici](../../issues) : une correction peut arriver le jour même.
+> Un défaut, une idée ? [Le dire ici](../../issues) (compte GitHub gratuit nécessaire) : une correction peut arriver le jour même.
 >
 > **DSI, OPSN, intercommunalité ?** [L'installer chez soi, ou le refaire à son nom](https://sandrineanne.github.io/reprendre/#grist-ia).
 
@@ -63,6 +63,6 @@ Et aussi : subventions, prêt de salles, aides en santé, bâtiments, ateliers, 
 ## Et aussi
 [Exemples illustrés de chaque modèle](docs/exemples.md) · [Télécharger la dernière version](../../releases) · [Nouveautés](CHANGELOG.md) · [Contribuer](CONTRIBUTING.md)
 
-Une question, une idée, un défaut : [ouvrir un ticket](../../issues). Merci de ne jamais y joindre de vraies données ni de capture où l'on lit des noms.
+Une question, une idée, un défaut : [ouvrir un ticket](../../issues) (compte GitHub gratuit nécessaire). Merci de ne jamais y joindre de vraies données ni de capture où l'on lit des noms.
 
 Le projet s'appelle `construire-base-grist`. Licence publique de l'Union européenne [EUPL 1.2](LICENSE).
