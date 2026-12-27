@@ -1,7 +1,7 @@
 <!-- Page fabriquée par bases/assembler.py : modifier catalogue.json ou la base, puis relancer. -->
 # 🚐 Parc de véhicules
 
-[Accueil](../../README.md) · [Les onze bases](../README.md)
+[Accueil](../../README.md) · [Les dix bases](../README.md)
 
 Le prochain contrôle technique de chaque véhicule, ses entretiens, son coût, et le voyant allumé que le conducteur signale en trente secondes.
 

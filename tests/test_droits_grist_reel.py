@@ -27,7 +27,7 @@ def api(methode, chemin, corps=None, qui=None, brut=None):
         return json.loads(r.read() or b'null')
 
 
-@pytest.fixture(scope='module', params=['subventions', 'budget-collectivite', 'planning-equipe', 'relation-communes'])
+@pytest.fixture(scope='module', params=['subventions', 'budget-collectivite', 'planning-equipe'])
 def base(request):
     n = request.param; f = (SKILL / f'assets/bases-types/{n}.grist').read_bytes(); b = uuid.uuid4().hex
     corps = (f'--{b}\r\nContent-Disposition: form-data; name="upload"; filename="{n}.grist"\r\nContent-Type: application/octet-stream\r\n\r\n').encode() + f + f'\r\n--{b}--\r\n'.encode()
@@ -59,7 +59,7 @@ def lire(doc, qui, t):
         assert e.code in (403, 404); return None
 
 
-CAS = {'subventions': ('Dossiers', {'Objet': 'Essai'}, 'Dispositifs', {'Enveloppe': 1}), 'relation-communes': ('Demandes', {'Objet': 'Essai'}, 'Themes', {'Delai': 9}),
+CAS = {'subventions': ('Dossiers', {'Objet': 'Essai'}, 'Dispositifs', {'Enveloppe': 1}), 
        'planning-equipe': ('Planning', {'Precision': 'Essai'}, 'Agents', {'Quotite': 50}), 'budget-collectivite': ('Propositions', {'Objet': 'Essai', 'Budget': 2, 'Direction': 1, 'Etat': 'Brouillon'}, 'Cles', {'Vote_2027': 1})}
 
 

@@ -127,7 +127,7 @@ def page(c):
     return f"""<!-- Page fabriquée par bases/assembler.py : modifier catalogue.json ou la base, puis relancer. -->
 # {c['signe']} {c['titre']}
 
-[Accueil](../../README.md) · [Les onze bases](../README.md)
+[Accueil](../../README.md) · [Les dix bases](../README.md)
 
 {c['pour']}
 
@@ -200,11 +200,11 @@ def sommaire():
 <td><b>{c['signe']} <a href="{c['id']}/README.md">{html.escape(c['titre'])}</a></b><br>{html.escape(c['pour'])}<br><br>
 <a href="{essai}"><b>▶ Essayer en ligne</b></a> · <a href="{base}">Télécharger la base Grist</a> · <a href="{skill}">La skill</a> · <a href="{c['id']}/README.md">Code et écrans</a></td></tr>""")
     return f"""<!-- Page fabriquée par bases/assembler.py : modifier catalogue.json, puis relancer. -->
-# Onze bases à essayer, à refaire, à adapter
+# Dix bases à essayer, à refaire, à adapter
 
 [Accueil](../README.md) · [Découvrir](../docs/decouvrir.md) · [Construire sa base](../docs/construire.md) · [Technique](../docs/technique.md)
 
-**Essayer** : un clic, et la base s'ouvre dans un vrai Grist, dans le navigateur. Ni compte, ni installation. Tout y est inventé, rien n'est enregistré. **[Voir les onze sur une seule page]({SITE}/)**
+**Essayer** : un clic, et la base s'ouvre dans un vrai Grist, dans le navigateur. Ni compte, ni installation. Tout y est inventé, rien n'est enregistré. **[Voir les dix sur une seule page]({SITE}/)**
 
 Chaque dossier contient tout pour la refaire :
 

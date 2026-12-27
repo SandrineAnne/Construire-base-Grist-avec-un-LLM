@@ -1,7 +1,7 @@
 <!-- Page fabriquée par bases/assembler.py : modifier catalogue.json ou la base, puis relancer. -->
 # 🏦 Budget d'une collectivité
 
-[Accueil](../../README.md) · [Les onze bases](../README.md)
+[Accueil](../../README.md) · [Les dix bases](../README.md)
 
 Le logiciel financier sait tout, mais seules les finances l'ouvrent. Ici, chaque direction lit en une phrase où en sont ses crédits et note ses besoins ; les finances arbitrent ; la feuille pour les élus se met à jour seule.
 

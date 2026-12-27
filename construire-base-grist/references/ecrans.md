@@ -68,7 +68,7 @@ Une image se choisit pour la question que l'on se pose devant cette table. **Un 
 | Qu'est-ce qui est libre ? | des cases, un lieu par ligne, un jour par colonne ; une case libre se clique | `o.cases`, `bases-types/pret-salles/reserver.js` |
 | Que se passe-t-il ces prochains jours ? | une colonne par jour | `bases-types/pret-materiel/comptoir.js` |
 | Qui resterait, si je dis oui ? | les absents par jour, et la conséquence écrite sur la carte | `bases-types/planning-equipe/valider.js` |
-| Depuis quand ? | des tranches, du plus récent à « jamais » | `bases-types/relation-communes/visite.js` |
+| Depuis quand ? | des tranches, du plus récent à « jamais », un point par ligne | `o.colonnes` |
 | Quels jours sont pris ? | le calendrier de l'année, on clique sur un jour | `ecrans/calendrier.js` |
 | Combien reste-t-il avant de refaire ? | une jauge sur chaque carte | `jauge` |
 | Quelle part est couverte ? | une jauge et ses deux nombres, « 262 sur 325 » | `jauge` |

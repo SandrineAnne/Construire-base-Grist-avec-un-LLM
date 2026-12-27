@@ -1,6 +1,6 @@
 # Modéliser la base : du besoin aux tables
 
-> Une base proche existe peut-être déjà : subventions, aides, relation avec les communes, prêt de salles, contrôles, ateliers, conventions, prêts, véhicules, planning (`bases-types.md`). L'adapter est plus sûr que partir de zéro.
+> Une base proche existe peut-être déjà : subventions, aides, prêt de salles, contrôles, ateliers, conventions, prêts, véhicules, planning (`bases-types.md`). L'adapter est plus sûr que partir de zéro.
 
 ## Les cinq rôles de table
 | Rôle | Ce que c'est | Exemples | Particularités |

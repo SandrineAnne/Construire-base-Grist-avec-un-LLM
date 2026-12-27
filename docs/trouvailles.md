@@ -1,6 +1,6 @@
-# Treize images qui remplacent un tableau
+# Douze images qui remplacent un tableau
 
-[Accueil](../README.md) · [Des écrans, pas des tableaux](ecrans.md) · [Ce qui se fait tout seul](automatiser.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+[Accueil](../README.md) · [Des écrans, pas des tableaux](ecrans.md) · [Ce qui se fait tout seul](automatiser.md) · [Dix bases à ouvrir](demonstrations.md) · [Technique](technique.md)
 
 Devant un tableau, on cherche. Devant la bonne image, on voit. Chacune répond à **une** question, et chaque point est une ligne de la base : on le survole, on clique, sa fiche s'ouvre.
 
@@ -16,7 +16,6 @@ Tout est inventé. Tout est prêt à reprendre : le code est à côté de chaque
 | Qu'est-ce qui est libre ? | [des cases, on clique sur la bonne](#quest-ce-qui-est-libre-) |
 | Que se passe-t-il ces prochains jours ? | [un jour, une pile de points](#que-se-passe-t-il-ces-prochains-jours-) |
 | Qui resterait, si je dis oui ? | [les absents, jour par jour](#qui-resterait-si-je-dis-oui-) |
-| Depuis quand ? | [du plus récent au plus ancien](#depuis-quand-) |
 | Que verra l'autre personne ? | [un aperçu pendant la frappe](#que-verra-lautre-personne-) |
 | Que change ce réglage ? | [une phrase avec de vraies dates](#que-change-ce-réglage-) |
 | Où ça ? | [une carte claire](#où-ça-) |
@@ -62,11 +61,6 @@ Code : [`pret-materiel/comptoir.js`](../construire-base-grist/assets/bases-types
 La conséquence est écrite sur la demande, avant le clic. *Pour : congés, dérogations, tout ce qu'on accorde.*
 Code : [`planning-equipe/valider.js`](../construire-base-grist/assets/bases-types/planning-equipe/valider.js)
 
-## Depuis quand ?
-![« 4 organisations sans nouvelles depuis six mois » : un point par organisation, de « moins d'un mois » à « jamais »](images/base-crm-fiche.png)
-Ce qu'on oublie ne se voit nulle part dans un tableau. Ici, les oubliés sont à droite, en rouge. *Pour : communes, partenaires, adhérents, sites jamais visités.*
-Code : [`relation-communes/visite.js`](../construire-base-grist/assets/bases-types/relation-communes/visite.js)
-
 ## Que verra l'autre personne ?
 <img src="images/image-apercu.png" width="440" alt="Fiche « Écrire un message » : on tape « L'accueil ferme à 16 h les 24 et 31 décembre », et l'encadré jaune que verront les usagers se remplit en même temps">
 
@@ -95,7 +89,7 @@ Code : [`subventions/organismes.js`](../construire-base-grist/assets/bases-types
 - **Le grand titre donne la réponse** avant même de regarder l'image.
 - **Une carte claire**, jamais sur fond noir.
 
-Le tableau complet pour choisir : [`references/ecrans.md`](../construire-base-grist/references/ecrans.md), partie D. Les essayer en vrai : [les onze bases, et la question de chacune](ecrans.md#onze-bases-onze-questions).
+Le tableau complet pour choisir : [`references/ecrans.md`](../construire-base-grist/references/ecrans.md), partie D. Les essayer en vrai : [les dix bases, et la question de chacune](ecrans.md#dix-bases-dix-questions).
 
 ## Ce qui n'est pas encore là
 **Le pas à pas avec un essai pour de faux** (on s'exerce sur une question inventée, rien n'est enregistré) n'existe que dans des bases réelles. Il viendra ici quand il sera réglable en quelques lignes, comme les autres.

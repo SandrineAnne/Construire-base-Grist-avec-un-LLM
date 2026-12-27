@@ -111,13 +111,13 @@ def test_gestes_annonces(docs):
         d, f = ouvrir('budget-collectivite', 1); k = next(x for x in lignes(d, 'Cles') if x['Descriptif'] == 'Fauchage et élagage')
         remplir(f, 'proposer', {'Pour quel budget': 'DM n° 2 2027', 'Ligne de crédits': k['Libelle_ligne'], 'Motif': 'Économie'}, {'Objet': 'Essai', 'Ajustement (+ ou −)': '-20 000'}); enregistrer(f); x = lignes(d, 'Propositions')[-1]
         assert (x['Direction'], x['Action'], x['Section'], x['Etat'], x['Montant_actuel'], x['Montant_demande']) == (k['Direction'], k['Action'], 'F', 'Proposée', k['Vote_2027'], k['Vote_2027'] - 20000) and x['Mis_a_jour']
-        # prêt : plus que le stock, l'alerte s'affiche ; relation : d'une commune à son contact
+        # prêt : plus que le stock, l'alerte s'affiche ; ateliers : d'un habitant à sa séance
         d, f = ouvrir('pret-materiel'); remplir(f, 'preter', {'Emprunteur': 'École des Prés (démo)', 'Matériel': 'Table pliante', 'Statut': 'Sorti'}, {'Quantité': '50', 'Retour prévu le': '2099-01-30'}); enregistrer(f)
         assert lignes(d, 'Materiels')[1]['Alerte'] == 'Trop prêté'
-        d, f = ouvrir('relation-communes'); f.click('.action[data-action=voir]'); f.locator('[data-objet]').first.click(); f.wait_for_selector('dl.fiche')
-        f.locator('button[data-voir="voir-contact"]').first.click(); f.wait_for_timeout(300); assert 'Téléphone' in f.inner_text('#corps')
+        d, f = ouvrir('ateliers-permanences'); f.click('.action[data-action=voir]'); f.evaluate('i => document.querySelector(`#corps [data-objet="${i}"]`).click()', lignes(d, 'Inscriptions')[0]['Inscrit']); f.wait_for_selector('dl.fiche')
+        f.locator('button[data-voir="voir-seance"]').first.click(); f.wait_for_timeout(300); assert 'Places restantes' in f.inner_text('#corps')
         # tableaux de bord : les colonnes prises dans une table liée (commune, thème) sont bien suivies
-        for n, page in (('relation-communes', 5), ('subventions', 5), ('batiments-maintenance', 8), ('pret-materiel', 3)):
+        for n, page in (('subventions', 5), ('batiments-maintenance', 8), ('pret-materiel', 3)):
             d = docs[n][0]; vue = sorted(api('GET', f'/docs/{d}/tables/_grist_Pages/records')['records'], key=lambda r: r['fields']['pagePos'])[page]['fields']['viewRef']
             pg.goto(f'{BASE}/doc/{d}/p/{vue}'); texte = ''
             for _ in range(40):

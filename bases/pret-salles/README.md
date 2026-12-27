@@ -1,7 +1,7 @@
 <!-- Page fabriquée par bases/assembler.py : modifier catalogue.json ou la base, puis relancer. -->
 # 🔑 Prêt de salles
 
-[Accueil](../../README.md) · [Les onze bases](../README.md)
+[Accueil](../../README.md) · [Les dix bases](../README.md)
 
 « La salle est libre le 13 ? » La réponse se voit pendant l'appel, avec le prix. Ensuite, rien ne s'oublie : la convention, l'assurance, le paiement, la clé, l'état de la salle au retour.
 

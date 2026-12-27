@@ -53,7 +53,7 @@ git tag V2.22.0 && git push origin V2.22.0
 2. **Source** : *Deploy from a branch* ; **Branch** : `main`, dossier `/ (root)` → **Save**.
 3. Attendre une à deux minutes : l'adresse s'affiche en haut de la page. Le site se met ensuite à jour tout seul à chaque changement.
 
-La page d'accueil du site est `index.html` ; elle propose les onze bases, à essayer dans le navigateur ou à télécharger. Dans une copie du dépôt sous un autre nom, changer `SITE`, `BRUT` et `DEPOT` en tête de `bases/assembler.py`, puis le relancer.
+La page d'accueil du site est `index.html` ; elle propose les dix bases, à essayer dans le navigateur ou à télécharger. Dans une copie du dépôt sous un autre nom, changer `SITE`, `BRUT` et `DEPOT` en tête de `bases/assembler.py`, puis le relancer.
 
 ### 1.8 Montrer les démonstrations dans votre propre Grist
 Ne jamais partager un compte ni une clé d'API : partager les **documents**, un par un, en lecture seule.

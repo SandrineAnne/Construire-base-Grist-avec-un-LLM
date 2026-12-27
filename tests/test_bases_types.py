@@ -38,8 +38,8 @@ def controle(fichier):
     return subprocess.run([sys.executable, str(SKILL / 'scripts' / 'fabriquer_base.py'), str(fichier), '--controle'], capture_output=True, text=True, encoding='utf-8')
 
 
-def test_onze_bases():
-    assert len(NOMS) == 11 and {'sante-etudiants-professionnels', 'subventions', 'relation-communes', 'pret-salles', 'budget-collectivite'} <= set(NOMS)
+def test_dix_bases():
+    assert len(NOMS) == 10 and {'sante-etudiants-professionnels', 'subventions', 'pret-salles', 'budget-collectivite'} <= set(NOMS)
 
 
 @pytest.mark.parametrize('nom', NOMS)
@@ -198,11 +198,10 @@ def test_nombres_et_fiches_liees(tmp_path):
         pg.wait_for_selector('dl.fiche'); assert '1 234,5' in pg.inner_text('dl.fiche').replace('\u202f', ' ').replace('\xa0', ' ') and not er, er
         nav.close()
         # une fiche par table : la mémoire de l'une ne déborde pas sur l'autre, et chaque nom ouvre la sienne
-        b = base('relation-communes'); nav, pg, er = ouvrir(p, tmp_path, b, tables(b)); pg.click('.action[data-action=voir]')
-        if not pg.locator('dl.fiche').count():
-            pg.locator('#corps [data-objet]').first.click()
-        pg.wait_for_selector('dl.fiche'); pg.locator('button[data-voir="voir-contact"]').first.click(); pg.wait_for_timeout(100)
-        assert 'Téléphone' in pg.inner_text('dl.fiche') and not er, er
+        b = base('ateliers-permanences'); nav, pg, er = ouvrir(p, tmp_path, b, tables(b)); pg.click('.action[data-action=voir]')
+        pg.evaluate("document.querySelector(`#corps [data-objet='${T.Inscriptions.Inscrit[0]}']`).click()")                                  # une personne inscrite, rangée sous sa commune
+        pg.wait_for_selector('dl.fiche'); pg.locator('button[data-voir="voir-seance"]').first.click(); pg.wait_for_timeout(100)
+        assert 'Places restantes' in pg.inner_text('dl.fiche') and not er, er
         nav.close()
 
 

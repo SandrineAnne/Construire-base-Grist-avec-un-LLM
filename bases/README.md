@@ -1,9 +1,9 @@
 <!-- Page fabriquée par bases/assembler.py : modifier catalogue.json, puis relancer. -->
-# Onze bases à essayer, à refaire, à adapter
+# Dix bases à essayer, à refaire, à adapter
 
 [Accueil](../README.md) · [Découvrir](../docs/decouvrir.md) · [Construire sa base](../docs/construire.md) · [Technique](../docs/technique.md)
 
-**Essayer** : un clic, et la base s'ouvre dans un vrai Grist, dans le navigateur. Ni compte, ni installation. Tout y est inventé, rien n'est enregistré. **[Voir les onze sur une seule page](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)**
+**Essayer** : un clic, et la base s'ouvre dans un vrai Grist, dans le navigateur. Ni compte, ni installation. Tout y est inventé, rien n'est enregistré. **[Voir les dix sur une seule page](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)**
 
 Chaque dossier contient tout pour la refaire :
 
@@ -21,9 +21,6 @@ Chaque dossier contient tout pour la refaire :
 <tr><td width="42%"><a href="pret-salles/README.md"><img src="pret-salles/apercu.png" alt="Aperçu de la base Prêt de salles"></a></td>
 <td><b>🔑 <a href="pret-salles/README.md">Prêt de salles</a></b><br>« La salle est libre le 13 ? » La réponse se voit pendant l&#x27;appel, avec le prix. Ensuite, rien ne s&#x27;oublie : la convention, l&#x27;assurance, le paiement, la clé, l&#x27;état de la salle au retour.<br><br>
 <a href="https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=pret-salles"><b>▶ Essayer en ligne</b></a> · <a href="https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/pret-salles.grist">Télécharger la base Grist</a> · <a href="https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/bases/pret-salles/pret-salles-grist.skill">La skill</a> · <a href="pret-salles/README.md">Code et écrans</a></td></tr>
-<tr><td width="42%"><a href="relation-communes/README.md"><img src="relation-communes/apercu.png" alt="Aperçu de la base Relation avec les communes et partenaires"></a></td>
-<td><b>📇 <a href="relation-communes/README.md">Relation avec les communes et partenaires</a></b><br>Tout ce qu&#x27;on sait d&#x27;une commune sur une seule fiche : contacts, demandes, projets, échanges. Les réponses en retard et les communes sans nouvelles depuis six mois remontent seules.<br><br>
-<a href="https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=relation-communes"><b>▶ Essayer en ligne</b></a> · <a href="https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/relation-communes.grist">Télécharger la base Grist</a> · <a href="https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/bases/relation-communes/relation-communes-grist.skill">La skill</a> · <a href="relation-communes/README.md">Code et écrans</a></td></tr>
 <tr><td width="42%"><a href="batiments-maintenance/README.md"><img src="batiments-maintenance/apercu.png" alt="Aperçu de la base Bâtiments : maintenance et sécurité"></a></td>
 <td><b>🏫 <a href="batiments-maintenance/README.md">Bâtiments : maintenance et sécurité</a></b><br>Chaque site, ses équipements, ses contrôles obligatoires, ses anomalies. Ce qui est en retard se voit sur la carte, et la fiche pour la commission de sécurité s&#x27;imprime en une page.<br><br>
 <a href="https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=batiments-maintenance"><b>▶ Essayer en ligne</b></a> · <a href="https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/batiments-maintenance.grist">Télécharger la base Grist</a> · <a href="https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/bases/batiments-maintenance/batiments-maintenance-grist.skill">La skill</a> · <a href="batiments-maintenance/README.md">Code et écrans</a></td></tr>

@@ -34,16 +34,6 @@ window.BASES = [
   ]
  },
  {
-  "id": "relation-communes",
-  "signe": "📇",
-  "titre": "Relation avec les communes et partenaires",
-  "essayer": [
-   "« Préparer une visite » : « Copier la fiche de visite », puis la coller dans un message",
-   "« Répondre » : prendre une demande en charge, puis y répondre",
-   "« Projets » : faire passer un projet à l'étape suivante"
-  ]
- },
- {
   "id": "batiments-maintenance",
   "signe": "🏫",
   "titre": "Bâtiments : maintenance et sécurité",

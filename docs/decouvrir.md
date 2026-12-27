@@ -1,6 +1,6 @@
 # Découvrir
 
-[Accueil](../README.md) · **Découvrir** · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+[Accueil](../README.md) · **Découvrir** · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Dix bases à ouvrir](demonstrations.md) · [Technique](technique.md)
 
 Aucune connaissance n'est nécessaire. Cinq minutes suffisent pour savoir si c'est fait pour vous.
 
@@ -29,10 +29,10 @@ Un clic, et la base s'ouvre dans cette fenêtre. Ni compte, ni installation, rie
 | Si votre quotidien, c'est… | Essayer en ligne | La garder |
 |---|---|---|
 | des dossiers à instruire | **[Subventions](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)** | [Télécharger](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/subventions.grist) |
-| des communes, des partenaires, des demandes | **[Relation avec les communes](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=relation-communes)** | [Télécharger](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/relation-communes.grist) |
+| des salles à prêter | **[Prêt de salles](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=pret-salles)** | [Télécharger](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/pret-salles.grist) |
 | des congés, des présences | **[Planning d'équipe](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-equipe)** | [Télécharger](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/planning-equipe.grist) |
 
-**[Voir les onze bases](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)**, ou [la page de chacune](../bases/README.md).
+**[Voir les dix bases](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)**, ou [la page de chacune](../bases/README.md).
 
 ## Essayer en trois gestes, dans votre Grist
 ![1. Télécharger une base. 2. Dans Grist, cliquer sur Ajouter puis Importer un document. 3. Cliquer partout : rien n'est réel](images/essayer-trois-gestes.png)
@@ -96,6 +96,6 @@ Pas s'il fait de la comptabilité, de la paie ou des factures. Souvent, oui, s'i
 | **`.grist`** | Un fichier qui contient une base entière, comme `.xlsx` contient un classeur. |
 
 ## Et maintenant ?
-- **J'ai envie d'en voir plus** : les [exemples illustrés](exemples.md), ou les [onze bases](demonstrations.md).
+- **J'ai envie d'en voir plus** : les [exemples illustrés](exemples.md), ou les [dix bases](demonstrations.md).
 - **J'ai un besoin** : [construire sa base](construire.md).
 - **Je veux convaincre mon responsable** : ouvrez devant lui la base la plus proche de son service. Une démonstration de trois minutes vaut mieux qu'une note.

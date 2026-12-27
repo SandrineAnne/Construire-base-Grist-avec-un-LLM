@@ -1,6 +1,6 @@
 # Des écrans, pas des tableaux
 
-[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Dix bases à ouvrir](demonstrations.md) · [Technique](technique.md)
 
 ![Avant : la table des équipements telle que Grist l'affiche, seize lignes et des titres de colonnes. Après : la même table en écran, avec le titre « 16 équipements : 2 en retard, 3 bientôt », douze mois d'échéances et une carte par équipement](images/ecran-avant-apres.png)
 *Les deux images montrent les mêmes seize lignes, dans le même Grist. Données inventées.*
@@ -30,7 +30,7 @@ Partout les mêmes gestes : ajouter, corriger, retirer, **annuler**. Un texte co
 ![Écran « Anomalies » : trois anomalies ouvertes dont une critique, un chemin en trois étapes, signalée, confiée, réparée, avec un point par anomalie, puis une carte par anomalie avec le bouton « C'est réparé »](images/ecran-anomalies.png)
 *Une autre table, une autre question, une autre image : ici, où en est chaque anomalie sur son chemin.*
 
-**[Voir les treize images, et la question à laquelle chacune répond →](trouvailles.md)**
+**[Voir les douze images, et la question à laquelle chacune répond →](trouvailles.md)**
 
 ## « Entretenir la base », dans toutes les bases
 Une base que personne n'entretient se dégrade sans bruit. Cette page est dans tous les menus :
@@ -82,13 +82,12 @@ Cet essai compte plus que tous les contrôles automatiques. Dans une base réell
 ## Pour les personnes techniques
 Un moteur commun, un court réglage par page : [`assets/ecrans/LISEZMOI.md`](../construire-base-grist/assets/ecrans/LISEZMOI.md). La règle complète et la liste de contrôle : [`references/ecrans.md`](../construire-base-grist/references/ecrans.md). Coût à prévoir : ces écrans sont du code. Un seul moteur les rend tenables ; dix moteurs différents, non.
 
-## Onze bases, onze questions
-Les onze bases prêtes suivent la règle. Aucune n'est la copie d'une autre : pour chacune, on est parti de qui l'ouvre, et quand. La question change, donc l'image change.
+## Dix bases, dix questions
+Les dix bases prêtes suivent la règle. Aucune n'est la copie d'une autre : pour chacune, on est parti de qui l'ouvre, et quand. La question change, donc l'image change.
 
 | Base | Qui l'ouvre en premier | Sa question | L'image |
 |---|---|---|---|
 | [Subventions](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions) | qui instruit, chaque matin | Quel dossier attend un geste ? | le chemin d’une demande, en sept stations |
-| [Relation avec les communes](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=relation-communes) | qui répond, chaque matin | Qui attend une réponse ? | les délais qui tombent |
 | [Prêt de salles](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=pret-salles) | l’accueil de la mairie, au téléphone | La salle est-elle libre ce samedi ? | les week-ends, salle par salle |
 | [Bâtiments](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=batiments-maintenance) | qui suit la sécurité, chaque semaine | Quel contrôle arrive ? | douze mois d’échéances |
 | [Ateliers et permanences](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=ateliers-permanences) | qui organise | Où reste-t-il des places ? | un calendrier |

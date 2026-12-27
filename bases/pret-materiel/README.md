@@ -1,7 +1,7 @@
 <!-- Page fabriquée par bases/assembler.py : modifier catalogue.json ou la base, puis relancer. -->
 # 🎪 Prêt de matériel
 
-[Accueil](../../README.md) · [Les onze bases](../README.md)
+[Accueil](../../README.md) · [Les dix bases](../README.md)
 
 Barnums, tables, sonorisation : ce qui est réservé, sorti, en retard, et ce qu'il reste vraiment pour samedi.
 

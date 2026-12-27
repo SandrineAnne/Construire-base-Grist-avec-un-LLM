@@ -1,7 +1,7 @@
 <!-- Page fabriquée par bases/assembler.py : modifier catalogue.json ou la base, puis relancer. -->
 # 📜 Conventions et contrats
 
-[Accueil](../../README.md) · [Les onze bases](../README.md)
+[Accueil](../../README.md) · [Les dix bases](../README.md)
 
 Ne plus découvrir une reconduction trop tard. La date limite pour se décider est calculée, et les rendez-vous de suivi sont là où on les cherche.
 

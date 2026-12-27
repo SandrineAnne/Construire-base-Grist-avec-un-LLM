@@ -1,6 +1,6 @@
 ---
 name: construire-base-grist
-description: "Aide des agents non informaticiens à concevoir, construire puis alimenter une base Grist. Points de départ : réunion, captures, tableurs, formulaires, exports, base Grist à refondre, simple idée, ou l'une des onze bases prêtes à ouvrir (budget d'une collectivité, subventions, aides aux étudiants et professionnels de santé, prêt de salles, relation avec les communes de type CRM, bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules). Construit avec des données fictives, installe dans l'instance cible, puis reprend les données réelles sur le poste sans que l'assistant les voie. Utiliser dès que quelqu'un veut créer, structurer, refondre, faire évoluer ou alimenter une base, un suivi, un CRM, un petit ERP, un tableau de bord, une carte, un écran, un widget ou un guichet dans Grist, remplacer des tableurs, importer des données existantes, migrer une base vers une nouvelle structure, rapatrier un document Grist, ou voir une démonstration."
+description: "Aide des agents non informaticiens à concevoir, construire puis alimenter une base Grist. Points de départ : réunion, captures, tableurs, formulaires, exports, base Grist à refondre, simple idée, ou l'une des dix bases prêtes à ouvrir (budget d'une collectivité, subventions, aides aux étudiants et professionnels de santé, prêt de salles, bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules). Construit avec des données fictives, installe dans l'instance cible, puis reprend les données réelles sur le poste sans que l'assistant les voie. Utiliser dès que quelqu'un veut créer, structurer, refondre, faire évoluer ou alimenter une base, un suivi, un CRM, un petit ERP, un tableau de bord, une carte, un écran, un widget ou un guichet dans Grist, remplacer des tableurs, importer des données existantes, migrer une base vers une nouvelle structure, rapatrier un document Grist, ou voir une démonstration."
 ---
 
 # Construire une base Grist : partir du besoin, livrer un outil utilisé
@@ -117,7 +117,7 @@ Règle interne sur les données (confirmation à demander au démarrage), couleu
 ## Contenu
 | Dossier | Contenu |
 |---|---|
-| `assets/bases-types/` | onze bases complètes : `.grist` à importer, `.json` pour les reproduire et les adapter |
+| `assets/bases-types/` | dix bases complètes : `.grist` à importer, `.json` pour les reproduire et les adapter |
 | `assets/ecrans/` | **les écrans d'une base** : moteur, sept exemples, charte, assembleur, essais, mise à jour en un clic |
 | `assets/automatique/` | **le robot de nuit** : lire la base en lecture seule, vérifier, publier une page ou alerter (GitHub, GitLab) |
 | `assets/widgets-modeles/` | douze widgets à régler |

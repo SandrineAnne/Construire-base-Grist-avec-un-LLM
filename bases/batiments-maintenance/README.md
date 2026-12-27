@@ -1,7 +1,7 @@
 <!-- Page fabriquée par bases/assembler.py : modifier catalogue.json ou la base, puis relancer. -->
 # 🏫 Bâtiments : maintenance et sécurité
 
-[Accueil](../../README.md) · [Les onze bases](../README.md)
+[Accueil](../../README.md) · [Les dix bases](../README.md)
 
 Chaque site, ses équipements, ses contrôles obligatoires, ses anomalies. Ce qui est en retard se voit sur la carte, et la fiche pour la commission de sécurité s'imprime en une page.
 

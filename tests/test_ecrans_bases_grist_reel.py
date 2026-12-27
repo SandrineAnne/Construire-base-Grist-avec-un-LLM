@@ -149,14 +149,6 @@ def batiments(e):
     assert e.attendre(lambda: e.ligne('Anomalies', a['id'])['Statut'] == 'Levée')
 
 
-def communes(e):
-    f = e.page('Répondre'); n = lambda: int(re.match(r'\d+', clair(f.inner_text('h1')))[0]); avant = n(); x = e.un('Demandes', lambda d: d['Statut'] == 'En cours'); geste(f, carte(f, x['Objet'][:40]), 'Répondu')
-    if 'confirmer' in clair(f.inner_text('#mot')):
-        f.click('text=Oui, confirmer')
-    assert e.attendre(lambda: (lambda d: (d['Statut'], d['Close_le']))(e.ligne('Demandes', x['id'])) == ('Répondu', aujourdhui())) and e.attendre(lambda: n() == avant - 1)
-    f.click('#mot button'); assert e.attendre(lambda: e.ligne('Demandes', x['id'])['Statut'] == 'En cours') and e.attendre(lambda: n() == avant)
-
-
 def sante(e):
     f = e.page('Instruire les aides'); x = e.un('Aides', lambda a: a['Statut'] == 'Déposée'); q = e.ligne('Personnes', x['Personne'])['Nom']; t = geste(f, carte(f, q), 'Accorder', True); assert '€' in t and e.attendre(lambda: e.ligne('Aides', x['id'])['Statut'] == 'Accordée')
     f = e.page('Versements'); c = carte(f, q); n = len(e.lignes('Versements')); geste(f, c, 'En une fois', True); assert e.attendre(lambda: len(e.lignes('Versements')) == n + 1) and max(e.lignes('Versements'), key=lambda v: v['id'])['Aide'] == x['id']
@@ -198,7 +190,7 @@ def budget(e):
     f = e.page('Préparer la lecture'); assert clair(f.inner_text('h1')).startswith('4 des 10'); f.locator('main .fic button:text-is("Expliquer")').first.click(); f.fill('[data-c=Argumentaire]', 'Essai : ce que finance la ligne.'); envoyer(f); assert e.attendre(lambda: clair(f.inner_text('h1')).startswith('5 des 10'))
 
 
-PARCOURS = {'conventions-contrats': conventions, 'parc-vehicules': vehicules, 'pret-materiel': pret, 'batiments-maintenance': batiments, 'relation-communes': communes, 'sante-etudiants-professionnels': sante, 'ateliers-permanences': ateliers, 'pret-salles': salles,
+PARCOURS = {'conventions-contrats': conventions, 'parc-vehicules': vehicules, 'pret-materiel': pret, 'batiments-maintenance': batiments, 'sante-etudiants-professionnels': sante, 'ateliers-permanences': ateliers, 'pret-salles': salles,
             'planning-equipe': planning, 'budget-collectivite': budget}
 
 

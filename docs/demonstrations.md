@@ -1,10 +1,10 @@
 # Démonstrations : tout ce qu'on peut faire avec Grist, à essayer soi-même
 
-[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · **Onze bases à ouvrir** · [Technique](technique.md)
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · **Dix bases à ouvrir** · [Technique](technique.md)
 
-Onze bases complètes, pensées pour des collectivités. Communes, organismes, personnes et montants sont **inventés**. Chaque base s'essaie dans le navigateur, se télécharge et se manipule sans risque ; son code complet est fourni pour la reproduire ou en faire la vôtre.
+Dix bases complètes, pensées pour des collectivités. Communes, organismes, personnes et montants sont **inventés**. Chaque base s'essaie dans le navigateur, se télécharge et se manipule sans risque ; son code complet est fourni pour la reproduire ou en faire la vôtre.
 
-![Six des onze bases : aides aux étudiants et professionnels de santé, subventions, prêt de salles, relation avec les communes, bâtiments, planning d'équipe](images/bases-pretes.png)
+![Six des dix bases : aides aux étudiants et professionnels de santé, subventions, prêt de salles, conventions et contrats, bâtiments, planning d'équipe](images/bases-pretes.png)
 
 ## Essayer en cinq minutes
 **[Les ouvrir dans le navigateur](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)** : un clic, ni compte, ni installation, rien n'est enregistré. Suivre la colonne « Essayer ».
@@ -19,7 +19,6 @@ Pour les garder : télécharger le fichier `.grist`, puis dans Grist (gratuit su
 | **Aides aux étudiants et professionnels de santé**<br>Que les futurs soignants restent : décider vite, verser à temps, et ne perdre personne de vue entre la fac et l’installation. | • « Instruire les aides » : cliquer « Accorder », la page dit ce qu’il resterait avant de confirmer<br>• « Versements » : prévoir douze mensualités en deux clics<br>• « Accompagner » : ouvrir une personne, ses aides et ses appels sont là | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=sante-etudiants-professionnels)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/sante-etudiants-professionnels.grist)<br>[Tout pour la refaire](../bases/sante-etudiants-professionnels/README.md) |
 | **Subventions, de la demande au bilan**<br>Demandes, instruction, commission, versements et bilans, avec les enveloppes. Huit pages, aucun tableau à déchiffrer. | • « Suivre les dossiers » : cliquer « Dossier complet », il part en commission tout seul<br>• « Commission » : « Noter la décision », l’enveloppe se vide et le versement à faire apparaît<br>• « Organismes » : ouvrir un nom, toutes ses aides sont là<br>• « Rendre compte », onglet « Cartes » : montants par commune ou intercommunalité | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/subventions.grist)<br>[Tout pour la refaire](../bases/subventions/README.md) |
 | **Prêt de salles**<br>Répondre au téléphone sans raccrocher, ne rien oublier avant de donner la clé, et savoir ce que chaque salle rapporte et coûte. | • « Réserver » : cliquer sur un week-end libre, l’option s’ouvre déjà remplie<br>• Réserver la même salle le même jour : la page dit laquelle est libre à la place<br>• « Dossiers en cours » : cliquer « Assurance reçue », la barre se remplit<br>• « Remettre les clés » : « Rendue, avec un souci », puis « C’est réglé » | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=pret-salles)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/pret-salles.grist)<br>[Tout pour la refaire](../bases/pret-salles/README.md) |
-| **Relation avec les communes et partenaires**<br>Répondre à temps, tenir ses promesses de rappel, et ne jamais arriver chez un maire sans savoir ce qu’il attend. | • « Préparer une visite » : « Copier la fiche de visite », puis la coller dans un message<br>• « Répondre » : prendre une demande en charge, puis y répondre<br>• « Projets » : faire passer un projet à l’étape suivante | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=relation-communes)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/relation-communes.grist)<br>[Tout pour la refaire](../bases/relation-communes/README.md) |
 | **Bâtiments : maintenance et sécurité**<br>Savoir ce qui arrive à échéance, réparer ce qui cloche, et partir sur un site en sachant tout de lui. | • « Ce qui arrive » : noter un contrôle en retard, la prochaine échéance se calcule<br>• « Connaître un site » : ses équipements, ses échéances, ses anomalies, en une fiche<br>• « Visite de sécurité » : la fiche d’un site en une page, à emporter<br>• « Lire un rapport PDF » : un rapport inventé est déjà joint<br>• Au guichet, « Importer un fichier Excel », avec un tableur inventé | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=batiments-maintenance)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/batiments-maintenance.grist)<br>[Tout pour la refaire](../bases/batiments-maintenance/README.md) |
 | **Ateliers et permanences**<br>Remplir les séances, aller vers ceux qui ne viennent jamais, et montrer aux élus où il reste des zones blanches. | • « Inscrire » : une personne en attente, la bonne séance est déjà proposée<br>• « Faire l’appel » : « Tous présents », puis corriger un absent<br>• « Rendre compte » : zones blanches et bassin d’origine, puis le PDF A4 paysage<br>• « Carte des séances » : filtrer par dates, intervenant et thème | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=ateliers-permanences)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/ateliers-permanences.grist)<br>[Tout pour la refaire](../bases/ateliers-permanences/README.md) |
 | **Planning d’équipe**<br>Fini le tableau que chacun colorie : on pose ses jours en trois temps, le responsable valide en voyant qui reste. | • « Planning de l’équipe », « Poser des jours » : trois temps, le solde est annoncé avant d’enregistrer<br>• « Valider les absences » : la page dit qui resterait présent<br>• « Agents » : une barre par personne, les congés qui restent | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-equipe)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/planning-equipe.grist)<br>[Tout pour la refaire](../bases/planning-equipe/README.md) |
@@ -55,12 +54,7 @@ Ensuite, trois personnes, trois pages. L'accueil suit **ce qui manque** avant de
 
 ![« 1 clé à récupérer, 2 à remettre cette semaine » : une colonne par salle, un point par clé, et trois boutons, rendue, rendue avec un souci, copier le rappel](images/base-salles-cles.png)
 
-## Un vrai CRM
-### Relation avec les communes et partenaires (CRM)
-Trois moments, trois pages. **Répondre** : qui attend, et le temps qu'il reste. **Échanges et relances** : ce qui a été promis. **Préparer une visite** : une commune, ses contacts, ses projets, ses demandes ouvertes, et un bouton qui copie la fiche à emporter.
-
-![« Préparer une visite » : quatre organisations sans nouvelles depuis six mois ; un point par organisation, rangé selon la date du dernier échange](images/base-crm-fiche.png)
-
+## Des aides, de la demande au dernier versement
 ### Aides aux étudiants et professionnels de santé
 Bourses, aides à l'installation, forfaits kilométriques, projets : de la demande au dernier versement, avec l'engagement de service et l'enveloppe de chaque dispositif. La question du jour : reste-t-il de quoi dire oui ?
 
@@ -73,7 +67,7 @@ Demande, instruction, commission, décision, acomptes, bilan à réclamer. La si
 
 ![Carte des dossiers de subvention par intercommunalité d'un territoire fictif, avec le classement](images/base-subventions-carte.png)
 
-### Ne rien laisser passer : conventions, absences, prêts, contrôles, séances
+## Ne rien laisser passer : conventions, absences, prêts, contrôles, séances
 La même règle partout, « [des écrans, pas des tableaux](ecrans.md) », et une image différente à chaque fois, parce que la question n'est pas la même.
 
 ![« 4 décisions à prendre, 1 en discussion » : une convention par point, rangée au mois où il faut décider ; sous chaque carte, « Renouveler », « On en discute », « Ne pas renouveler »](images/base-conventions-decider.png)
@@ -86,7 +80,7 @@ La même règle partout, « [des écrans, pas des tableaux](ecrans.md) », et un
 
 ![« Prochaine séance dans 2 jours » : quatre mois d'ateliers, les séances où il reste des places, celles qui sont complètes](images/base-ateliers-seances.png)
 
-### Ce qu'il ne faut pas lui demander
+## Ce qu'il ne faut pas lui demander
 Dit avant de commencer, pour éviter les déceptions :
 - **pas de comptabilité, de paie ni de facture à valeur légale**, pas de signature électronique ni de télétransmission. La base prépare et suit ; le logiciel financier reste le logiciel financier ;
 - **un statut n'est pas un visa** : qui peut le changer se règle par les droits d'accès de Grist, à poser et à tester ;
@@ -98,16 +92,16 @@ Dit avant de commencer, pour éviter les déceptions :
 | Possibilité | Où la voir | Où cliquer |
 |---|---|---|
 | **Entrer** | | |
-| Une seule page d'entrée, dans les mots du métier | sept bases, là où des personnes de passage saisissent | « Guichet unique » |
+| Une seule page d'entrée, dans les mots du métier | six bases, là où des personnes de passage saisissent | « Guichet unique » |
 | Une page par personne et par moment, sans aucun tableau au menu | toutes | le menu de gauche |
 | Accueil du nouvel arrivant, lexique, visite guidée | idem | « Nouveau dans l'équipe ? », « ? Prise en main » |
 | Aide qui répond avec les mots de l'agent, sans IA ni connexion | idem | « Une question ? » |
-| Recherche dans toutes les fiches à la fois | `relation-communes` | le champ sous le titre |
+| Retrouver une fiche en tapant quatre lettres | toutes | le champ sous le titre |
 | Où on en est, en une phrase, puis en une image | toutes | le grand titre de chaque page |
 | **Consulter** | | |
-| Fiche à 360°, d'un nom à l'autre | `relation-communes`, `sante-…` | au guichet, « Voir une organisation », puis un contact |
+| Tout sur une personne, et d'un nom à l'autre | `ateliers-permanences`, `sante-…` | au guichet, « Voir un habitant », puis une séance |
 | Fiche de préparation en une page | `batiments-maintenance` | « Visite de sécurité » |
-| Fiche à copier avant un rendez-vous | `relation-communes` | « Préparer une visite » |
+| Message de rappel déjà écrit, à coller | `subventions`, `pret-salles` | « Copier la relance », « Copier le rappel » |
 | Imprimer ou enregistrer une fiche | les bases à guichet | « Imprimer » sur une fiche |
 | **Saisir** | | |
 | Court formulaire, valeurs proposées, nombres « 1 234,50 € » | `sante-…` | « Nouvelle demande » |
@@ -129,7 +123,7 @@ Dit avant de commencer, pour éviter les déceptions :
 | Prévu face au réalisé des trois dernières années | `budget-collectivite` | « Tendances » |
 | Feuille pour les élus et rapport en Word, toujours à jour | `budget-collectivite` | « Synthèses, rapports » |
 | Les plus grosses lignes, expliquées avant la question | `budget-collectivite` | « Préparer la lecture » |
-| Tableau de bord qui lit seul la structure de la table | neuf bases | « Rendre compte », onglet « Réglages » |
+| Tableau de bord qui lit seul la structure de la table | huit bases | « Rendre compte », onglet « Réglages » |
 | Cartes par commune, canton, intercommunalité | `subventions` | onglet « Cartes » |
 | Zones blanches, bassin d'origine, PDF A4 pour les élus | `ateliers-permanences` | « Rendre compte » |
 | Carte de lieux, noms lisibles, couleur selon l'état | `batiments-maintenance` | « Carte des sites » |

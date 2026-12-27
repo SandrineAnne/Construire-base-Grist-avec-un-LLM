@@ -1,14 +1,14 @@
 # Journal des versions
 
 ## 1.20.0 — 2026-12-27
-**Onze bases, onze questions.** Toutes passent aux écrans, chacune selon son usage.
+**Dix bases, dix questions.** Toutes passent aux écrans, chacune selon son usage.
 - **Conventions et contrats** : « Décider à temps » range chaque convention au mois où il faut décider, pas au mois où elle finit ; rendez-vous de suivi ; partenaires.
 - **Parc de véhicules** : « Suivre le parc », « Problèmes signalés ». **Prêt de matériel** : « Sortir et rendre » calcule ce qui reste aux dates demandées, « Matériel ».
 - **Bâtiments** : « Ce qui arrive », « Anomalies », « Connaître un site », visite de sécurité, relevé sur place, lecture d'un rapport PDF, carte.
-- **Relation avec les communes** : « Répondre », « Échanges et relances », « Préparer une visite », « Projets ». **Aides en santé** : « Instruire les aides » dit ce qu'il resterait dans l'enveloppe, « Versements », « Accompagner ».
+- **Aides en santé** : « Instruire les aides » dit ce qu'il resterait dans l'enveloppe, « Versements », « Accompagner ».
 - **Ateliers et permanences** : « Séances », « Inscrire », « Faire l'appel », « Préparer ». **Planning d'équipe** : « Valider les absences » dit qui resterait présent, « Agents ».
 - **Prêt de salles** (nouvelle base) : « Réserver » montre les dix week-ends à venir, salle par salle, et dit ce qui est libre à la place ; créneaux des associations, pièces à recevoir, clés et état des lieux, tarifs votés.
-- **Retirée** : « Achats, stock et budget », trop éloignée du quotidien des collectivités. Elle reste dans l'historique du dépôt (version 2.21.0).
+- **Retirées** : « Achats, stock et budget », trop éloignée du quotidien des collectivités, et « Relation avec les communes », dont on ne voyait pas d'emblée l'utilité. Elles restent dans l'historique du dépôt (version 2.21.0).
 - **Budget d'une collectivité** : « Calendrier des votes », « Préparer la lecture » ; les écrans des directions, des finances et des élus gardent leurs fonctions.
 - **`ecrans/listes.js`** (nouveau) : la page « Listes et réglages » se fabrique toute seule d'après les tables. **Moteur** : `ECRAN.mois`, tri alphabétique sûr, champ couleur, cases libres ou prises (`o.cases`), un clic sur un point mène à sa carte quand il n'y a pas de fiche.
 - **Une seule charte** : fiche de visite, relevé sur place, lecture de PDF, carte et planning prennent celle des écrans (`habillage-*.css`), sans changer leurs modèles.
