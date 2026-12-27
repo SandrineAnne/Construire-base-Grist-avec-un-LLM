@@ -1,6 +1,6 @@
 # L'essai en ligne
 
-[Accueil](../README.md) · [Les dix bases](../bases/README.md) · [Technique](../docs/technique.md)
+[Accueil](../README.md) · [Les onze bases](../bases/README.md) · [Technique](../docs/technique.md)
 
 Ouvre une base du dépôt dans un vrai Grist, dans le navigateur : ni compte, ni serveur, rien n'est enregistré.
 

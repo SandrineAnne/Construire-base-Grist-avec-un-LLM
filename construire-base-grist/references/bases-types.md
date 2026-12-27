@@ -1,4 +1,4 @@
-# Dix bases prêtes à ouvrir, à reproduire, à adapter
+# Onze bases prêtes à ouvrir, à reproduire, à adapter
 
 Chaque base de `assets/bases-types/` existe en deux fichiers :
 - **`.grist`** : la base complète, à importer dans Grist (tables, calculs, guichet, tableaux de bord, données fictives). Aucune clé, aucune commande ;
@@ -6,7 +6,7 @@ Chaque base de `assets/bases-types/` existe en deux fichiers :
 
 Les communes, organismes, personnes et montants sont inventés.
 
-**À savoir avant d'en partir** : les dix suivent la règle « des écrans, pas des tableaux » (`ecrans.md`), et **aucune n'est la copie d'une autre**. En partant de l'une d'elles, refaire le chemin : qui ouvre, quand, avec quelle question. Un écran qui ne répond plus à une question du service se retire ; ne pas garder une page parce qu'elle était là.
+**À savoir avant d'en partir** : les onze suivent la règle « des écrans, pas des tableaux » (`ecrans.md`), et **aucune n'est la copie d'une autre**. En partant de l'une d'elles, refaire le chemin : qui ouvre, quand, avec quelle question. Un écran qui ne répond plus à une question du service se retire ; ne pas garder une page parce qu'elle était là.
 
 ## Laquelle
 | Base | Pour | Mots de l'agent |
@@ -18,11 +18,12 @@ Les communes, organismes, personnes et montants sont inventés.
 | `batiments-maintenance` | la plus complète : sites, équipements, contrôles, anomalies ; onze pages, dont carte, visite de sécurité, relevé sur place et lecture d'un rapport PDF | contrôle, sécurité, patrimoine, mainteneur |
 | `ateliers-permanences` | séances, inscriptions, présences, salles ; statistiques, cartes et PDF pour les élus | atelier, médiation, permanence |
 | `planning-equipe` | qui est là quand, effectif minimum, soldes | congés, télétravail, planning |
+| `planning-annualise` | **équipes au temps annualisé** : semaines types, 1 607 heures, repos obligatoires, qui peut remplacer, relevé expliqué à chacun ; dix pages, calculs longs dans les formules | piscine, office de tourisme, ATSEM, annualisation, compteur d'heures |
 | `conventions-contrats` | préavis à décider, échéances, rendez-vous de suivi | convention, bail, tacite reconduction |
 | `pret-materiel` | réservations, sorties, retours en retard, disponibilité | barnum, prêt, association |
 | `parc-vehicules` | contrôles techniques, entretiens, coûts, problèmes signalés | flotte, garage |
 
-Un besoin qui n'y est pas se rapproche presque toujours de l'une d'elles : *des dossiers qu'on instruit* → `subventions` ; *des personnes qu'on accompagne dans la durée* → `sante-etudiants-professionnels` ; *des choses qu'on contrôle* → `batiments-maintenance` ; *des lieux ou des créneaux qu'on se partage* → `pret-salles` ; *des crédits votés, engagés, à ajuster* → `budget-collectivite` ; *des dates à ne pas manquer* → `conventions-contrats`.
+Un besoin qui n'y est pas se rapproche presque toujours de l'une d'elles : *des dossiers qu'on instruit* → `subventions` ; *des personnes qu'on accompagne dans la durée* → `sante-etudiants-professionnels` ; *des choses qu'on contrôle* → `batiments-maintenance` ; *des lieux ou des créneaux qu'on se partage* → `pret-salles` ; *des crédits votés, engagés, à ajuster* → `budget-collectivite` ; *des dates à ne pas manquer* → `conventions-contrats` ; *des heures à répartir sur l'année* → `planning-annualise`.
 
 ## Montrer
 1. Remettre le `.grist`. Dans Grist : page d'accueil, **Ajouter** (ou « Nouveau ») > **Importer un document**, choisir le fichier.
@@ -49,7 +50,7 @@ L'espace est le numéro qui suit `/ws/` dans l'adresse de l'espace de travail. `
 9. **Poser les droits** avant d'inviter qui que ce soit : `python3 scripts/poser_droits.py --base ma-base.json --simulation` dit ce que chacun pourra faire, puis la même commande les pose (`droits.md`). Cas particuliers dans la clé `"droits"` du fichier.
 
 ## Des écrans à la place des tableaux
-Exemples complets : les dix bases. Partir de celle dont **la question** ressemble, pas de celle dont les tables ressemblent : une échéance (`conventions-contrats/decider.js`, `batiments-maintenance/echeances.js`), un chemin (`subventions/dossiers.js`, `batiments-maintenance/a-reparer.js`), une enveloppe (`sante-etudiants-professionnels/aides.js`), des jours (`pret-materiel/comptoir.js`, `planning-equipe/valider.js`), ce qui est libre (`pret-salles/reserver.js`), un calendrier (`ateliers-permanences/seances.js`).
+Exemples complets : les onze bases. Partir de celle dont **la question** ressemble, pas de celle dont les tables ressemblent : une échéance (`conventions-contrats/decider.js`, `batiments-maintenance/echeances.js`), un chemin (`subventions/dossiers.js`, `batiments-maintenance/a-reparer.js`), une enveloppe (`sante-etudiants-professionnels/aides.js`), des jours (`pret-materiel/comptoir.js`, `planning-equipe/valider.js`), ce qui est libre (`pret-salles/reserver.js`), un calendrier (`ateliers-permanences/seances.js`), une semaine à couvrir (`planning-annualise/semaine.js`), un total à expliquer (`planning-annualise/releve.js`).
 
 1. **Lister les gestes** : qui ouvre, quand, pour faire quoi (`ecrans.md`, A). Un écran par réponse. Pas de réponse, pas d'écran.
 2. **Un réglage par écran**, dans un dossier au nom de la base, à côté du `.json` : `subventions/dossiers.js`. Mode d'emploi : `assets/ecrans/LISEZMOI.md`.

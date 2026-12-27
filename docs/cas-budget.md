@@ -1,6 +1,6 @@
 # Cas d'usage : le budget d'une collectivité, suivi et préparé avec ses directions
 
-[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Dix bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
 
 **Le problème.** Le logiciel financier sait tout, mais seules les finances l'ouvrent. Les directions suivent leurs crédits dans des tableaux, redemandent les chiffres, découvrent en novembre une ligne dépassée. À chaque décision modificative, les demandes arrivent dans dix fichiers, et la synthèse pour les élus se refait à la main.
 

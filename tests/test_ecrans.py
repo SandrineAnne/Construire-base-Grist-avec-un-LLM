@@ -22,25 +22,25 @@ def copie(tmp_path):
     return d
 
 
+def exemples(tmp_path):
+    d = copie(tmp_path); r = lancer(d, 'assembler.py', '--types', 'exemple/types.json'); assert r.returncode == 0 and 'À revoir' not in r.stdout, r.stdout + r.stderr
+    return d
+
+
 def lancer(d, *args):
     return subprocess.run([sys.executable, *args], cwd=d, capture_output=True, text=True, timeout=600)
 
 
-@pytest.mark.skipif(not shutil.which('npx'), reason='sans node, le code livré n’est pas raccourci : la comparaison ne veut rien dire')
-def test_sortie_a_jour(tmp_path):
-    d = copie(tmp_path)
-    r = lancer(d, 'assembler.py', '--types', 'exemple/types.json')
-    assert r.returncode == 0, r.stderr
-    assert 'À revoir' not in r.stdout, r.stdout
-    for f in (E / 'sortie').glob('*.html'):
-        assert f.read_bytes() == (d / 'sortie' / f.name).read_bytes(), f.name + ' : relancer assembler.py --types exemple/types.json'
+def test_exemples_fabriques(tmp_path):
+    """Les écrans d'exemple se fabriquent d'une commande ; ils ne sont pas rangés dans la skill, limitée à 200 fichiers."""
+    d = exemples(tmp_path); assert {p.stem for p in (d / 'sortie').glob('*.html')} == {m['ecran'] for m in json.loads((E / 'menu.json').read_text(encoding='utf-8'))['pages']}
+    assert not subprocess.run(['git', 'ls-files', str(E / 'sortie')], cwd=RACINE, capture_output=True, text=True).stdout
 
 
 @pytest.mark.parametrize('nav', [[], ['--firefox']], ids=['chromium', 'firefox'])
 def test_ecrans_essayes(tmp_path, nav):
     pytest.importorskip('playwright')
-    d = copie(tmp_path)
-    shutil.copytree(E / 'sortie', d / 'sortie')
+    d = exemples(tmp_path)
     r = lancer(d, 'tester.py', *nav)
     if "Executable doesn't exist" in r.stderr:
         pytest.skip('navigateur absent')
@@ -102,9 +102,9 @@ def test_menu_relu():
     assert 'une lettre' in t and 'sera coupé' in t and 'Entretenir la base' in t
 
 
-def test_aucun_appel_a_une_ia_ni_au_dehors():
+def test_aucun_appel_a_une_ia_ni_au_dehors(tmp_path):
     """L'IA fabrique, l'outil tourne sans elle. Seule sortie : l'adresse des écrans, dans « Entretenir la base »."""
-    for f in (E / 'sortie').glob('*.html'):
+    for f in (exemples(tmp_path) / 'sortie').glob('*.html'):
         t = f.read_text(encoding='utf-8')
         assert not re.search(r'anthropic|openai|mistral|claude|chatgpt|gemini', t, re.I), f.name
         adresses = {u for u in re.findall(r'https?://[^\s"\'`<>)]+', t) if 'w3.org' not in u}

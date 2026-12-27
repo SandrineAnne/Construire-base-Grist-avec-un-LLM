@@ -10,7 +10,7 @@ moteur.js, .css    lit, cherche, affiche, enregistre, annule. Ne pas y toucher
 maj.js             la mise à jour des écrans en un clic
 reglages.json      la version, et l'adresse où les écrans sont publiés (vide : pas de mise à jour en un clic)
 nouveautes.json    ce que change chaque version, une phrase par ligne
-assembler.py       fabrique sortie/<ecran>.html
+assembler.py       fabrique sortie/<ecran>.html, à lancer d'abord
 tester.py          essaie tous les écrans, sans base
 exemple/           des données inventées
 ```

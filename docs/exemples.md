@@ -1,6 +1,6 @@
 # Exemples : ce que chaque modèle sait faire
 
-[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · **Exemples** · [Dix bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · **Exemples** · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
 
 Toutes les captures montrent des **données inventées**. Chaque exemple est un **modèle prêt à régler** : on change les noms et les textes dans un seul bloc (`CONFIG`), jamais le reste du code.
 

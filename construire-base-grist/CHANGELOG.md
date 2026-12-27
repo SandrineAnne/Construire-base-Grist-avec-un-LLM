@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.21.0 — 2026-12-27
+**« Planning en temps annualisé »**, onzième base prête.
+- **`assets/bases-types/planning-annualise.json`** et son dossier de sept écrans : préparer la semaine, congés et absences, suivre les heures, relevé d'un agent, organiser l'année, semaines types, règles du temps.
+- **Les calculs sont des formules** : l'année d'un agent, un code par jour ; son compte ; ce qui l'explique ; les repos et les durées à revoir ; ce qui manque, demi-heure par demi-heure ; qui peut remplacer, et pourquoi pas les autres. Les écrans ne font que les lire.
+- **Trois statuts** : fonctionnaire, contractuel public, droit privé. Douze seuils, chacun avec son texte, son adresse et sa date de relecture, modifiables d'un nombre.
+- **Des images à reprendre ailleurs** (`references/ecrans.md`, D) : la semaine au mur, la balance, l'année semaine par semaine, le calcul expliqué.
+- **`assets/ecrans/sortie/` n'est plus livré** : `python3 assembler.py --types exemple/types.json` le fabrique. La skill reste sous la limite de 200 fichiers.
+- **Limites** : ni heures pointées, ni majorations, ni jours fériés locaux, ni règles des moins de 18 ans. Les droits d'accès restent à poser : sans eux, chacun voit les heures de tous.
+
 ## 1.20.0 — 2026-12-27
 **Dix bases, dix questions.** Toutes passent aux écrans, chacune selon son usage.
 - **Conventions et contrats** : « Décider à temps » range chaque convention au mois où il faut décider, pas au mois où elle finit ; rendez-vous de suivi ; partenaires.

@@ -1,7 +1,7 @@
 <!-- Page fabriquée par bases/assembler.py : modifier catalogue.json ou la base, puis relancer. -->
 # 🎓 Ateliers et permanences
 
-[Accueil](../../README.md) · [Les dix bases](../README.md)
+[Accueil](../../README.md) · [Les onze bases](../README.md)
 
 Les séances, les inscrits, les présents, les salles. Et ce que les élus demandent toujours : combien de personnes, venues d'où, et quelles communes ne sont pas couvertes.
 

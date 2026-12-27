@@ -1,0 +1,2033 @@
+{
+ "base": "Planning en temps annualisé (démo)",
+ "version": "1.0.0",
+ "nouveautes": [
+  {
+   "version": "1.0.0",
+   "date": "2026-12-27",
+   "dit": ["Première version : préparer la semaine, suivre les heures, organiser l’année.", "Chaque agent a un relevé expliqué ligne par ligne, à imprimer."]
+  }
+ ],
+ "resume": "Équipes au temps de travail annualisé : la semaine à tenir, qui peut remplacer, et le compte des heures de chacun, expliqué ligne par ligne.",
+ "a_essayer": [
+  "« Préparer la semaine » : deux créneaux sont à pourvoir, cliquer sur un remplaçant proposé",
+  "« Relevé d’un agent » : choisir l’agent 8, lire d’où viennent ses heures, puis imprimer",
+  "« Organiser l’année » : choisir une semaine type, cliquer sur une semaine, les heures de l’équipe changent",
+  "« Règles du temps » : passer le repos entre deux journées de 11 à 13 heures, les alertes suivent"
+ ],
+ "mots_cles": ["temps annualisé", "1607 heures", "planning", "piscine", "office de tourisme", "ATSEM", "remplacement", "repos"],
+ "droits": {"lecture": ["Agents", "Services", "Postes", "Horaires", "Semaines_types", "Grille", "Besoins"]},
+ "equipe": ["Responsable du planning", "Suppléance du planning", "Ressources humaines", "Personne qui tient la base"],
+ "tables": [
+  {
+   "id": "Reglages",
+   "role": "referentiel",
+   "libelle": "Règles du temps",
+   "description": "Les seuils que la base contrôle, avec leur texte. Changer un nombre ici change tous les contrôles.",
+   "colonnes": [
+    {"id": "Regle", "libelle": "La règle", "type": "Text", "cle": true},
+    {"id": "Cle", "libelle": "Clé", "type": "Text"},
+    {"id": "Valeur", "libelle": "Valeur", "type": "Numeric"},
+    {"id": "Unite", "libelle": "Unité", "type": "Text"},
+    {"id": "Source", "libelle": "D'où elle vient", "type": "Text"},
+    {"id": "Sens", "libelle": "Ce que cela veut dire", "type": "Text"},
+    {"id": "Adresse", "libelle": "Où lire le texte", "type": "Text"},
+    {"id": "Relu_le", "libelle": "Texte relu le", "type": "Date"}
+   ]
+  },
+  {
+   "id": "Services",
+   "role": "objet",
+   "libelle": "Services",
+   "description": "Une équipe, son année de décompte, et la date où le planning a été remis.",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Service", "type": "Text", "cle": true},
+    {"id": "Debut", "libelle": "L'année de décompte commence le", "type": "Date"},
+    {"id": "Fin", "libelle": "L'année de décompte finit le", "type": "Date", "formule": "EDATE($Debut, 12) - datetime.timedelta(days=1) if $Debut else None"},
+    {"id": "Remis_le", "libelle": "Planning remis à l'équipe le", "type": "Date"},
+    {
+     "id": "Feries",
+     "libelle": "Jours fériés",
+     "type": "Text",
+     "formule": "# Les onze jours fériés, un par ligne ; Pâques selon l'algorithme de Meeus.\nif not $Debut:\n  return \"\"\nr = {}\nfor a in range($Debut.year, $Fin.year + 1):\n  for m, j, nom in ((1, 1, \"Jour de l’An\"), (5, 1, \"Fête du Travail\"), (5, 8, \"Victoire de 1945\"), (7, 14, \"Fête nationale\"), (8, 15, \"Assomption\"), (11, 1, \"Toussaint\"), (11, 11, \"Armistice\"), (12, 25, \"Noël\")):\n    r[datetime.date(a, m, j)] = nom\n  x, b, c = a % 19, a // 100, a % 100\n  h = (19 * x + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30\n  l = (32 + 2 * (b % 4) + 2 * (c // 4) - h - c % 4) % 7\n  n = h + l - 7 * ((x + 11 * h + 22 * l) // 451) + 114\n  p = datetime.date(a, n // 31, n % 31 + 1)\n  r[p + datetime.timedelta(days=1)] = \"Lundi de Pâques\"\n  r[p + datetime.timedelta(days=39)] = \"Ascension\"\n  r[p + datetime.timedelta(days=50)] = \"Lundi de Pentecôte\"\nreturn \"\\n\".join(\"%s %s\" % (d.isoformat(), r[d]) for d in sorted(r) if $Debut <= d <= $Fin)"
+    },
+    {
+     "id": "Semaines_a_poser",
+     "libelle": "Semaines sans modèle",
+     "type": "Int",
+     "formule": "# Les semaines de l'année qui n'ont pas encore de semaine type.\nif not $Debut:\n  return 0\nposees = set(x.Lundi for x in Calendrier.lookupRecords(Service=$id) if x.Semaine_type)\nl, n = $Debut - datetime.timedelta(days=$Debut.weekday()), 0\nwhile l <= $Fin:\n  n += l not in posees\n  l += datetime.timedelta(days=7)\nreturn n"
+    }
+   ]
+  },
+  {
+   "id": "Postes",
+   "role": "objet",
+   "libelle": "Postes",
+   "description": "Ce qu'il y a à tenir : surveillance, caisse, accueil…",
+   "colonnes": [{"id": "Nom", "libelle": "Poste", "type": "Text", "cle": true}, {"id": "Service", "libelle": "Service", "type": "Ref:Services"}]
+  },
+  {
+   "id": "Horaires",
+   "role": "objet",
+   "libelle": "Horaires",
+   "description": "Les journées possibles. L'horaire s'écrit comme on le dit : 8h30-12h / 13h-17h30.",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Horaire", "type": "Text", "cle": true},
+    {"id": "Service", "libelle": "Service", "type": "Ref:Services"},
+    {"id": "Poste", "libelle": "Poste", "type": "Ref:Postes"},
+    {"id": "Heures", "libelle": "De quand à quand", "type": "Text"},
+    {"id": "Pause_comprise", "libelle": "Une pause de 20 minutes est comprise", "type": "Bool"},
+    {
+     "id": "Plages",
+     "libelle": "Plages lues",
+     "type": "Any",
+     "formule": "# « 8h30-12h / 13h-17h30 » devient [(8.5, 12.0), (13.0, 17.5)]. Vide si l'horaire ne se lit pas.\nr = []\nfor bout in re.split(r\"[/;,]|\\bet\\b\", $Heures or \"\"):\n  m = re.match(r\"^\\s*(\\d{1,2})\\s*(?:[h:]\\s*(\\d{2})?)?\\s*(?:-|–|à)\\s*(\\d{1,2})\\s*(?:[h:]\\s*(\\d{2})?)?\\s*$\", bout, re.I)\n  if not m:\n    return []\n  r.append((int(m[1]) + int(m[2] or 0) / 60.0, int(m[3]) + int(m[4] or 0) / 60.0))\nr.sort()\nfaux = any(b <= a or b > 24 or (i and a < r[i - 1][1]) for i, (a, b) in enumerate(r))\nreturn [] if faux else r"
+    },
+    {"id": "Duree", "libelle": "Heures de travail", "type": "Numeric", "formule": "sum(b - a for a, b in ($Plages or []))"}
+   ]
+  },
+  {
+   "id": "Semaines_types",
+   "role": "objet",
+   "libelle": "Semaines types",
+   "description": "Une semaine modèle par période : scolaire, vacances, été…",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Semaine type", "type": "Text", "cle": true},
+    {"id": "Service", "libelle": "Service", "type": "Ref:Services"},
+    {
+     "id": "Nb_semaines",
+     "libelle": "Semaines de l'année",
+     "type": "Int",
+     "formule": "s = $Service\nreturn len([x for x in Calendrier.lookupRecords(Semaine_type=$id) if s.Debut and x.Lundi and s.Debut - datetime.timedelta(days=6) <= x.Lundi <= s.Fin])"
+    },
+    {
+     "id": "Heures_temps_plein",
+     "libelle": "Heures pour un temps complet",
+     "type": "Numeric",
+     "formule": "# Le total de la grille, ramené à des personnes à temps complet.\ng = [x for x in Grille.lookupRecords(Semaine_type=$id) if x.Heures]\nn = sum((x.Agent.Temps or 0) / 100.0 for x in g)\nreturn round(sum(x.Heures for x in g) / n, 1) if n else 0"
+    }
+   ]
+  },
+  {
+   "id": "Agents",
+   "role": "objet",
+   "libelle": "Agents",
+   "description": "« Agent 1 » ou un prénom, jamais de nom de famille. Le compteur d'heures se calcule tout seul.",
+   "colonnes": [
+    {"id": "Nom", "libelle": "Agent", "type": "Text", "cle": true},
+    {"id": "Service", "libelle": "Service", "type": "Ref:Services"},
+    {"id": "Statut", "libelle": "Statut", "type": "Choice", "choix": ["Fonctionnaire", "Contractuel public", "Droit privé"]},
+    {"id": "Temps", "libelle": "Temps de travail, en %", "type": "Numeric"},
+    {"id": "Postes", "libelle": "Postes tenus", "type": "RefList:Postes"},
+    {"id": "Arrivee", "libelle": "Contrat à partir du", "type": "Date"},
+    {"id": "Depart", "libelle": "Contrat jusqu'au", "type": "Date"},
+    {"id": "Heures_fixees", "libelle": "Heures à faire, si le service les fixe", "type": "Numeric"},
+    {
+     "id": "Annee",
+     "libelle": "L'année, un code par jour",
+     "type": "Text",
+     "description": "T travail, R repos, C congé, A absence, F fermé, H hors contrat. Le nombre est le numéro de l'horaire ; * : journée changée.",
+     "formule": "# Un code par jour, à partir du lundi de la première semaine. Ordre des règles : contrat, jour fermé, congé ou absence, journée changée, semaine type.\ns = $Service\nif not s.Debut:\n  return \"\"\nnoms = (\"Lundi\", \"Mardi\", \"Mercredi\", \"Jeudi\", \"Vendredi\", \"Samedi\", \"Dimanche\")\ngrille = {g.Semaine_type.id: g for g in Grille.lookupRecords(Agent=$id)}\nsemaines = {c.Lundi: c.Semaine_type.id for c in Calendrier.lookupRecords(Service=s.id)}\nfermes = set(f.Jour_ferme for f in Fermetures.lookupRecords(Service=s.id))\nchange = {c.Jour: c.Horaire.id for c in sorted(Changements.lookupRecords(Agent=$id), key=lambda c: c.id)}\nabsent = [(a.Du, a.Au or a.Du, \"C\" if a.Nature == \"Congé\" else \"A\") for a in Absences.lookupRecords(Agent=$id) if a.Du]\nr, jour = [], s.Debut - datetime.timedelta(days=s.Debut.weekday())\nwhile jour <= s.Fin or jour.weekday():\n  g = grille.get(semaines.get(jour - datetime.timedelta(days=jour.weekday())))\n  modele = getattr(g, noms[jour.weekday()]).id if g else 0\n  h = change.get(jour, modele)\n  if ($Arrivee and jour < $Arrivee) or ($Depart and jour > $Depart):\n    r.append(\"H\")\n  elif jour in fermes:\n    r.append(\"F\")\n  else:\n    code = next((n for du, au, n in absent if du <= jour <= au), \"T\" if h else \"R\")\n    r.append(\"%s%s%s\" % (code, h or \"\", \"*\" if h != modele else \"\"))\n  jour += datetime.timedelta(days=1)\nreturn \" \".join(r)"
+    },
+    {
+     "id": "Jour_d_absence",
+     "libelle": "Heures d'un jour d'absence",
+     "type": "Numeric",
+     "formule": "# Ce que compte un jour d'absence : le forfait à temps complet ; à temps partiel, la durée moyenne des journées de la personne. Forfait à 0 : les heures prévues ce jour-là.\nforfait = Reglages.lookupOne(Cle=\"absence_jour\").Valeur or 0\ns = $Service\nif not forfait or ($Temps or 100) >= 100 or not (s.Debut and $Annee):\n  return forfait\nduree = {h.id: h.Duree or 0 for h in Horaires.all}\npremier = s.Debut - datetime.timedelta(days=s.Debut.weekday())\nt = [duree.get(int(c[1:].rstrip(\"*\") or 0), 0) for i, c in enumerate($Annee.split()) if c[0] in \"TA\" and len(c) > 1 and s.Debut <= premier + datetime.timedelta(days=i) <= s.Fin]\nreturn math.floor(sum(t) / len(t) * 10 + 0.5) / 10 if t else forfait * $Temps / 100.0"
+    },
+    {
+     "id": "Journees",
+     "libelle": "L'année, prête à calculer",
+     "type": "Any",
+     "formule": "# La même année, prête à calculer : (date, code, horaire, heures comptées, dans l'année de décompte).\ns = $Service\nif not (s.Debut and $Annee):\n  return []\nduree = {h.id: h.Duree or 0 for h in Horaires.all}\nr, jour = [], s.Debut - datetime.timedelta(days=s.Debut.weekday())\nfor code in $Annee.split():\n  h = int(code[1:].rstrip(\"*\") or 0)\n  t = duree.get(h, 0)\n  r.append((jour, code[0], h, t if code[0] == \"T\" else ($Jour_d_absence or t) if code[0] == \"A\" and h else 0, s.Debut <= jour <= s.Fin))\n  jour += datetime.timedelta(days=1)\nreturn r"
+    },
+    {
+     "id": "Compte",
+     "libelle": "Le compte en nombres",
+     "type": "Any",
+     "formule": "# Toute l'année en quelques nombres : ce qui est à faire, et ce que le planning contient.\ns = $Service\nif not s.Debut:\n  return {}\nr = {x.Cle: x.Valeur or 0 for x in Reglages.all}\nprive, temps = $Statut == \"Droit privé\", ($Temps or 0) / 100.0\narrondi = lambda x: math.floor(x * 10 + 0.5) / 10\nplages = {h.id: h.Plages or [] for h in Horaires.all}\nferies = set(l[:10] for l in (s.Feries or \"\").split(\"\\n\"))\nsoir, matin = (21, 6) if prive else (22, 7)\nj = [(d, c, h, n) for d, c, h, n, dedans in ($Journees or []) if dedans]\ntravail = [x for x in j if x[1] == \"T\"]\nabsence = [x for x in j if x[1] == \"A\" and x[2]]\nconge = [x for x in j if x[1] == \"C\" and x[2]]\nhiver = sum(1 for x in conge if not 5 <= x[0].month <= 10)\ntotal = (s.Fin - s.Debut).days + 1\ncontrat = max(0, (min(s.Fin, $Depart or s.Fin) - max(s.Debut, $Arrivee or s.Debut)).days + 1)\nfraction = 0 if prive or not r.get(\"fractionnement\") else 2 if hiver >= 8 else 1 if hiver >= 5 else 0\nplein = arrondi(r.get(\"annee\", 1607) * temps * contrat / total)\nreturn {\n  \"a_faire\": $Heures_fixees or arrondi(plein - fraction * 7 * temps), \"annee\": r.get(\"annee\", 1607), \"temps\": r.get(\"annee\", 1607) * temps, \"plein\": plein, \"contrat\": contrat, \"total\": total, \"fraction\": fraction, \"hiver\": hiver,\n  \"jours\": len(travail), \"heures\": sum(x[3] for x in travail), \"jours_absence\": len(absence), \"heures_absence\": sum(x[3] for x in absence), \"jours_conge\": len(conge),\n  \"dimanches\": sum(x[3] for x in travail if x[0].weekday() == 6), \"nb_dimanches\": sum(1 for x in travail if x[0].weekday() == 6),\n  \"feries\": sum(x[3] for x in travail if x[0].isoformat() in feries), \"nb_feries\": sum(1 for x in travail if x[0].isoformat() in feries),\n  \"nuit\": sum(max(0, b - max(a, soir)) + max(0, min(b, matin) - a) for x in travail for a, b in plages.get(x[2], []))}"
+    },
+    {"id": "A_faire", "libelle": "Heures à faire", "type": "Numeric", "formule": "($Compte or {}).get(\"a_faire\", 0)"},
+    {
+     "id": "Prevues",
+     "libelle": "Heures au planning",
+     "type": "Numeric",
+     "formule": "c = $Compte or {}\nreturn c.get(\"heures\", 0) + c.get(\"heures_absence\", 0)"
+    },
+    {
+     "id": "Faites",
+     "libelle": "Heures jusqu'à hier",
+     "type": "Numeric",
+     "formule": "sum(n for d, code, h, n, dedans in ($Journees or []) if dedans and d < TODAY())"
+    },
+    {"id": "Ecart", "libelle": "Écart", "type": "Numeric", "formule": "round($Prevues - $A_faire, 2)"},
+    {
+     "id": "Situation",
+     "libelle": "Situation",
+     "type": "Choice",
+     "choix": ["Heures en trop", "Heures à placer", "Équilibré"],
+     "couleurs": {"Heures en trop": "rouge", "Heures à placer": "orange", "Équilibré": "vert"},
+     "formule": "marge = Reglages.lookupOne(Cle=\"tolerance\").Valeur or 0\nreturn \"Heures en trop\" if $Ecart > marge else \"Heures à placer\" if $Ecart < -marge else \"Équilibré\""
+    },
+    {
+     "id": "Explication",
+     "libelle": "Le compteur expliqué",
+     "type": "Text",
+     "formule": "# Le compteur, ligne par ligne : sens | texte | heures | précision. Les lignes de chaque sens s'additionnent et retombent sur le total.\nc = $Compte\nif not c:\n  return \"\"\nL, pl = [], lambda n, un, des: \"%d %s\" % (n, des if n > 1 else un)\nif $Heures_fixees:\n  L.append((\"À faire\", \"Valeur fixée par le service\", c[\"a_faire\"], \"Saisie à la main : elle remplace le calcul.\"))\nelse:\n  L.append((\"À faire\", \"Une année à temps complet\", c[\"annee\"], \"Les congés, les jours fériés et les week-ends en sont déjà retirés.\"))\n  if $Temps < 100:\n    L.append((\"À faire\", (\"Temps de travail de %g %%\" % $Temps).replace(\".\", \",\"), c[\"temps\"] - c[\"annee\"], \"\"))\n  if c[\"contrat\"] < c[\"total\"]:\n    L.append((\"À faire\", \"Contrat de %d jours sur %d\" % (c[\"contrat\"], c[\"total\"]), c[\"plein\"] - c[\"temps\"], \"\"))\n  if c[\"fraction\"]:\n    L.append((\"À faire\", pl(c[\"fraction\"], \"jour\", \"jours\") + \" de fractionnement\", c[\"a_faire\"] - c[\"plein\"], \"%d jours de congé pris hors de la période du 1er mai au 31 octobre donnent droit à %s de plus.\" % (c[\"hiver\"], pl(c[\"fraction\"], \"jour\", \"jours\"))))\nL.append((\"Au planning\", pl(c[\"jours\"], \"jour\", \"jours\") + \" de travail\", c[\"heures\"], \"\"))\nif c[\"jours_absence\"]:\n  L.append((\"Au planning\", pl(c[\"jours_absence\"], \"jour\", \"jours\") + \" d’absence\", c[\"heures_absence\"], (\"Chaque jour prévu au planning compte %g h, que la journée prévue soit longue ou courte.\" % $Jour_d_absence).replace(\".\", \",\", 1) if $Jour_d_absence else \"Chaque jour compte pour les heures qui étaient prévues.\"))\nif c[\"jours_conge\"]:\n  L.append((\"Au planning\", pl(c[\"jours_conge\"], \"jour\", \"jours\") + \" de congé\", 0, \"Ils ne comptent pas ici : ils sont déjà retirés des heures à faire.\"))\nreturn \"\\n\".join(\"%s | %s | %s | %s\" % (a, b, round(n, 2), d) for a, b, n, d in L)"
+    },
+    {"id": "Dimanches", "libelle": "Heures de dimanche", "type": "Numeric", "formule": "($Compte or {}).get(\"dimanches\", 0)"},
+    {"id": "Jours_feries", "libelle": "Heures de jour férié", "type": "Numeric", "formule": "($Compte or {}).get(\"feries\", 0)"},
+    {"id": "Nuit", "libelle": "Heures de nuit", "type": "Numeric", "formule": "($Compte or {}).get(\"nuit\", 0)"},
+    {
+     "id": "Alertes",
+     "libelle": "Repos et durées à revoir",
+     "type": "Text",
+     "formule": "# --- la règle des repos et des durées, la même dans « Agents » et dans « Calendrier »\nr = {x.Cle: x.Valeur or 0 for x in Reglages.all}\ndef ecrit(h):\n  m = int(round(abs(h) * 60))\n  return \"%d h\" % (m // 60) + (\" %02d\" % (m % 60) if m % 60 else \"\")\ndef controle(plan, i, prive):\n  # plan : un élément par jour, None ou (plages, pause comprise) ; i : la place du lundi. Rend (règle, place du jour ou None, texte).\n  vus, total, etendue = [], 0, 24 - r[\"repos\"] if prive else r[\"amplitude\"]\n  jour = lambda k: plan[k] if 0 <= k < len(plan) else None\n  for k in range(i, i + 7):\n    if not jour(k):\n      continue\n    p, pause = jour(k)\n    t, suite, longue, fin = sum(b - a for a, b in p), 0, 0, None\n    total += t\n    for a, b in p:\n      suite = suite + b - a if fin is not None and a - fin < 0.33 else b - a\n      longue, fin = max(longue, suite), b\n    if t > r[\"jour_max\"]:\n      vus.append((\"jour_max\", k, \"%s de travail dans la journée, %s au plus\" % (ecrit(t), ecrit(r[\"jour_max\"]))))\n    if p[-1][1] - p[0][0] > etendue:\n      vus.append((\"amplitude\", k, \"journée étalée sur %s, %s au plus\" % (ecrit(p[-1][1] - p[0][0]), ecrit(etendue))))\n    if longue >= r[\"pause_apres\"] and not pause:\n      vus.append((\"pause\", k, \"%s d’affilée sans pause de 20 minutes\" % ecrit(longue)))\n    if jour(k - 1) and 24 - jour(k - 1)[0][-1][1] + p[0][0] < r[\"repos\"]:\n      vus.append((\"repos\", k, \"%s de repos depuis la veille, %s au moins\" % (ecrit(24 - jour(k - 1)[0][-1][1] + p[0][0]), ecrit(r[\"repos\"]))))\n  if not total:\n    return vus\n  if total > r[\"semaine_max\"]:\n    vus.append((\"semaine_max\", None, \"%s dans la semaine, %s au plus\" % (ecrit(total), ecrit(r[\"semaine_max\"]))))\n  bornes = [(-10000, -168)] + [(q * 24 + jour(i + q)[0][0][0], q * 24 + jour(i + q)[0][-1][1]) for q in range(-7, 14) if jour(i + q)] + [(336, 10000)]\n  if not any(b[0] - a[1] >= r[\"repos_semaine\"] and min(b[0], 168) - max(a[1], 0) >= 24 for a, b in zip(bornes, bornes[1:])):\n    vus.append((\"repos_semaine\", None, \"pas de repos de %s de suite dans la semaine\" % ecrit(r[\"repos_semaine\"])))\n  if prive and r[\"repos_suite_prive\"] > 1 and not any(not jour(i + q) and not jour(i + q + 1) for q in range(-1, 7)):\n    vus.append((\"repos_suite_prive\", None, \"pas de repos de deux jours de suite (droit privé, selon la convention)\"))\n  return vus\n# --- fin de la règle\nif not $Journees:\n  return \"\"\nhoraire = {h.id: (h.Plages, h.Pause_comprise) for h in Horaires.all if h.Plages}\nJ, prive, L, passees = $Journees, $Statut == \"Droit privé\", [], []\nplan = [horaire.get(x[2]) if x[1] == \"T\" else None for x in J]\nfor i in range(0, len(J), 7):\n  lundi = J[i][0].isoformat()\n  L += [\"%s | %s | %s | %s\" % (J[k][0].isoformat() if k is not None else lundi, \"semaine\" if k is None else \"jour\", cle, texte) for cle, k, texte in controle(plan, i, prive)]\n  # moyenne sur douze semaines : une semaine entière de congé ou d'absence est sautée, la période remonte plus loin\n  heures = sum(b - a for p in plan[i:i + 7] if p for a, b in p[0])\n  if heures or not any(x[1] in \"CA\" for x in J[i:i + 7]):\n    passees = (passees + [heures])[-12:]\n    if heures and len(passees) == 12 and sum(passees) / 12.0 > r[\"moyenne\"]:\n      L.append(\"%s | semaine | moyenne | %s en moyenne sur 12 semaines, %s au plus\" % (lundi, ecrit(sum(passees) / 12.0), ecrit(r[\"moyenne\"])))\nreturn \"\\n\".join(L)"
+    },
+    {
+     "id": "Nb_alertes",
+     "libelle": "À revoir, à venir",
+     "type": "Int",
+     "formule": "n = 0\nfor l in ($Alertes or \"\").split(\"\\n\"):\n  if l:\n    d = datetime.date(*map(int, l[:10].split(\"-\")))\n    n += d + datetime.timedelta(days=6 if \"| semaine |\" in l else 0) >= TODAY()\nreturn n"
+    }
+   ]
+  },
+  {
+   "id": "Grille",
+   "role": "objet",
+   "libelle": "Grille des semaines types",
+   "description": "Une ligne par agent et par semaine type : son horaire de chaque jour.",
+   "colonnes": [
+    {"id": "Libelle", "libelle": "Ligne", "type": "Text", "cle": true, "formule": "\"%s, %s\" % ($Agent.Nom, $Semaine_type.Nom)"},
+    {"id": "Agent", "libelle": "Agent", "type": "Ref:Agents"},
+    {"id": "Semaine_type", "libelle": "Semaine type", "type": "Ref:Semaines_types"},
+    {"id": "Lundi", "libelle": "Lundi", "type": "Ref:Horaires"},
+    {"id": "Mardi", "libelle": "Mardi", "type": "Ref:Horaires"},
+    {"id": "Mercredi", "libelle": "Mercredi", "type": "Ref:Horaires"},
+    {"id": "Jeudi", "libelle": "Jeudi", "type": "Ref:Horaires"},
+    {"id": "Vendredi", "libelle": "Vendredi", "type": "Ref:Horaires"},
+    {"id": "Samedi", "libelle": "Samedi", "type": "Ref:Horaires"},
+    {"id": "Dimanche", "libelle": "Dimanche", "type": "Ref:Horaires"},
+    {
+     "id": "Heures",
+     "libelle": "Heures de la semaine",
+     "type": "Numeric",
+     "formule": "sum(h.Duree or 0 for h in ($Lundi, $Mardi, $Mercredi, $Jeudi, $Vendredi, $Samedi, $Dimanche))"
+    }
+   ]
+  },
+  {
+   "id": "Besoins",
+   "role": "objet",
+   "libelle": "Effectif minimum",
+   "description": "Combien de personnes à chaque poste, quels jours et à quelles heures.",
+   "colonnes": [
+    {"id": "Libelle", "libelle": "Besoin", "type": "Text", "cle": true, "formule": "\"%s, %s, %s\" % ($Semaine_type.Nom, $Poste.Nom, $Heures or \"\")"},
+    {"id": "Semaine_type", "libelle": "Semaine type", "type": "Ref:Semaines_types"},
+    {"id": "Poste", "libelle": "Poste", "type": "Ref:Postes"},
+    {"id": "Jours", "libelle": "Quels jours", "type": "ChoiceList", "choix": ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]},
+    {"id": "Heures", "libelle": "De quand à quand", "type": "Text"},
+    {"id": "Combien", "libelle": "Combien de personnes", "type": "Int"},
+    {
+     "id": "Plages",
+     "libelle": "Plages lues",
+     "type": "Any",
+     "formule": "# « 8h30-12h / 13h-17h30 » devient [(8.5, 12.0), (13.0, 17.5)]. Vide si l'horaire ne se lit pas.\nr = []\nfor bout in re.split(r\"[/;,]|\\bet\\b\", $Heures or \"\"):\n  m = re.match(r\"^\\s*(\\d{1,2})\\s*(?:[h:]\\s*(\\d{2})?)?\\s*(?:-|–|à)\\s*(\\d{1,2})\\s*(?:[h:]\\s*(\\d{2})?)?\\s*$\", bout, re.I)\n  if not m:\n    return []\n  r.append((int(m[1]) + int(m[2] or 0) / 60.0, int(m[3]) + int(m[4] or 0) / 60.0))\nr.sort()\nfaux = any(b <= a or b > 24 or (i and a < r[i - 1][1]) for i, (a, b) in enumerate(r))\nreturn [] if faux else r"
+    }
+   ]
+  },
+  {
+   "id": "Calendrier",
+   "role": "evenement",
+   "libelle": "Calendrier",
+   "description": "Une ligne par semaine et par service : la semaine type qui s'applique, ce qui manque, qui peut remplacer.",
+   "colonnes": [
+    {
+     "id": "Libelle",
+     "libelle": "Semaine",
+     "type": "Text",
+     "cle": true,
+     "formule": "\"%s, semaine du %s\" % ($Service.Nom, $Lundi.strftime(\"%d/%m/%Y\") if $Lundi else \"?\")"
+    },
+    {"id": "Service", "libelle": "Service", "type": "Ref:Services"},
+    {"id": "Lundi", "libelle": "Lundi", "type": "Date"},
+    {"id": "Semaine_type", "libelle": "Semaine type", "type": "Ref:Semaines_types"},
+    {
+     "id": "Manques",
+     "libelle": "Ce qui manque",
+     "type": "Text",
+     "description": "Une ligne par manque : jour, poste, de, à, combien il manque, le minimum, l'horaire proposé, les personnes absentes.",
+     "formule": "# Chaque demi-heure où il manque quelqu'un : jour | poste | de | à | manque | minimum | horaire proposé | personnes absentes qui tenaient ce poste.\ns, t = $Service, $Semaine_type\nif not (s.Debut and $Lundi and t):\n  return \"\"\nnoms = (\"Lundi\", \"Mardi\", \"Mercredi\", \"Jeudi\", \"Vendredi\", \"Samedi\", \"Dimanche\")\nplace = ($Lundi - s.Debut).days + s.Debut.weekday()\nbesoins = [b for b in Besoins.lookupRecords(Semaine_type=t.id) if b.Plages and b.Combien and b.Poste]\nhoraires = {h.id: h for h in Horaires.all if h.Plages}\nequipe = [(a, a.Journees) for a in Agents.lookupRecords(Service=s.id)]\nL = []\nfor q in range(7):\n  jour = $Lundi + datetime.timedelta(days=q)\n  if not s.Debut <= jour <= s.Fin or Fermetures.lookupOne(Service=s.id, Jour_ferme=jour):\n    continue\n  la = [(a.id, j[place + q][1], horaires.get(j[place + q][2])) for a, j in equipe if 0 <= place + q < len(j)]\n  la = [x for x in la if x[2]]\n  for poste in sorted(set(b.Poste.id for b in besoins)):\n    B = [(a, z, b.Combien) for b in besoins if b.Poste.id == poste and noms[q] in (b.Jours or ()) for a, z in b.Plages]\n    if not B:\n      continue\n    trous, x, fin = [], min(b[0] for b in B), max(b[1] for b in B)\n    while x < fin - 0.001:\n      mini = max([n for a, z, n in B if a <= x < z] or [0])\n      n = sum(1 for _, code, h in la if code == \"T\" and h.Poste.id == poste and any(a <= x + 0.001 and z >= x + 0.499 for a, z in h.Plages))\n      if n < mini:\n        if trous and trous[-1][1] == x and trous[-1][2] == mini - n:\n          trous[-1][1] = x + 0.5\n        else:\n          trous.append([x, x + 0.5, mini - n, mini])\n      x += 0.5\n    partis = [(i, h) for i, code, h in la if code in \"CA\" and h.Poste.id == poste]\n    for de, a, manque, mini in trous:\n      # l'horaire proposé : celui qui couvre le mieux le manque, de préférence celui de la personne absente\n      note = lambda h: 10 * sum(max(0, min(z, a) - max(d, de)) for d, z in h.Plages) - h.Duree + (3 if h.id in [p.id for _, p in partis] else 0)\n      utiles = [h for h in horaires.values() if h.Poste.id == poste and any(d < a and z > de for d, z in h.Plages)]\n      L.append(\"%s | %d | %g | %g | %d | %d | %s | %s\" % (jour.isoformat(), poste, de, a, manque, mini, max(utiles, key=note).id if utiles else \"\", \",\".join(str(i) for i, h in partis if any(d < a and z > de for d, z in h.Plages))))\nreturn \"\\n\".join(L)"
+    },
+    {
+     "id": "Nb_manques",
+     "libelle": "Manques à venir",
+     "type": "Int",
+     "formule": "sum(1 for l in ($Manques or \"\").split(\"\\n\") if l and datetime.date(*map(int, l[:10].split(\"-\"))) >= TODAY())"
+    },
+    {
+     "id": "Remplacants",
+     "libelle": "Qui peut remplacer",
+     "type": "Text",
+     "description": "Par ordre alphabétique, avec la raison qui écarte. Le service choisit.",
+     "formule": "# --- la règle des repos et des durées, la même dans « Agents » et dans « Calendrier »\nr = {x.Cle: x.Valeur or 0 for x in Reglages.all}\ndef ecrit(h):\n  m = int(round(abs(h) * 60))\n  return \"%d h\" % (m // 60) + (\" %02d\" % (m % 60) if m % 60 else \"\")\ndef controle(plan, i, prive):\n  # plan : un élément par jour, None ou (plages, pause comprise) ; i : la place du lundi. Rend (règle, place du jour ou None, texte).\n  vus, total, etendue = [], 0, 24 - r[\"repos\"] if prive else r[\"amplitude\"]\n  jour = lambda k: plan[k] if 0 <= k < len(plan) else None\n  for k in range(i, i + 7):\n    if not jour(k):\n      continue\n    p, pause = jour(k)\n    t, suite, longue, fin = sum(b - a for a, b in p), 0, 0, None\n    total += t\n    for a, b in p:\n      suite = suite + b - a if fin is not None and a - fin < 0.33 else b - a\n      longue, fin = max(longue, suite), b\n    if t > r[\"jour_max\"]:\n      vus.append((\"jour_max\", k, \"%s de travail dans la journée, %s au plus\" % (ecrit(t), ecrit(r[\"jour_max\"]))))\n    if p[-1][1] - p[0][0] > etendue:\n      vus.append((\"amplitude\", k, \"journée étalée sur %s, %s au plus\" % (ecrit(p[-1][1] - p[0][0]), ecrit(etendue))))\n    if longue >= r[\"pause_apres\"] and not pause:\n      vus.append((\"pause\", k, \"%s d’affilée sans pause de 20 minutes\" % ecrit(longue)))\n    if jour(k - 1) and 24 - jour(k - 1)[0][-1][1] + p[0][0] < r[\"repos\"]:\n      vus.append((\"repos\", k, \"%s de repos depuis la veille, %s au moins\" % (ecrit(24 - jour(k - 1)[0][-1][1] + p[0][0]), ecrit(r[\"repos\"]))))\n  if not total:\n    return vus\n  if total > r[\"semaine_max\"]:\n    vus.append((\"semaine_max\", None, \"%s dans la semaine, %s au plus\" % (ecrit(total), ecrit(r[\"semaine_max\"]))))\n  bornes = [(-10000, -168)] + [(q * 24 + jour(i + q)[0][0][0], q * 24 + jour(i + q)[0][-1][1]) for q in range(-7, 14) if jour(i + q)] + [(336, 10000)]\n  if not any(b[0] - a[1] >= r[\"repos_semaine\"] and min(b[0], 168) - max(a[1], 0) >= 24 for a, b in zip(bornes, bornes[1:])):\n    vus.append((\"repos_semaine\", None, \"pas de repos de %s de suite dans la semaine\" % ecrit(r[\"repos_semaine\"])))\n  if prive and r[\"repos_suite_prive\"] > 1 and not any(not jour(i + q) and not jour(i + q + 1) for q in range(-1, 7)):\n    vus.append((\"repos_suite_prive\", None, \"pas de repos de deux jours de suite (droit privé, selon la convention)\"))\n  return vus\n# --- fin de la règle\n# Pour chaque manque à venir, chaque personne habilitée : numéro du manque | personne | heures de la semaine | horaire quitté | raison qui l'écarte.\n# L'ordre est alphabétique : la base ne classe pas les personnes, le service choisit.\ns, L = $Service, []\nif not $Manques:\n  return \"\"\nplace = ($Lundi - s.Debut).days + s.Debut.weekday()\ntous = {h.id: h for h in Horaires.all if h.Plages}\ncherches = lambda q: set(b.Poste.id for b in Besoins.lookupRecords(Semaine_type=$Semaine_type.id) if b.Combien and q in (b.Jours or ()))\nnoms = (\"Lundi\", \"Mardi\", \"Mercredi\", \"Jeudi\", \"Vendredi\", \"Samedi\", \"Dimanche\")\nheure = lambda x: \"%dh%s\" % (int(x), \"%02d\" % round(x % 1 * 60) if x % 1 else \"\")\nfor numero, ligne in enumerate($Manques.split(\"\\n\")):\n  m = ligne.split(\" | \")\n  q = (datetime.date(*map(int, m[0].split(\"-\"))) - $Lundi).days\n  if $Lundi + datetime.timedelta(days=q) < TODAY() or not m[6]:\n    continue\n  voulu, R = tous[int(m[6])], []\n  for a in Agents.lookupRecords(Service=s.id):\n    if int(m[1]) not in [p.id for p in (a.Postes or [])]:\n      continue\n    J, prive = a.Journees, a.Statut == \"Droit privé\"\n    code, h = J[place + q][1], tous.get(J[place + q][2])\n    plan = [(tous[x[2]].Plages, tous[x[2]].Pause_comprise) if x[1] == \"T\" and x[2] in tous else None for x in J]\n    semaine, quitte = 0, \"\"\n    if code == \"H\":\n      raison = \"hors contrat ce jour-là\"\n    elif code == \"C\":\n      raison = \"en congé\"\n    elif code == \"A\":\n      raison = \"absence déjà notée\"\n    elif code == \"T\" and h and (h.Poste.id == int(m[1]) or h.Poste.id in cherches(noms[q])):\n      raison = \"travaille déjà ce jour-là, \" + \" et \".join(\"%s-%s\" % (heure(d), heure(z)) for d, z in h.Plages)\n    else:\n      quitte = str(h.id) if code == \"T\" and h else \"\"\n      sans, avec = list(plan), list(plan)\n      sans[place + q], avec[place + q] = None, (voulu.Plages, voulu.Pause_comprise)\n      neuves = [x for i in (place - 7, place, place + 7) if 0 <= i < len(plan) for x in controle(avec, i, prive) if (x[0], x[1]) not in [(y[0], y[1]) for y in controle(sans, i, prive)]]\n      raison = \" ; \".join(x[2] for x in neuves)\n      semaine = sum(z - d for p in avec[place:place + 7] if p for d, z in p[0])\n    R.append((bool(raison), [int(x) if x.isdigit() else x.lower() for x in re.split(r\"(\\d+)\", a.Nom or \"\")], \"%d | %d | %g | %s | %s\" % (numero, a.id, semaine, quitte, raison)))\n  L += [x[2] for x in sorted(R)]\nreturn \"\\n\".join(L)"
+    }
+   ]
+  },
+  {
+   "id": "Fermetures",
+   "role": "evenement",
+   "libelle": "Jours fermés",
+   "description": "Un jour où personne ne travaille dans ce service.",
+   "colonnes": [
+    {"id": "Pourquoi", "libelle": "Pourquoi", "type": "Text", "cle": true},
+    {"id": "Service", "libelle": "Service", "type": "Ref:Services"},
+    {"id": "Jour_ferme", "libelle": "Le", "type": "Date"}
+   ]
+  },
+  {
+   "id": "Absences",
+   "role": "evenement",
+   "libelle": "Congés et absences",
+   "description": "Des dates, jamais un motif.",
+   "colonnes": [
+    {
+     "id": "Libelle",
+     "libelle": "Période",
+     "type": "Text",
+     "cle": true,
+     "formule": "\"%s, %s du %s\" % ($Agent.Nom, ($Nature or \"\").lower(), $Du.strftime(\"%d/%m/%Y\") if $Du else \"?\")"
+    },
+    {"id": "Agent", "libelle": "Agent", "type": "Ref:Agents"},
+    {"id": "Nature", "libelle": "Congé ou absence", "type": "Choice", "choix": ["Congé", "Absence"], "couleurs": {"Congé": "bleu", "Absence": "gris"}},
+    {"id": "Du", "libelle": "Du", "type": "Date"},
+    {"id": "Au", "libelle": "Jusqu'au", "type": "Date"},
+    {
+     "id": "Jours_prevus",
+     "libelle": "Jours qui étaient au planning",
+     "type": "Int",
+     "formule": "sum(1 for d, code, h, n, dedans in ($Agent.Journees or []) if h and $Du and $Du <= d <= ($Au or $Du))"
+    }
+   ]
+  },
+  {
+   "id": "Changements",
+   "role": "evenement",
+   "libelle": "Journées changées",
+   "description": "Une journée qui s'écarte de la semaine type, et la date où le changement a été noté.",
+   "colonnes": [
+    {
+     "id": "Libelle",
+     "libelle": "Changement",
+     "type": "Text",
+     "cle": true,
+     "formule": "\"%s, %s\" % ($Agent.Nom, $Jour.strftime(\"%d/%m/%Y\") if $Jour else \"?\")"
+    },
+    {"id": "Agent", "libelle": "Agent", "type": "Ref:Agents"},
+    {"id": "Jour", "libelle": "Le jour", "type": "Date"},
+    {"id": "Horaire", "libelle": "Nouvel horaire (vide : repos)", "type": "Ref:Horaires"},
+    {"id": "Note_le", "libelle": "Noté le", "type": "Date"},
+    {
+     "id": "Avant",
+     "libelle": "Ce que prévoyait la semaine type",
+     "type": "Ref:Horaires",
+     "formule": "if not $Jour:\n  return None\nsemaine = Calendrier.lookupOne(Service=$Agent.Service.id, Lundi=$Jour - datetime.timedelta(days=$Jour.weekday()))\ng = Grille.lookupOne(Agent=$Agent.id, Semaine_type=semaine.Semaine_type.id)\nreturn getattr(g, (\"Lundi\", \"Mardi\", \"Mercredi\", \"Jeudi\", \"Vendredi\", \"Samedi\", \"Dimanche\")[$Jour.weekday()])"
+    },
+    {
+     "id": "Depuis_la_remise",
+     "libelle": "Changé depuis la remise",
+     "type": "Bool",
+     "formule": "bool($Note_le and $Agent.Service.Remis_le and $Note_le > $Agent.Service.Remis_le)"
+    }
+   ]
+  }
+ ],
+ "controles": [
+  {
+   "cle": "horaires",
+   "controle": "Chaque horaire se lit",
+   "que_faire": "« Semaines types », les horaires : écrire par exemple 8h30-12h / 13h-17h30.",
+   "gravite": "À corriger",
+   "formule": "return [h.Nom or \"Sans nom\" for h in Horaires.all if not h.Plages] + [b.Libelle for b in Besoins.all if not b.Plages]"
+  },
+  {
+   "cle": "agents",
+   "controle": "Chaque agent a un service et un temps de travail",
+   "que_faire": "« Suivre les heures » : ouvrir la fiche et compléter.",
+   "gravite": "À corriger",
+   "formule": "return [a.Nom or \"Sans nom\" for a in Agents.all if not (a.Service and a.Temps and 0 < a.Temps <= 100)]"
+  },
+  {
+   "cle": "noms",
+   "controle": "Un numéro ou un prénom, jamais de nom de famille",
+   "que_faire": "« Suivre les heures » : ouvrir la fiche, garder le prénom seul.",
+   "gravite": "À corriger",
+   "formule": "return [a.Nom for a in Agents.all if len((a.Nom or \"\").split()) > 1 and not all(m.isdigit() for m in a.Nom.split()[1:])]"
+  },
+  {
+   "cle": "doublons",
+   "controle": "Aucun agent n’est inscrit deux fois",
+   "que_faire": "« Suivre les heures » : ajouter un chiffre au second, « Marie 2 ».",
+   "gravite": "À corriger",
+   "formule": "vus, r = set(), []\nfor a in Agents.all:\n  n = \" \".join((a.Nom or \"\").lower().split())\n  if n in vus:\n    r.append(a.Nom)\n  vus.add(n)\nreturn r"
+  },
+  {
+   "cle": "semaines",
+   "controle": "Chaque semaine de l’année a une semaine type",
+   "que_faire": "« Organiser l’année » : cliquer sur la semaine en blanc.",
+   "gravite": "À corriger",
+   "formule": "return [\"%s : %d\" % (s.Nom, s.Semaines_a_poser) for s in Services.all if s.Semaines_a_poser]"
+  },
+  {
+   "cle": "grilles",
+   "controle": "Chaque agent n’a qu’une ligne par semaine type, dans son service",
+   "que_faire": "« Semaines types » : garder la bonne ligne, supprimer l’autre.",
+   "gravite": "À corriger",
+   "formule": "vus, r = set(), []\nfor g in Grille.all:\n  n = (g.Agent.id, g.Semaine_type.id)\n  if n in vus or g.Agent.Service != g.Semaine_type.Service:\n    r.append(g.Libelle)\n  vus.add(n)\nreturn r"
+  },
+  {
+   "cle": "changements",
+   "controle": "Une journée n’est changée qu’une fois",
+   "que_faire": "« Préparer la semaine » : ouvrir la journée, supprimer le changement en trop.",
+   "gravite": "À corriger",
+   "formule": "vus, r = set(), []\nfor x in Changements.all:\n  n = (x.Agent.id, x.Jour)\n  if n in vus:\n    r.append(x.Libelle)\n  vus.add(n)\nreturn r"
+  },
+  {
+   "cle": "absences",
+   "controle": "Deux congés ou absences ne se chevauchent pas",
+   "que_faire": "« Congés et absences » : corriger les dates.",
+   "gravite": "À corriger",
+   "formule": "r = [x.Libelle for x in Absences.all if x.Du and x.Au and x.Au < x.Du]\nfor a in Agents.all:\n  l = sorted([x for x in Absences.lookupRecords(Agent=a.id) if x.Du], key=lambda x: x.Du)\n  r += [y.Libelle for x, y in zip(l, l[1:]) if y.Du <= (x.Au or x.Du)]\nreturn r"
+  },
+  {
+   "cle": "manques",
+   "controle": "Personne ne manque dans les trente jours",
+   "que_faire": "« Préparer la semaine » : ouvrir la semaine, choisir qui remplace.",
+   "gravite": "À suivre",
+   "formule": "return [c.Libelle for c in Calendrier.all if c.Nb_manques and c.Lundi and c.Lundi <= TODAY() + datetime.timedelta(days=30)]"
+  },
+  {
+   "cle": "repos",
+   "controle": "Les repos et les durées sont tenus",
+   "que_faire": "« Préparer la semaine » : changer une des deux journées.",
+   "gravite": "À suivre",
+   "formule": "return [a.Nom for a in Agents.all if a.Nb_alertes]"
+  },
+  {
+   "cle": "compteurs",
+   "controle": "Chaque année est équilibrée",
+   "que_faire": "« Suivre les heures » : placer ou retirer des heures avant la fin de l’année.",
+   "gravite": "À suivre",
+   "formule": "return [\"%s (%+d h)\" % (a.Nom, round(a.Ecart)) for a in Agents.all if a.Service and a.Situation != \"Équilibré\"]"
+  },
+  {
+   "cle": "textes",
+   "controle": "Les textes ont été relus depuis moins d’un an",
+   "que_faire": "« Règles du temps » : ouvrir le lien, vérifier, changer la date.",
+   "gravite": "À suivre",
+   "formule": "return [x.Regle for x in Reglages.all if not x.Relu_le or (TODAY() - x.Relu_le).days > 366]"
+  },
+  {
+   "cle": "annee",
+   "controle": "L’année suivante est ouverte à temps",
+   "que_faire": "« Organiser l’année » : « Ouvrir l’année suivante ».",
+   "gravite": "À suivre",
+   "formule": "return [s.Nom for s in Services.all if s.Fin and (s.Fin - TODAY()).days < 60]"
+  }
+ ],
+ "entretien": [
+  {
+   "geste": "Lire les contrôles et corriger",
+   "pourquoi": "Une erreur vue le lendemain se corrige en une minute.",
+   "comment": "En haut de cette page, commencer par « À corriger ».",
+   "tous_les": 7,
+   "fonction": 1,
+   "suppleant": 2,
+   "fait_le": "J-3"
+  },
+  {
+   "geste": "Remettre à chacun son relevé",
+   "pourquoi": "Chacun vérifie ses heures, les erreurs se voient avant la fin de l’année.",
+   "comment": "« Relevé d’un agent » : choisir l’agent, « Imprimer ». Puis « Organiser l’année » : noter la date de remise.",
+   "tous_les": 90,
+   "fonction": 1,
+   "suppleant": 2,
+   "fait_le": "J-12"
+  },
+  {
+   "geste": "Garder une copie de la base",
+   "pourquoi": "Une panne ou une erreur ne prévient pas.",
+   "comment": "Dans Grist, icône de partage en haut à droite, puis « Télécharger ». Ranger le fichier sur le réseau du service.",
+   "tous_les": 30,
+   "fonction": 4,
+   "suppleant": 1
+  },
+  {
+   "geste": "Comparer aux textes et à la délibération",
+   "pourquoi": "Un seuil change, tous les contrôles suivent.",
+   "comment": "« Règles du temps » : relire chaque texte, corriger la valeur, noter la date.",
+   "tous_les": 365,
+   "fonction": 3,
+   "suppleant": 4,
+   "fait_le": "J-1"
+  },
+  {
+   "geste": "Ouvrir l’année suivante",
+   "pourquoi": "Le planning se prépare avant la fin de l’année de décompte.",
+   "comment": "D’abord « Garder une copie » : elle conserve les comptes de l’année qui finit. Puis « Organiser l’année », « Ouvrir l’année suivante ».",
+   "tous_les": 365,
+   "fonction": 1,
+   "suppleant": 4,
+   "fait_le": "J-150"
+  },
+  {
+   "geste": "Effacer les années closes",
+   "pourquoi": "Des plannings nominatifs ne se gardent pas pour toujours.",
+   "comment": "Fixer la durée avec le délégué à la protection des données, puis supprimer dans « Données source » les congés, les absences et les changements plus anciens.",
+   "tous_les": 365,
+   "fonction": 4,
+   "suppleant": 3,
+   "fait_le": "J-150"
+  },
+  {
+   "geste": "Revoir qui a accès",
+   "pourquoi": "Les équipes changent, les accès restent.",
+   "comment": "Dans Grist, icône de partage, puis « Gérer les accès ».",
+   "tous_les": 180,
+   "fonction": 4,
+   "suppleant": 1,
+   "fait_le": "J-20"
+  }
+ ],
+ "widgets": [
+  {
+   "page": "GUICHET UNIQUE",
+   "modele": "guichet.html",
+   "table": "Agents",
+   "config": {
+    "titre": "Guichet unique",
+    "sousTitre": "Planning en temps annualisé : qui est là, qui n’est pas là, et les heures de chacun.",
+    "recherche": "Un agent, un service, ou une action (« congé », « horaire »)…",
+    "affichage": {"Agents": "Nom", "Services": "Nom", "Horaires": "Nom", "Postes": "Nom", "Semaines_types": "Nom"},
+    "alias": {},
+    "aide": {
+     "appli": "guichet-planning-annualise",
+     "referent": "la personne qui tient la base",
+     "confidentialite": "Le guichet lit et écrit dans cette base Grist avec le compte et les droits de la personne connectée. L’aide et l’assistant ne lisent aucune donnée et n’envoient rien.",
+     "synonymes": [["congé", "vacances", "repos"], ["absence", "arrêt", "absent"], ["horaire", "créneau", "poste"], ["compteur", "heures", "1607"]],
+     "questions": [
+      {
+       "q": "Pourquoi un congé ne compte-t-il aucune heure ?",
+       "variantes": ["congé zéro heure", "mes congés ne comptent pas"],
+       "r": "<p>Les 1 607 heures sont déjà calculées sans les congés. Les compter les retirerait deux fois.</p>",
+       "ouvrir": "voir"
+      },
+      {
+       "q": "Où voir qui peut remplacer ?",
+       "variantes": ["remplaçant", "il manque quelqu’un"],
+       "r": "<p>Page « Préparer la semaine » : chaque manque propose les personnes libres, et dit pourquoi les autres ne le sont pas.</p>",
+       "ouvrir": "absence"
+      },
+      {
+       "q": "Faut-il écrire le motif d’une absence ?",
+       "variantes": ["maladie", "motif", "arrêt maladie"],
+       "r": "<p>Non, jamais. « Absence » et des dates suffisent.</p>",
+       "ouvrir": "absence"
+      },
+      {
+       "q": "Peut-on écrire le nom de famille ?",
+       "variantes": ["nom complet", "prénom"],
+       "r": "<p>Non : un numéro ou un prénom. Un prénom reste une donnée personnelle, la base se protège donc comme un fichier du personnel.</p>",
+       "ouvrir": "agent"
+      }
+     ]
+    },
+    "groupes": [
+     ["Consulter", ["voir"]],
+     ["Saisir", ["absence", "journee", "agent", "horaire", "ferme"]],
+     ["Reprendre des fichiers Excel", ["importer", "dossier-entier"]]
+    ],
+    "debut": {
+     "intro": "Inutile de connaître les tableaux de la base : partir de ce qui arrive, le guichet ouvre la bonne page.",
+     "situations": [
+      {"quand": "Un agent demande où en sont ses heures", "action": "voir"},
+      {"quand": "Un congé est accordé, ou quelqu’un ne viendra pas", "action": "absence"},
+      {"quand": "Une journée change", "action": "journee"},
+      {"quand": "Une personne arrive dans l’équipe", "action": "agent"},
+      {"quand": "Tout cela existe déjà dans un fichier Excel", "action": "importer"}
+     ],
+     "lexique": [
+      {"mot": "Semaine type", "sens": "Un modèle de semaine par période : scolaire, vacances, été."},
+      {"mot": "Heures à faire", "sens": "1 607 heures à temps complet, ramenées au temps de travail et au contrat de chacun."},
+      {"mot": "Année de décompte", "sens": "Les douze mois sur lesquels les heures se comptent, fixés par la délibération."}
+     ]
+    },
+    "chiffres": [
+     {"libelle": "agent(s) avec un repos à revoir", "table": "Agents", "action": "voir", "si": {"col": "Nb_alertes", "hors": [0]}, "alerte": true},
+     {
+      "libelle": "compteur(s) avec des heures en trop",
+      "table": "Agents",
+      "action": "voir",
+      "si": {"col": "Situation", "egal": "Heures en trop"},
+      "alerte": true
+     },
+     {"libelle": "compteur(s) avec des heures à placer", "table": "Agents", "action": "voir", "si": {"col": "Situation", "egal": "Heures à placer"}},
+     {"libelle": "agent(s)", "table": "Agents", "action": "voir"}
+    ],
+    "tableur": [
+     {"avant": "J’avais un onglet par mois et un agent par ligne", "action": "journee"},
+     {"avant": "Je coloriais les congés dans un calendrier", "action": "absence"}
+    ],
+    "actions": [
+     {
+      "id": "voir",
+      "type": "voir",
+      "icone": "🔎",
+      "libelle": "Voir un agent",
+      "aide": "Ses heures, ses congés, ses journées changées.",
+      "intro": "Tout ce que la base sait, sur une seule page. Pour le compte expliqué ligne par ligne : « Relevé d’un agent ».",
+      "mots": "consulter fiche compteur heures",
+      "table": "Agents",
+      "chercher": ["Nom", "Statut"],
+      "parcourir": "Situation",
+      "fiche": [
+       {"col": "Nom", "libelle": "Agent", "type": "texte"},
+       {"col": "Service", "libelle": "Service", "type": "texte"},
+       {"col": "Statut", "libelle": "Statut", "type": "texte"},
+       {"col": "Temps", "libelle": "Temps de travail", "type": "nombre", "unite": "%"},
+       {"col": "Prevues", "libelle": "Heures au planning", "type": "nombre", "unite": "h"},
+       {"col": "A_faire", "libelle": "Heures à faire", "type": "nombre", "unite": "h"},
+       {"col": "Faites", "libelle": "Heures jusqu’à hier", "type": "nombre", "unite": "h"},
+       {"col": "Situation", "libelle": "Situation", "type": "texte"}
+      ],
+      "rubriques": [
+       {
+        "titre": "Congés et absences",
+        "table": "Absences",
+        "lien": "Agent",
+        "actions": ["absence"],
+        "colonnes": [
+         {"col": "Nature", "libelle": "Nature", "type": "texte"},
+         {"col": "Du", "libelle": "Du", "type": "date"},
+         {"col": "Au", "libelle": "Jusqu’au", "type": "date"},
+         {"col": "Jours_prevus", "libelle": "Jours au planning", "type": "nombre"}
+        ],
+        "tri": {"col": "Du", "sens": "desc"}
+       },
+       {
+        "titre": "Journées changées",
+        "table": "Changements",
+        "lien": "Agent",
+        "actions": ["journee"],
+        "colonnes": [
+         {"col": "Jour", "libelle": "Le", "type": "date"},
+         {"col": "Horaire", "libelle": "Nouvel horaire", "type": "texte"},
+         {"col": "Avant", "libelle": "Avant", "type": "texte"},
+         {"col": "Note_le", "libelle": "Noté le", "type": "date"}
+        ],
+        "tri": {"col": "Jour", "sens": "desc"}
+       }
+      ]
+     },
+     {
+      "id": "absence",
+      "icone": "🌴",
+      "libelle": "Noter un congé ou une absence",
+      "aide": "Des dates, jamais un motif.",
+      "unite": "une période",
+      "table": "Absences",
+      "intro": "Des dates, jamais un motif. « Préparer la semaine » dit ensuite s’il manque quelqu’un.",
+      "champs": [
+       {"col": "Agent", "libelle": "Agent", "type": "ref", "table": "Agents", "oblig": true, "garder": true, "syn": ["nom", "prénom", "salarié"]},
+       {"col": "Nature", "libelle": "Congé ou absence", "type": "choix", "choix": ["Congé", "Absence"], "oblig": true, "syn": ["type"]},
+       {"col": "Du", "libelle": "Du", "type": "date", "oblig": true, "syn": ["début", "date de début", "le"]},
+       {"col": "Au", "libelle": "Jusqu’au", "type": "date", "syn": ["fin", "date de fin", "au"]}
+      ],
+      "cle": ["Agent", "Du"]
+     },
+     {
+      "id": "journee",
+      "icone": "📝",
+      "libelle": "Changer une journée",
+      "aide": "Un autre horaire ce jour-là.",
+      "unite": "une journée",
+      "table": "Changements",
+      "intro": "Pour un repos, ou pour voir qui est libre : « Préparer la semaine ».",
+      "champs": [
+       {"col": "Agent", "libelle": "Agent", "type": "ref", "table": "Agents", "oblig": true, "garder": true, "syn": ["nom", "prénom"]},
+       {"col": "Jour", "libelle": "Quel jour", "type": "date", "oblig": true, "syn": ["date", "le"]},
+       {"col": "Horaire", "libelle": "Nouvel horaire", "type": "ref", "table": "Horaires", "oblig": true, "syn": ["créneau", "poste"]},
+       {"col": "Note_le", "libelle": "Noté le", "type": "date", "def": "aujourdhui"}
+      ],
+      "cle": ["Agent", "Jour"]
+     },
+     {
+      "id": "agent",
+      "icone": "👤",
+      "libelle": "Ajouter un agent",
+      "aide": "Un numéro ou un prénom.",
+      "unite": "un agent",
+      "table": "Agents",
+      "intro": "« Agent 17 » ou un prénom, jamais de nom de famille. Ses horaires se donnent ensuite dans « Semaines types ».",
+      "champs": [
+       {"col": "Nom", "libelle": "Numéro ou prénom", "type": "texte", "oblig": true, "syn": ["agent", "prénom"]},
+       {"col": "Service", "libelle": "Service", "type": "ref", "table": "Services", "oblig": true, "syn": ["équipe", "direction"]},
+       {"col": "Statut", "libelle": "Statut", "type": "choix", "choix": ["Fonctionnaire", "Contractuel public", "Droit privé"], "oblig": true},
+       {"col": "Temps", "libelle": "Temps de travail", "type": "nombre", "oblig": true, "unite": "%", "syn": ["quotité", "taux", "ETP"]}
+      ],
+      "cle": ["Nom"],
+      "semblable": {"col": "Nom", "avec": []}
+     },
+     {
+      "id": "horaire",
+      "icone": "⏰",
+      "libelle": "Ajouter un horaire",
+      "aide": "Une journée possible : 8h30-12h / 13h-17h30.",
+      "unite": "un horaire",
+      "table": "Horaires",
+      "intro": "Écrire comme on le dit : 8h30-12h / 13h-17h30. La barre oblique sépare le matin de l’après-midi.",
+      "champs": [
+       {"col": "Nom", "libelle": "Son nom", "type": "texte", "oblig": true, "syn": ["horaire", "code"]},
+       {"col": "Service", "libelle": "Service", "type": "ref", "table": "Services", "oblig": true},
+       {"col": "Poste", "libelle": "Poste", "type": "ref", "table": "Postes", "oblig": true},
+       {"col": "Heures", "libelle": "De quand à quand", "type": "texte", "oblig": true, "syn": ["heures", "créneau"]}
+      ],
+      "cle": ["Nom", "Service"]
+     },
+     {
+      "id": "ferme",
+      "icone": "🔒",
+      "libelle": "Noter un jour fermé",
+      "aide": "Un jour où personne ne travaille.",
+      "unite": "un jour fermé",
+      "table": "Fermetures",
+      "intro": "Un jour férié n’est pas fermé d’office : beaucoup d’équipements ouvrent.",
+      "champs": [
+       {"col": "Service", "libelle": "Service", "type": "ref", "table": "Services", "oblig": true, "garder": true},
+       {"col": "Jour_ferme", "libelle": "Quel jour", "type": "date", "oblig": true, "syn": ["date", "jour"]},
+       {"col": "Pourquoi", "libelle": "Pourquoi", "type": "texte", "oblig": true, "syn": ["motif", "libellé"]}
+      ],
+      "cle": ["Service", "Jour_ferme"]
+     },
+     {
+      "id": "importer",
+      "type": "importer",
+      "icone": "📥",
+      "libelle": "Importer un fichier Excel",
+      "aide": "Le fichier tel qu’il est (.xlsx, CSV) ou des cellules copiées-collées : rien à ressaisir.",
+      "intro": "Une ligne par agent, par période ou par journée. Le guichet propose où va chaque colonne, puis montre ce qui sera écrit avant d’écrire.",
+      "mots": "excel fichier csv reprendre coller",
+      "cibles": ["agent", "absence", "horaire", "journee"],
+      "memoire": {"table": "Modeles_import", "titres": "Titres", "cible": "Cible", "correspondance": "Correspondance"}
+     },
+     {
+      "id": "dossier-entier",
+      "type": "dossier",
+      "icone": "📁",
+      "libelle": "Importer un dossier entier",
+      "aide": "Tous les tableurs d’un dossier : ce qui est sûr est importé d’un coup, le reste est proposé.",
+      "intro": "Pour reprendre d’un coup ce qui existe déjà dans des fichiers. Le bilan s’affiche avant d’importer.",
+      "mots": "dossier répertoire tous fichiers excel reprise",
+      "importer": "importer",
+      "journal": {
+       "table": "Imports",
+       "date": "Date_import",
+       "fichier": "Fichier",
+       "chemin": "Dossier",
+       "empreinte": "Empreinte",
+       "bilan": "Bilan",
+       "verifie": "Verifie"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "page": "📅 PRÉPARER LA SEMAINE",
+   "ecran": "planning-annualise/semaine.js",
+   "table": "Changements",
+   "dit": "Qui travaille quand, ce qui manque, et qui peut remplacer"
+  },
+  {
+   "page": "🔹 Congés et absences",
+   "ecran": "planning-annualise/absences.js",
+   "table": "Absences",
+   "dans": 1,
+   "dit": "Des dates, jamais un motif, et qui est parti en même temps"
+  },
+  {
+   "page": "⚖ SUIVRE LES HEURES",
+   "ecran": "planning-annualise/heures.js",
+   "table": "Agents",
+   "dit": "Les heures de l’année, agent par agent : faites, prévues, à placer"
+  },
+  {
+   "page": "🔸 Relevé d’un agent",
+   "ecran": "planning-annualise/releve.js",
+   "table": "Agents",
+   "dans": 1,
+   "dit": "Le compte expliqué ligne par ligne et l’année jour par jour, à imprimer"
+  },
+  {
+   "page": "📆 ORGANISER L’ANNÉE",
+   "ecran": "planning-annualise/annee.js",
+   "table": "Calendrier",
+   "dit": "Une semaine type pour chaque semaine, les jours fermés, l’année suivante"
+  },
+  {
+   "page": "▪ Semaines types",
+   "ecran": "planning-annualise/types.js",
+   "table": "Grille",
+   "dans": 1,
+   "dit": "Qui fait quoi chaque jour, les horaires, l’effectif minimum"
+  },
+  {
+   "page": "▪ Règles du temps",
+   "ecran": "planning-annualise/regles.js",
+   "table": "Reglages",
+   "dans": 1,
+   "dit": "Les seuils contrôlés, avec leur texte, et ce qui change selon le statut"
+  },
+  {
+   "page": "🔧 ENTRETENIR LA BASE",
+   "ecran": "entretenir.js",
+   "table": "Controles_base",
+   "dit": "Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples"
+  },
+  {
+   "page": "🔹 Listes et réglages",
+   "ecran": "listes.js",
+   "table": "Equipe",
+   "dans": 1,
+   "dit": "Les fonctions du service. Les seuils sont dans « Règles du temps »"
+  }
+ ],
+ "menu": {"sans_tableaux": true},
+ "donnees_fictives": {
+  "Reglages": [
+   {
+    "Regle": "Une année à temps complet",
+    "Cle": "annee",
+    "Valeur": 1607,
+    "Unite": "h",
+    "Source": "Décret n° 2000-815, article 1 ; code du travail, article L3121-41",
+    "Sens": "Congés, week-ends et jours fériés déjà retirés.",
+    "Adresse": "https://www.legifrance.gouv.fr/loda/id/LEGITEXT000005629863",
+    "Relu_le": "J-1"
+   },
+   {
+    "Regle": "Travail dans une journée, au plus",
+    "Cle": "jour_max",
+    "Valeur": 10,
+    "Unite": "h",
+    "Source": "Décret n° 2000-815, article 3 ; code du travail, article L3121-18",
+    "Sens": "Pauses non comprises.",
+    "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000042560150",
+    "Relu_le": "J-1"
+   },
+   {
+    "Regle": "Du début à la fin de la journée, au plus",
+    "Cle": "amplitude",
+    "Valeur": 12,
+    "Unite": "h",
+    "Source": "Décret n° 2000-815, article 3",
+    "Sens": "Agents publics. En droit privé, l’étendue se déduit du repos entre deux journées.",
+    "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000042560150",
+    "Relu_le": "J-1"
+   },
+   {
+    "Regle": "Repos entre deux journées, au moins",
+    "Cle": "repos",
+    "Valeur": 11,
+    "Unite": "h",
+    "Source": "Décret n° 2000-815, article 3 ; code du travail, article L3131-1",
+    "Sens": "Finir à 23 h interdit de reprendre avant 10 h.",
+    "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000042560150",
+    "Relu_le": "J-1"
+   },
+   {
+    "Regle": "Pause obligatoire à partir de",
+    "Cle": "pause_apres",
+    "Valeur": 6,
+    "Unite": "h d’affilée",
+    "Source": "Décret n° 2000-815, article 3 ; code du travail, article L3121-16",
+    "Sens": "Vingt minutes au moins.",
+    "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000042560150",
+    "Relu_le": "J-1"
+   },
+   {
+    "Regle": "Travail dans une semaine, au plus",
+    "Cle": "semaine_max",
+    "Valeur": 48,
+    "Unite": "h",
+    "Source": "Décret n° 2000-815, article 3 ; code du travail, article L3121-20",
+    "Sens": "Heures supplémentaires comprises.",
+    "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000042560150",
+    "Relu_le": "J-1"
+   },
+   {
+    "Regle": "Moyenne sur douze semaines, au plus",
+    "Cle": "moyenne",
+    "Valeur": 44,
+    "Unite": "h",
+    "Source": "Décret n° 2000-815, article 3 ; code du travail, article L3121-22",
+    "Sens": "Une semaine entière de congé ou d’absence est sautée : c’est le choix le plus protecteur.",
+    "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000042560150",
+    "Relu_le": "J-1"
+   },
+   {
+    "Regle": "Repos de suite chaque semaine, au moins",
+    "Cle": "repos_semaine",
+    "Valeur": 35,
+    "Unite": "h",
+    "Source": "Décret n° 2000-815, article 3 ; code du travail, article L3132-2",
+    "Sens": "Un jour entier, plus la nuit.",
+    "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000042560150",
+    "Relu_le": "J-1"
+   },
+   {
+    "Regle": "Un jour d’absence compte",
+    "Cle": "absence_jour",
+    "Valeur": 7,
+    "Unite": "h",
+    "Source": "Conseil d’État, 4 novembre 2020, n° 426093 ; à fixer par la délibération",
+    "Sens": "À temps partiel : la durée moyenne des journées de la personne. Mettre 0 pour compter les heures qui étaient prévues.",
+    "Adresse": "https://www.legifrance.gouv.fr/ceta/id/CETATEXT000042499818",
+    "Relu_le": "J-1"
+   },
+   {
+    "Regle": "Jours de fractionnement déduits",
+    "Cle": "fractionnement",
+    "Valeur": 1,
+    "Unite": "oui 1, non 0",
+    "Source": "Décret n° 85-1250, article 1 ; à confirmer par la délibération",
+    "Sens": "Agents publics : 5 à 7 jours de congé pris hors du 1er mai au 31 octobre donnent un jour, 8 ou plus en donnent deux.",
+    "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000054670016",
+    "Relu_le": "J-1"
+   },
+   {
+    "Regle": "Droit privé : jours de repos de suite",
+    "Cle": "repos_suite_prive",
+    "Valeur": 2,
+    "Unite": "jours",
+    "Source": "Convention des organismes de tourisme, article 16 ; à régler selon la convention",
+    "Sens": "Mettre 1 si aucune convention ne le demande.",
+    "Adresse": "https://www.legifrance.gouv.fr/conv_coll/id/KALICONT000005635728",
+    "Relu_le": "J-1"
+   },
+   {
+    "Regle": "Écart toléré sur l’année",
+    "Cle": "tolerance",
+    "Valeur": 15,
+    "Unite": "h",
+    "Source": "Choix du service",
+    "Sens": "En dessous, le compteur est dit équilibré.",
+    "Adresse": "",
+    "Relu_le": "J-1"
+   }
+  ],
+  "Services": [{"Nom": "Centre aquatique", "Debut": "S-16.2", "Remis_le": "J-12"}, {"Nom": "Office de tourisme", "Debut": "S-16.2", "Remis_le": "J-12"}],
+  "Postes": [
+   {"Nom": "Surveillance", "Service": "Centre aquatique"},
+   {"Nom": "Caisse", "Service": "Centre aquatique"},
+   {"Nom": "Entretien", "Service": "Centre aquatique"},
+   {"Nom": "Accueil", "Service": "Office de tourisme"},
+   {"Nom": "Bureau", "Service": "Office de tourisme"}
+  ],
+  "Horaires": [
+   {"Nom": "Matin bassin", "Service": "Centre aquatique", "Poste": "Surveillance", "Heures": "8h30-14h30", "Pause_comprise": true},
+   {"Nom": "Soir bassin", "Service": "Centre aquatique", "Poste": "Surveillance", "Heures": "14h-20h30", "Pause_comprise": true},
+   {"Nom": "Journée bassin", "Service": "Centre aquatique", "Poste": "Surveillance", "Heures": "9h30-13h30 / 14h30-18h30"},
+   {"Nom": "Week-end bassin", "Service": "Centre aquatique", "Poste": "Surveillance", "Heures": "9h30-18h30", "Pause_comprise": true},
+   {"Nom": "Dimanche bassin", "Service": "Centre aquatique", "Poste": "Surveillance", "Heures": "8h30-13h"},
+   {"Nom": "Nocturne", "Service": "Centre aquatique", "Poste": "Surveillance", "Heures": "16h-23h", "Pause_comprise": true},
+   {"Nom": "Caisse matin", "Service": "Centre aquatique", "Poste": "Caisse", "Heures": "8h30-14h"},
+   {"Nom": "Caisse soir", "Service": "Centre aquatique", "Poste": "Caisse", "Heures": "13h30-20h30", "Pause_comprise": true},
+   {"Nom": "Caisse week-end", "Service": "Centre aquatique", "Poste": "Caisse", "Heures": "9h30-18h30", "Pause_comprise": true},
+   {"Nom": "Caisse dimanche", "Service": "Centre aquatique", "Poste": "Caisse", "Heures": "8h30-13h"},
+   {"Nom": "Entretien", "Service": "Centre aquatique", "Poste": "Entretien", "Heures": "8h-12h / 13h-16h"},
+   {"Nom": "Accueil journée", "Service": "Office de tourisme", "Poste": "Accueil", "Heures": "9h30-12h30 / 13h30-18h"},
+   {"Nom": "Accueil ouverture", "Service": "Office de tourisme", "Poste": "Accueil", "Heures": "9h30-13h / 14h-17h30"},
+   {"Nom": "Accueil fermeture", "Service": "Office de tourisme", "Poste": "Accueil", "Heures": "10h-12h / 13h-18h30"},
+   {"Nom": "Bureau", "Service": "Office de tourisme", "Poste": "Bureau", "Heures": "8h30-12h / 13h30-17h"},
+   {"Nom": "Visite du soir", "Service": "Office de tourisme", "Poste": "Accueil", "Heures": "14h-17h / 19h-22h30"}
+  ],
+  "Semaines_types": [
+   {"Nom": "Scolaire A", "Service": "Centre aquatique"},
+   {"Nom": "Scolaire B", "Service": "Centre aquatique"},
+   {"Nom": "Petites vacances", "Service": "Centre aquatique"},
+   {"Nom": "Été A", "Service": "Centre aquatique"},
+   {"Nom": "Été B", "Service": "Centre aquatique"},
+   {"Nom": "Vidange", "Service": "Centre aquatique"},
+   {"Nom": "Basse saison", "Service": "Office de tourisme"},
+   {"Nom": "Moyenne saison", "Service": "Office de tourisme"},
+   {"Nom": "Haute saison A", "Service": "Office de tourisme"},
+   {"Nom": "Haute saison B", "Service": "Office de tourisme"}
+  ],
+  "Agents": [
+   {"Nom": "Agent 1", "Service": "Centre aquatique", "Statut": "Fonctionnaire", "Temps": 100, "Postes": ["Surveillance", "Entretien"]},
+   {"Nom": "Agent 2", "Service": "Centre aquatique", "Statut": "Fonctionnaire", "Temps": 100, "Postes": ["Surveillance", "Entretien"]},
+   {"Nom": "Agent 3", "Service": "Centre aquatique", "Statut": "Contractuel public", "Temps": 100, "Postes": ["Surveillance", "Entretien"]},
+   {"Nom": "Agent 4", "Service": "Centre aquatique", "Statut": "Fonctionnaire", "Temps": 100, "Postes": ["Surveillance", "Entretien"]},
+   {"Nom": "Agent 5", "Service": "Centre aquatique", "Statut": "Fonctionnaire", "Temps": 100, "Postes": ["Surveillance", "Entretien"]},
+   {"Nom": "Agent 6", "Service": "Centre aquatique", "Statut": "Fonctionnaire", "Temps": 100, "Postes": ["Surveillance", "Entretien"]},
+   {"Nom": "Agent 7", "Service": "Centre aquatique", "Statut": "Fonctionnaire", "Temps": 100, "Postes": ["Caisse", "Entretien"]},
+   {"Nom": "Agent 8", "Service": "Centre aquatique", "Statut": "Fonctionnaire", "Temps": 80, "Postes": ["Caisse", "Entretien"]},
+   {"Nom": "Agent 9", "Service": "Centre aquatique", "Statut": "Contractuel public", "Temps": 50, "Postes": ["Caisse", "Entretien"]},
+   {
+    "Nom": "Agent 10",
+    "Service": "Centre aquatique",
+    "Statut": "Contractuel public",
+    "Temps": 100,
+    "Postes": ["Surveillance"],
+    "Arrivee": "S+28.1",
+    "Depart": "S+35.7"
+   },
+   {
+    "Nom": "Agent 11",
+    "Service": "Centre aquatique",
+    "Statut": "Contractuel public",
+    "Temps": 100,
+    "Postes": ["Caisse"],
+    "Arrivee": "S+28.1",
+    "Depart": "S+35.7"
+   },
+   {"Nom": "Agent 12", "Service": "Office de tourisme", "Statut": "Fonctionnaire", "Temps": 100, "Postes": ["Accueil", "Bureau"]},
+   {"Nom": "Agent 13", "Service": "Office de tourisme", "Statut": "Fonctionnaire", "Temps": 100, "Postes": ["Accueil", "Bureau"]},
+   {"Nom": "Agent 14", "Service": "Office de tourisme", "Statut": "Contractuel public", "Temps": 100, "Postes": ["Accueil", "Bureau"]},
+   {"Nom": "Agent 15", "Service": "Office de tourisme", "Statut": "Fonctionnaire", "Temps": 80, "Postes": ["Accueil", "Bureau"]},
+   {
+    "Nom": "Agent 16",
+    "Service": "Office de tourisme",
+    "Statut": "Contractuel public",
+    "Temps": 100,
+    "Postes": ["Accueil"],
+    "Arrivee": "S+24.1",
+    "Depart": "S+35.7"
+   }
+  ],
+  "Grille": [
+   {
+    "Agent": "Agent 1",
+    "Semaine_type": "Scolaire A",
+    "Lundi": "Matin bassin",
+    "Mardi": "Soir bassin",
+    "Mercredi": "Soir bassin",
+    "Jeudi": "Soir bassin",
+    "Vendredi": "Soir bassin"
+   },
+   {
+    "Agent": "Agent 2",
+    "Semaine_type": "Scolaire A",
+    "Mardi": "Matin bassin",
+    "Mercredi": "Matin bassin",
+    "Jeudi": "Matin bassin",
+    "Vendredi": "Matin bassin",
+    "Samedi": "Week-end bassin"
+   },
+   {
+    "Agent": "Agent 3",
+    "Semaine_type": "Scolaire A",
+    "Lundi": "Soir bassin",
+    "Mardi": "Journée bassin",
+    "Mercredi": "Soir bassin",
+    "Jeudi": "Soir bassin",
+    "Dimanche": "Dimanche bassin"
+   },
+   {
+    "Agent": "Agent 4",
+    "Semaine_type": "Scolaire A",
+    "Lundi": "Soir bassin",
+    "Mardi": "Soir bassin",
+    "Mercredi": "Soir bassin",
+    "Jeudi": "Soir bassin",
+    "Vendredi": "Matin bassin"
+   },
+   {
+    "Agent": "Agent 5",
+    "Semaine_type": "Scolaire A",
+    "Mercredi": "Matin bassin",
+    "Jeudi": "Matin bassin",
+    "Vendredi": "Soir bassin",
+    "Samedi": "Week-end bassin",
+    "Dimanche": "Dimanche bassin"
+   },
+   {
+    "Agent": "Agent 6",
+    "Semaine_type": "Scolaire A",
+    "Lundi": "Matin bassin",
+    "Mardi": "Matin bassin",
+    "Mercredi": "Matin bassin",
+    "Jeudi": "Matin bassin",
+    "Vendredi": "Journée bassin"
+   },
+   {
+    "Agent": "Agent 7",
+    "Semaine_type": "Scolaire A",
+    "Lundi": "Caisse soir",
+    "Mardi": "Caisse soir",
+    "Mercredi": "Caisse soir",
+    "Jeudi": "Caisse soir",
+    "Vendredi": "Caisse soir"
+   },
+   {
+    "Agent": "Agent 8",
+    "Semaine_type": "Scolaire A",
+    "Lundi": "Caisse soir",
+    "Jeudi": "Caisse soir",
+    "Samedi": "Caisse week-end",
+    "Dimanche": "Caisse dimanche"
+   },
+   {"Agent": "Agent 9", "Semaine_type": "Scolaire A", "Mardi": "Caisse soir", "Vendredi": "Caisse soir"},
+   {
+    "Agent": "Agent 1",
+    "Semaine_type": "Scolaire B",
+    "Lundi": "Soir bassin",
+    "Mardi": "Matin bassin",
+    "Mercredi": "Matin bassin",
+    "Jeudi": "Journée bassin",
+    "Vendredi": "Soir bassin"
+   },
+   {
+    "Agent": "Agent 2",
+    "Semaine_type": "Scolaire B",
+    "Lundi": "Matin bassin",
+    "Mardi": "Matin bassin",
+    "Mercredi": "Matin bassin",
+    "Jeudi": "Matin bassin",
+    "Vendredi": "Journée bassin"
+   },
+   {
+    "Agent": "Agent 3",
+    "Semaine_type": "Scolaire B",
+    "Lundi": "Matin bassin",
+    "Mardi": "Journée bassin",
+    "Mercredi": "Soir bassin",
+    "Jeudi": "Soir bassin",
+    "Vendredi": "Matin bassin"
+   },
+   {
+    "Agent": "Agent 4",
+    "Semaine_type": "Scolaire B",
+    "Lundi": "Soir bassin",
+    "Mardi": "Soir bassin",
+    "Mercredi": "Soir bassin",
+    "Samedi": "Week-end bassin",
+    "Dimanche": "Dimanche bassin"
+   },
+   {
+    "Agent": "Agent 5",
+    "Semaine_type": "Scolaire B",
+    "Lundi": "Matin bassin",
+    "Mardi": "Soir bassin",
+    "Mercredi": "Journée bassin",
+    "Jeudi": "Matin bassin",
+    "Vendredi": "Soir bassin"
+   },
+   {
+    "Agent": "Agent 6",
+    "Semaine_type": "Scolaire B",
+    "Lundi": "Soir bassin",
+    "Jeudi": "Soir bassin",
+    "Vendredi": "Matin bassin",
+    "Samedi": "Week-end bassin",
+    "Dimanche": "Dimanche bassin"
+   },
+   {
+    "Agent": "Agent 7",
+    "Semaine_type": "Scolaire B",
+    "Lundi": "Caisse soir",
+    "Mardi": "Caisse soir",
+    "Samedi": "Caisse week-end",
+    "Dimanche": "Caisse dimanche"
+   },
+   {"Agent": "Agent 8", "Semaine_type": "Scolaire B", "Lundi": "Caisse soir", "Jeudi": "Caisse soir", "Vendredi": "Caisse soir"},
+   {"Agent": "Agent 9", "Semaine_type": "Scolaire B", "Mardi": "Caisse soir", "Mercredi": "Caisse soir", "Vendredi": "Caisse soir"},
+   {
+    "Agent": "Agent 1",
+    "Semaine_type": "Petites vacances",
+    "Lundi": "Matin bassin",
+    "Jeudi": "Soir bassin",
+    "Vendredi": "Matin bassin",
+    "Samedi": "Week-end bassin",
+    "Dimanche": "Matin bassin"
+   },
+   {
+    "Agent": "Agent 2",
+    "Semaine_type": "Petites vacances",
+    "Lundi": "Matin bassin",
+    "Mardi": "Journée bassin",
+    "Mercredi": "Matin bassin",
+    "Jeudi": "Matin bassin",
+    "Vendredi": "Journée bassin"
+   },
+   {
+    "Agent": "Agent 3",
+    "Semaine_type": "Petites vacances",
+    "Lundi": "Soir bassin",
+    "Mardi": "Matin bassin",
+    "Mercredi": "Soir bassin",
+    "Jeudi": "Journée bassin",
+    "Vendredi": "Soir bassin"
+   },
+   {
+    "Agent": "Agent 4",
+    "Semaine_type": "Petites vacances",
+    "Mardi": "Matin bassin",
+    "Mercredi": "Soir bassin",
+    "Jeudi": "Soir bassin",
+    "Vendredi": "Matin bassin",
+    "Samedi": "Week-end bassin"
+   },
+   {
+    "Agent": "Agent 5",
+    "Semaine_type": "Petites vacances",
+    "Mardi": "Soir bassin",
+    "Mercredi": "Matin bassin",
+    "Jeudi": "Matin bassin",
+    "Vendredi": "Soir bassin",
+    "Samedi": "Week-end bassin"
+   },
+   {
+    "Agent": "Agent 6",
+    "Semaine_type": "Petites vacances",
+    "Lundi": "Soir bassin",
+    "Mardi": "Soir bassin",
+    "Mercredi": "Journée bassin",
+    "Jeudi": "Soir bassin",
+    "Dimanche": "Matin bassin"
+   },
+   {
+    "Agent": "Agent 7",
+    "Semaine_type": "Petites vacances",
+    "Lundi": "Caisse soir",
+    "Mardi": "Caisse soir",
+    "Mercredi": "Caisse soir",
+    "Jeudi": "Caisse soir",
+    "Dimanche": "Caisse matin"
+   },
+   {
+    "Agent": "Agent 8",
+    "Semaine_type": "Petites vacances",
+    "Lundi": "Caisse matin",
+    "Mardi": "Caisse soir",
+    "Mercredi": "Caisse matin",
+    "Jeudi": "Caisse matin",
+    "Vendredi": "Caisse soir"
+   },
+   {"Agent": "Agent 9", "Semaine_type": "Petites vacances", "Mardi": "Caisse matin", "Vendredi": "Caisse matin", "Samedi": "Caisse week-end"},
+   {
+    "Agent": "Agent 1",
+    "Semaine_type": "Été A",
+    "Lundi": "Matin bassin",
+    "Mardi": "Soir bassin",
+    "Mercredi": "Matin bassin",
+    "Vendredi": "Journée bassin",
+    "Dimanche": "Week-end bassin"
+   },
+   {
+    "Agent": "Agent 2",
+    "Semaine_type": "Été A",
+    "Mardi": "Journée bassin",
+    "Mercredi": "Soir bassin",
+    "Jeudi": "Matin bassin",
+    "Vendredi": "Matin bassin",
+    "Samedi": "Week-end bassin"
+   },
+   {
+    "Agent": "Agent 3",
+    "Semaine_type": "Été A",
+    "Mercredi": "Soir bassin",
+    "Jeudi": "Soir bassin",
+    "Vendredi": "Soir bassin",
+    "Samedi": "Soir bassin",
+    "Dimanche": "Week-end bassin"
+   },
+   {
+    "Agent": "Agent 4",
+    "Semaine_type": "Été A",
+    "Lundi": "Soir bassin",
+    "Mardi": "Matin bassin",
+    "Mercredi": "Journée bassin",
+    "Jeudi": "Soir bassin",
+    "Dimanche": "Week-end bassin"
+   },
+   {
+    "Agent": "Agent 5",
+    "Semaine_type": "Été A",
+    "Lundi": "Soir bassin",
+    "Mardi": "Soir bassin",
+    "Vendredi": "Soir bassin",
+    "Samedi": "Week-end bassin",
+    "Dimanche": "Soir bassin"
+   },
+   {
+    "Agent": "Agent 6",
+    "Semaine_type": "Été A",
+    "Lundi": "Journée bassin",
+    "Jeudi": "Journée bassin",
+    "Vendredi": "Soir bassin",
+    "Samedi": "Soir bassin",
+    "Dimanche": "Soir bassin"
+   },
+   {
+    "Agent": "Agent 7",
+    "Semaine_type": "Été A",
+    "Lundi": "Caisse soir",
+    "Mardi": "Caisse soir",
+    "Mercredi": "Caisse soir",
+    "Jeudi": "Caisse soir",
+    "Dimanche": "Caisse week-end"
+   },
+   {
+    "Agent": "Agent 8",
+    "Semaine_type": "Été A",
+    "Lundi": "Caisse soir",
+    "Mardi": "Caisse matin",
+    "Vendredi": "Caisse soir",
+    "Samedi": "Caisse matin",
+    "Dimanche": "Caisse soir"
+   },
+   {"Agent": "Agent 9", "Semaine_type": "Été A", "Lundi": "Caisse matin", "Mardi": "Caisse matin", "Jeudi": "Caisse matin", "Vendredi": "Caisse matin"},
+   {
+    "Agent": "Agent 10",
+    "Semaine_type": "Été A",
+    "Lundi": "Matin bassin",
+    "Mardi": "Matin bassin",
+    "Mercredi": "Matin bassin",
+    "Jeudi": "Matin bassin",
+    "Vendredi": "Matin bassin"
+   },
+   {
+    "Agent": "Agent 11",
+    "Semaine_type": "Été A",
+    "Mardi": "Caisse soir",
+    "Mercredi": "Caisse matin",
+    "Jeudi": "Caisse soir",
+    "Vendredi": "Caisse soir",
+    "Samedi": "Caisse soir"
+   },
+   {
+    "Agent": "Agent 1",
+    "Semaine_type": "Été B",
+    "Lundi": "Soir bassin",
+    "Mardi": "Journée bassin",
+    "Mercredi": "Matin bassin",
+    "Jeudi": "Journée bassin",
+    "Vendredi": "Soir bassin"
+   },
+   {
+    "Agent": "Agent 2",
+    "Semaine_type": "Été B",
+    "Lundi": "Matin bassin",
+    "Jeudi": "Matin bassin",
+    "Vendredi": "Matin bassin",
+    "Samedi": "Week-end bassin",
+    "Dimanche": "Week-end bassin"
+   },
+   {
+    "Agent": "Agent 3",
+    "Semaine_type": "Été B",
+    "Mardi": "Soir bassin",
+    "Mercredi": "Soir bassin",
+    "Jeudi": "Journée bassin",
+    "Vendredi": "Journée bassin",
+    "Samedi": "Soir bassin"
+   },
+   {
+    "Agent": "Agent 4",
+    "Semaine_type": "Été B",
+    "Lundi": "Soir bassin",
+    "Jeudi": "Soir bassin",
+    "Vendredi": "Soir bassin",
+    "Samedi": "Week-end bassin",
+    "Dimanche": "Soir bassin"
+   },
+   {
+    "Agent": "Agent 5",
+    "Semaine_type": "Été B",
+    "Lundi": "Journée bassin",
+    "Mardi": "Soir bassin",
+    "Mercredi": "Soir bassin",
+    "Jeudi": "Matin bassin",
+    "Dimanche": "Week-end bassin"
+   },
+   {
+    "Agent": "Agent 6",
+    "Semaine_type": "Été B",
+    "Mardi": "Matin bassin",
+    "Mercredi": "Journée bassin",
+    "Jeudi": "Soir bassin",
+    "Vendredi": "Matin bassin",
+    "Samedi": "Week-end bassin"
+   },
+   {
+    "Agent": "Agent 7",
+    "Semaine_type": "Été B",
+    "Mercredi": "Caisse soir",
+    "Jeudi": "Caisse soir",
+    "Vendredi": "Caisse soir",
+    "Samedi": "Caisse week-end",
+    "Dimanche": "Caisse soir"
+   },
+   {"Agent": "Agent 8", "Semaine_type": "Été B", "Lundi": "Caisse soir", "Jeudi": "Caisse soir", "Vendredi": "Caisse soir", "Samedi": "Caisse soir"},
+   {"Agent": "Agent 9", "Semaine_type": "Été B", "Mardi": "Caisse matin", "Jeudi": "Caisse matin", "Dimanche": "Caisse matin"},
+   {
+    "Agent": "Agent 10",
+    "Semaine_type": "Été B",
+    "Lundi": "Matin bassin",
+    "Mardi": "Matin bassin",
+    "Mercredi": "Matin bassin",
+    "Samedi": "Soir bassin",
+    "Dimanche": "Soir bassin"
+   },
+   {
+    "Agent": "Agent 11",
+    "Semaine_type": "Été B",
+    "Lundi": "Caisse matin",
+    "Mardi": "Caisse soir",
+    "Mercredi": "Caisse matin",
+    "Jeudi": "Caisse matin",
+    "Vendredi": "Caisse matin"
+   },
+   {"Agent": "Agent 1", "Semaine_type": "Vidange", "Mardi": "Entretien", "Mercredi": "Entretien", "Jeudi": "Entretien", "Vendredi": "Entretien"},
+   {"Agent": "Agent 2", "Semaine_type": "Vidange", "Lundi": "Entretien", "Mardi": "Entretien", "Jeudi": "Entretien", "Vendredi": "Entretien"},
+   {"Agent": "Agent 3", "Semaine_type": "Vidange", "Lundi": "Entretien", "Mardi": "Entretien", "Mercredi": "Entretien", "Jeudi": "Entretien"},
+   {"Agent": "Agent 4", "Semaine_type": "Vidange", "Lundi": "Entretien", "Mardi": "Entretien", "Mercredi": "Entretien", "Jeudi": "Entretien"},
+   {"Agent": "Agent 5", "Semaine_type": "Vidange", "Lundi": "Entretien", "Mardi": "Entretien", "Mercredi": "Entretien", "Vendredi": "Entretien"},
+   {"Agent": "Agent 6", "Semaine_type": "Vidange", "Lundi": "Entretien", "Mardi": "Entretien", "Mercredi": "Entretien", "Vendredi": "Entretien"},
+   {"Agent": "Agent 7", "Semaine_type": "Vidange", "Lundi": "Entretien", "Mardi": "Entretien", "Jeudi": "Entretien", "Vendredi": "Entretien"},
+   {"Agent": "Agent 8", "Semaine_type": "Vidange", "Lundi": "Entretien", "Jeudi": "Entretien", "Vendredi": "Entretien"},
+   {"Agent": "Agent 9", "Semaine_type": "Vidange", "Mardi": "Entretien", "Vendredi": "Entretien"},
+   {
+    "Agent": "Agent 12",
+    "Semaine_type": "Basse saison",
+    "Lundi": "Accueil journée",
+    "Mardi": "Bureau",
+    "Mercredi": "Accueil ouverture",
+    "Samedi": "Accueil fermeture"
+   },
+   {
+    "Agent": "Agent 13",
+    "Semaine_type": "Basse saison",
+    "Lundi": "Accueil journée",
+    "Mercredi": "Accueil journée",
+    "Jeudi": "Bureau",
+    "Vendredi": "Accueil ouverture"
+   },
+   {
+    "Agent": "Agent 14",
+    "Semaine_type": "Basse saison",
+    "Mardi": "Accueil ouverture",
+    "Jeudi": "Accueil ouverture",
+    "Vendredi": "Accueil journée",
+    "Samedi": "Accueil journée"
+   },
+   {"Agent": "Agent 15", "Semaine_type": "Basse saison", "Lundi": "Accueil fermeture", "Mardi": "Accueil journée", "Jeudi": "Accueil journée"},
+   {
+    "Agent": "Agent 12",
+    "Semaine_type": "Moyenne saison",
+    "Mardi": "Accueil fermeture",
+    "Mercredi": "Accueil ouverture",
+    "Jeudi": "Bureau",
+    "Vendredi": "Accueil fermeture",
+    "Samedi": "Accueil fermeture"
+   },
+   {
+    "Agent": "Agent 13",
+    "Semaine_type": "Moyenne saison",
+    "Lundi": "Accueil journée",
+    "Mardi": "Accueil ouverture",
+    "Mercredi": "Accueil fermeture",
+    "Jeudi": "Accueil fermeture",
+    "Vendredi": "Accueil ouverture"
+   },
+   {
+    "Agent": "Agent 14",
+    "Semaine_type": "Moyenne saison",
+    "Lundi": "Accueil fermeture",
+    "Mardi": "Accueil journée",
+    "Mercredi": "Accueil ouverture",
+    "Jeudi": "Accueil journée",
+    "Vendredi": "Bureau"
+   },
+   {
+    "Agent": "Agent 15",
+    "Semaine_type": "Moyenne saison",
+    "Lundi": "Accueil ouverture",
+    "Jeudi": "Accueil ouverture",
+    "Vendredi": "Accueil journée",
+    "Samedi": "Accueil journée"
+   },
+   {
+    "Agent": "Agent 16",
+    "Semaine_type": "Moyenne saison",
+    "Mardi": "Accueil ouverture",
+    "Mercredi": "Accueil ouverture",
+    "Jeudi": "Accueil ouverture",
+    "Samedi": "Accueil ouverture"
+   },
+   {
+    "Agent": "Agent 12",
+    "Semaine_type": "Haute saison A",
+    "Lundi": "Accueil journée",
+    "Jeudi": "Accueil fermeture",
+    "Vendredi": "Accueil journée",
+    "Samedi": "Accueil fermeture",
+    "Dimanche": "Accueil ouverture"
+   },
+   {
+    "Agent": "Agent 13",
+    "Semaine_type": "Haute saison A",
+    "Lundi": "Accueil fermeture",
+    "Mardi": "Accueil fermeture",
+    "Mercredi": "Accueil journée",
+    "Jeudi": "Bureau",
+    "Vendredi": "Accueil fermeture"
+   },
+   {
+    "Agent": "Agent 14",
+    "Semaine_type": "Haute saison A",
+    "Lundi": "Accueil ouverture",
+    "Mardi": "Accueil fermeture",
+    "Mercredi": "Accueil fermeture",
+    "Jeudi": "Accueil journée",
+    "Dimanche": "Accueil fermeture"
+   },
+   {
+    "Agent": "Agent 15",
+    "Semaine_type": "Haute saison A",
+    "Lundi": "Bureau",
+    "Mardi": "Accueil ouverture",
+    "Mercredi": "Bureau",
+    "Jeudi": "Accueil ouverture",
+    "Vendredi": "Bureau"
+   },
+   {
+    "Agent": "Agent 16",
+    "Semaine_type": "Haute saison A",
+    "Mardi": "Accueil ouverture",
+    "Mercredi": "Accueil ouverture",
+    "Jeudi": "Bureau",
+    "Vendredi": "Accueil ouverture",
+    "Samedi": "Accueil ouverture"
+   },
+   {
+    "Agent": "Agent 12",
+    "Semaine_type": "Haute saison B",
+    "Lundi": "Accueil fermeture",
+    "Mardi": "Accueil ouverture",
+    "Mercredi": "Accueil fermeture",
+    "Jeudi": "Accueil ouverture",
+    "Vendredi": "Accueil fermeture"
+   },
+   {
+    "Agent": "Agent 13",
+    "Semaine_type": "Haute saison B",
+    "Lundi": "Accueil ouverture",
+    "Jeudi": "Accueil journée",
+    "Vendredi": "Accueil ouverture",
+    "Samedi": "Accueil fermeture",
+    "Dimanche": "Accueil ouverture"
+   },
+   {
+    "Agent": "Agent 14",
+    "Semaine_type": "Haute saison B",
+    "Mardi": "Accueil journée",
+    "Mercredi": "Accueil journée",
+    "Jeudi": "Accueil fermeture",
+    "Vendredi": "Accueil fermeture",
+    "Samedi": "Accueil ouverture"
+   },
+   {
+    "Agent": "Agent 15",
+    "Semaine_type": "Haute saison B",
+    "Lundi": "Accueil ouverture",
+    "Mardi": "Accueil ouverture",
+    "Vendredi": "Accueil journée",
+    "Dimanche": "Accueil fermeture"
+   },
+   {
+    "Agent": "Agent 16",
+    "Semaine_type": "Haute saison B",
+    "Lundi": "Bureau",
+    "Mardi": "Accueil fermeture",
+    "Mercredi": "Accueil ouverture",
+    "Jeudi": "Accueil fermeture",
+    "Dimanche": "Accueil journée"
+   }
+  ],
+  "Besoins": [
+   {"Semaine_type": "Scolaire A", "Poste": "Surveillance", "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"], "Heures": "9h-20h", "Combien": 2},
+   {"Semaine_type": "Scolaire A", "Poste": "Surveillance", "Jours": ["L", "Samedi"], "Heures": "10h-18h", "Combien": 2},
+   {"Semaine_type": "Scolaire A", "Poste": "Surveillance", "Jours": ["L", "Dimanche"], "Heures": "9h-13h", "Combien": 2},
+   {"Semaine_type": "Scolaire A", "Poste": "Caisse", "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"], "Heures": "14h-20h", "Combien": 1},
+   {"Semaine_type": "Scolaire A", "Poste": "Caisse", "Jours": ["L", "Samedi"], "Heures": "10h-18h", "Combien": 1},
+   {"Semaine_type": "Scolaire A", "Poste": "Caisse", "Jours": ["L", "Dimanche"], "Heures": "9h-13h", "Combien": 1},
+   {"Semaine_type": "Scolaire B", "Poste": "Surveillance", "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"], "Heures": "9h-20h", "Combien": 2},
+   {"Semaine_type": "Scolaire B", "Poste": "Surveillance", "Jours": ["L", "Samedi"], "Heures": "10h-18h", "Combien": 2},
+   {"Semaine_type": "Scolaire B", "Poste": "Surveillance", "Jours": ["L", "Dimanche"], "Heures": "9h-13h", "Combien": 2},
+   {"Semaine_type": "Scolaire B", "Poste": "Caisse", "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"], "Heures": "14h-20h", "Combien": 1},
+   {"Semaine_type": "Scolaire B", "Poste": "Caisse", "Jours": ["L", "Samedi"], "Heures": "10h-18h", "Combien": 1},
+   {"Semaine_type": "Scolaire B", "Poste": "Caisse", "Jours": ["L", "Dimanche"], "Heures": "9h-13h", "Combien": 1},
+   {
+    "Semaine_type": "Petites vacances",
+    "Poste": "Surveillance",
+    "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"],
+    "Heures": "10h-20h",
+    "Combien": 2
+   },
+   {"Semaine_type": "Petites vacances", "Poste": "Surveillance", "Jours": ["L", "Samedi"], "Heures": "10h-18h", "Combien": 2},
+   {"Semaine_type": "Petites vacances", "Poste": "Surveillance", "Jours": ["L", "Dimanche"], "Heures": "9h-13h", "Combien": 2},
+   {"Semaine_type": "Petites vacances", "Poste": "Caisse", "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"], "Heures": "10h-20h", "Combien": 1},
+   {"Semaine_type": "Petites vacances", "Poste": "Caisse", "Jours": ["L", "Samedi"], "Heures": "10h-18h", "Combien": 1},
+   {"Semaine_type": "Petites vacances", "Poste": "Caisse", "Jours": ["L", "Dimanche"], "Heures": "9h-13h", "Combien": 1},
+   {
+    "Semaine_type": "Été A",
+    "Poste": "Surveillance",
+    "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
+    "Heures": "10h-20h",
+    "Combien": 2
+   },
+   {
+    "Semaine_type": "Été A",
+    "Poste": "Surveillance",
+    "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
+    "Heures": "14h-18h",
+    "Combien": 3
+   },
+   {
+    "Semaine_type": "Été A",
+    "Poste": "Caisse",
+    "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
+    "Heures": "10h-20h",
+    "Combien": 1
+   },
+   {
+    "Semaine_type": "Été B",
+    "Poste": "Surveillance",
+    "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
+    "Heures": "10h-20h",
+    "Combien": 2
+   },
+   {
+    "Semaine_type": "Été B",
+    "Poste": "Surveillance",
+    "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
+    "Heures": "14h-18h",
+    "Combien": 3
+   },
+   {
+    "Semaine_type": "Été B",
+    "Poste": "Caisse",
+    "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
+    "Heures": "10h-20h",
+    "Combien": 1
+   },
+   {
+    "Semaine_type": "Basse saison",
+    "Poste": "Accueil",
+    "Jours": ["L", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"],
+    "Heures": "9h30-12h30",
+    "Combien": 1
+   },
+   {"Semaine_type": "Basse saison", "Poste": "Accueil", "Jours": ["L", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"], "Heures": "14h-17h30", "Combien": 1},
+   {
+    "Semaine_type": "Moyenne saison",
+    "Poste": "Accueil",
+    "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"],
+    "Heures": "9h30-12h",
+    "Combien": 1
+   },
+   {
+    "Semaine_type": "Moyenne saison",
+    "Poste": "Accueil",
+    "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"],
+    "Heures": "14h-17h30",
+    "Combien": 2
+   },
+   {
+    "Semaine_type": "Haute saison A",
+    "Poste": "Accueil",
+    "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
+    "Heures": "9h30-18h",
+    "Combien": 1
+   },
+   {
+    "Semaine_type": "Haute saison A",
+    "Poste": "Accueil",
+    "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
+    "Heures": "14h-17h30",
+    "Combien": 2
+   },
+   {
+    "Semaine_type": "Haute saison B",
+    "Poste": "Accueil",
+    "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
+    "Heures": "9h30-18h",
+    "Combien": 1
+   },
+   {
+    "Semaine_type": "Haute saison B",
+    "Poste": "Accueil",
+    "Jours": ["L", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
+    "Heures": "14h-17h30",
+    "Combien": 2
+   }
+  ],
+  "Calendrier": [
+   {"Service": "Centre aquatique", "Lundi": "S-16.1", "Semaine_type": "Vidange"},
+   {"Service": "Centre aquatique", "Lundi": "S-15.1", "Semaine_type": "Vidange"},
+   {"Service": "Centre aquatique", "Lundi": "S-14.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S-13.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S-12.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S-11.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S-10.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S-9.1", "Semaine_type": "Petites vacances"},
+   {"Service": "Centre aquatique", "Lundi": "S-8.1", "Semaine_type": "Petites vacances"},
+   {"Service": "Centre aquatique", "Lundi": "S-7.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S-6.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S-5.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S-4.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S-3.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S-2.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S-1.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S+0.1", "Semaine_type": "Petites vacances"},
+   {"Service": "Centre aquatique", "Lundi": "S+1.1", "Semaine_type": "Petites vacances"},
+   {"Service": "Centre aquatique", "Lundi": "S+2.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S+3.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S+4.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S+5.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S+6.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S+7.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S+8.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S+9.1", "Semaine_type": "Petites vacances"},
+   {"Service": "Centre aquatique", "Lundi": "S+10.1", "Semaine_type": "Petites vacances"},
+   {"Service": "Centre aquatique", "Lundi": "S+11.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S+12.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S+13.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S+14.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S+15.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S+16.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S+17.1", "Semaine_type": "Petites vacances"},
+   {"Service": "Centre aquatique", "Lundi": "S+18.1", "Semaine_type": "Petites vacances"},
+   {"Service": "Centre aquatique", "Lundi": "S+19.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S+20.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S+21.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S+22.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S+23.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S+24.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S+25.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S+26.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S+27.1", "Semaine_type": "Scolaire A"},
+   {"Service": "Centre aquatique", "Lundi": "S+28.1", "Semaine_type": "Été B"},
+   {"Service": "Centre aquatique", "Lundi": "S+29.1", "Semaine_type": "Été A"},
+   {"Service": "Centre aquatique", "Lundi": "S+30.1", "Semaine_type": "Été B"},
+   {"Service": "Centre aquatique", "Lundi": "S+31.1", "Semaine_type": "Été A"},
+   {"Service": "Centre aquatique", "Lundi": "S+32.1", "Semaine_type": "Été B"},
+   {"Service": "Centre aquatique", "Lundi": "S+33.1", "Semaine_type": "Été A"},
+   {"Service": "Centre aquatique", "Lundi": "S+34.1", "Semaine_type": "Été B"},
+   {"Service": "Centre aquatique", "Lundi": "S+35.1", "Semaine_type": "Été A"},
+   {"Service": "Centre aquatique", "Lundi": "S+36.1", "Semaine_type": "Vidange"},
+   {"Service": "Office de tourisme", "Lundi": "S-16.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-15.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-14.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-13.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-12.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-11.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-10.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-9.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-8.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-7.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-6.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-5.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-4.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-3.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-2.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-1.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+0.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+1.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+2.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+3.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+4.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+5.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+6.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+7.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+8.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+9.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+10.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+11.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+12.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+13.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+14.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+15.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+16.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+17.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+18.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+19.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+20.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+21.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+22.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+23.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+24.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+25.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+26.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+27.1", "Semaine_type": "Moyenne saison"},
+   {"Service": "Office de tourisme", "Lundi": "S+28.1", "Semaine_type": "Haute saison B"},
+   {"Service": "Office de tourisme", "Lundi": "S+29.1", "Semaine_type": "Haute saison A"},
+   {"Service": "Office de tourisme", "Lundi": "S+30.1", "Semaine_type": "Haute saison B"},
+   {"Service": "Office de tourisme", "Lundi": "S+31.1", "Semaine_type": "Haute saison A"},
+   {"Service": "Office de tourisme", "Lundi": "S+32.1", "Semaine_type": "Haute saison B"},
+   {"Service": "Office de tourisme", "Lundi": "S+33.1", "Semaine_type": "Haute saison A"},
+   {"Service": "Office de tourisme", "Lundi": "S+34.1", "Semaine_type": "Haute saison B"},
+   {"Service": "Office de tourisme", "Lundi": "S+35.1", "Semaine_type": "Haute saison A"},
+   {"Service": "Office de tourisme", "Lundi": "S+36.1", "Semaine_type": "Haute saison B"}
+  ],
+  "Fermetures": [
+   {"Pourquoi": "Jour férié", "Service": "Centre aquatique", "Jour_ferme": "S+0.5"},
+   {"Pourquoi": "Jour férié", "Service": "Centre aquatique", "Jour_ferme": "S+1.5"},
+   {"Pourquoi": "Jour férié", "Service": "Centre aquatique", "Jour_ferme": "S+18.6"},
+   {"Pourquoi": "Jour férié", "Service": "Office de tourisme", "Jour_ferme": "S-8.7"},
+   {"Pourquoi": "Jour férié", "Service": "Office de tourisme", "Jour_ferme": "S-6.3"},
+   {"Pourquoi": "Jour férié", "Service": "Office de tourisme", "Jour_ferme": "S+0.5"},
+   {"Pourquoi": "Jour férié", "Service": "Office de tourisme", "Jour_ferme": "S+1.5"},
+   {"Pourquoi": "Jour férié", "Service": "Office de tourisme", "Jour_ferme": "S+18.6"}
+  ],
+  "Absences": [
+   {"Agent": "Agent 6", "Nature": "Congé", "Du": "S-16.1", "Au": "S-16.7"},
+   {"Agent": "Agent 5", "Nature": "Congé", "Du": "S-15.1", "Au": "S-15.7"},
+   {"Agent": "Agent 8", "Nature": "Congé", "Du": "S-15.1", "Au": "S-15.7"},
+   {"Agent": "Agent 2", "Nature": "Congé", "Du": "S-12.1", "Au": "S-12.7"},
+   {"Agent": "Agent 9", "Nature": "Congé", "Du": "S-11.1", "Au": "S-11.7"},
+   {"Agent": "Agent 1", "Nature": "Congé", "Du": "S-9.1", "Au": "S-9.7"},
+   {"Agent": "Agent 7", "Nature": "Congé", "Du": "S-8.1", "Au": "S-8.7"},
+   {"Agent": "Agent 3", "Nature": "Congé", "Du": "S-7.1", "Au": "S-7.7"},
+   {"Agent": "Agent 4", "Nature": "Congé", "Du": "S-5.1", "Au": "S-5.7"},
+   {"Agent": "Agent 6", "Nature": "Congé", "Du": "S-4.1", "Au": "S-4.7"},
+   {"Agent": "Agent 5", "Nature": "Congé", "Du": "S-2.1", "Au": "S-2.7"},
+   {"Agent": "Agent 8", "Nature": "Congé", "Du": "S-2.1", "Au": "S-2.7"},
+   {"Agent": "Agent 9", "Nature": "Congé", "Du": "S+0.1", "Au": "S+0.7"},
+   {"Agent": "Agent 2", "Nature": "Congé", "Du": "S+1.1", "Au": "S+1.7"},
+   {"Agent": "Agent 6", "Nature": "Absence", "Du": "S+1.1", "Au": "S+1.2"},
+   {"Agent": "Agent 7", "Nature": "Congé", "Du": "S+3.1", "Au": "S+3.7"},
+   {"Agent": "Agent 4", "Nature": "Congé", "Du": "S+5.1", "Au": "S+5.7"},
+   {"Agent": "Agent 8", "Nature": "Congé", "Du": "S+7.1", "Au": "S+7.7"},
+   {"Agent": "Agent 1", "Nature": "Congé", "Du": "S+9.1", "Au": "S+9.7"},
+   {"Agent": "Agent 3", "Nature": "Congé", "Du": "S+10.1", "Au": "S+10.7"},
+   {"Agent": "Agent 9", "Nature": "Congé", "Du": "S+12.1", "Au": "S+12.7"},
+   {"Agent": "Agent 5", "Nature": "Congé", "Du": "S+13.1", "Au": "S+13.7"},
+   {"Agent": "Agent 7", "Nature": "Congé", "Du": "S+14.1", "Au": "S+14.7"},
+   {"Agent": "Agent 6", "Nature": "Congé", "Du": "S+15.1", "Au": "S+15.7"},
+   {"Agent": "Agent 2", "Nature": "Congé", "Du": "S+17.1", "Au": "S+17.7"},
+   {"Agent": "Agent 4", "Nature": "Congé", "Du": "S+18.1", "Au": "S+18.7"},
+   {"Agent": "Agent 1", "Nature": "Congé", "Du": "S+19.1", "Au": "S+19.7"},
+   {"Agent": "Agent 3", "Nature": "Congé", "Du": "S+21.1", "Au": "S+21.7"},
+   {"Agent": "Agent 9", "Nature": "Congé", "Du": "S+22.1", "Au": "S+22.7"},
+   {"Agent": "Agent 5", "Nature": "Congé", "Du": "S+23.1", "Au": "S+23.7"},
+   {"Agent": "Agent 6", "Nature": "Congé", "Du": "S+25.1", "Au": "S+25.7"},
+   {"Agent": "Agent 5", "Nature": "Congé", "Du": "S+26.1", "Au": "S+26.7"},
+   {"Agent": "Agent 6", "Nature": "Congé", "Du": "S+27.1", "Au": "S+27.7"},
+   {"Agent": "Agent 1", "Nature": "Congé", "Du": "S+28.1", "Au": "S+29.7"},
+   {"Agent": "Agent 7", "Nature": "Congé", "Du": "S+29.1", "Au": "S+30.7"},
+   {"Agent": "Agent 2", "Nature": "Congé", "Du": "S+30.1", "Au": "S+31.7"},
+   {"Agent": "Agent 3", "Nature": "Congé", "Du": "S+32.1", "Au": "S+33.7"},
+   {"Agent": "Agent 8", "Nature": "Congé", "Du": "S+32.1", "Au": "S+33.7"},
+   {"Agent": "Agent 4", "Nature": "Congé", "Du": "S+34.1", "Au": "S+35.7"},
+   {"Agent": "Agent 9", "Nature": "Congé", "Du": "S+34.1", "Au": "S+34.7"},
+   {"Agent": "Agent 14", "Nature": "Congé", "Du": "S-14.1", "Au": "S-14.7"},
+   {"Agent": "Agent 12", "Nature": "Congé", "Du": "S-9.1", "Au": "S-9.7"},
+   {"Agent": "Agent 13", "Nature": "Congé", "Du": "S-7.1", "Au": "S-7.7"},
+   {"Agent": "Agent 15", "Nature": "Congé", "Du": "S-4.1", "Au": "S-4.7"},
+   {"Agent": "Agent 13", "Nature": "Congé", "Du": "S+0.1", "Au": "S+0.7"},
+   {"Agent": "Agent 12", "Nature": "Congé", "Du": "S+1.1", "Au": "S+1.7"},
+   {"Agent": "Agent 14", "Nature": "Congé", "Du": "S+3.1", "Au": "S+3.7"},
+   {"Agent": "Agent 15", "Nature": "Congé", "Du": "S+5.1", "Au": "S+5.7"},
+   {"Agent": "Agent 12", "Nature": "Congé", "Du": "S+10.1", "Au": "S+10.7"},
+   {"Agent": "Agent 15", "Nature": "Congé", "Du": "S+12.1", "Au": "S+12.7"},
+   {"Agent": "Agent 14", "Nature": "Congé", "Du": "S+15.1", "Au": "S+15.7"},
+   {"Agent": "Agent 13", "Nature": "Congé", "Du": "S+17.1", "Au": "S+17.7"},
+   {"Agent": "Agent 14", "Nature": "Congé", "Du": "S+20.1", "Au": "S+20.7"},
+   {"Agent": "Agent 15", "Nature": "Congé", "Du": "S+22.1", "Au": "S+22.7"},
+   {"Agent": "Agent 12", "Nature": "Congé", "Du": "S+24.1", "Au": "S+24.7"},
+   {"Agent": "Agent 13", "Nature": "Congé", "Du": "S+26.1", "Au": "S+26.7"},
+   {"Agent": "Agent 15", "Nature": "Congé", "Du": "S+28.1", "Au": "S+28.7"},
+   {"Agent": "Agent 14", "Nature": "Congé", "Du": "S+29.1", "Au": "S+29.7"},
+   {"Agent": "Agent 13", "Nature": "Congé", "Du": "S+32.1", "Au": "S+32.7"},
+   {"Agent": "Agent 12", "Nature": "Congé", "Du": "S+34.1", "Au": "S+34.7"}
+  ],
+  "Changements": [
+   {"Agent": "Agent 9", "Jour": "S-13.2", "Note_le": "J-40"},
+   {"Agent": "Agent 6", "Jour": "S-12.1", "Note_le": "J-40"},
+   {"Agent": "Agent 6", "Jour": "S-12.2", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S-12.2", "Note_le": "J-40"},
+   {"Agent": "Agent 7", "Jour": "S-12.3", "Horaire": "Entretien", "Note_le": "J-40"},
+   {"Agent": "Agent 4", "Jour": "S-12.4", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 6", "Jour": "S-11.3", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S-10.2", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S-10.2", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S-10.4", "Note_le": "J-40"},
+   {"Agent": "Agent 7", "Jour": "S-10.5", "Horaire": "Entretien", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S-9.1", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 6", "Jour": "S-9.5", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S-9.7", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S-8.1", "Horaire": "Caisse soir", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S-8.3", "Horaire": "Caisse soir", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S-8.4", "Horaire": "Caisse soir", "Note_le": "J-40"},
+   {"Agent": "Agent 8", "Jour": "S-8.7", "Horaire": "Caisse matin", "Note_le": "J-40"},
+   {"Agent": "Agent 2", "Jour": "S-7.1", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S-7.2", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S-7.3", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S-7.7", "Horaire": "Dimanche bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 7", "Jour": "S-6.5", "Horaire": "Entretien", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S-5.1", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S-5.3", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S-5.5", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 7", "Jour": "S-4.3", "Horaire": "Entretien", "Note_le": "J-40"},
+   {"Agent": "Agent 4", "Jour": "S-4.4", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S-4.5", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S-4.6", "Horaire": "Week-end bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S-4.7", "Horaire": "Dimanche bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S-3.5", "Note_le": "J-40"},
+   {"Agent": "Agent 6", "Jour": "S-2.2", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S-2.2", "Note_le": "J-40"},
+   {"Agent": "Agent 7", "Jour": "S-2.4", "Horaire": "Caisse soir", "Note_le": "J-40"},
+   {"Agent": "Agent 4", "Jour": "S-2.4", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 6", "Jour": "S-1.5", "Note_le": "J-40"},
+   {"Agent": "Agent 8", "Jour": "S+0.6", "Horaire": "Caisse week-end", "Note_le": "J-40"},
+   {"Agent": "Agent 4", "Jour": "S+1.1", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+1.3", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S+1.3", "Horaire": "Nocturne", "Note_le": "J-2"},
+   {"Agent": "Agent 3", "Jour": "S+1.4", "Horaire": "Matin bassin", "Note_le": "J-4"},
+   {"Agent": "Agent 8", "Jour": "S+3.3", "Horaire": "Caisse soir", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S+3.3", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+3.4", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S+3.4", "Note_le": "J-40"},
+   {"Agent": "Agent 2", "Jour": "S+5.1", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S+5.2", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+5.2", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S+5.5", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+6.5", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+7.5", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+7.6", "Horaire": "Caisse week-end", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+7.7", "Horaire": "Caisse dimanche", "Note_le": "J-40"},
+   {"Agent": "Agent 2", "Jour": "S+8.1", "Note_le": "J-40"},
+   {"Agent": "Agent 7", "Jour": "S+8.3", "Horaire": "Entretien", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+8.5", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S+9.1", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 6", "Jour": "S+9.5", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 2", "Jour": "S+9.7", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 4", "Jour": "S+10.1", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+10.2", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 8", "Jour": "S+10.2", "Note_le": "J-40"},
+   {"Agent": "Agent 6", "Jour": "S+10.5", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+11.2", "Note_le": "J-40"},
+   {"Agent": "Agent 7", "Jour": "S+12.3", "Horaire": "Caisse soir", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S+13.5", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+13.6", "Horaire": "Week-end bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 2", "Jour": "S+13.7", "Horaire": "Dimanche bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 8", "Jour": "S+14.6", "Horaire": "Caisse week-end", "Note_le": "J-40"},
+   {"Agent": "Agent 8", "Jour": "S+14.7", "Horaire": "Caisse dimanche", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S+15.1", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+15.2", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+15.3", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+15.5", "Note_le": "J-40"},
+   {"Agent": "Agent 2", "Jour": "S+16.1", "Note_le": "J-40"},
+   {"Agent": "Agent 7", "Jour": "S+16.5", "Horaire": "Entretien", "Note_le": "J-40"},
+   {"Agent": "Agent 4", "Jour": "S+17.1", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+17.3", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+18.2", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+18.3", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 6", "Jour": "S+18.5", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 2", "Jour": "S+19.1", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S+19.2", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S+19.5", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S+20.3", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+20.5", "Note_le": "J-40"},
+   {"Agent": "Agent 2", "Jour": "S+21.1", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 6", "Jour": "S+21.5", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+21.7", "Horaire": "Dimanche bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 6", "Jour": "S+22.1", "Note_le": "J-40"},
+   {"Agent": "Agent 7", "Jour": "S+22.3", "Horaire": "Caisse soir", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S+23.5", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+23.5", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+23.6", "Horaire": "Week-end bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 4", "Jour": "S+23.7", "Horaire": "Dimanche bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+24.1", "Note_le": "J-40"},
+   {"Agent": "Agent 7", "Jour": "S+24.3", "Horaire": "Entretien", "Note_le": "J-40"},
+   {"Agent": "Agent 8", "Jour": "S+24.5", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S+25.1", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 6", "Jour": "S+26.2", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 4", "Jour": "S+26.4", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 2", "Jour": "S+27.1", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S+27.2", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+27.2", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S+27.4", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S+28.1", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 2", "Jour": "S+28.2", "Horaire": "Journée bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 4", "Jour": "S+28.3", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 10", "Jour": "S+28.5", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S+29.1", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 6", "Jour": "S+29.2", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+29.3", "Horaire": "Caisse soir", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S+29.3", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 11", "Jour": "S+29.7", "Horaire": "Caisse matin", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S+30.1", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 8", "Jour": "S+30.3", "Horaire": "Caisse soir", "Note_le": "J-40"},
+   {"Agent": "Agent 10", "Jour": "S+30.4", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S+30.5", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+30.6", "Horaire": "Caisse matin", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+30.7", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 8", "Jour": "S+30.7", "Horaire": "Caisse soir", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S+31.2", "Horaire": "Journée bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S+31.3", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+31.4", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 4", "Jour": "S+31.5", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+32.1", "Horaire": "Caisse soir", "Note_le": "J-40"},
+   {"Agent": "Agent 2", "Jour": "S+32.2", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 4", "Jour": "S+32.3", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S+32.5", "Horaire": "Journée bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+32.6", "Horaire": "Caisse soir", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+32.6", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 6", "Jour": "S+33.3", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+33.4", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+33.6", "Horaire": "Caisse matin", "Note_le": "J-40"},
+   {"Agent": "Agent 4", "Jour": "S+33.6", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 9", "Jour": "S+33.7", "Horaire": "Caisse soir", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S+34.1", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 8", "Jour": "S+34.2", "Horaire": "Caisse matin", "Note_le": "J-40"},
+   {"Agent": "Agent 5", "Jour": "S+34.5", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+34.7", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 8", "Jour": "S+34.7", "Horaire": "Caisse matin", "Note_le": "J-40"},
+   {"Agent": "Agent 2", "Jour": "S+35.1", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 3", "Jour": "S+35.2", "Horaire": "Matin bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 6", "Jour": "S+35.3", "Horaire": "Journée bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 1", "Jour": "S+35.4", "Horaire": "Soir bassin", "Note_le": "J-40"},
+   {"Agent": "Agent 14", "Jour": "S-9.6", "Horaire": "Accueil fermeture", "Note_le": "J-40"},
+   {"Agent": "Agent 12", "Jour": "S-7.5", "Horaire": "Bureau", "Note_le": "J-40"},
+   {"Agent": "Agent 13", "Jour": "S-4.2", "Horaire": "Bureau", "Note_le": "J-40"},
+   {"Agent": "Agent 14", "Jour": "S-3.3", "Horaire": "Bureau", "Note_le": "J-40"},
+   {"Agent": "Agent 13", "Jour": "S+3.6", "Horaire": "Accueil journée", "Note_le": "J-40"},
+   {"Agent": "Agent 13", "Jour": "S+5.2", "Horaire": "Bureau", "Note_le": "J-40"},
+   {"Agent": "Agent 15", "Jour": "S+6.4", "Note_le": "J-40"},
+   {"Agent": "Agent 13", "Jour": "S+7.2", "Horaire": "Bureau", "Note_le": "J-40"},
+   {"Agent": "Agent 13", "Jour": "S+12.2", "Horaire": "Bureau", "Note_le": "J-40"},
+   {"Agent": "Agent 14", "Jour": "S+22.6", "Horaire": "Accueil journée", "Note_le": "J-40"},
+   {"Agent": "Agent 16", "Jour": "S+25.4", "Note_le": "J-40"},
+   {"Agent": "Agent 16", "Jour": "S+26.2", "Note_le": "J-40"},
+   {"Agent": "Agent 16", "Jour": "S+26.3", "Note_le": "J-40"},
+   {"Agent": "Agent 15", "Jour": "S+26.6", "Note_le": "J-40"},
+   {"Agent": "Agent 16", "Jour": "S+27.3", "Note_le": "J-40"},
+   {"Agent": "Agent 14", "Jour": "S+28.7", "Horaire": "Accueil fermeture", "Note_le": "J-40"},
+   {"Agent": "Agent 15", "Jour": "S+29.1", "Horaire": "Accueil ouverture", "Note_le": "J-40"},
+   {"Agent": "Agent 15", "Jour": "S+29.3", "Horaire": "Accueil fermeture", "Note_le": "J-40"},
+   {"Agent": "Agent 13", "Jour": "S+29.7", "Horaire": "Accueil fermeture", "Note_le": "J-40"},
+   {"Agent": "Agent 15", "Jour": "S+32.6", "Horaire": "Accueil fermeture", "Note_le": "J-40"},
+   {"Agent": "Agent 12", "Jour": "S+32.7", "Horaire": "Accueil ouverture", "Note_le": "J-40"},
+   {"Agent": "Agent 14", "Jour": "S+34.1", "Horaire": "Accueil fermeture", "Note_le": "J-40"},
+   {"Agent": "Agent 15", "Jour": "S+34.3", "Horaire": "Accueil fermeture", "Note_le": "J-40"},
+   {"Agent": "Agent 15", "Jour": "S+34.4", "Horaire": "Accueil ouverture", "Note_le": "J-40"},
+   {"Agent": "Agent 13", "Jour": "S+36.2", "Horaire": "Accueil fermeture", "Note_le": "J-40"},
+   {"Agent": "Agent 15", "Jour": "S+36.3", "Horaire": "Accueil ouverture", "Note_le": "J-40"}
+  ]
+ }
+}

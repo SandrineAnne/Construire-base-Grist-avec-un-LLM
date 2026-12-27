@@ -190,8 +190,14 @@ def budget(e):
     f = e.page('Préparer la lecture'); assert clair(f.inner_text('h1')).startswith('4 des 10'); f.locator('main .fic button:text-is("Expliquer")').first.click(); f.fill('[data-c=Argumentaire]', 'Essai : ce que finance la ligne.'); envoyer(f); assert e.attendre(lambda: clair(f.inner_text('h1')).startswith('5 des 10'))
 
 
+def annualise(e):
+    f = e.page('Préparer la semaine'); manques = lambda: sum(c['Nb_manques'] for c in e.lignes('Calendrier')); avant, n = manques(), len(e.lignes('Changements')); assert avant and 'à pourvoir' in clair(f.inner_text('h1'))
+    f.locator('.regle .gestes .b').first.click(); f.wait_for_timeout(300); a = int(f.input_value('[data-c=Agent]')); envoyer(f); assert e.attendre(lambda: manques() == avant - 1 and len(e.lignes('Changements')) == n + 1)   # le remplaçant proposé convient
+    x = max(e.lignes('Changements'), key=lambda c: c['id']); assert x['Agent'] == a and not x['Exemple']; f = e.page('Suivre les heures'); assert e.ligne('Agents', a)['Nom'] in f.inner_text('main')
+
+
 PARCOURS = {'conventions-contrats': conventions, 'parc-vehicules': vehicules, 'pret-materiel': pret, 'batiments-maintenance': batiments, 'sante-etudiants-professionnels': sante, 'ateliers-permanences': ateliers, 'pret-salles': salles,
-            'planning-equipe': planning, 'budget-collectivite': budget}
+            'planning-equipe': planning, 'planning-annualise': annualise, 'budget-collectivite': budget}
 
 
 def test_toutes_les_bases_ont_leur_parcours():

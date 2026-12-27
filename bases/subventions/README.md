@@ -1,7 +1,7 @@
 <!-- Page fabriquée par bases/assembler.py : modifier catalogue.json ou la base, puis relancer. -->
 # 💶 Subventions, de la demande au bilan
 
-[Accueil](../../README.md) · [Les dix bases](../README.md)
+[Accueil](../../README.md) · [Les onze bases](../README.md)
 
 Une demande arrive, on l'instruit, la commission décide, on verse, on réclame le bilan. Le dossier change de situation tout seul, et l'enveloppe se vide sous vos yeux.
 

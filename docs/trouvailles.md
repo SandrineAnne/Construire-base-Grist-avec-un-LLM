@@ -1,6 +1,6 @@
 # Douze images qui remplacent un tableau
 
-[Accueil](../README.md) · [Des écrans, pas des tableaux](ecrans.md) · [Ce qui se fait tout seul](automatiser.md) · [Dix bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+[Accueil](../README.md) · [Des écrans, pas des tableaux](ecrans.md) · [Ce qui se fait tout seul](automatiser.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
 
 Devant un tableau, on cherche. Devant la bonne image, on voit. Chacune répond à **une** question, et chaque point est une ligne de la base : on le survole, on clique, sa fiche s'ouvre.
 
@@ -89,7 +89,7 @@ Code : [`subventions/organismes.js`](../construire-base-grist/assets/bases-types
 - **Le grand titre donne la réponse** avant même de regarder l'image.
 - **Une carte claire**, jamais sur fond noir.
 
-Le tableau complet pour choisir : [`references/ecrans.md`](../construire-base-grist/references/ecrans.md), partie D. Les essayer en vrai : [les dix bases, et la question de chacune](ecrans.md#dix-bases-dix-questions).
+Le tableau complet pour choisir : [`references/ecrans.md`](../construire-base-grist/references/ecrans.md), partie D. Les essayer en vrai : [les onze bases, et la question de chacune](ecrans.md#onze-bases-onze-questions).
 
 ## Ce qui n'est pas encore là
 **Le pas à pas avec un essai pour de faux** (on s'exerce sur une question inventée, rien n'est enregistré) n'existe que dans des bases réelles. Il viendra ici quand il sera réglable en quelques lignes, comme les autres.

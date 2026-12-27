@@ -18,7 +18,7 @@ Puis dire, par exemple : « Je voudrais remplacer notre fichier Excel de suivi p
 |---|---|
 | [`SKILL.md`](SKILL.md) | la méthode, en huit étapes |
 | [`references/`](references/) | le détail de chaque étape |
-| [`assets/bases-types/`](assets/bases-types/) | dix bases complètes : `.grist` à importer dans Grist, `.json` à adapter ([mode d'emploi](references/bases-types.md)) |
+| [`assets/bases-types/`](assets/bases-types/) | onze bases complètes : `.grist` à importer dans Grist, `.json` à adapter ([mode d'emploi](references/bases-types.md)) |
 | [`assets/ecrans/`](assets/ecrans/LISEZMOI.md) | les écrans qui remplacent les tableaux : un moteur commun, sept exemples, les essais, la mise à jour en un clic ([la règle](references/ecrans.md)) |
 | [`assets/automatique/`](assets/automatique/LISEZMOI.md) | le robot de nuit : il lit la base, vérifie, publie une page ou alerte |
 | [`assets/widgets-modeles/`](assets/widgets-modeles/) | les pages déjà faites, à régler : guichet, suivi des demandes, planning, tableaux de bord, cartes ([lequel choisir](references/widgets.md)) |

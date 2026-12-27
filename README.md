@@ -6,7 +6,7 @@
 
 La base est faite avec [Grist](https://www.getgrist.com/), un logiciel libre qui ressemble à un tableur, mais où les tableaux se parlent : le nom d'une commune s'écrit une fois, et tous ses dossiers le retrouvent.
 
-> 🟢 **Utilisable dès maintenant.** Les dix bases ont été essayées sur un vrai Grist. Les serrures d'abord, les invités ensuite : poser les [droits d'accès](construire-base-grist/references/droits.md) avant d'ouvrir à une équipe.
+> 🟢 **Utilisable dès maintenant.** Les onze bases ont été essayées sur un vrai Grist. Les serrures d'abord, les invités ensuite : poser les [droits d'accès](construire-base-grist/references/droits.md) avant d'ouvrir à une équipe.
 >
 > Un défaut, une idée ? [Le dire ici](../../issues) : une correction peut arriver le jour même.
 
@@ -34,11 +34,11 @@ Personne ne devrait avoir à comprendre la base pour faire son travail. Chaque p
 
 **[Comment, et ce que cela change →](docs/ecrans.md)** · **[Douze images qui remplacent un tableau →](docs/trouvailles.md)** · **[Ce qui se fait tout seul, la nuit →](docs/automatiser.md)**
 
-## Dix bases à ouvrir tout de suite
+## Onze bases à ouvrir tout de suite
 
 **[Les essayer dans le navigateur, sans compte ni installation →](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)**
 
-[![Six des dix bases : aides aux étudiants et professionnels de santé, subventions, prêt de salles, conventions et contrats, bâtiments, planning d'équipe](docs/images/bases-pretes.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)
+[![Six des onze bases : aides aux étudiants et professionnels de santé, subventions, prêt de salles, conventions et contrats, bâtiments, planning d'équipe](docs/images/bases-pretes.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)
 
 **La dernière née : le budget d'une collectivité.** Chaque direction lit en une phrase où en sont ses crédits et note ses besoins. Les finances arbitrent, la feuille pour les élus se met à jour seule.
 
@@ -46,7 +46,7 @@ Personne ne devrait avoir à comprendre la base pour faire son travail. Chaque p
 
 **[Le modèle, le code, et comment la refaire avec les chiffres de votre collectivité →](docs/cas-budget.md)**
 
-Et aussi : subventions, prêt de salles, aides en santé, bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules. Aucune n'est la copie d'une autre : chacune part de [qui l'ouvre, et de sa question](docs/ecrans.md#dix-bases-dix-questions). Tout y est inventé, vous ne pouvez rien casser. **[Chacune a sa page, pour la refaire chez vous : débutant, un peu à l'aise, ou développeur →](bases/README.md)**
+Et aussi : subventions, prêt de salles, aides en santé, bâtiments, ateliers, planning, temps annualisé, conventions, prêt de matériel, véhicules. Aucune n'est la copie d'une autre : chacune part de [qui l'ouvre, et de sa question](docs/ecrans.md#onze-bases-onze-questions). Tout y est inventé, vous ne pouvez rien casser. **[Chacune a sa page, pour la refaire chez vous : débutant, un peu à l'aise, ou développeur →](bases/README.md)**
 
 ## Ce que ça change
 - **Pour l'équipe** : une page d'entrée dans les mots du métier, une aide intégrée, et la même chose saisie deux fois est refusée.

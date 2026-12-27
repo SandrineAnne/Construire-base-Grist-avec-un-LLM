@@ -1,7 +1,7 @@
 <!-- Page fabriquée par bases/assembler.py : modifier catalogue.json ou la base, puis relancer. -->
 # 📅 Planning d'équipe
 
-[Accueil](../../README.md) · [Les dix bases](../README.md)
+[Accueil](../../README.md) · [Les onze bases](../README.md)
 
 Le tableau où chacun colorie ses jours, en mieux : on voit qui est là, l'effectif minimum passe en rouge quand il n'est plus tenu, et le solde est annoncé avant de poser.
 

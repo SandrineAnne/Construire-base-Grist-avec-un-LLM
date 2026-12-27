@@ -1,0 +1,223 @@
+{
+ "version": "1.0.0",
+ "date": "2026-12-27",
+ "dit": [
+  "Première version : préparer la semaine, suivre les heures, organiser l’année.",
+  "Chaque agent a un relevé expliqué ligne par ligne, à imprimer."
+ ],
+ "ecrans": [
+  {
+   "titre": "Guichet unique",
+   "fichier": "guichet-unique.html",
+   "sha256": "2c8cac2e820732921fa9c4258754bf0ce1944d631ae8187f191e8d5a75a5576b",
+   "anciens": []
+  },
+  {
+   "titre": "Préparer la semaine",
+   "fichier": "preparer-la-semaine.html",
+   "sha256": "b85391b0eb25e85339317849b71a57cb6471548f5b0e494b8b87e9862825c020",
+   "anciens": []
+  },
+  {
+   "titre": "Congés et absences",
+   "fichier": "conges-et-absences.html",
+   "sha256": "5e4373621461fee3eb2038d7cc1c73b570a78ad2f728976816d78d162f2e6fe6",
+   "anciens": []
+  },
+  {
+   "titre": "Suivre les heures",
+   "fichier": "suivre-les-heures.html",
+   "sha256": "bf4dffb08597527ecd6a12b2f1193d3325a756b2fcb8e0819613f92a74574eb7",
+   "anciens": []
+  },
+  {
+   "titre": "Relevé d’un agent",
+   "fichier": "releve-dun-agent.html",
+   "sha256": "067d28163ad8eb3d2b95694f51067e6da87d11158044dea05a94e3953e91ac9d",
+   "anciens": []
+  },
+  {
+   "titre": "Organiser l’année",
+   "fichier": "organiser-lannee.html",
+   "sha256": "c8270d47dbe0ffa9e24138d08b162a3fb79f60e41cda91349aaa2a7593cc90f3",
+   "anciens": []
+  },
+  {
+   "titre": "De quand à quand ?",
+   "fichier": "semaines-types.html",
+   "sha256": "fab6c21e8393e45d44b90a25ad30714c2c5d7725c28655c5efe8b3a4010f9a39",
+   "anciens": []
+  },
+  {
+   "titre": "Règles du temps",
+   "fichier": "regles-du-temps.html",
+   "sha256": "79f166f0e49b7210283ae14f2de7cbb34e810a51424b2448acf1c265ce8e2a6b",
+   "anciens": []
+  },
+  {
+   "titre": "Entretenir la base",
+   "fichier": "entretenir-la-base.html",
+   "sha256": "c3ee74f481538e4f7fffda19b536959d7e343d46f2c4d698e5c7880906edfc55",
+   "anciens": []
+  },
+  {
+   "titre": "Listes et réglages",
+   "fichier": "listes-et-reglages.html",
+   "sha256": "7b891c490e10bcfd0ca9c69602205988e5a88f2c0758d1fad1ba6c96cb2d484a",
+   "anciens": []
+  }
+ ],
+ "colonnes": {
+  "Reglages": [
+   "Regle",
+   "Cle",
+   "Valeur",
+   "Unite",
+   "Source",
+   "Sens",
+   "Adresse",
+   "Relu_le"
+  ],
+  "Services": [
+   "Nom",
+   "Debut",
+   "Fin",
+   "Remis_le",
+   "Feries",
+   "Semaines_a_poser",
+   "Exemple"
+  ],
+  "Postes": [
+   "Nom",
+   "Service",
+   "Exemple"
+  ],
+  "Horaires": [
+   "Nom",
+   "Service",
+   "Poste",
+   "Heures",
+   "Pause_comprise",
+   "Plages",
+   "Duree",
+   "Exemple"
+  ],
+  "Semaines_types": [
+   "Nom",
+   "Service",
+   "Nb_semaines",
+   "Heures_temps_plein",
+   "Exemple"
+  ],
+  "Agents": [
+   "Nom",
+   "Service",
+   "Statut",
+   "Temps",
+   "Postes",
+   "Arrivee",
+   "Depart",
+   "Heures_fixees",
+   "Annee",
+   "Jour_d_absence",
+   "Journees",
+   "Compte",
+   "A_faire",
+   "Prevues",
+   "Faites",
+   "Ecart",
+   "Situation",
+   "Explication",
+   "Dimanches",
+   "Jours_feries",
+   "Nuit",
+   "Alertes",
+   "Nb_alertes",
+   "Exemple"
+  ],
+  "Grille": [
+   "Libelle",
+   "Agent",
+   "Semaine_type",
+   "Lundi",
+   "Mardi",
+   "Mercredi",
+   "Jeudi",
+   "Vendredi",
+   "Samedi",
+   "Dimanche",
+   "Heures",
+   "Exemple"
+  ],
+  "Besoins": [
+   "Libelle",
+   "Semaine_type",
+   "Poste",
+   "Jours",
+   "Heures",
+   "Combien",
+   "Plages",
+   "Exemple"
+  ],
+  "Calendrier": [
+   "Libelle",
+   "Service",
+   "Lundi",
+   "Semaine_type",
+   "Manques",
+   "Nb_manques",
+   "Remplacants",
+   "Exemple"
+  ],
+  "Fermetures": [
+   "Pourquoi",
+   "Service",
+   "Jour_ferme",
+   "Exemple"
+  ],
+  "Absences": [
+   "Libelle",
+   "Agent",
+   "Nature",
+   "Du",
+   "Au",
+   "Jours_prevus",
+   "Exemple"
+  ],
+  "Changements": [
+   "Libelle",
+   "Agent",
+   "Jour",
+   "Horaire",
+   "Note_le",
+   "Avant",
+   "Depuis_la_remise",
+   "Exemple"
+  ],
+  "Equipe": [
+   "Fonction",
+   "Ne_sert_plus"
+  ],
+  "Controles_base": [
+   "Controle",
+   "Cle",
+   "Que_faire",
+   "Gravite",
+   "Constat",
+   "Nombre",
+   "Detail",
+   "Etat"
+  ],
+  "Entretien": [
+   "Geste",
+   "Pourquoi",
+   "Comment",
+   "Tous_les",
+   "Fonction",
+   "Suppleant",
+   "Fait_le",
+   "Prochaine_fois",
+   "Etat"
+  ]
+ }
+}

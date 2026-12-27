@@ -1,9 +1,9 @@
 <!-- Page fabriquée par bases/assembler.py : modifier catalogue.json, puis relancer. -->
-# Dix bases à essayer, à refaire, à adapter
+# Onze bases à essayer, à refaire, à adapter
 
 [Accueil](../README.md) · [Découvrir](../docs/decouvrir.md) · [Construire sa base](../docs/construire.md) · [Technique](../docs/technique.md)
 
-**Essayer** : un clic, et la base s'ouvre dans un vrai Grist, dans le navigateur. Ni compte, ni installation. Tout y est inventé, rien n'est enregistré. **[Voir les dix sur une seule page](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)**
+**Essayer** : un clic, et la base s'ouvre dans un vrai Grist, dans le navigateur. Ni compte, ni installation. Tout y est inventé, rien n'est enregistré. **[Voir les onze sur une seule page](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)**
 
 Chaque dossier contient tout pour la refaire :
 
@@ -33,6 +33,9 @@ Chaque dossier contient tout pour la refaire :
 <tr><td width="42%"><a href="planning-equipe/README.md"><img src="planning-equipe/apercu.png" alt="Aperçu de la base Planning d&#x27;équipe"></a></td>
 <td><b>📅 <a href="planning-equipe/README.md">Planning d&#x27;équipe</a></b><br>Le tableau où chacun colorie ses jours, en mieux : on voit qui est là, l&#x27;effectif minimum passe en rouge quand il n&#x27;est plus tenu, et le solde est annoncé avant de poser.<br><br>
 <a href="https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-equipe"><b>▶ Essayer en ligne</b></a> · <a href="https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/planning-equipe.grist">Télécharger la base Grist</a> · <a href="https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/bases/planning-equipe/planning-equipe-grist.skill">La skill</a> · <a href="planning-equipe/README.md">Code et écrans</a></td></tr>
+<tr><td width="42%"><a href="planning-annualise/README.md"><img src="planning-annualise/apercu.png" alt="Aperçu de la base Planning en temps annualisé"></a></td>
+<td><b>🏊 <a href="planning-annualise/README.md">Planning en temps annualisé</a></b><br>Piscine, office de tourisme, ATSEM : des semaines hautes, des semaines basses, et 1 607 heures à tenir. La base montre qui manque, propose qui peut venir sans gêner un repos, et chacun lit d&#x27;où viennent ses heures, ligne par ligne.<br><br>
+<a href="https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-annualise"><b>▶ Essayer en ligne</b></a> · <a href="https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/planning-annualise.grist">Télécharger la base Grist</a> · <a href="https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/bases/planning-annualise/planning-annualise-grist.skill">La skill</a> · <a href="planning-annualise/README.md">Code et écrans</a></td></tr>
 <tr><td width="42%"><a href="conventions-contrats/README.md"><img src="conventions-contrats/apercu.png" alt="Aperçu de la base Conventions et contrats"></a></td>
 <td><b>📜 <a href="conventions-contrats/README.md">Conventions et contrats</a></b><br>Ne plus découvrir une reconduction trop tard. La date limite pour se décider est calculée, et les rendez-vous de suivi sont là où on les cherche.<br><br>
 <a href="https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=conventions-contrats"><b>▶ Essayer en ligne</b></a> · <a href="https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/conventions-contrats.grist">Télécharger la base Grist</a> · <a href="https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/bases/conventions-contrats/conventions-contrats-grist.skill">La skill</a> · <a href="conventions-contrats/README.md">Code et écrans</a></td></tr>

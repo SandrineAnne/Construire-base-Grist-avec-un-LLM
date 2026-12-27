@@ -77,6 +77,17 @@ window.BASES = [
   ]
  },
  {
+  "id": "planning-annualise",
+  "signe": "🏊",
+  "titre": "Planning en temps annualisé",
+  "essayer": [
+   "« Préparer la semaine » : deux créneaux sont à pourvoir, cliquer sur un remplaçant proposé",
+   "« Relevé d’un agent » : choisir l’agent 8, lire d’où viennent ses heures, puis imprimer",
+   "« Organiser l’année » : choisir une semaine type, cliquer sur une semaine, les heures de l’équipe changent",
+   "« Règles du temps » : passer le repos entre deux journées de 11 à 13 heures, les alertes suivent"
+  ]
+ },
+ {
   "id": "conventions-contrats",
   "signe": "📜",
   "titre": "Conventions et contrats",

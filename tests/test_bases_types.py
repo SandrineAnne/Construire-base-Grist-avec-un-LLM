@@ -38,8 +38,8 @@ def controle(fichier):
     return subprocess.run([sys.executable, str(SKILL / 'scripts' / 'fabriquer_base.py'), str(fichier), '--controle'], capture_output=True, text=True, encoding='utf-8')
 
 
-def test_dix_bases():
-    assert len(NOMS) == 10 and {'sante-etudiants-professionnels', 'subventions', 'pret-salles', 'budget-collectivite'} <= set(NOMS)
+def test_onze_bases():
+    assert len(NOMS) == 11 and {'planning-annualise', 'sante-etudiants-professionnels', 'subventions', 'pret-salles', 'budget-collectivite'} <= set(NOMS)
 
 
 @pytest.mark.parametrize('nom', NOMS)

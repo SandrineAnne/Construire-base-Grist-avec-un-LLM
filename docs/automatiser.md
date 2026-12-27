@@ -1,6 +1,6 @@
 # Ce qui se fait tout seul
 
-[Accueil](../README.md) · [Des écrans, pas des tableaux](ecrans.md) · [Douze images](trouvailles.md) · [Dix bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+[Accueil](../README.md) · [Des écrans, pas des tableaux](ecrans.md) · [Douze images](trouvailles.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
 
 Une base tient si elle demande peu. Voici ce qu'elle peut faire seule, et ce qui reste à une personne.
 

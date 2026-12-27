@@ -1,10 +1,10 @@
 # Démonstrations : tout ce qu'on peut faire avec Grist, à essayer soi-même
 
-[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · **Dix bases à ouvrir** · [Technique](technique.md)
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · **Onze bases à ouvrir** · [Technique](technique.md)
 
-Dix bases complètes, pensées pour des collectivités. Communes, organismes, personnes et montants sont **inventés**. Chaque base s'essaie dans le navigateur, se télécharge et se manipule sans risque ; son code complet est fourni pour la reproduire ou en faire la vôtre.
+Onze bases complètes, pensées pour des collectivités. Communes, organismes, personnes et montants sont **inventés**. Chaque base s'essaie dans le navigateur, se télécharge et se manipule sans risque ; son code complet est fourni pour la reproduire ou en faire la vôtre.
 
-![Six des dix bases : aides aux étudiants et professionnels de santé, subventions, prêt de salles, conventions et contrats, bâtiments, planning d'équipe](images/bases-pretes.png)
+![Six des onze bases : aides aux étudiants et professionnels de santé, subventions, prêt de salles, conventions et contrats, bâtiments, planning d'équipe](images/bases-pretes.png)
 
 ## Essayer en cinq minutes
 **[Les ouvrir dans le navigateur](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)** : un clic, ni compte, ni installation, rien n'est enregistré. Suivre la colonne « Essayer ».
@@ -22,6 +22,7 @@ Pour les garder : télécharger le fichier `.grist`, puis dans Grist (gratuit su
 | **Bâtiments : maintenance et sécurité**<br>Savoir ce qui arrive à échéance, réparer ce qui cloche, et partir sur un site en sachant tout de lui. | • « Ce qui arrive » : noter un contrôle en retard, la prochaine échéance se calcule<br>• « Connaître un site » : ses équipements, ses échéances, ses anomalies, en une fiche<br>• « Visite de sécurité » : la fiche d’un site en une page, à emporter<br>• « Lire un rapport PDF » : un rapport inventé est déjà joint<br>• Au guichet, « Importer un fichier Excel », avec un tableur inventé | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=batiments-maintenance)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/batiments-maintenance.grist)<br>[Tout pour la refaire](../bases/batiments-maintenance/README.md) |
 | **Ateliers et permanences**<br>Remplir les séances, aller vers ceux qui ne viennent jamais, et montrer aux élus où il reste des zones blanches. | • « Inscrire » : une personne en attente, la bonne séance est déjà proposée<br>• « Faire l’appel » : « Tous présents », puis corriger un absent<br>• « Rendre compte » : zones blanches et bassin d’origine, puis le PDF A4 paysage<br>• « Carte des séances » : filtrer par dates, intervenant et thème | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=ateliers-permanences)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/ateliers-permanences.grist)<br>[Tout pour la refaire](../bases/ateliers-permanences/README.md) |
 | **Planning d’équipe**<br>Fini le tableau que chacun colorie : on pose ses jours en trois temps, le responsable valide en voyant qui reste. | • « Planning de l’équipe », « Poser des jours » : trois temps, le solde est annoncé avant d’enregistrer<br>• « Valider les absences » : la page dit qui resterait présent<br>• « Agents » : une barre par personne, les congés qui restent | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-equipe)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/planning-equipe.grist)<br>[Tout pour la refaire](../bases/planning-equipe/README.md) |
+| **Planning en temps annualisé**<br>Piscine, office de tourisme, ATSEM : la semaine à tenir, qui peut remplacer, et les 1 607 heures de chacun, expliquées ligne par ligne. | • « Préparer la semaine » : deux créneaux sont à pourvoir, cliquer sur un remplaçant proposé<br>• « Relevé d’un agent » : lire d’où viennent ses heures, puis imprimer<br>• « Organiser l’année » : choisir une semaine type, cliquer sur une semaine, les heures de l’équipe changent | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-annualise)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/planning-annualise.grist)<br>[Tout pour la refaire](../bases/planning-annualise/README.md) |
 | **Conventions et contrats**<br>Ne plus découvrir trop tard qu’une convention est repartie toute seule : la fin du préavis, pas la fin du contrat. | • « Renouveler » une convention : la nouvelle période se calcule<br>• « Rendez-vous de suivi » : le comité oublié est en rouge<br>• « Partenaires » : tout ce qui lie à lui, pendant qu’il est au téléphone | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=conventions-contrats)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/conventions-contrats.grist)<br>[Tout pour la refaire](../bases/conventions-contrats/README.md) |
 | **Prêt de matériel**<br>Barnums, tables, sonorisation : savoir ce qui part, ce qui revient, et ne plus promettre deux fois la même table. | • Réserver 50 tables alors qu’il y en a 40 : la page dit combien il en reste ces jours-là<br>• Cliquer « Rendu, en bon état » : le matériel est de nouveau disponible<br>• « Matériel » : une barre par matériel, dehors, réservé, sur l’étagère | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=pret-materiel)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/pret-materiel.grist)<br>[Tout pour la refaire](../bases/pret-materiel/README.md) |
 | **Parc de véhicules**<br>Aucun véhicule sur la route sans contrôle technique valable, et des conducteurs qui voient que leurs signalements avancent. | • Au guichet, « Signaler un problème », comme un conducteur<br>• « Suivre le parc » : cliquer « Contrôle technique fait », la prochaine date se calcule<br>• « Problèmes signalés » : le faire avancer jusqu’à « Réglé » | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=parc-vehicules)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/parc-vehicules.grist)<br>[Tout pour la refaire](../bases/parc-vehicules/README.md) |
@@ -67,6 +68,23 @@ Demande, instruction, commission, décision, acomptes, bilan à réclamer. La si
 
 ![Carte des dossiers de subvention par intercommunalité d'un territoire fictif, avec le classement](images/base-subventions-carte.png)
 
+## Une piscine, une année, 1 607 heures
+Des semaines hautes, des semaines basses, et le compte qui doit tomber juste au bout de l'année. Dans un tableur, chaque absence casse trois feuilles. Ici, la page dit qui manque, à quelle heure, et **qui peut venir sans gêner un repos**. Pour les autres, elle dit pourquoi pas.
+
+![« Semaine du 28 décembre : 2 créneaux à pourvoir » : la semaine d'un centre aquatique comme sur le mur, une ligne par agent, les congés, les absences, et en rouge la journée où un repos est trop court](images/base-annualise-semaine.png)
+
+![Dessous, ce qui est à régler : « Il manque 1 personne de 14h30 à 20h », un bouton par remplaçant possible, et pour chacun des autres la raison](images/base-annualise-remplacer.png)
+
+**L'année tombe-t-elle juste ?** Une balance par personne : à gauche, des heures à placer ; à droite, des heures en trop.
+
+![Les compteurs de deux équipes : une barre par agent autour du point d'équilibre, l'écart toléré en vert](images/base-annualise-heures.png)
+
+**Et chacun peut vérifier le sien.** Une feuille recto verso, à remettre : d'où vient chaque heure, puis l'année jour par jour.
+
+![« Agent 8 : 27 h à placer » : ce qui est à faire, ce que contient le planning, et la différence en une ligne](images/base-annualise-releve.png)
+
+Les agents portent un numéro ou un prénom, jamais un nom de famille, et une absence n'a jamais de motif. Chaque seuil contrôlé donne son texte et la date où il a été relu.
+
 ## Ne rien laisser passer : conventions, absences, prêts, contrôles, séances
 La même règle partout, « [des écrans, pas des tableaux](ecrans.md) », et une image différente à chaque fois, parce que la question n'est pas la même.
 
@@ -92,7 +110,7 @@ Dit avant de commencer, pour éviter les déceptions :
 | Possibilité | Où la voir | Où cliquer |
 |---|---|---|
 | **Entrer** | | |
-| Une seule page d'entrée, dans les mots du métier | six bases, là où des personnes de passage saisissent | « Guichet unique » |
+| Une seule page d'entrée, dans les mots du métier | sept bases, là où des personnes de passage saisissent | « Guichet unique » |
 | Une page par personne et par moment, sans aucun tableau au menu | toutes | le menu de gauche |
 | Accueil du nouvel arrivant, lexique, visite guidée | idem | « Nouveau dans l'équipe ? », « ? Prise en main » |
 | Aide qui répond avec les mots de l'agent, sans IA ni connexion | idem | « Une question ? » |
@@ -119,6 +137,9 @@ Dit avant de commencer, pour éviter les déceptions :
 | Prix calculé d'après les tarifs votés | `pret-salles` | « Salles et tarifs » |
 | Préavis avant tacite reconduction | `conventions-contrats` | « Décider à temps » |
 | Qui resterait présent si on dit oui | `planning-equipe` | « Valider les absences » |
+| Qui peut remplacer sans gêner un repos, et pourquoi pas les autres | `planning-annualise` | « Préparer la semaine » |
+| Heures de l'année, durées et repos obligatoires, selon le statut | `planning-annualise` | « Suivre les heures », « Règles du temps » |
+| Un total expliqué ligne par ligne à la personne concernée | `planning-annualise` | « Relevé d'un agent » |
 | **Piloter** | | |
 | Prévu face au réalisé des trois dernières années | `budget-collectivite` | « Tendances » |
 | Feuille pour les élus et rapport en Word, toujours à jour | `budget-collectivite` | « Synthèses, rapports » |

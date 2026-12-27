@@ -1,0 +1,105 @@
+---
+name: planning-annualise-grist
+description: "Refait et adapte la base Grist « Planning en temps annualisé » pour une collectivité ou une association : Équipes au temps de travail annualisé : la semaine à tenir, qui peut remplacer, et le compte des heures de chacun, expliqué ligne par ligne. Utiliser dès que quelqu'un veut remplacer le fichier Excel du planning, celui des compteurs d'heures et les feuilles collées au mur, refaire cette base avec ses propres mots et ses propres données, l'adapter à des équipes périscolaires et des ATSEM, ou parle de : temps annualisé, 1607 heures, planning, piscine, office de tourisme, ATSEM, remplacement, repos."
+license: EUPL-1.2
+---
+
+# Planning en temps annualisé : refaire et adapter la base
+
+Piscine, office de tourisme, ATSEM : des semaines hautes, des semaines basses, et 1 607 heures à tenir. La base montre qui manque, propose qui peut venir sans gêner un repos, et chacun lit d'où viennent ses heures, ligne par ligne.
+
+Tout est dans ce dossier : la base avec des données inventées (`assets/bases-types/planning-annualise.grist`), sa description complète (`assets/bases-types/planning-annualise.json`), le code final de ses écrans (`ecrans/`), leurs modèles réglables et les scripts.
+
+## Règles
+1. **Les vraies données ne passent jamais par l'assistant.** On construit avec des données inventées ; la personne importe les siennes sur son poste. Ne jamais demander un fichier rempli : ses titres de colonnes suffisent.
+2. **Une question à la fois**, avec une proposition par défaut. Des mots du métier : jamais « clé étrangère » ni « schéma ».
+3. **Rien n'est construit avant l'accord** sur un résumé d'une page.
+4. Clé d'API : dans la variable `GRIST_API_KEY`, jamais dans une commande ni dans la conversation.
+5. Dire ce qui a été vérifié et ce qui ne l'a pas été.
+
+## Ce que contient la base
+| Table | Ce que c'est | Colonnes | dont calculées |
+|---|---|---|---|
+| Règles du temps | liste de réglage | 8 | – |
+| Services | ce qu'on suit | 7 | 3 |
+| Postes | ce qu'on suit | 3 | – |
+| Horaires | ce qu'on suit | 8 | 2 |
+| Semaines types | ce qu'on suit | 5 | 2 |
+| Agents | ce qu'on suit | 24 | 15 |
+| Grille des semaines types | ce qu'on suit | 12 | 2 |
+| Effectif minimum | ce qu'on suit | 8 | 2 |
+| Calendrier | ce qui se passe | 8 | 4 |
+| Jours fermés | ce qui se passe | 4 | – |
+| Congés et absences | ce qui se passe | 7 | 2 |
+| Journées changées | ce qui se passe | 8 | 3 |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
+
+Écrans : « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 📅 PRÉPARER LA SEMAINE » (`ecrans/preparer-la-semaine.html`) ; « 🔹 Congés et absences » (`ecrans/conges-et-absences.html`) ; « ⚖ SUIVRE LES HEURES » (`ecrans/suivre-les-heures.html`) ; « 🔸 Relevé d’un agent » (`ecrans/releve-dun-agent.html`) ; « 📆 ORGANISER L’ANNÉE » (`ecrans/organiser-lannee.html`) ; « ▪ Semaines types » (`ecrans/semaines-types.html`) ; « ▪ Règles du temps » (`ecrans/regles-du-temps.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
+Actions du guichet : « voir », « absence », « journee », « agent », « horaire », « ferme », « importer », « dossier-entier ».
+
+## Déroulé
+### 1. Montrer
+Remettre `assets/bases-types/planning-annualise.grist` (dans Grist : **Ajouter > Importer un document**), ou l'essai sans compte : https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-annualise
+À faire essayer :
+- « Préparer la semaine » : deux créneaux sont à pourvoir, cliquer sur un remplaçant proposé
+- « Relevé d’un agent » : choisir l’agent 8, lire d’où viennent ses heures, puis imprimer
+- « Organiser l’année » : choisir une semaine type, cliquer sur une semaine, les heures de l’équipe changent
+- « Règles du temps » : passer le repos entre deux journées de 11 à 13 heures, les alertes suivent
+
+Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
+
+### 2. Questionner
+1. Quels services sont au temps annualisé, et quand commence l'année de décompte ?
+2. Quelles semaines types dans l'année : scolaire, vacances, été, fermeture ?
+3. Combien de personnes faut-il à chaque poste, et à quelles heures ?
+4. Que dit la délibération sur les absences, les jours de fractionnement et les bornes horaires ?
+5. Qui tient le planning, et comment chacun reçoit-il le sien ?
+6. Avez-vous déjà un tableau ? Quels sont ses titres de colonnes ?
+7. Qui saisira, qui regardera seulement ?
+
+Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écrans, qui fait quoi. Attendre l'accord. Pour creuser : `references/questionnaire.md`.
+
+### 3. Adapter
+Copier `assets/bases-types/planning-annualise.json` sous un autre nom, à côté, et modifier la copie :
+- **les listes d'abord** : « Fonctions » ;
+- **« Règles du temps »** : ces seuils ne sont pas inventés, ils viennent des textes ; les comparer à la délibération, puis noter la date de relecture ;
+- **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
+- **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
+- **les données inventées** : au moins un cas en retard, un incomplet, un à jour.
+
+Contrôler sans réseau, corriger jusqu'à ce que tout passe :
+```bash
+python3 scripts/fabriquer_base.py assets/bases-types/ma-base.json --controle
+```
+Le format complet et les pièges : `references/bases-types.md`.
+
+### 4. Fabriquer et faire essayer
+```bash
+python3 scripts/fabriquer_base.py assets/bases-types/ma-base.json --serveur https://… --espace 12345
+python3 scripts/fiche_utilisateur.py assets/bases-types/ma-base.json -o fiche.html
+```
+Sans clé d'API : garder la base importée et la modifier dans Grist (listes, libellés), puis coller les écrans modifiés (menu ⋯ de la vue, « Edit source »). Donner à la personne trois choses à essayer et le résultat attendu.
+
+### 5. Reprendre les vraies données
+Sur le poste de la personne, dans l'instance de son organisation, base fabriquée avec `--sans-donnees` : `references/reprise-donnees.md`. `scripts/modeles_import.py` donne un fichier vide par table ; `scripts/preparer_import.py` contrôle avant tout import, et son `rapport.md`, sans donnée, est le seul fichier à lire.
+
+### 6. Ouvrir à l'équipe
+Aucun droit n'est posé dans la base livrée. Montrer à la personne ce que chacun pourra faire, en discuter, puis poser les règles :
+```bash
+python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --simulation
+python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --serveur https://… --doc IDENTIFIANT --responsable prenom.nom@exemple.fr
+```
+Un formulaire ou une page masquée simplifie, mais ne protège pas. Essayer avec un compte de chaque profil avant d'inviter (`references/droits.md`). Informatique interne : `references/fiche-service-informatique.md`.
+
+## À dire avant de se lancer
+- Un prénom, ou même un numéro, reste une donnée personnelle dès qu'on peut reconnaître quelqu'un : prévenir l'équipe, et demander l'avis du délégué à la protection des données avant l'usage réel.
+- Qui ouvre la base voit les heures de tous. Remettre à chacun son relevé, plutôt que d'inviter toute l'équipe.
+- Jamais de motif d'absence, jamais de nom de famille : la base refuse le second et ne demande pas le premier.
+- Les seuils viennent des textes en vigueur le 27 décembre 2026. La délibération, ou l'accord en droit privé, fixe le reste : tout relire chaque année.
+- Elle prépare et explique. Elle ne remplace ni la paie, ni le logiciel des ressources humaines, ni les heures réellement pointées.
+- La même base sert aussi pour : des équipes périscolaires et des ATSEM, des gymnases et des équipements sportifs, des espaces verts, un musée ou une médiathèque ouverts le week-end.
+
+Un besoin plus large, une refonte, une carte d'un autre territoire : skill `construire-base-grist`, même dépôt. Certaines références citées dans ce dossier en viennent et peuvent renvoyer à des fichiers qui n'y sont pas.
+Source, tests et versions : https://github.com/SandrineAnne/construire-base-grist-avec-un-llm

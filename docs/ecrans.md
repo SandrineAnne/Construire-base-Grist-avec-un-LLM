@@ -1,6 +1,6 @@
 # Des écrans, pas des tableaux
 
-[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Dix bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
 
 ![Avant : la table des équipements telle que Grist l'affiche, seize lignes et des titres de colonnes. Après : la même table en écran, avec le titre « 16 équipements : 2 en retard, 3 bientôt », douze mois d'échéances et une carte par équipement](images/ecran-avant-apres.png)
 *Les deux images montrent les mêmes seize lignes, dans le même Grist. Données inventées.*
@@ -82,8 +82,8 @@ Cet essai compte plus que tous les contrôles automatiques. Dans une base réell
 ## Pour les personnes techniques
 Un moteur commun, un court réglage par page : [`assets/ecrans/LISEZMOI.md`](../construire-base-grist/assets/ecrans/LISEZMOI.md). La règle complète et la liste de contrôle : [`references/ecrans.md`](../construire-base-grist/references/ecrans.md). Coût à prévoir : ces écrans sont du code. Un seul moteur les rend tenables ; dix moteurs différents, non.
 
-## Dix bases, dix questions
-Les dix bases prêtes suivent la règle. Aucune n'est la copie d'une autre : pour chacune, on est parti de qui l'ouvre, et quand. La question change, donc l'image change.
+## Onze bases, onze questions
+Les onze bases prêtes suivent la règle. Aucune n'est la copie d'une autre : pour chacune, on est parti de qui l'ouvre, et quand. La question change, donc l'image change.
 
 | Base | Qui l'ouvre en premier | Sa question | L'image |
 |---|---|---|---|
@@ -93,6 +93,7 @@ Les dix bases prêtes suivent la règle. Aucune n'est la copie d'une autre : pou
 | [Ateliers et permanences](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=ateliers-permanences) | qui organise | Où reste-t-il des places ? | un calendrier |
 | [Aides en santé](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=sante-etudiants-professionnels) | qui instruit, avant de dire oui | Reste-t-il de quoi ? | une barre par enveloppe |
 | [Planning d’équipe](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-equipe) | qui valide les absences | Qui resterait présent ? | les dix jours à venir |
+| [Planning en temps annualisé](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-annualise) | qui tient le planning, chaque semaine | Qui manque, et qui peut venir ? | la semaine, comme au mur |
 | [Conventions et contrats](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=conventions-contrats) | qui les tient, une fois par mois | Que décider, et avant quand ? | les mois, au jour du préavis |
 | [Prêt de matériel](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=pret-materiel) | l’accueil, au comptoir | Qu’est-ce qui part, qu’est-ce qui revient ? | les jours, un par un |
 | [Parc de véhicules](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=parc-vehicules) | qui gère le parc | Lequel ne doit plus rouler ? | les mois, au contrôle technique |

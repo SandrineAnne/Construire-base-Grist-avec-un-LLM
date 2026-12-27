@@ -1,6 +1,6 @@
 # Construire sa base
 
-[Accueil](../README.md) · [Découvrir](decouvrir.md) · **Construire sa base** · [Exemples](exemples.md) · [Dix bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · **Construire sa base** · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
 
 Vous avez ouvert une base ou deux, vous vous servez parfois d'un assistant IA, et vous avez un vrai besoin. Voici le chemin complet.
 

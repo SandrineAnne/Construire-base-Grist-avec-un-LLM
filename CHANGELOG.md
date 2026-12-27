@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 2.23.0 — 2026-12-27
+- **Onzième base : « Planning en temps annualisé »** (skill 1.21.0), pour une piscine, un office de tourisme, des ATSEM. La semaine à tenir, qui peut remplacer sans gêner un repos, et les 1 607 heures de chacun, expliquées ligne par ligne sur une feuille à remettre. [L'essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-annualise).
+- Dix pages, treize contrôles, sept gestes d'entretien. Chaque seuil contrôlé porte son texte, relu sur Légifrance le 27 décembre 2026.
+- Tests : `test_planning_annualise.py` recompte les heures et les manques sans lire les formules ; `test_planning_annualise_grist_reel.py`, parcours complet dans un vrai Grist, jusqu'à repartir d'une base vide.
+- **Les écrans d'exemple du moteur ne sont plus rangés dans la skill** : `assembler.py` les fabrique d'une commande. Une skill s'enregistre jusqu'à 200 fichiers ; il en reste six.
+- **Connu** : les jours fériés locaux, les majorations et les heures réellement pointées ne sont pas gérés. Pas encore essayée par une équipe réelle.
+
 ## 2.22.0 — 2026-12-27
 - **Les dix bases suivent la règle « des écrans, pas des tableaux »** (skill 1.20.0). Aucune n'est la copie d'une autre : pour chacune, on est parti de qui l'ouvre, quand, et avec quelle question. Les essayer : `docs/ecrans.md`, « Dix bases, dix questions ».
 - **Nouvelle base : « Prêt de salles »**, de l'appel téléphonique à la clé rendue. Deux bases sont retirées : « Achats, stock et budget », trop loin du quotidien des collectivités, et « Relation avec les communes », dont on ne voyait pas d'emblée l'utilité. Elles restent dans l'historique (2.21.0).

@@ -1,7 +1,7 @@
 <!-- Page fabriquée par bases/assembler.py : modifier catalogue.json ou la base, puis relancer. -->
 # 🏥 Aides aux étudiants et professionnels de santé
 
-[Accueil](../../README.md) · [Les dix bases](../README.md)
+[Accueil](../../README.md) · [Les onze bases](../README.md)
 
 Bourses, aides à l'installation, forfaits kilométriques, projets : de la demande au dernier versement, avec l'engagement de service et l'enveloppe de chaque dispositif.
 

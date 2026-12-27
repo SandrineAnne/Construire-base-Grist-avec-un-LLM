@@ -68,6 +68,10 @@ Une image se choisit pour la question que l'on se pose devant cette table. **Un 
 | Qu'est-ce qui est libre ? | des cases, un lieu par ligne, un jour par colonne ; une case libre se clique | `o.cases`, `bases-types/pret-salles/reserver.js` |
 | Que se passe-t-il ces prochains jours ? | une colonne par jour | `bases-types/pret-materiel/comptoir.js` |
 | Qui resterait, si je dis oui ? | les absents par jour, et la conséquence écrite sur la carte | `bases-types/planning-equipe/valider.js` |
+| Qui travaille quand, et où manque-t-il quelqu'un ? | la semaine affichée au mur, une case se change d'un clic | `bases-types/planning-annualise/semaine.js` |
+| L'année tombe-t-elle juste, personne par personne ? | une balance : à placer à gauche, en trop à droite | `bases-types/planning-annualise/heures.js` |
+| Quel modèle s'applique à quelle semaine ? | l'année semaine par semaine, on choisit puis on clique | `bases-types/planning-annualise/annee.js` |
+| D'où vient ce total ? | le calcul ligne par ligne, sur une feuille à remettre | `bases-types/planning-annualise/releve.js` |
 | Depuis quand ? | des tranches, du plus récent à « jamais », un point par ligne | `o.colonnes` |
 | Quels jours sont pris ? | le calendrier de l'année, on clique sur un jour | `ecrans/calendrier.js` |
 | Combien reste-t-il avant de refaire ? | une jauge sur chaque carte | `jauge` |

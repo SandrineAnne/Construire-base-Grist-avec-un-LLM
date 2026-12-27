@@ -127,7 +127,7 @@ def page(c):
     return f"""<!-- Page fabriquée par bases/assembler.py : modifier catalogue.json ou la base, puis relancer. -->
 # {c['signe']} {c['titre']}
 
-[Accueil](../../README.md) · [Les dix bases](../README.md)
+[Accueil](../../README.md) · [Les onze bases](../README.md)
 
 {c['pour']}
 
@@ -158,7 +158,7 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. {donnees}
 
 ## Je connais un peu Grist : l'adapter
-**D'abord les listes.** {'Remplacer les valeurs inventées de : ' + ', '.join('« ' + r + ' »' for r in R) + '. Le reste suit.' if R else 'Cette base n’a pas de table de réglage : les choix se modifient dans les colonnes elles-mêmes.'}
+**D'abord les listes.** {'Remplacer les valeurs inventées de : ' + ', '.join('« ' + r + ' »' for r in R if r not in c.get('listes_vraies', {})) + '. Le reste suit.' + ''.join(f' « {n} » : {d}.' for n, d in c.get('listes_vraies', {}).items()) if R else 'Cette base n’a pas de table de réglage : les choix se modifient dans les colonnes elles-mêmes.'}
 
 {tableau_tables(b)}
 
@@ -200,11 +200,11 @@ def sommaire():
 <td><b>{c['signe']} <a href="{c['id']}/README.md">{html.escape(c['titre'])}</a></b><br>{html.escape(c['pour'])}<br><br>
 <a href="{essai}"><b>▶ Essayer en ligne</b></a> · <a href="{base}">Télécharger la base Grist</a> · <a href="{skill}">La skill</a> · <a href="{c['id']}/README.md">Code et écrans</a></td></tr>""")
     return f"""<!-- Page fabriquée par bases/assembler.py : modifier catalogue.json, puis relancer. -->
-# Dix bases à essayer, à refaire, à adapter
+# Onze bases à essayer, à refaire, à adapter
 
 [Accueil](../README.md) · [Découvrir](../docs/decouvrir.md) · [Construire sa base](../docs/construire.md) · [Technique](../docs/technique.md)
 
-**Essayer** : un clic, et la base s'ouvre dans un vrai Grist, dans le navigateur. Ni compte, ni installation. Tout y est inventé, rien n'est enregistré. **[Voir les dix sur une seule page]({SITE}/)**
+**Essayer** : un clic, et la base s'ouvre dans un vrai Grist, dans le navigateur. Ni compte, ni installation. Tout y est inventé, rien n'est enregistré. **[Voir les onze sur une seule page]({SITE}/)**
 
 Chaque dossier contient tout pour la refaire :
 
@@ -270,7 +270,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 
 ### 3. Adapter
 Copier `assets/bases-types/{i}.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : {', '.join('« ' + r + ' »' for r in R) if R else 'les `choix` des colonnes'} ;
+- **les listes d'abord** : {', '.join('« ' + r + ' »' for r in R if r not in c.get('listes_vraies', {})) if R else 'les `choix` des colonnes'} ;{''.join(chr(10) + f'- **« {n} »** : {d} ;' for n, d in c.get('listes_vraies', {}).items())}
 - **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: EUPL-1.2
-"""L'essai en ligne, servi comme sur GitHub Pages : les dix bases s'ouvrent dans Grist, dans le navigateur, avec tous leurs écrans ;
+"""L'essai en ligne, servi comme sur GitHub Pages : les onze bases s'ouvrent dans Grist, dans le navigateur, avec tous leurs écrans ;
 une saisie déclenche les calculs ; rien ne sort du site, hormis les fonds de carte ; le moteur est celui dont l'empreinte est vérifiée."""
 import functools
 import hashlib
