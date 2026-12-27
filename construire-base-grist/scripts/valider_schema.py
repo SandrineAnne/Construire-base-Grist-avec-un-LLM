@@ -150,7 +150,7 @@ def main() -> int:
     if len(noms_pages) != len(set(noms_pages)):
         alertes.append('Deux pages portent le même nom.')
 
-    print(f'Base : {s.get("base", "(sans nom)")} — {len(tables)} tables, {len(pages)} pages')
+    print(f'Base : {s.get("base", "(sans nom)")} — {len(tables)} tables, {len(pages) + len(s.get("widgets", []))} pages')
     print('Ordre de création : ' + ' → '.join(ordre))
     for e in erreurs:
         print('ERREUR  ' + e)
