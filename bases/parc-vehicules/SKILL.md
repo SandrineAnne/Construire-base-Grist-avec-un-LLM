@@ -1,6 +1,6 @@
 ---
 name: parc-vehicules-grist
-description: "Refait et adapte la base Grist « Parc de véhicules » pour une collectivité ou une association : Contrôles techniques, entretiens, coûts et problèmes signalés par les conducteurs. Utiliser dès que quelqu'un veut remplacer la fiche cartonnée du garage, le tableau des kilomètres, le mot laissé sur le pare-brise, refaire cette base avec ses propres mots et ses propres données, l'adapter à des engins et tondeuses, ou parle de : véhicule, parc, garage, contrôle technique, entretien, flotte."
+description: "Refait et adapte la base Grist « Parc de véhicules » pour une collectivité ou une association : Aucun véhicule sur la route sans contrôle technique valable, et des conducteurs qui voient que leurs signalements avancent. Utiliser dès que quelqu'un veut remplacer la fiche cartonnée du garage, le tableau des kilomètres, le mot laissé sur le pare-brise, refaire cette base avec ses propres mots et ses propres données, l'adapter à des engins et tondeuses, ou parle de : véhicule, parc, garage, contrôle technique, entretien, flotte."
 license: EUPL-1.2
 ---
 
@@ -21,19 +21,23 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
 | Types de véhicules | liste de réglage | 3 | – |
-| Véhicules | ce qu'on suit | 11 | 6 |
-| Interventions | ce qui se passe | 6 | 1 |
-| Problèmes signalés | alertes | 6 | – |
+| Véhicules | ce qu'on suit | 12 | 6 |
+| Interventions | ce qui se passe | 7 | 1 |
+| Problèmes signalés | alertes | 7 | – |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
-Écrans : « Guichet unique » (`ecrans/guichet-unique.html`) ; « Tableau de bord » (`ecrans/tableau-de-bord.html`).
+Écrans : « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 🚗 SUIVRE LE PARC » (`ecrans/suivre-le-parc.html`) ; « 🔹 Problèmes signalés » (`ecrans/problemes-signales.html`) ; « RENDRE COMPTE » (`ecrans/rendre-compte.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
 Actions du guichet : « voir », « signaler », « intervention », « vehicule », « suivre », « importer », « dossier ».
 
 ## Déroulé
 ### 1. Montrer
 Remettre `assets/bases-types/parc-vehicules.grist` (dans Grist : **Ajouter > Importer un document**), ou l'essai sans compte : https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=parc-vehicules
 À faire essayer :
-- « Signaler un problème », puis « Régler les problèmes »
-- « Voir un véhicule » : prochain contrôle technique calculé
+- Au guichet, « Signaler un problème », comme un conducteur
+- « Suivre le parc » : cliquer « Contrôle technique fait », la prochaine date se calcule
+- « Problèmes signalés » : le faire avancer jusqu'à « Réglé »
 
 Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
 
@@ -49,7 +53,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 
 ### 3. Adapter
 Copier `assets/bases-types/parc-vehicules.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : « Types de véhicules » ;
+- **les listes d'abord** : « Types de véhicules », « Fonctions » ;
 - **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.

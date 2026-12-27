@@ -3,7 +3,7 @@
      Consolidation des propositions pour les finances : arbitrages, décisions modificatives, export
      Page d'une base Grist : elle lit et écrit les tables, rien ne sort de la base. Aucun réglage dans le code : commissions, directions,
      thématiques et regroupements viennent des tables. Version 2.7.1. Mode d'emploi : references/base-budget.md -->
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Consolidation des propositions</title>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arbitrer</title>
 <script src="grist-plugin-api.js"></script>
 <style>
 :root{--nuit:#0f1440;--bleu:#2d3ab3;--encre:#141a33;--doux:#59617d;--trait:#e2e6f1;--fond:#f4f6fc;--plus:#e8622c;--moins:#138f9c;--ok:#157a4b;--non:#b3261e}
@@ -40,8 +40,9 @@ main{max-width:1500px;margin:0 auto;padding:20px 24px 60px}
 .ligne{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 10px;padding:12px 2px}.ligne>*:nth-child(2){grid-column:1/-1;order:-1}.ligne>*:nth-child(1){display:none}.ligne>*:nth-child(3){order:1}.ligne>*:nth-child(4){order:1}.ligne>*:nth-child(8){order:1;text-align:right}.ligne>*:nth-child(5),.ligne>*:nth-child(6),.ligne>*:nth-child(7){text-align:left;font-size:13px}
 .ligne:not(.t)>*:nth-child(n+5):nth-child(-n+7)::before{display:block;font-size:11px;color:var(--doux);font-weight:400}.ligne>*:nth-child(5)::before{content:"Voté"}.ligne>*:nth-child(6)::before{content:"Demandé"}.ligne>*:nth-child(7)::before{content:"Retenu"}}
 .demo{background:#fdecea;color:#8c1d18;border-radius:10px;padding:8px 14px;margin:0 0 14px;font-size:13.5px}
+.tete{background:linear-gradient(#0f1640,#1f2a6b);color:#fff;border:0}.tete h1{font-size:clamp(1.55rem,3.1vw,2.35rem);line-height:1.1;font-weight:750;letter-spacing:-.03em}.tete p{color:#d6dcf7;font-size:1rem}
 </style></head><body>
-<header class="tete"><div><h1>📊 Consolidation des propositions</h1><p>Seulement ce que les directions ont validé. Mise à jour en direct.</p></div><div class="ong" id="ong" role="group" aria-label="Budget"></div></header>
+<header class="tete"><div><h1>Arbitrer</h1><p>Les propositions validées par les directions : leur total, puis la décision.</p></div><div class="ong" id="ong" role="group" aria-label="Budget"></div></header>
 <main id="vue"><p class="rien">Lecture des propositions…</p></main>
 <script>
 (() => {
@@ -157,7 +158,7 @@ main{max-width:1500px;margin:0 auto;padding:20px 24px 60px}
   });
   A = A || Math.max(...[ ...T.cles.values() ].slice(0, 1).flatMap(k => Object.keys(k)).map(c => +(/^Engage_(\d{4})$/.exec(c) || [])[1] || 0));
   BUD = [ ...T.bud.values() ].filter(b => b.Type === "DM" && +b.Exercice === A || b.Type === "BP" && +b.Exercice === A + 1 || P.some(p => p.bud === b.id)).sort((a, b) => a.Exercice - b.Exercice || (a.Type === "BP") - (b.Type === "BP") || String(a.Nom).localeCompare(b.Nom, "fr"));
-  if (!BUD.some(b => b.id === S.bud)) S.bud = (BUD.find(b => P.some(p => p.bud === b.id && p.val)) || BUD[0] || {}).id;
+  if (!BUD.some(b => b.id === S.bud)) S.bud = (BUD.find(b => P.some(p => p.bud === b.id && p.att)) || BUD.find(b => P.some(p => p.bud === b.id && p.val)) || BUD[0] || {}).id;
   rendre();
  }
  const art = b => (b.Type === "DM" ? "la " : "le ") + esc(b.Nom);
@@ -509,7 +510,7 @@ main{max-width:1500px;margin:0 auto;padding:20px 24px 60px}
    return;
   }
   const tous = P.filter(p => p.bud === S.bud), L0 = tous.filter(p => p.val), t0 = tot(L0), br = tous.filter(p => p.etat === "Brouillon").length, eq = t0.r - t0.d, nd = new Set(L0.map(p => p.dir)).size;
-  $("h1").textContent = VUE === "siennes" ? "💡 Propositions de la direction" : "📊 Consolidation des propositions";
+  $("h1").textContent = VUE === "siennes" ? "💡 Propositions de la direction" : "Arbitrer";
   $(".tete p").textContent = VUE === "siennes" ? "Vue limitée : " + (QUI || "aucune direction rattachée à ce compte") + ". Les finances voient toutes les directions." : "Seulement ce que les directions ont validé. Mise à jour en direct.";
   let h = (FICTIF ? '<p class="demo"><b>Démonstration.<\/b> Les montants et les propositions sont fictifs, sans lien avec le budget réel.<\/p>' : "") + '<section class="hero"><p class="ph">' + (t0.n ? "<b>" + pl(t0.n, "proposition") + "<\/b> validée" + (t0.n > 1 ? "s" : "") + " par <b>" + pl(nd, "direction") + "<\/b> pour " + art(b) + ". Effet sur l’équilibre : <b>" + Es(eq) + "<\/b>. " + (t0.att ? pl(t0.att, "proposition") + " à arbitrer." : "Tout est arbitré.") : "Aucune proposition validée pour " + art(b) + " à ce jour.") + (br ? " " + pl(br, "besoin") + " encore en préparation dans les directions, non compté" + (br > 1 ? "s" : "") + "." : "") + '<\/p><div class="kp">' + [ [ "Dépenses de fonctionnement", Es(t0.f), "demandé" ], [ "Dépenses d’investissement", Es(t0.i), "demandé" ], [ "Recettes", Es(t0.r), "demandé" ], [ "Effet sur l’équilibre", Es(eq), "recettes moins dépenses", "fort" ], [ "À arbitrer", String(t0.att), "sur " + pl(t0.n, "proposition") ], [ "Dépenses retenues", t0.oui ? Es(t0.rd) : "—", t0.oui ? pl(t0.oui, "arbitrage") + " rendu" + (t0.oui > 1 ? "s" : "") : "aucun arbitrage rendu" ] ].map(k => '<div class="k ' + (k[3] || "") + '"><div class="l">' + k[0] + '<\/div><div class="v">' + k[1] + "<\/div><small>" + k[2] + "<\/small><\/div>").join("") + "<\/div><\/section>";
   const opt = (v, L) => L.map(o => '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + o[1] + "<\/option>").join("");

@@ -1,0 +1,192 @@
+{
+ "version": "2.0.0",
+ "date": "2026-12-27",
+ "dit": [
+  "Deux portes : « Ce qui arrive », pour qui planifie ; « Connaître un site », pour qui part sur place.",
+  "Un contrôle se note depuis la ligne en retard, la prochaine échéance se calcule.",
+  "« Entretenir la base » : contrôles, gestes, exemples à effacer."
+ ],
+ "ecrans": [
+  {
+   "titre": "Guichet unique",
+   "fichier": "guichet-unique.html",
+   "sha256": "43af646bacc434f5cd26657dcbc393960c52dfde9e08d6d8e58a0323be7a0779",
+   "anciens": []
+  },
+  {
+   "titre": "Ce qui arrive",
+   "fichier": "ce-qui-arrive.html",
+   "sha256": "4a23da3e3e988bc8ff9917ccf5f47600df6f7787f358586a53e025fe4c5af495",
+   "anciens": []
+  },
+  {
+   "titre": "Anomalies",
+   "fichier": "anomalies.html",
+   "sha256": "e6f2dc0b4840ad7d50f4380e30088fd882332bcc96dc9bff2a23e1949ba41365",
+   "anciens": []
+  },
+  {
+   "titre": "Lire un rapport PDF",
+   "fichier": "lire-un-rapport-pdf.html",
+   "sha256": "b8172f1bce050bf3fe4f3d4e4fe6ea701c3997255b0f6c56d33d6ebfd68d4de4",
+   "anciens": []
+  },
+  {
+   "titre": "Connaître un site",
+   "fichier": "connaitre-un-site.html",
+   "sha256": "adf588cf3074a9de150d3497211085156392993062bbdae33ba4cc214e6c7972",
+   "anciens": []
+  },
+  {
+   "titre": "Visite de sécurité",
+   "fichier": "visite-de-securite.html",
+   "sha256": "0c1953efac9b46db18b1fca64e5e074a71aff316d6ddf030d9825f1a0a458110",
+   "anciens": []
+  },
+  {
+   "titre": "Relevé sur place",
+   "fichier": "releve-sur-place.html",
+   "sha256": "1bfd7366363306e02be00b90615d89c6acf24e270282889048cd7c71bd0169e9",
+   "anciens": []
+  },
+  {
+   "titre": "Carte des sites",
+   "fichier": "carte-des-sites.html",
+   "sha256": "4d4952130380b3db5386e76eb7f9dbe689128f92bc423e5c8b36c48a05d6bcbe",
+   "anciens": []
+  },
+  {
+   "titre": "Rendre compte",
+   "autres": [
+    "Indicateurs et cartes"
+   ],
+   "fichier": "rendre-compte.html",
+   "sha256": "810c6de58eb85edb25ecf50bf5623a2f17f1f849afa9eb65918a43bd34fbb30d",
+   "anciens": []
+  },
+  {
+   "titre": "Entretenir la base",
+   "fichier": "entretenir-la-base.html",
+   "sha256": "b59f74a9a9479fb496796af2d9c57df4800772507851395db8db28f826412de1",
+   "anciens": []
+  },
+  {
+   "titre": "Listes et réglages",
+   "fichier": "listes-et-reglages.html",
+   "sha256": "b1c18704a1d8f99bd78830f4a69ec7bcf15b62fdb09ecb065951bb9035ec7cd5",
+   "anciens": []
+  }
+ ],
+ "colonnes": {
+  "Familles": [
+   "Libelle",
+   "Periodicite_mois",
+   "Penalite_jour"
+  ],
+  "Mainteneurs": [
+   "Nom"
+  ],
+  "Sites": [
+   "Nom",
+   "Typologie",
+   "Commune",
+   "Latitude",
+   "Longitude",
+   "Type_ERP",
+   "Categorie_ERP",
+   "Derniere_commission",
+   "Avis_commission",
+   "Prochaine_commission",
+   "Autres_noms",
+   "Nb_equipements",
+   "Nb_familles_en_retard",
+   "Nb_rapports_manquants",
+   "Nb_anomalies_ouvertes",
+   "Exemple"
+  ],
+  "Equipements": [
+   "Repere",
+   "Site",
+   "Famille",
+   "Type_equipement",
+   "Localisation",
+   "Etat",
+   "Rapprochement",
+   "Num_mainteneur",
+   "Motorisation",
+   "Date_installation",
+   "Date_releve",
+   "Source",
+   "Sous_contrat",
+   "Observations",
+   "Exemple"
+  ],
+  "Controles": [
+   "Libelle",
+   "Site",
+   "Famille",
+   "Date_visite",
+   "Type_intervention",
+   "Mainteneur",
+   "Resultat",
+   "Nb_controles",
+   "Date_reception",
+   "Rapport",
+   "Statut_rapport",
+   "Observations",
+   "Exemple"
+  ],
+  "Suivi": [
+   "Libelle",
+   "Site",
+   "Famille",
+   "Dernier_controle",
+   "Dernier_intervenant",
+   "Echeance_retenue",
+   "Jours_retard",
+   "Statut",
+   "Penalite_estimee",
+   "Rapports_manquants",
+   "Anomalies_ouvertes",
+   "Exemple"
+  ],
+  "Anomalies": [
+   "Description",
+   "Site",
+   "Famille",
+   "Equipement",
+   "Controle",
+   "Gravite",
+   "Date_constat",
+   "Statut",
+   "Suite",
+   "Date_levee",
+   "Exemple"
+  ],
+  "Equipe": [
+   "Fonction",
+   "Ne_sert_plus"
+  ],
+  "Controles_base": [
+   "Controle",
+   "Cle",
+   "Que_faire",
+   "Gravite",
+   "Constat",
+   "Nombre",
+   "Detail",
+   "Etat"
+  ],
+  "Entretien": [
+   "Geste",
+   "Pourquoi",
+   "Comment",
+   "Tous_les",
+   "Fonction",
+   "Suppleant",
+   "Fait_le",
+   "Prochaine_fois",
+   "Etat"
+  ]
+ }
+}

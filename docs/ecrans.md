@@ -30,7 +30,7 @@ Partout les mêmes gestes : ajouter, corriger, retirer, **annuler**. Un texte co
 ![Écran « Anomalies » : trois anomalies ouvertes dont une critique, un chemin en trois étapes, signalée, confiée, réparée, avec un point par anomalie, puis une carte par anomalie avec le bouton « C'est réparé »](images/ecran-anomalies.png)
 *Une autre table, une autre question, une autre image : ici, où en est chaque anomalie sur son chemin.*
 
-**[Voir les neuf images, et la question à laquelle chacune répond →](trouvailles.md)**
+**[Voir les treize images, et la question à laquelle chacune répond →](trouvailles.md)**
 
 ## « Entretenir la base », dans toutes les bases
 Une base que personne n'entretient se dégrade sans bruit. Cette page est dans tous les menus :
@@ -82,12 +82,29 @@ Cet essai compte plus que tous les contrôles automatiques. Dans une base réell
 ## Pour les personnes techniques
 Un moteur commun, un court réglage par page : [`assets/ecrans/LISEZMOI.md`](../construire-base-grist/assets/ecrans/LISEZMOI.md). La règle complète et la liste de contrôle : [`references/ecrans.md`](../construire-base-grist/references/ecrans.md). Coût à prévoir : ces écrans sont du code. Un seul moteur les rend tenables ; dix moteurs différents, non.
 
-**Où en sont les onze bases prêtes ?** Une est refaite : « Subventions ». Les dix autres s'ouvrent sur un guichet, un planning ou des écrans soignés, mais leur menu montre encore des tableaux, et la page « Entretenir la base » n'y est pas.
+## Onze bases, onze questions
+Les onze bases prêtes suivent la règle. Aucune n'est la copie d'une autre : pour chacune, on est parti de qui l'ouvre, et quand. La question change, donc l'image change.
 
-## Le voir en vrai : « Subventions »
+| Base | Qui l'ouvre en premier | Sa question | L'image |
+|---|---|---|---|
+| [Subventions](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions) | qui instruit, chaque matin | Quel dossier attend un geste ? | le chemin d’une demande, en sept stations |
+| [Relation avec les communes](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=relation-communes) | qui répond, chaque matin | Qui attend une réponse ? | les délais qui tombent |
+| [Prêt de salles](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=pret-salles) | l’accueil de la mairie, au téléphone | La salle est-elle libre ce samedi ? | les week-ends, salle par salle |
+| [Bâtiments](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=batiments-maintenance) | qui suit la sécurité, chaque semaine | Quel contrôle arrive ? | douze mois d’échéances |
+| [Ateliers et permanences](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=ateliers-permanences) | qui organise | Où reste-t-il des places ? | un calendrier |
+| [Aides en santé](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=sante-etudiants-professionnels) | qui instruit, avant de dire oui | Reste-t-il de quoi ? | une barre par enveloppe |
+| [Planning d’équipe](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-equipe) | qui valide les absences | Qui resterait présent ? | les dix jours à venir |
+| [Conventions et contrats](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=conventions-contrats) | qui les tient, une fois par mois | Que décider, et avant quand ? | les mois, au jour du préavis |
+| [Prêt de matériel](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=pret-materiel) | l’accueil, au comptoir | Qu’est-ce qui part, qu’est-ce qui revient ? | les jours, un par un |
+| [Parc de véhicules](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=parc-vehicules) | qui gère le parc | Lequel ne doit plus rouler ? | les mois, au contrôle technique |
+| [Budget d’une collectivité](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=budget-collectivite) | chaque direction, une fois par mois | Où en est le budget ? | une phrase, et une barre |
+
+Un clic sur un nom ouvre la base dans le navigateur : données inventées, rien à installer, rien n'est enregistré.
+
+## Une base, page par page : « Subventions »
 [![La base des subventions : au menu, guichet unique, suivre les dossiers, commission, versements, organismes, rendre compte, entretenir la base. À l'écran, « 6 dossiers attendent un geste » et le chemin de chaque demande, de l'arrivée au bilan](images/base-subventions-dossiers.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)
 
-Sept pages, aucun tableau. **[L'essayer dans le navigateur, sans rien installer](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)** : données inventées, rien n'est enregistré.
+Huit pages, aucun tableau.
 
 | La page | Qui l'ouvre, et quand |
 |---|---|
@@ -98,6 +115,7 @@ Sept pages, aucun tableau. **[L'essayer dans le navigateur, sans rien installer]
 | Organismes | toute l'équipe, quand un organisme appelle |
 | Rendre compte | la direction et les élus |
 | Entretenir la base | la personne qui la tient, chaque semaine |
+| Listes et réglages | la même personne, quand une fonction ou une liste change |
 
 ![La page « Commission » : « 6 dossiers prêts, 159 800 € demandés », une barre par enveloppe, et l'enveloppe Culture qui dépasserait de 10 000 € si tout était accordé](images/base-subventions-commission.png)
 *Une question par page. Ici : a-t-on encore de quoi tout accorder ?*

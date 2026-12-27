@@ -1,6 +1,6 @@
 ---
 name: conventions-contrats-grist
-description: "Refait et adapte la base Grist « Conventions et contrats » pour une collectivité ou une association : Ne plus découvrir une tacite reconduction trop tard : préavis calculés, alertes et rendez-vous. Utiliser dès que quelqu'un veut remplacer le tableau des conventions, et les rappels dans l'agenda de la personne qui est partie, refaire cette base avec ses propres mots et ses propres données, l'adapter à des assurances, ou parle de : convention, contrat, bail, échéance, préavis, partenaire."
+description: "Refait et adapte la base Grist « Conventions et contrats » pour une collectivité ou une association : Ne plus découvrir trop tard qu'une convention est repartie toute seule : la fin du préavis, pas la fin du contrat. Utiliser dès que quelqu'un veut remplacer le tableau des conventions, et les rappels dans l'agenda de la personne qui est partie, refaire cette base avec ses propres mots et ses propres données, l'adapter à des assurances, ou parle de : convention, contrat, bail, échéance, préavis, partenaire."
 license: EUPL-1.2
 ---
 
@@ -20,20 +20,23 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 ## Ce que contient la base
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
-| Partenaires | ce qu'on suit | 3 | 1 |
-| Conventions et contrats | ce qu'on suit | 13 | 2 |
-| Rendez-vous de suivi | ce qui se passe | 6 | 1 |
+| Partenaires | ce qu'on suit | 4 | 1 |
+| Conventions et contrats | ce qu'on suit | 14 | 2 |
+| Rendez-vous de suivi | ce qui se passe | 7 | 1 |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
-Écrans : « Guichet unique » (`ecrans/guichet-unique.html`) ; « Tableau de bord » (`ecrans/tableau-de-bord.html`).
+Écrans : « 📅 DÉCIDER À TEMPS » (`ecrans/decider-a-temps.html`) ; « 🔹 Rendez-vous de suivi » (`ecrans/rendez-vous-de-suivi.html`) ; « 🔹 Partenaires » (`ecrans/partenaires.html`) ; « RENDRE COMPTE » (`ecrans/rendre-compte.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`) ; « Reprendre un Excel » (`ecrans/reprendre-un-excel.html`).
 Actions du guichet : « voir », « voir-partenaire », « convention », « rendezvous », « partenaire », « suivre », « faire », « importer », « dossier ».
 
 ## Déroulé
 ### 1. Montrer
 Remettre `assets/bases-types/conventions-contrats.grist` (dans Grist : **Ajouter > Importer un document**), ou l'essai sans compte : https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=conventions-contrats
 À faire essayer :
-- Le chiffre « préavis à décider »
-- « Voir un partenaire », puis cliquer sur une convention
-- Tableau de bord : les échéances à venir
+- « Renouveler » une convention : la nouvelle période se calcule
+- « Rendez-vous de suivi » : le comité oublié est en rouge
+- « Partenaires » : tout ce qui lie à lui, pendant qu'il est au téléphone
 
 Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
 
@@ -49,7 +52,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 
 ### 3. Adapter
 Copier `assets/bases-types/conventions-contrats.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : les `choix` des colonnes ;
+- **les listes d'abord** : « Fonctions » ;
 - **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.

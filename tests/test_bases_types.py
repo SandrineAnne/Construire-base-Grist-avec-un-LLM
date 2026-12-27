@@ -39,7 +39,7 @@ def controle(fichier):
 
 
 def test_onze_bases():
-    assert len(NOMS) == 11 and {'sante-etudiants-professionnels', 'subventions', 'relation-communes', 'achats-stock-budget', 'budget-collectivite'} <= set(NOMS)
+    assert len(NOMS) == 11 and {'sante-etudiants-professionnels', 'subventions', 'relation-communes', 'pret-salles', 'budget-collectivite'} <= set(NOMS)
 
 
 @pytest.mark.parametrize('nom', NOMS)
@@ -56,28 +56,28 @@ def test_base_coherente_et_fictive(nom):
 
 
 @pytest.mark.parametrize('abime, message', [
-    (lambda b: b['widgets'][0]['config']['actions'][3]['champs'][0].update(col='Inconnue'), 'inconnue'),
+    (lambda b: b['widgets'][0]['config']['actions'][2]['champs'][0].update(col='Inconnue'), 'inconnue'),
     (lambda b: b['widgets'][0]['config']['groupes'][0][1].append('nulle-part'), 'nulle-part'),
-    (lambda b: b['widgets'][0]['config']['actions'][3]['champs'].append({'col': 'Montant', 'libelle': 'Montant', 'type': 'nombre'}), 'calculée'),
-    (lambda b: b['donnees_fictives']['Commandes'][0].update(Statut='Perdue'), 'Perdue'),
-    (lambda b: b['donnees_fictives']['Commandes'][0].update(Article=999), '999'),
-    (lambda b: b['donnees_fictives']['Commandes'][0].update(Demandee_le='bientôt'), 'illisible'),
+    (lambda b: b['widgets'][0]['config']['actions'][3]['champs'].append({'col': 'Sortis', 'libelle': 'Sortis', 'type': 'nombre'}), 'calculée'),
+    (lambda b: b['donnees_fictives']['Prets'][0].update(Statut='Perdu'), 'Perdu'),
+    (lambda b: b['donnees_fictives']['Prets'][0].update(Materiel=999), '999'),
+    (lambda b: b['donnees_fictives']['Prets'][0].update(Sortie_le='bientôt'), 'illisible'),
     (lambda b: b['widgets'][0].update(modele='absent.html'), 'absent.html'),
-    (lambda b: b['menu']['premier'].append('Rien'), 'Rien'),
+    (lambda b: b['menu'].update(premier=['Rien']), 'Rien'),
     (lambda b: b['widgets'][0]['config']['actions'].append(copy.deepcopy(b['widgets'][0]['config']['actions'][0])), 'deux actions'),            # la seconde ne s'ouvrirait jamais
-    (lambda b: b['widgets'].append({'page': 'Ailleurs', 'modele': '../../../README.md', 'table': 'Budget'}), 'README.md'),      # un écran propre à la base reste dans son dossier
+    (lambda b: b['widgets'].append({'page': 'Ailleurs', 'modele': '../../../README.md', 'table': 'Prets'}), 'README.md'),      # un écran propre à la base reste dans son dossier
     (lambda b: b['tables'][0]['colonnes'][0].update(defaut='1', formule='2'), 's\'excluent'),
     (lambda b: b['tables'][0]['colonnes'][0].update(defaut='1', defaut_suit=['Nulle_part']), 'Nulle_part'),
 ])
 def test_fichier_abime_refuse(tmp_path, abime, message):
-    b = copy.deepcopy(base('achats-stock-budget')); abime(b)
+    b = json.loads((BASES / 'pret-materiel.json').read_text(encoding='utf-8')); abime(b); shutil.copytree(BASES / 'pret-materiel', tmp_path / 'pret-materiel')
     (tmp_path / 'b.json').write_text(json.dumps(b, ensure_ascii=False), encoding='utf-8')
     r = controle(tmp_path / 'b.json')
     assert r.returncode != 0 and message in r.stdout + r.stderr, r.stdout + r.stderr
 
 
 @pytest.mark.parametrize('abime, message', [
-    (lambda b: b['widgets'].pop(), 'Entretenir la base'),
+    (lambda b: b['widgets'].pop(-2), 'Entretenir la base'),
     (lambda b: b['widgets'][1].update(page='Suivre les dossiers'), 'icône'),
     (lambda b: b['widgets'][1].update(page='📁 SUIVRE TOUS LES DOSSIERS'), 'icône'),
     (lambda b: b['widgets'][1].update(ecran='subventions/absent.js'), 'absent.js'),
@@ -158,7 +158,7 @@ def test_guichet_de_chaque_base_sans_injection(tmp_path, nom):
         nav, pg, er = ouvrir(p, tmp_path, b, tables(b, piege=True))
         assert 'absente' not in pg.inner_text('body').lower()                                        # toutes les colonnes citées existent
         actions = pg.eval_on_selector_all('.action[data-action]', 'bs => bs.map((b) => b.dataset.action)')
-        assert len(actions) == len(guichet(b)['config']['actions'])
+        assert len(actions) == sum(not a.get('discrete') for a in guichet(b)['config']['actions'])          # « discrete » : proposée seulement depuis une fiche
         pg.fill('#q', 'img'); pg.wait_for_timeout(80)
         for a in actions:
             pg.fill('#q', ''); pg.click(f'.action[data-action="{a}"]'); pg.wait_for_timeout(60)
@@ -179,28 +179,30 @@ def test_guichet_de_chaque_base_sans_injection(tmp_path, nom):
 
 def test_nombres_et_fiches_liees(tmp_path):
     pw = pytest.importorskip('playwright.sync_api')
-    b = base('achats-stock-budget')
+    b = base('sante-etudiants-professionnels')
     with pw.sync_playwright() as p:
         nav, pg, er = ouvrir(p, tmp_path, b, tables(b))
         cas = {'1 234,50 €': 1234.5, '1.234,50': 1234.5, '12,5': 12.5, '1\u202f000': 1000, '-3': -3, '45 km': 45, 7: 7, 'douze': None, '1,2,3': None, '': None}
         assert pg.evaluate('(c) => c.map(versNombre)', list(cas)) == list(cas.values())
-        pg.click('.action[data-action=commande]')
+        pg.click('.action[data-action=bourse]')
         ch = lambda lab: '#' + pg.evaluate("l => [...document.querySelectorAll('#corps label')].find((x) => x.textContent.trim().replace(/ \\*$/, '') === l).htmlFor", lab)
-        for lab in ('Service', 'Article', 'Fournisseur', 'Ligne de budget'):
-            pg.select_option(ch(lab), index=1)
-        pg.fill(ch('Quantité'), 'deux'); pg.fill(ch('Prix unitaire'), '1 000,50 €')
+        pg.select_option(ch('Personne'), index=2); pg.fill(ch('Objet'), 'Essai')
+        pg.fill(ch('Engagement de service (mois)'), 'deux'); pg.fill(ch('Montant'), '1 000,50 €')
         pg.wait_for_selector('#enregistrer[disabled]'); assert 'écrire seulement un nombre' in pg.inner_text('body')      # refus expliqué, rien d'écrit
-        n = len(b['donnees_fictives']['Commandes']); assert pg.evaluate('T.Commandes.id.length') == n
-        pg.fill(ch('Quantité'), '2,5'); pg.click('#enregistrer'); pg.wait_for_selector('#statut .msg.ok')
-        assert pg.evaluate('[T.Commandes.Quantite.at(-1), T.Commandes.Prix_unitaire.at(-1)]') == [2.5, 1000.5]                  # des nombres, pas du texte
-        revenir(pg)
-        # une fiche par table : la mémoire de l'une ne déborde pas sur l'autre, et chaque nom ouvre la sienne
-        pg.click('.action[data-action=voir-article]')
+        n = len(b['donnees_fictives']['Aides']); assert pg.evaluate('T.Aides.id.length') == n
+        pg.fill(ch('Engagement de service (mois)'), '12'); pg.click('#enregistrer'); pg.wait_for_selector('#statut .msg.ok')
+        assert pg.evaluate('[T.Aides.Engagement_mois.at(-1), T.Aides.Montant.at(-1)]') == [12, 1000.5]                  # des nombres, pas du texte
+        revenir(pg); pg.click('.action[data-action=voir]')
         if not pg.locator('dl.fiche').count():
             pg.locator('#corps [data-objet]').first.click()
-        pg.wait_for_selector('dl.fiche'); assert '1 234,5' in pg.inner_text('dl.fiche').replace('\u202f', ' ').replace('\xa0', ' ')
-        pg.locator('button[data-voir="voir-fournisseur"]').first.click(); pg.wait_for_timeout(100)
-        assert 'Délai moyen' in pg.inner_text('dl.fiche') and not er, er
+        pg.wait_for_selector('dl.fiche'); assert '1 234,5' in pg.inner_text('dl.fiche').replace('\u202f', ' ').replace('\xa0', ' ') and not er, er
+        nav.close()
+        # une fiche par table : la mémoire de l'une ne déborde pas sur l'autre, et chaque nom ouvre la sienne
+        b = base('relation-communes'); nav, pg, er = ouvrir(p, tmp_path, b, tables(b)); pg.click('.action[data-action=voir]')
+        if not pg.locator('dl.fiche').count():
+            pg.locator('#corps [data-objet]').first.click()
+        pg.wait_for_selector('dl.fiche'); pg.locator('button[data-voir="voir-contact"]').first.click(); pg.wait_for_timeout(100)
+        assert 'Téléphone' in pg.inner_text('dl.fiche') and not er, er
         nav.close()
 
 

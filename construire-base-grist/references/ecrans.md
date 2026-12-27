@@ -5,7 +5,7 @@
 
 Une page du menu ne montre jamais un tableau brut. Elle montre un écran pensé pour la personne qui s'en sert, pas pour celle qui gère la base, et réussi dès la première ouverture. Les tableaux existent toujours, dans « Données source », en bas du menu : ils servent à dépanner, à trier, à coller cinquante lignes.
 
-Modèle prêt à régler : `assets/ecrans/` (moteur commun, sept écrans d'exemple, assembleur, essais). Mode d'emploi : `assets/ecrans/LISEZMOI.md`.
+Modèle prêt à régler : `assets/ecrans/` (moteur commun, huit écrans d'exemple, assembleur, essais). Mode d'emploi : `assets/ecrans/LISEZMOI.md`.
 
 ## A. Partir du geste, pas de la table
 
@@ -25,7 +25,8 @@ Puis choisir le niveau, geste par geste :
 
 - **Un geste peut croiser plusieurs tables.** Les pages les plus utiles ne correspondent à aucune table.
 - **Deux gestes de la même personne au même moment** tiennent sur le même écran, en deux parties.
-- **Une table que personne n'ouvre** (liste de référence) se règle dans l'écran « Réglages », pas dans une page à elle.
+- **Une table que personne n'ouvre** (liste de référence) se règle dans « Listes et réglages » (`ecrans/listes.js`), pas dans une page à elle.
+- **Deux bases ne posent pas la même question.** Ne jamais recopier les pages d'une base sur une autre : en relisant les menus côte à côte, deux premières pages identiques sont un signe qu'on a copié au lieu de demander.
 
 ## B. Le guichet unique
 
@@ -64,6 +65,10 @@ Une image se choisit pour la question que l'on se pose devant cette table. **Un 
 | Où en est chaque chose, sur un chemin ? | des stations reliées, un point par ligne | `o.parcours` |
 | Qu'est-ce qui a changé, qu'est-ce qui vient ? | une ligne avec « aujourd'hui » | `o.ligne`, `ecrans/changements.js` |
 | A-t-on encore de quoi ? | une barre par enveloppe | `o.barres`, `bases-types/subventions/commission.js` |
+| Qu'est-ce qui est libre ? | des cases, un lieu par ligne, un jour par colonne ; une case libre se clique | `o.cases`, `bases-types/pret-salles/reserver.js` |
+| Que se passe-t-il ces prochains jours ? | une colonne par jour | `bases-types/pret-materiel/comptoir.js` |
+| Qui resterait, si je dis oui ? | les absents par jour, et la conséquence écrite sur la carte | `bases-types/planning-equipe/valider.js` |
+| Depuis quand ? | des tranches, du plus récent à « jamais » | `bases-types/relation-communes/visite.js` |
 | Quels jours sont pris ? | le calendrier de l'année, on clique sur un jour | `ecrans/calendrier.js` |
 | Combien reste-t-il avant de refaire ? | une jauge sur chaque carte | `jauge` |
 | Quelle part est couverte ? | une jauge et ses deux nombres, « 262 sur 325 » | `jauge` |

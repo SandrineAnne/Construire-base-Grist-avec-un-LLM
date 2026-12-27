@@ -24,6 +24,7 @@
      questions propres au service. Sans IA ni appel réseau : la question tapée reste dans le navigateur.
      Module « prise en main » recopié tel quel depuis assets/prise-en-main/ (tests/verifier.py contrôle les copies).
      Aucune bibliothèque extérieure : le lecteur de fichiers .xlsx est dans ce fichier. -->
+<title>Guichet unique</title>
 <script src="grist-plugin-api.js"></script>
 <script>
 /* recherche-listes (modèle 2.7.5) : un champ de recherche au-dessus de chaque liste déroulante d'au moins 7 choix du widget.
@@ -1120,7 +1121,7 @@
 }
 @media print{.pem-as-btn,.pem-as{display:none!important}}
 
-</style>
+</style><style>:root{--encre:#1a2145;--second:#515a7c;--fond:#f3f5fc;--carte:#fff;--voile:#f3f5fc;--trait:#dbe0f0;--bord:#76809c;--bleu:#283583;--sur:#fff;--pale:#e6eafa;--turq:#44bdd0;--turq-p:#dff3f7;--turq-t:#0f5a6b;--saumon:#d9503f;--saumon-p:#fde6e2;--rouge:#a3201c;--jaune:#f2b01e;--jaune-p:#fdeec9;--ocre:#6b4a00;--vert:#2b7349;--vert-p:#e0f3e6;--pt-vert:#3d9a63;--pt-gris:#b3bbda;--ombre:0 1px 2px #1b256312,0 5px 18px #1b256312;--ciel:linear-gradient(#0f1640,#1f2a6b)}[data-grist-appearance=dark]{--encre:#eef1f8;--second:#b9c1d6;--fond:#1d2131;--carte:#282d40;--voile:#31374d;--trait:#434a66;--bord:#96a0bc;--bleu:#b7c1ff;--sur:#141a3a;--pale:#39426a;--turq-p:#17404b;--turq-t:#a8e6f1;--saumon-p:#5a2a2c;--rouge:#ffb9b5;--jaune-p:#4d3d16;--ocre:#ffdf96;--vert:#7fd3a0;--vert-p:#1e4630;--pt-vert:#5dbd85;--pt-gris:#6f7898;--ombre:none}.ex{background:#ffd66b;color:#3d2d00;border-radius:99px;padding:.05rem .7rem;font-size:.9rem;font-weight:600}.pour{background:#ffffff24;color:#fff;border-radius:99px;padding:.05rem .75rem;font-size:.9rem;font-weight:600}@media screen{:root{--turq:#44bdd0;--navy:var(--bleu);--rose:#d9503f;--jaune:#f2b01e;--rouge:#a3201c}[data-grist-appearance=dark]{--rouge:#ffb9b5}body{padding:0;font:400 16px/1.5 var(--grist-theme-font-family,'Segoe UI',system-ui,sans-serif);color:var(--encre);background:var(--fond);overflow-x:clip}.wrap{max-width:none;padding:0 max(1.4rem,calc(50vw - 620px)) 5.5rem}header{margin:0 calc(-1 * max(1.4rem,calc(50vw - 620px))) 1.3rem;padding:.9rem max(1.4rem,calc(50vw - 620px)) 1.1rem;border:0;background:var(--ciel);color:#fff}header h1,[data-grist-appearance=dark] header h1{color:#fff;font-size:clamp(1.55rem,3.1vw,2.35rem);line-height:1.1;font-weight:750;letter-spacing:-.03em}header p{color:#d6dcf7;font-size:1.04rem;margin-top:.3rem}header .pem-btn{background:#ffffff24;border-color:#ffffff52;color:#fff;border-radius:12px;min-height:40px;padding:.35rem .95rem}header .pem-btn .pem-q{background:#ffd66b;color:#3d2d00}h2,h3,[data-grist-appearance=dark] h2,[data-grist-appearance=dark] h3{color:var(--encre);letter-spacing:-.01em}h2{font-size:1.32rem}h3{font-size:1.08rem}h2.groupe{font-size:1.16rem;text-transform:none;letter-spacing:-.01em;color:var(--encre);margin:1.7rem 0 .6rem}.aide,.action span.d,.chiffre span,.barre-haut .fil,.barre-haut .echap{font-size:.95rem;color:var(--second)}.action,.chiffre,.carte,details.debut,details.tableur{background:var(--carte);border:2px solid transparent;border-radius:16px;box-shadow:var(--ombre)}.action{padding:1rem 1.1rem}.action b,[data-grist-appearance=dark] .action b{color:var(--encre);font-size:1.05rem;line-height:1.35}.action .ic{font-size:1.6rem}.action:hover,.chiffre:hover{border-color:var(--bleu)}.chiffre b,[data-grist-appearance=dark] .chiffre b{font-size:2.1rem;line-height:1.15;font-weight:750;letter-spacing:-.02em;color:var(--bleu)}.chiffre b.alerte,[data-grist-appearance=dark] .chiffre b.alerte{color:var(--rouge)}details.debut,details.tableur{padding:.8rem 1.1rem}details.debut{background:var(--pale);box-shadow:none}details > summary,[data-grist-appearance=dark] details > summary{color:var(--bleu);font-weight:650}.situations li,.avant li,dl.fiche div{border-color:var(--trait)}input[type=text],input[type=date],input[type=file],input[type=search],select,textarea{color:var(--encre);background:var(--carte);border:1.5px solid var(--bord);border-radius:12px;min-height:44px}#q{font-size:1.08rem;min-height:52px;padding:.6rem 1.1rem}label{font-size:1rem;font-weight:650}.btn,.btn.lien{border-radius:12px;min-height:44px;font-weight:650;border-width:1.5px}.btn.main{background:var(--bleu);color:var(--sur)}.btn.sec,.btn.lien,[data-grist-appearance=dark] .btn.lien{color:var(--bleu);border-color:var(--bleu)}.barre-haut{background:var(--fond);border-bottom:1px solid var(--trait)}.puce{background:var(--carte);border:1.5px solid var(--trait)}.etq{border-radius:99px;font-size:.9rem}.travail{background:var(--pale);border-radius:12px}.msg{border-radius:12px}:focus-visible{outline:3px solid var(--encre) !important;outline-offset:2px}header :focus-visible{outline-color:#ffd66b !important}.pem-as-btn{border-radius:99px}}</style>
 
 <div class="wrap">
   <header>
@@ -1178,7 +1179,7 @@ const VERSION = '2.3.0';
      journal    table où chaque fichier importé ou vérifié est noté (facultative) : { table, empreinte, verifie } obligatoires
                 (un fichier vérifié à la main n'est plus proposé), { date, fichier, chemin, bilan } facultatives
 
-   groupes    rangement des tuiles par intention · debut : encadré du nouvel arrivant (situations → action, lexique)
+   groupes    rangement des tuiles par intention (une action hors groupe va dans « Autres actions », sauf si elle porte discrete: true : l'import s'en sert, l'accueil ne la montre pas) · debut : encadré du nouvel arrivant (situations → action, lexique)
    chiffres   les chiffres du jour ; chacun ouvre l'action qui permet de le faire baisser
               si : { col, egal } · { col, hors: [...] } · { col, depuisJours } · { col, dansJours } · { col, passe: true }
    tableur    « Je faisais ça dans mon tableur : où est-ce ici ? »
@@ -1827,7 +1828,7 @@ function accueil() {
     const as = g[1].map(action).filter(Boolean); as.forEach((a) => { vues[a.id] = 1; });
     if (as.length) tuiles += '<h2 class="groupe">' + esc(g[0]) + '</h2><div class="actions" data-tuto="groupe-' + gi + '">' + as.map(tuile).join('') + '</div>';
   });
-  const autres = ACTIONS.filter((a) => !vues[a.id]);
+  const autres = ACTIONS.filter((a) => !vues[a.id] && !a.discrete);
   if (autres.length) tuiles += (tuiles ? '<h2 class="groupe">Autres actions</h2>' : '') + '<div class="actions">' + autres.map(tuile).join('') + '</div>';
   const deb = CONFIG.debut; let debut = '';
   if (deb) {

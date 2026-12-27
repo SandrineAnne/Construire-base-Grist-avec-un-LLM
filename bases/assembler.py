@@ -33,9 +33,7 @@ ECRANS = {'guichet.html': 'La page d\'entrée : chercher, voir une fiche, saisir
           'fiche-selection.html': 'Une fiche d\'une page sur le site choisi, à imprimer', 'analyseur-pdf.html': 'Lit un rapport PDF et propose les anomalies à enregistrer',
           'formulaire-saisie.html': 'Saisie sur place, au téléphone ou à la tablette', 'statistiques.html': 'Statistiques, zones blanches et PDF pour les élus',
           'carte-seances.html': 'Carte des séances, filtrée par dates, thème et intervenant', 'planning-equipe.html': 'La grille du mois, la pose des jours et les soldes',
-          'budget-collectivite/directions.html': 'Où en est le budget, ligne par ligne, points d\'attention, tendances, propositions',
-          'budget-collectivite/consolidation.html': 'Toutes les propositions validées : arbitrages, totaux, export',
-          'budget-collectivite/syntheses.html': 'La feuille pour les élus et les rapports en Word'}
+          }
 COMMUNS = ['LICENSE', 'references/bases-types.md', 'references/guichet.md', 'references/widgets.md', 'references/questionnaire.md', 'references/reprise-donnees.md', 'references/rapatriement-local.md',
            'references/fiche-service-informatique.md', 'references/droits.md', 'scripts/poser_droits.py', 'scripts/fabriquer_base.py', 'scripts/creer_base_grist.py', 'scripts/valider_schema.py', 'scripts/modeles_import.py',
            'scripts/preparer_import.py', 'scripts/importer_grist.py', 'scripts/inspecter_grist.py', 'scripts/fiche_utilisateur.py', 'scripts/analyser_tableurs.py']
@@ -73,10 +71,13 @@ def versions(i, E):
     b = lire(i); f = ICI / i / 'ecrans/versions.json'
     if not b.get('nouveautes'):
         return None
-    avant = {e['titre']: e for e in json.loads(f.read_text(encoding='utf-8'))['ecrans']} if f.exists() else {}; L = []
-    for _, nom, h, _ in E:
-        t, s = re.search(r'<title>([^<]*)</title>', h)[1], hashlib.sha256(h.encode()).hexdigest(); a = avant.get(t, {})
-        L.append({'titre': t, 'fichier': nom, 'sha256': s, 'anciens': [x for x in dict.fromkeys(a.get('anciens', []) + ([a['sha256']] if a else [])) if x != s][-40:]})
+    avant = {t: e for e in json.loads(f.read_text(encoding='utf-8'))['ecrans'] for t in [*e.get('autres', []), e['titre']]} if f.exists() else {}; L = []
+    origine = lambda m: (re.search(r'<title>([^<]*)</title>', fabriquer_base.chemin_widget(m).read_text(encoding='utf-8')) or [0, ''])[1] if m.endswith('.html') else ''
+    tous = [re.search(r'<title>([^<]*)</title>', h)[1] for _, _, h, _ in E] + [origine(m) for *_, m in E]; assert len(set(tous[:len(E)])) == len(E), f'{i} : deux écrans portent le même titre'
+    for _, nom, h, m in E:
+        t, s = re.search(r'<title>([^<]*)</title>', h)[1], hashlib.sha256(h.encode()).hexdigest(); o = origine(m); autres = [o] if o and o != t and tous.count(o) == 1 else []   # le titre du modèle, porté par les bases plus anciennes
+        a = avant.get(t) or next((avant[x] for x in autres if x in avant), {})
+        L.append({'titre': t, **({'autres': autres} if autres else {}), 'fichier': nom, 'sha256': s, 'anciens': [x for x in dict.fromkeys(a.get('anciens', []) + ([a['sha256']] if a else [])) if x != s][-40:]})
     n = b['nouveautes'][0]; assert n['version'] == b['version'], f'{i} : dire dans « nouveautes » ce que change la version {b["version"]}'
     return json.dumps({'version': n['version'], 'date': n['date'], 'dit': n['dit'], 'ecrans': L, 'colonnes': {t['id']: [c['id'] for c in t['colonnes']] for t in b['tables']}}, ensure_ascii=False, indent=1) + '\n'
 

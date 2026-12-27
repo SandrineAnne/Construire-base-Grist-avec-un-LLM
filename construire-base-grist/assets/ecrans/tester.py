@@ -56,7 +56,9 @@ with sync_playwright() as pw:
             if x: k = int(x.query_selector('b').inner_text()); x.click(); v = p.evaluate("i => document.querySelectorAll('main > section')[i].querySelectorAll('.fic').length", int(q.split(':')[0])); ok(v == min(k, 40), f'{e} : « {q} » annonce {k}, montre {v}')
         if a.captures: pathlib.Path(a.captures).mkdir(parents=True, exist_ok=True); p.screenshot(path=f'{a.captures}/{e}.png')
         p.context.close(); p = ouvrir(b, f, D)
-        if premier(p):
+        vu = premier(p)
+        if vu and p.evaluate('ECRAN.reglage.sections.every(s => !s.champs)'): ok(p.query_selector('.fic.ici'), f'{e} : un point mène à sa carte')
+        elif vu:
             ok(ouverte(p), f'{e} : la fiche s’ouvre'); m = re.findall('.{0,20}(?:' + LAID + ').{0,10}', net(p.inner_text('#corps'))); ok(not m, f'{e} : mot technique dans la fiche {m[:2]}'); p.keyboard.press('Escape'); ok(not ouverte(p), f'{e} : Échap ferme'); premier(p); c = next((x for x in p.query_selector_all('#corps textarea, #corps input[type=text]') if x.is_visible() and not x.get_attribute('list')), None)
             if c: c.fill('Un essai'); p.keyboard.press('Escape'); ok(ouverte(p) and 'enregistré' in faux(p), f'{e} : un texte commencé est protégé'); p.evaluate('REFUS = true'); p.click('#corps [type=submit]'); p.wait_for_timeout(150); ok(ouverte(p) and faux(p), f'{e} : un refus s’explique et la fiche reste ouverte')
         ok(not p.err, f'{e} : erreur en cours de route {p.err[:1]}'); p.context.close()
@@ -66,14 +68,16 @@ with sync_playwright() as pw:
             x = next((y for y in p.query_selector_all('main .gestes button') if net(y.inner_text()) == nom), None)
             if x and ouvre: x.click(); ok(ouverte(p) and not faux(p), f'{e} : « {nom} » ouvre la saisie'); p.keyboard.press('Escape'); ok(not ouverte(p), f'{e} : « {nom} » se referme')
             elif x and sur:
-                T0 = p.evaluate('JSON.stringify(T)'); x.click(); ok(p.evaluate('ACTES.length') == 0 and 'confirmer' in net(p.inner_text('#mot')), f'{e} : « {nom} » demande confirmation'); p.click('main .gestes button:has-text("Oui, confirmer")'); p.wait_for_timeout(250); ok(p.evaluate('ACTES.length') > 0, f'{e} : « {nom} » s’exécute au second clic'); p.click('#mot button'); p.wait_for_timeout(250)
+                T0 = p.evaluate('JSON.stringify(T)'); N0 = p.evaluate('ACTES.length'); x.click(); ok(p.evaluate('ACTES.length') == N0 and 'confirmer' in net(p.inner_text('#mot')), f'{e} : « {nom} » demande confirmation'); p.click('main .gestes button:has-text("Oui, confirmer")'); p.wait_for_timeout(250); ok(p.evaluate('ACTES.length') > N0, f'{e} : « {nom} » s’exécute au second clic'); p.click('#mot button'); p.wait_for_timeout(250)
                 ok(p.evaluate('Object.values(JSON.parse(%s)).every((t, i) => t.id.length === Object.values(T)[i].id.length)' % json.dumps(T0)), f'{e} : « {nom} » s’annule en entier'); ok(not p.err, f'{e} : « {nom} » {p.err[:1]}')
+        q = p.query_selector('main .pnt')
+        if q: q.click(); p.wait_for_timeout(120); ok(not p.err and (ouverte(p) or p.query_selector('.fic.ici')), f'{e} : un point de l’image ne mène nulle part {p.err[:1]}')
         p.context.close()
         for t in T[:1]:
             X = copy.deepcopy(D); X[t]['Colonne_neuve'] = ['' for _ in X[t]['id']]; C = X['_grist_Tables_column']
             for k, v in dict(id=99999, colId='Colonne_neuve', parentId=X['_grist_Tables']['tableId'].index(t) + 1, label='Colonne neuve', type='Text', isFormula=False, formula='', description='', widgetOptions='', visibleCol=0).items(): C[k].append(v)
             p = ouvrir(b, f, X)
-            if premier(p): ok('Colonne neuve' in net(p.text_content('#corps')), f'{e} : une colonne ajoutée par le service apparaît seule')
+            if premier(p) and ouverte(p): ok('Colonne neuve' in net(p.text_content('#corps')), f'{e} : une colonne ajoutée par le service apparaît seule')
             p.context.close(); X = copy.deepcopy(D); X[t].pop(LU[t].split(' ')[0]); p = ouvrir(b, f, X); ok(not p.err and p.is_visible('#manque'), f'{e} : une colonne perdue est signalée {p.err[:1]}'); p.context.close()
         for nom, change in (('une ligne vide', lambda L, q: L and L.__setitem__(0, None)), ('tables vides', lambda L, q: L.clear())):
             X = copy.deepcopy(D)

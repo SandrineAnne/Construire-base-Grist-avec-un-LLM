@@ -38,7 +38,7 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. [`preparer-import-grist.html`](../../construire-base-grist/assets/outils-navigateur/) prépare toutes les tables d'un coup, sur votre poste. [Comment s'en servir](../../construire-base-grist/references/reprise-donnees.md).
 
 ## Je connais un peu Grist : l'adapter
-**D'abord les listes.** Remplacer les valeurs inventées de : « Enveloppes », « Équipe ». Le reste suit.
+**D'abord les listes.** Remplacer les valeurs inventées de : « Enveloppes », « Fonctions ». Le reste suit.
 
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
@@ -47,7 +47,7 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | Dossiers | ce qu'on suit | 18 | 9 |
 | Décisions de commission | ce qui se passe | 6 | 1 |
 | Versements | ce qui se passe | 7 | 2 |
-| Équipe | liste de réglage | 2 | – |
+| Fonctions | liste de réglage | 2 | – |
 | Contrôles | suivi | 8 | 4 |
 | Entretien | ce qui se passe | 9 | 2 |
 
@@ -62,11 +62,12 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | 🔹 Organismes | Un organisme, son contact, tout ce qu'il a reçu | [`organismes.html`](ecrans/organismes.html) | [`organismes.js`](../../construire-base-grist/assets/bases-types/subventions/organismes.js) |
 | RENDRE COMPTE | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`rendre-compte.html`](ecrans/rendre-compte.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
 | 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
+| 🔹 Listes et réglages | Les listes que les autres pages proposent, et les fonctions du service | [`listes-et-reglages.html`](ecrans/listes-et-reglages.html) | [`listes.js`](../../construire-base-grist/assets/ecrans/ecrans/listes.js) |
 
 Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`subventions.json`](../../construire-base-grist/assets/bases-types/subventions.json)** : 8 tables, 63 colonnes dont 23 calculées, 7 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`subventions.json`](../../construire-base-grist/assets/bases-types/subventions.json)** : 8 tables, 63 colonnes dont 23 calculées, 8 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist

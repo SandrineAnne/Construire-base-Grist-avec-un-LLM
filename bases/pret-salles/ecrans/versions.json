@@ -1,0 +1,170 @@
+{
+ "version": "1.0.0",
+ "date": "2026-12-27",
+ "dit": [
+  "Première version : réserver, compléter le dossier, remettre la clé, tenir les tarifs."
+ ],
+ "ecrans": [
+  {
+   "titre": "Réserver",
+   "fichier": "reserver.html",
+   "sha256": "93a3d90881a2fc9a4320d4e08237f0d834a28519200456810be9a7c8c79c4417",
+   "anciens": []
+  },
+  {
+   "titre": "Chaque semaine",
+   "fichier": "chaque-semaine.html",
+   "sha256": "2f83abd6bd4e68d8abcfdcd4983ad39ad2784f055cd442c76c64fb562b2e60b6",
+   "anciens": []
+  },
+  {
+   "titre": "Dossiers en cours",
+   "fichier": "dossiers-en-cours.html",
+   "sha256": "d425e51377234b4ad4a0026a72f6836b2f4740303af112d9fad08a9a5fc80bd7",
+   "anciens": []
+  },
+  {
+   "titre": "Remettre les clés",
+   "fichier": "remettre-les-cles.html",
+   "sha256": "2ce0bf04b6c265e1d945148cf9c4279cc165a7d5cd7d8af0bc3fc7213ce208e5",
+   "anciens": []
+  },
+  {
+   "titre": "Salles et tarifs",
+   "fichier": "salles-et-tarifs.html",
+   "sha256": "80cc00e6c04f9346909311bf221255d35c60cf6990e4f5dfbd83d03202d040eb",
+   "anciens": []
+  },
+  {
+   "titre": "Rendre compte",
+   "autres": [
+    "Indicateurs et cartes"
+   ],
+   "fichier": "rendre-compte.html",
+   "sha256": "f5f40df80829b47aadec89847e1ef5929b659e9c81e48109a25a3d346d185cf7",
+   "anciens": []
+  },
+  {
+   "titre": "Entretenir la base",
+   "fichier": "entretenir-la-base.html",
+   "sha256": "e4956e48c48a7f977f1f9c8cf5e3a9d1b6fc7469110c09457ee5630a4e5438a1",
+   "anciens": []
+  },
+  {
+   "titre": "Listes et réglages",
+   "fichier": "listes-et-reglages.html",
+   "sha256": "7bbaf2a58ebfa793163ad98c1c646addcf79aa1f4377f6fedc1a62c8df24be49",
+   "anciens": []
+  }
+ ],
+ "colonnes": {
+  "Types_occupant": [
+   "Libelle",
+   "Sans_piece"
+  ],
+  "Salles": [
+   "Nom",
+   "Adresse",
+   "Effectif_maximal",
+   "Garantie",
+   "Pieces_jours",
+   "A_savoir",
+   "Ne_sert_plus",
+   "Exemple"
+  ],
+  "Tarifs": [
+   "Libelle",
+   "Salle",
+   "Pour",
+   "Formule",
+   "Prix",
+   "Exemple"
+  ],
+  "Occupants": [
+   "Nom",
+   "Type",
+   "Telephone",
+   "Courriel",
+   "Nb_reservations",
+   "Derniere",
+   "Exemple"
+  ],
+  "Reservations": [
+   "Libelle",
+   "Salle",
+   "Occupant",
+   "Occasion",
+   "Effectif",
+   "Le",
+   "Moment",
+   "Jusqu_au",
+   "Fin",
+   "Jours",
+   "Jours_occupes",
+   "Statut",
+   "Option_jusqu_au",
+   "Gratuit",
+   "Prix",
+   "A_payer",
+   "Recette",
+   "Valeur_offerte",
+   "Convention_le",
+   "Assurance_le",
+   "Paiement_le",
+   "Garantie_le",
+   "Cle_remise_le",
+   "Cle_rendue_le",
+   "Etat_sortie",
+   "Garantie_rendue_le",
+   "Suite",
+   "Manque",
+   "Situation",
+   "Exemple"
+  ],
+  "Creneaux": [
+   "Libelle",
+   "Salle",
+   "Occupant",
+   "Activite",
+   "Jour",
+   "Moment",
+   "Du",
+   "Au",
+   "Sauf_vacances",
+   "Exemple"
+  ],
+  "Periodes": [
+   "Motif",
+   "Nature",
+   "Salle",
+   "Du",
+   "Au",
+   "Exemple"
+  ],
+  "Equipe": [
+   "Fonction",
+   "Ne_sert_plus"
+  ],
+  "Controles_base": [
+   "Controle",
+   "Cle",
+   "Que_faire",
+   "Gravite",
+   "Constat",
+   "Nombre",
+   "Detail",
+   "Etat"
+  ],
+  "Entretien": [
+   "Geste",
+   "Pourquoi",
+   "Comment",
+   "Tous_les",
+   "Fonction",
+   "Suppleant",
+   "Fait_le",
+   "Prochaine_fois",
+   "Etat"
+  ]
+ }
+}

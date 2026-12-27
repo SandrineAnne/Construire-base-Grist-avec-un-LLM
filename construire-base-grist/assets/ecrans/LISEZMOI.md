@@ -4,7 +4,7 @@ Un seul moteur, un court réglage par page. La règle et le choix des écrans : 
 
 ```
 menu.json          le menu : les pages, leur ordre, l'écran de chacune
-ecrans/            un réglage par page, sept exemples (voir plus bas)
+ecrans/            un réglage par page, huit exemples (voir plus bas)
 charte.css         les couleurs, une seule fois pour toute la base
 moteur.js, .css    lit, cherche, affiche, enregistre, annule. Ne pas y toucher
 maj.js             la mise à jour des écrans en un clic
@@ -37,6 +37,7 @@ Un widget pèse 64 Ko au plus ; un écran en pèse environ 45.
 | `annonces.js` | ce que verra le destinataire, pendant la frappe | messages |
 | `equipe.js` | un point par tâche ; un réglage qui dit ce qu'il change | équipe et délais |
 | `entretenir.js` | contrôles et gestes d'entretien | **toutes les bases** |
+| `listes.js` | les listes de référence et les fonctions ; `fabriquer_base.py` la remplit d'après les tables | **toutes les bases** qui ont des listes |
 
 ## Un réglage
 
@@ -75,11 +76,15 @@ Une section est une liste de cartes et sa fiche :
 | `rapide` | un nombre qui se change sur la carte, `{ c, min, max, unite }` |
 | `apercu`, `dessus`, `dessous`, `replie` | un aperçu pendant la frappe, ce qui s'affiche autour du formulaire, le formulaire replié |
 
-Types de champ : `long`, `date`, `nombre`, `choix`, `liste` (on tape, elle propose), `case`, `puces`, `refs`, `lien`, `tel`, ou rien pour un texte court.
+Types de champ : `long`, `date`, `nombre`, `choix`, `liste` (on tape, elle propose), `case`, `puces`, `refs`, `lien`, `tel`, `couleur`, ou rien pour un texte court.
 
 `sansNom: true` refuse « M. » ou « Mme » suivi d'un nom. C'est une aide, pas une garantie.
 
-L'objet `o` : `B` (les tables lues), `par(table, id)`, `nom(table, id, colonne)`, `dit(date)`, `dans(date)`, `auj()`, `ouvres(n)` (n jours ouvrés, sans les jours fériés), `pl(n, 'jour', 'jours')`, `esc(texte)` **obligatoire pour tout texte de la base écrit en HTML**, `regle(cle, defaut)` (table `Reglages`), `enService(table, id)`, `eur(montant)`, et les images : `rond`, `colonnes`, `parcours`, `barres`, `ligne`, `legende`.
+L'objet `o` : `B` (les tables lues), `par(table, id)`, `nom(table, id, colonne)`, `dit(date)`, `dans(date)`, `auj()`, `ouvres(n)` (n jours ouvrés, sans les jours fériés), `pl(n, 'jour', 'jours')`, `esc(texte)` **obligatoire pour tout texte de la base écrit en HTML**, `regle(cle, defaut)` (table `Reglages`), `enService(table, id)`, `eur(montant)`, et les images : `rond`, `colonnes`, `parcours`, `barres`, `cases`, `ligne`, `legende`.
+
+Une section sans `champs` n'a pas de fiche : un clic sur un point mène à sa carte, encadrée.
+
+Hors de `o` : `ECRAN.mois` (`suite(de, n)` la liste des mois, `colonnes(M, lignes, date, point)`, `filtres(M, date)`, `nom(m)`), `ECRAN.abc(a, b)` (tri alphabétique, même avec une case vide), `ECRAN.bas(t)` (première lettre en minuscule).
 
 Couleurs des points et des étiquettes : `r` à traiter, `j` bientôt ou à relire, `v` fait, `b` en attente d'un autre, `n` rien à faire.
 

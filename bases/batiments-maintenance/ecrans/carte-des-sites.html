@@ -7,6 +7,7 @@
      Pour l’adapter : renommer les tables et colonnes lues, garder la structure ; couleurs dans les variables CSS en tête.
      Une carte vide dit toujours pourquoi (aucune ligne reçue, colonnes masquées, aucune coordonnée, fond bloqué) ;
      si la bibliothèque de carte ne se charge pas (réseau filtré), les sites s’affichent en liste. -->
+<title>Carte des sites</title>
 <script src="grist-plugin-api.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous" referrerpolicy="no-referrer">
 <!-- Empreinte (SRI) : le navigateur refuse la bibliothèque si son contenu a été modifié sur le serveur. À garder en cas d'hébergement interne. -->
@@ -26,7 +27,7 @@
   #secours { padding: 14px 18px; font-size: 13px; display: none; }
   #secours .alerte { background: #FFF4E0; border-left: 4px solid #c26a00; padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; }
   #secours table { border-collapse: collapse; width: 100%; } #secours td, #secours th { text-align: left; padding: 5px 8px; border-bottom: 1px solid #e4e6ee; }
-</style>
+</style><style>html,body,.etiquette,.panneau,.panneau select,.panneau input,.panneau button{font-family:var(--grist-theme-font-family,'Segoe UI',system-ui,sans-serif)}.etiquette{color:#1a2145;border:1.5px solid #dbe0f0;border-radius:99px;font-weight:650;font-size:.92rem;padding:.15rem .7rem;box-shadow:0 2px 8px #1b256326}.panneau{color:#1a2145;border-radius:16px;padding:.8rem 1rem;box-shadow:0 5px 18px #1b256333;font-size:.95rem}.panneau h3{color:#1a2145;font-size:1.05rem}.panneau i,.legende i{border:0;width:14px;height:14px}.panneau label.l{text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:600}.panneau select,.panneau input[type=date]{border:1.5px solid #76809c;border-radius:10px;min-height:36px;font-size:.92rem}.panneau button{border-radius:12px;min-height:36px;font-size:.92rem}.vide{border-radius:12px;font-size:1rem;padding:.6rem 1rem}</style>
 <div id="carte"></div>
 <div class="vide" id="vide" role="status"></div>
 <div id="secours"></div>

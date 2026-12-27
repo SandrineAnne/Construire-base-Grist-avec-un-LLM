@@ -1,0 +1,114 @@
+{
+ "version": "2.0.0",
+ "date": "2026-12-27",
+ "dit": [
+  "« Suivre le parc » : les contrôles techniques à venir, et l'entretien noté en trois gestes.",
+  "« Problèmes signalés » : le conducteur voit où en est ce qu'il a signalé.",
+  "« Entretenir la base » : contrôles, gestes, exemples à effacer."
+ ],
+ "ecrans": [
+  {
+   "titre": "Guichet unique",
+   "fichier": "guichet-unique.html",
+   "sha256": "0863720f08bf733950271c9ede3d4af8a385391e8349bdcb8326bc491945ed45",
+   "anciens": []
+  },
+  {
+   "titre": "Suivre le parc",
+   "fichier": "suivre-le-parc.html",
+   "sha256": "d3327bb03fe3385f948a979d99d4ce3d832cd013630b8456126c1b19e13c18db",
+   "anciens": []
+  },
+  {
+   "titre": "Problèmes signalés",
+   "fichier": "problemes-signales.html",
+   "sha256": "f8212e0c8ea7262cee2d71881e262fba8a2d37a8e66715f46127ab5e712b1bca",
+   "anciens": []
+  },
+  {
+   "titre": "Rendre compte",
+   "autres": [
+    "Indicateurs et cartes"
+   ],
+   "fichier": "rendre-compte.html",
+   "sha256": "991847f2b39e7502391f8adb0627dc75c5ecab271ab0095a9412b1794eee9156",
+   "anciens": []
+  },
+  {
+   "titre": "Entretenir la base",
+   "fichier": "entretenir-la-base.html",
+   "sha256": "6830e1446af04f2c888b16bb10b76f15a825a4ecd3721baf8ac257b235ff256a",
+   "anciens": []
+  },
+  {
+   "titre": "Listes et réglages",
+   "fichier": "listes-et-reglages.html",
+   "sha256": "a898e303c04906d73d735c131a52747339f7348b2ac71ed7d3df70b01423b617",
+   "anciens": []
+  }
+ ],
+ "colonnes": {
+  "Types": [
+   "Libelle",
+   "Premier_CT_mois",
+   "Periode_CT_mois"
+  ],
+  "Vehicules": [
+   "Nom",
+   "Type",
+   "Service",
+   "Energie",
+   "Mise_en_service",
+   "Km",
+   "Dernier_CT",
+   "Prochain_CT",
+   "Cout_total",
+   "Problemes",
+   "Situation",
+   "Exemple"
+  ],
+  "Interventions": [
+   "Libelle",
+   "Vehicule",
+   "Nature",
+   "Le",
+   "Km",
+   "Cout",
+   "Exemple"
+  ],
+  "Signalements": [
+   "Description",
+   "Vehicule",
+   "Le",
+   "Statut",
+   "Regle_le",
+   "Suite",
+   "Exemple"
+  ],
+  "Equipe": [
+   "Fonction",
+   "Ne_sert_plus"
+  ],
+  "Controles_base": [
+   "Controle",
+   "Cle",
+   "Que_faire",
+   "Gravite",
+   "Constat",
+   "Nombre",
+   "Detail",
+   "Etat"
+  ],
+  "Entretien": [
+   "Geste",
+   "Pourquoi",
+   "Comment",
+   "Tous_les",
+   "Fonction",
+   "Suppleant",
+   "Fait_le",
+   "Prochaine_fois",
+   "Etat"
+  ]
+ }
+}

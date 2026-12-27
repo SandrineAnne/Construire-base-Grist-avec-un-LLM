@@ -1,70 +1,86 @@
 {
- "version": "2.0.0",
+ "version": "2.1.0",
  "date": "2026-12-27",
  "dit": [
-  "Des écrans à la place des tableaux : dossiers, commission, versements, organismes.",
-  "« Entretenir la base » : neuf contrôles, six gestes, les exemples s'effacent d'un clic.",
-  "« Importer un dossier entier », au guichet, s'ouvre enfin."
+  "« Listes et réglages » : les fonctions du service se changent dans un écran.",
+  "Un clic sur un point mène toujours à sa carte."
  ],
  "ecrans": [
   {
    "titre": "Guichet unique",
    "fichier": "guichet-unique.html",
-   "sha256": "78de5d9dd93a902494823f25a6486a0e3e07532c5e51f8c2e5c3f4e1314f159b",
-   "anciens": []
+   "sha256": "86f99122dd3becf0736012865477dfa144afb6e1a8dd2873d4666d184ef3ae27",
+   "anciens": [
+    "78de5d9dd93a902494823f25a6486a0e3e07532c5e51f8c2e5c3f4e1314f159b"
+   ]
   },
   {
    "titre": "Suivre les dossiers",
    "fichier": "suivre-les-dossiers.html",
-   "sha256": "9b01eea8e8b11d240cf8fe2b9263953b364673dcf6e20e0fe73e346570ed79f8",
+   "sha256": "f3ef9566a15cb557c35885e9d74210e40d1ecc7cfc3b1076f62158e86540c0d9",
    "anciens": [
     "5253e10225103b3d8a97ab582a75a3ceb5184471cd642131b5cc28942b572669",
-    "2e434e81642e73766b390c403572312a8c996bd6d631a5d4d8e3dcb11588fcfe"
+    "2e434e81642e73766b390c403572312a8c996bd6d631a5d4d8e3dcb11588fcfe",
+    "9b01eea8e8b11d240cf8fe2b9263953b364673dcf6e20e0fe73e346570ed79f8"
    ]
   },
   {
    "titre": "Commission",
    "fichier": "commission.html",
-   "sha256": "b4c7087303ef372e52a444b5fc459c1c42ef9cefa3cb7e9ad51a6b1074175821",
+   "sha256": "ae07ebac0565b2295fc96bb6d57e83b5373cb55f6ed0e695b83dbc769e41485f",
    "anciens": [
     "0939efde5faca378c389da1d448ab68ca6f44b35866ed59f567375969e71dfc0",
-    "caeae107780b8faf85efb390ce296431961c54d47469c40a2ccdf9d17ceb069c"
+    "caeae107780b8faf85efb390ce296431961c54d47469c40a2ccdf9d17ceb069c",
+    "b4c7087303ef372e52a444b5fc459c1c42ef9cefa3cb7e9ad51a6b1074175821"
    ]
   },
   {
    "titre": "Versements",
    "fichier": "versements.html",
-   "sha256": "83532c4042323f915b1270ba32b04560282f44f80dfca25aea4761acc82efcfd",
+   "sha256": "0ba813de0e624dfed91ee7808190a23ba58467fb1cdfee8330b2342b03865ea9",
    "anciens": [
     "e74d407b4f5eed20cadd84820be785797cf4683387408ecd71d47ccd16f38563",
-    "832ad1a7e0b57ec854a40bb5b24d3eda1214caa6f31626e67b57dc36383f4e92"
+    "832ad1a7e0b57ec854a40bb5b24d3eda1214caa6f31626e67b57dc36383f4e92",
+    "83532c4042323f915b1270ba32b04560282f44f80dfca25aea4761acc82efcfd"
    ]
   },
   {
    "titre": "Organismes",
    "fichier": "organismes.html",
-   "sha256": "7662d2e9110f928ddccaa00f51f3e993b4cd37e0bbd889db7d31e20c0aeae6b0",
+   "sha256": "d05148ac5f484c52a7b657577c734bd4c78eab7e7c39a0b93b101873e9f2fe2d",
    "anciens": [
     "cfbeab02a9e645e0eeb1ba1bca8ee170703f51a9a0ca020988ac6e778b6d26de",
-    "514e2e3a8ee19f9554ec688ce0aef0be380677b5ed06c1c7ae828f5fe8442d18"
+    "514e2e3a8ee19f9554ec688ce0aef0be380677b5ed06c1c7ae828f5fe8442d18",
+    "7662d2e9110f928ddccaa00f51f3e993b4cd37e0bbd889db7d31e20c0aeae6b0"
    ]
   },
   {
-   "titre": "Indicateurs et cartes",
+   "titre": "Rendre compte",
+   "autres": [
+    "Indicateurs et cartes"
+   ],
    "fichier": "rendre-compte.html",
-   "sha256": "1dd63236598e3e7ad187ed357bc1f98afc0df77c4614686f592207550ed5e797",
+   "sha256": "4c40dfa76a8dfea1f4fa36eedd0d2ea1804ad9b460f244509f91859a7942c32d",
    "anciens": [
-    "4022f6f4a450abb362dfd07805ac3ccafff5d93fc65e57c88db27443ece1a9dc"
+    "4022f6f4a450abb362dfd07805ac3ccafff5d93fc65e57c88db27443ece1a9dc",
+    "1dd63236598e3e7ad187ed357bc1f98afc0df77c4614686f592207550ed5e797"
    ]
   },
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "3bf55add219028cd112b13408124334fa25ba07c7f030fd2875a8c8f76357d67",
+   "sha256": "80dd360887c7280348e50b8c8c0e6e340e47620e5ddd517fe8836ab6098c958e",
    "anciens": [
     "25ffcc9bfc00dee26ed35be23462bcbe9cded4f57e23a17652d03fda57097667",
-    "3ebebc81498d4043c29413b3060b3ed21a6fefef519a05134ffa639196457018"
+    "3ebebc81498d4043c29413b3060b3ed21a6fefef519a05134ffa639196457018",
+    "3bf55add219028cd112b13408124334fa25ba07c7f030fd2875a8c8f76357d67"
    ]
+  },
+  {
+   "titre": "Listes et réglages",
+   "fichier": "listes-et-reglages.html",
+   "sha256": "7804b77a88f88a9a76b27a65f3668d0e1a586f2f46ce9e03ac54ea78b80fab6f",
+   "anciens": []
   }
  ],
  "colonnes": {

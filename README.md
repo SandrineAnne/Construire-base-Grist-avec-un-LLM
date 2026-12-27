@@ -32,13 +32,13 @@ Personne ne devrait avoir à comprendre la base pour faire son travail. Chaque p
 
 [![Avant : un tableau de seize lignes à déchiffrer. Après : le même, avec « 16 équipements : 2 en retard, 3 bientôt », les échéances de l'année et une carte par équipement](docs/images/ecran-avant-apres.png)](docs/ecrans.md)
 
-**[Comment, et ce que cela change →](docs/ecrans.md)** · **[Neuf images qui remplacent un tableau →](docs/trouvailles.md)** · **[Ce qui se fait tout seul, la nuit →](docs/automatiser.md)**
+**[Comment, et ce que cela change →](docs/ecrans.md)** · **[Treize images qui remplacent un tableau →](docs/trouvailles.md)** · **[Ce qui se fait tout seul, la nuit →](docs/automatiser.md)**
 
 ## Onze bases à ouvrir tout de suite
 
 **[Les essayer dans le navigateur, sans compte ni installation →](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)**
 
-[![Six des onze bases : aides aux étudiants et professionnels de santé, subventions, relation avec les communes, achats-stock-budget, bâtiments, planning d'équipe](docs/images/bases-pretes.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)
+[![Six des onze bases : aides aux étudiants et professionnels de santé, subventions, prêt de salles, relation avec les communes, bâtiments, planning d'équipe](docs/images/bases-pretes.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)
 
 **La dernière née : le budget d'une collectivité.** Chaque direction lit en une phrase où en sont ses crédits et note ses besoins. Les finances arbitrent, la feuille pour les élus se met à jour seule.
 
@@ -46,7 +46,7 @@ Personne ne devrait avoir à comprendre la base pour faire son travail. Chaque p
 
 **[Le modèle, le code, et comment la refaire avec les chiffres de votre collectivité →](docs/cas-budget.md)**
 
-Et aussi : subventions, aides en santé, relation avec les communes, achats et budget, bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules. Tout y est inventé, vous ne pouvez rien casser. **[Chacune a sa page, pour la refaire chez vous : débutant, un peu à l'aise, ou développeur →](bases/README.md)**
+Et aussi : subventions, prêt de salles, aides en santé, relation avec les communes, bâtiments, ateliers, planning, conventions, prêt de matériel, véhicules. Aucune n'est la copie d'une autre : chacune part de [qui l'ouvre, et de sa question](docs/ecrans.md#onze-bases-onze-questions). Tout y est inventé, vous ne pouvez rien casser. **[Chacune a sa page, pour la refaire chez vous : débutant, un peu à l'aise, ou développeur →](bases/README.md)**
 
 ## Ce que ça change
 - **Pour l'équipe** : une page d'entrée dans les mots du métier, une aide intégrée, et la même chose saisie deux fois est refusée.

@@ -1,6 +1,6 @@
 ---
 name: relation-communes-grist
-description: "Refait et adapte la base Grist « Relation avec les communes et partenaires » pour une collectivité ou une association : Un CRM de collectivité : fiche à 360°, contacts, visites, demandes avec délai de réponse, projets par étape et relances. Utiliser dès que quelqu'un veut remplacer le carnet d'adresses partagé, le tableau des demandes, les comptes rendus de visite éparpillés, refaire cette base avec ses propres mots et ses propres données, l'adapter à le suivi des usagers d'un service, ou parle de : crm, commune, partenaire, maire, demande, relance, projet, contact."
+description: "Refait et adapte la base Grist « Relation avec les communes et partenaires » pour une collectivité ou une association : Répondre à temps, tenir ses promesses de rappel, et ne jamais arriver chez un maire sans savoir ce qu'il attend. Utiliser dès que quelqu'un veut remplacer le carnet d'adresses partagé, le tableau des demandes, les comptes rendus de visite éparpillés, refaire cette base avec ses propres mots et ses propres données, l'adapter à le suivi des usagers d'un service, ou parle de : crm, commune, partenaire, maire, demande, relance, projet, contact."
 license: EUPL-1.2
 ---
 
@@ -21,22 +21,25 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
 | Thèmes et délais | liste de réglage | 2 | – |
-| Organisations | ce qu'on suit | 7 | 4 |
-| Contacts | ce qu'on suit | 5 | – |
-| Demandes | ce qui se passe | 11 | 4 |
-| Projets accompagnés | ce qu'on suit | 8 | – |
-| Échanges et relances | ce qui se passe | 9 | 1 |
+| Organisations | ce qu'on suit | 8 | 4 |
+| Contacts | ce qu'on suit | 6 | – |
+| Demandes | ce qui se passe | 12 | 4 |
+| Projets accompagnés | ce qu'on suit | 9 | – |
+| Échanges et relances | ce qui se passe | 10 | 1 |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
-Écrans : « Guichet unique » (`ecrans/guichet-unique.html`) ; « Tableau de bord des demandes » (`ecrans/tableau-de-bord-des-demandes.html`) ; « Tableau de bord des projets » (`ecrans/tableau-de-bord-des-projets.html`).
+Écrans : « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 📬 RÉPONDRE » (`ecrans/repondre.html`) ; « 🔹 Échanges et relances » (`ecrans/echanges-et-relances.html`) ; « 🤝 PRÉPARER UNE VISITE » (`ecrans/preparer-une-visite.html`) ; « 🔸 Projets » (`ecrans/projets.html`) ; « RENDRE COMPTE » (`ecrans/rendre-compte.html`) ; « Chiffres des projets » (`ecrans/chiffres-des-projets.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
 Actions du guichet : « voir », « voir-contact », « demande », « echange », « projet », « contact », « organisation », « repondre », « relancer », « avancer », « importer », « dossier ».
 
 ## Déroulé
 ### 1. Montrer
 Remettre `assets/bases-types/relation-communes.grist` (dans Grist : **Ajouter > Importer un document**), ou l'essai sans compte : https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=relation-communes
 À faire essayer :
-- « Voir une organisation », puis cliquer sur un contact : les fiches s’enchaînent
-- Le chiffre « sans échange depuis 6 mois »
-- Tableau de bord des projets : le montant par étape
+- « Préparer une visite » : « Copier la fiche de visite », puis la coller dans un message
+- « Répondre » : prendre une demande en charge, puis y répondre
+- « Projets » : faire passer un projet à l'étape suivante
 
 Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
 
@@ -52,7 +55,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 
 ### 3. Adapter
 Copier `assets/bases-types/relation-communes.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : « Thèmes et délais » ;
+- **les listes d'abord** : « Thèmes et délais », « Fonctions » ;
 - **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.

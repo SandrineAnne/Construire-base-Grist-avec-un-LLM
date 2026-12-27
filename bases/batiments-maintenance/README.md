@@ -14,10 +14,11 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 **À la place de** : un tableur par bâtiment, les rapports PDF qu'on relit un par un, le tableau des échéances.
 
 **À essayer**
-- « Importer un fichier Excel » au guichet, avec un tableur inventé
-- Page « Lire un rapport PDF » : un rapport fictif est déjà joint
-- Page « Carte des sites » : couleur selon l’état des contrôles
-- Page « Préparer une commission de sécurité » : la fiche d’un site en une page
+- « Ce qui arrive » : noter un contrôle en retard, la prochaine échéance se calcule
+- « Connaître un site » : ses équipements, ses échéances, ses anomalies, en une fiche
+- « Visite de sécurité » : la fiche d'un site en une page, à emporter
+- « Lire un rapport PDF » : un rapport inventé est déjà joint
+- Au guichet, « Importer un fichier Excel », avec un tableur inventé
 
 | Je débute | Je connais un peu Grist | Je développe |
 |---|---|---|
@@ -38,34 +39,41 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. [`preparer-import-grist.html`](../../construire-base-grist/assets/outils-navigateur/) prépare toutes les tables d'un coup, sur votre poste. [Comment s'en servir](../../construire-base-grist/references/reprise-donnees.md).
 
 ## Je connais un peu Grist : l'adapter
-**D'abord les listes.** Remplacer les valeurs inventées de : « Familles d’équipements », « Mainteneurs ». Le reste suit.
+**D'abord les listes.** Remplacer les valeurs inventées de : « Familles d’équipements », « Mainteneurs », « Fonctions ». Le reste suit.
 
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
 | Familles d’équipements | liste de réglage | 3 | – |
 | Mainteneurs | liste de réglage | 1 | – |
-| Sites | ce qu'on suit | 15 | 4 |
-| Équipements | ce qu'on suit | 14 | – |
-| Contrôles | ce qui se passe | 12 | 2 |
-| Échéances de contrôle | suivi | 11 | 9 |
-| Anomalies | alertes | 10 | – |
+| Sites | ce qu'on suit | 16 | 4 |
+| Équipements | ce qu'on suit | 15 | – |
+| Contrôles | ce qui se passe | 13 | 2 |
+| Échéances de contrôle | suivi | 12 | 9 |
+| Anomalies | alertes | 11 | – |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
 **Les écrans, à copier-coller.** Ouvrir le code, tout copier. Dans Grist : ajouter une vue « Widget Creator » (« Custom Widget Builder » sur une ancienne version), coller, choisir la table et donner l'accès complet. Les réglages (tables, colonnes, mots) sont dans le bloc `CONFIG`, en tête du code.
 
 | Page | Ce qu'elle fait | Code prêt à coller | Modèle d'origine |
 |---|---|---|---|
-| Guichet unique | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
-| Tableau de bord | Les chiffres clés et ce qui est en retard | [`tableau-de-bord.html`](ecrans/tableau-de-bord.html) | [`tableau-de-bord.html`](../../construire-base-grist/assets/widgets-modeles/tableau-de-bord.html) |
-| Échéances et cartes | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`echeances-et-cartes.html`](ecrans/echeances-et-cartes.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
-| Carte des sites | Carte des lieux, noms lisibles, couleur selon l'état | [`carte-des-sites.html`](ecrans/carte-des-sites.html) | [`carte-etiquettes.html`](../../construire-base-grist/assets/widgets-modeles/carte-etiquettes.html) |
-| Préparer une commission de sécurité | Une fiche d'une page sur le site choisi, à imprimer | [`preparer-une-commission-de-securite.html`](ecrans/preparer-une-commission-de-securite.html) | [`fiche-selection.html`](../../construire-base-grist/assets/widgets-modeles/fiche-selection.html) |
-| Lire un rapport PDF | Lit un rapport PDF et propose les anomalies à enregistrer | [`lire-un-rapport-pdf.html`](ecrans/lire-un-rapport-pdf.html) | [`analyseur-pdf.html`](../../construire-base-grist/assets/widgets-modeles/analyseur-pdf.html) |
-| Saisie de terrain | Saisie sur place, au téléphone ou à la tablette | [`saisie-de-terrain.html`](ecrans/saisie-de-terrain.html) | [`formulaire-saisie.html`](../../construire-base-grist/assets/widgets-modeles/formulaire-saisie.html) |
+| GUICHET UNIQUE | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
+| 📅 CE QUI ARRIVE | Les contrôles en retard et à venir, et ceux qui sont faits | [`ce-qui-arrive.html`](ecrans/ce-qui-arrive.html) | [`echeances.js`](../../construire-base-grist/assets/bases-types/batiments-maintenance/echeances.js) |
+| 🔹 Anomalies | Ce qui ne marche pas, qui s'en occupe | [`anomalies.html`](ecrans/anomalies.html) | [`a-reparer.js`](../../construire-base-grist/assets/bases-types/batiments-maintenance/a-reparer.js) |
+| Lire un rapport PDF | Un rapport de contrôle, lu sur le poste et rangé dans la base | [`lire-un-rapport-pdf.html`](ecrans/lire-un-rapport-pdf.html) | [`analyseur-pdf.html`](../../construire-base-grist/assets/widgets-modeles/analyseur-pdf.html) |
+| 🏫 CONNAÎTRE UN SITE | Un site, ses équipements, et ce qui cloche | [`connaitre-un-site.html`](ecrans/connaitre-un-site.html) | [`sites.js`](../../construire-base-grist/assets/bases-types/batiments-maintenance/sites.js) |
+| Visite de sécurité | La fiche d'un site en une page, à emporter à la commission | [`visite-de-securite.html`](ecrans/visite-de-securite.html) | [`fiche-selection.html`](../../construire-base-grist/assets/widgets-modeles/fiche-selection.html) |
+| Relevé sur place | Ajouter un équipement depuis un téléphone | [`releve-sur-place.html`](ecrans/releve-sur-place.html) | [`formulaire-saisie.html`](../../construire-base-grist/assets/widgets-modeles/formulaire-saisie.html) |
+| Carte des sites | Où sont les sites, et lesquels ont un retard | [`carte-des-sites.html`](ecrans/carte-des-sites.html) | [`carte-etiquettes.html`](../../construire-base-grist/assets/widgets-modeles/carte-etiquettes.html) |
+| RENDRE COMPTE | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`rendre-compte.html`](ecrans/rendre-compte.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
+| 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
+| 🔹 Listes et réglages | Les listes que les autres pages proposent, et les fonctions du service | [`listes-et-reglages.html`](ecrans/listes-et-reglages.html) | [`listes.js`](../../construire-base-grist/assets/ecrans/ecrans/listes.js) |
 
 Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`batiments-maintenance.json`](../../construire-base-grist/assets/bases-types/batiments-maintenance.json)** : 7 tables, 66 colonnes dont 15 calculées, 7 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`batiments-maintenance.json`](../../construire-base-grist/assets/bases-types/batiments-maintenance.json)** : 10 tables, 90 colonnes dont 21 calculées, 11 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist

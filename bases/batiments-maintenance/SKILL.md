@@ -1,6 +1,6 @@
 ---
 name: batiments-maintenance-grist
-description: "Refait et adapte la base Grist « Bâtiments : maintenance et sécurité » pour une collectivité ou une association : La démo la plus complète : guichet, tableau de bord, cartes, fiche de commission, lecture de rapports PDF et saisie de terrain. Utiliser dès que quelqu'un veut remplacer un tableur par bâtiment, les rapports PDF qu'on relit un par un, le tableau des échéances, refaire cette base avec ses propres mots et ses propres données, l'adapter à des aires de jeux, ou parle de : maintenance, bâtiment, équipement, contrôle, sécurité, anomalie, rapport."
+description: "Refait et adapte la base Grist « Bâtiments : maintenance et sécurité » pour une collectivité ou une association : Savoir ce qui arrive à échéance, réparer ce qui cloche, et partir sur un site en sachant tout de lui. Utiliser dès que quelqu'un veut remplacer un tableur par bâtiment, les rapports PDF qu'on relit un par un, le tableau des échéances, refaire cette base avec ses propres mots et ses propres données, l'adapter à des aires de jeux, ou parle de : maintenance, bâtiment, équipement, contrôle, sécurité, anomalie, rapport."
 license: EUPL-1.2
 ---
 
@@ -22,23 +22,27 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 |---|---|---|---|
 | Familles d’équipements | liste de réglage | 3 | – |
 | Mainteneurs | liste de réglage | 1 | – |
-| Sites | ce qu'on suit | 15 | 4 |
-| Équipements | ce qu'on suit | 14 | – |
-| Contrôles | ce qui se passe | 12 | 2 |
-| Échéances de contrôle | suivi | 11 | 9 |
-| Anomalies | alertes | 10 | – |
+| Sites | ce qu'on suit | 16 | 4 |
+| Équipements | ce qu'on suit | 15 | – |
+| Contrôles | ce qui se passe | 13 | 2 |
+| Échéances de contrôle | suivi | 12 | 9 |
+| Anomalies | alertes | 11 | – |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
-Écrans : « Guichet unique » (`ecrans/guichet-unique.html`) ; « Tableau de bord » (`ecrans/tableau-de-bord.html`) ; « Échéances et cartes » (`ecrans/echeances-et-cartes.html`) ; « Carte des sites » (`ecrans/carte-des-sites.html`) ; « Préparer une commission de sécurité » (`ecrans/preparer-une-commission-de-securite.html`) ; « Lire un rapport PDF » (`ecrans/lire-un-rapport-pdf.html`) ; « Saisie de terrain » (`ecrans/saisie-de-terrain.html`).
+Écrans : « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 📅 CE QUI ARRIVE » (`ecrans/ce-qui-arrive.html`) ; « 🔹 Anomalies » (`ecrans/anomalies.html`) ; « Lire un rapport PDF » (`ecrans/lire-un-rapport-pdf.html`) ; « 🏫 CONNAÎTRE UN SITE » (`ecrans/connaitre-un-site.html`) ; « Visite de sécurité » (`ecrans/visite-de-securite.html`) ; « Relevé sur place » (`ecrans/releve-sur-place.html`) ; « Carte des sites » (`ecrans/carte-des-sites.html`) ; « RENDRE COMPTE » (`ecrans/rendre-compte.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
 Actions du guichet : « voir », « controle », « anomalie », « equipement », « site », « suivre », « importer », « dossier ».
 
 ## Déroulé
 ### 1. Montrer
 Remettre `assets/bases-types/batiments-maintenance.grist` (dans Grist : **Ajouter > Importer un document**), ou l'essai sans compte : https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=batiments-maintenance
 À faire essayer :
-- « Importer un fichier Excel » au guichet, avec un tableur inventé
-- Page « Lire un rapport PDF » : un rapport fictif est déjà joint
-- Page « Carte des sites » : couleur selon l’état des contrôles
-- Page « Préparer une commission de sécurité » : la fiche d’un site en une page
+- « Ce qui arrive » : noter un contrôle en retard, la prochaine échéance se calcule
+- « Connaître un site » : ses équipements, ses échéances, ses anomalies, en une fiche
+- « Visite de sécurité » : la fiche d'un site en une page, à emporter
+- « Lire un rapport PDF » : un rapport inventé est déjà joint
+- Au guichet, « Importer un fichier Excel », avec un tableur inventé
 
 Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
 
@@ -54,7 +58,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 
 ### 3. Adapter
 Copier `assets/bases-types/batiments-maintenance.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : « Familles d’équipements », « Mainteneurs » ;
+- **les listes d'abord** : « Familles d’équipements », « Mainteneurs », « Fonctions » ;
 - **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.

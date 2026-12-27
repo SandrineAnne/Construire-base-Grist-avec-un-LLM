@@ -14,10 +14,9 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 **À la place de** : un tableau par dispositif, l'échéancier des versements, le suivi des engagements.
 
 **À essayer**
-- Guichet, « Voir une personne » : la fiche à 360° avec ses aides, ses versements et ses contacts
-- Guichet, « Faire les versements » : les échéances en retard remontent toutes seules
-- « Nouvelle demande de bourse » : la même demande deux fois de suite est refusée
-- Page « Dispositifs et enveloppes » : l’enveloppe dépassée passe au rouge
+- « Instruire les aides » : cliquer « Accorder », la page dit ce qu'il resterait avant de confirmer
+- « Versements » : prévoir douze mensualités en deux clics
+- « Accompagner » : ouvrir une personne, ses aides et ses appels sont là
 
 | Je débute | Je connais un peu Grist | Je développe |
 |---|---|---|
@@ -38,29 +37,37 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. [`preparer-import-grist.html`](../../construire-base-grist/assets/outils-navigateur/) prépare toutes les tables d'un coup, sur votre poste. [Comment s'en servir](../../construire-base-grist/references/reprise-donnees.md).
 
 ## Je connais un peu Grist : l'adapter
-**D'abord les listes.** Remplacer les valeurs inventées de : « Universités », « Lieux d’exercice », « Dispositifs et enveloppes ». Le reste suit.
+**D'abord les listes.** Remplacer les valeurs inventées de : « Universités », « Lieux d’exercice », « Dispositifs et enveloppes », « Fonctions ». Le reste suit.
 
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
 | Universités | liste de réglage | 1 | – |
 | Lieux d’exercice | liste de réglage | 3 | – |
 | Dispositifs et enveloppes | liste de réglage | 5 | 3 |
-| Personnes accompagnées | ce qu'on suit | 12 | 3 |
-| Aides | ce qui se passe | 13 | 5 |
-| Versements | ce qui se passe | 9 | 3 |
-| Demandes et contacts | ce qui se passe | 7 | – |
+| Personnes accompagnées | ce qu'on suit | 13 | 3 |
+| Aides | ce qui se passe | 14 | 5 |
+| Versements | ce qui se passe | 10 | 3 |
+| Demandes et contacts | ce qui se passe | 8 | – |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
 **Les écrans, à copier-coller.** Ouvrir le code, tout copier. Dans Grist : ajouter une vue « Widget Creator » (« Custom Widget Builder » sur une ancienne version), coller, choisir la table et donner l'accès complet. Les réglages (tables, colonnes, mots) sont dans le bloc `CONFIG`, en tête du code.
 
 | Page | Ce qu'elle fait | Code prêt à coller | Modèle d'origine |
 |---|---|---|---|
-| Guichet unique | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
-| Tableau de bord des aides | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`tableau-de-bord-des-aides.html`](ecrans/tableau-de-bord-des-aides.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
+| GUICHET UNIQUE | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
+| 📁 INSTRUIRE LES AIDES | Chaque demande à décider, et ce qu'il reste dans l'enveloppe | [`instruire-les-aides.html`](ecrans/instruire-les-aides.html) | [`aides.js`](../../construire-base-grist/assets/bases-types/sante-etudiants-professionnels/aides.js) |
+| 🔹 Versements | Qui attend son argent, mois par mois | [`versements.html`](ecrans/versements.html) | [`versements.js`](../../construire-base-grist/assets/bases-types/sante-etudiants-professionnels/versements.js) |
+| 🎓 ACCOMPAGNER | Chaque personne, du premier contact à l'installation | [`accompagner.html`](ecrans/accompagner.html) | [`personnes.js`](../../construire-base-grist/assets/bases-types/sante-etudiants-professionnels/personnes.js) |
+| RENDRE COMPTE | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`rendre-compte.html`](ecrans/rendre-compte.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
+| 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
+| 🔹 Listes et réglages | Les listes que les autres pages proposent, et les fonctions du service | [`listes-et-reglages.html`](ecrans/listes-et-reglages.html) | [`listes.js`](../../construire-base-grist/assets/ecrans/ecrans/listes.js) |
 
 Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`sante-etudiants-professionnels.json`](../../construire-base-grist/assets/bases-types/sante-etudiants-professionnels.json)** : 7 tables, 50 colonnes dont 14 calculées, 2 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`sante-etudiants-professionnels.json`](../../construire-base-grist/assets/bases-types/sante-etudiants-professionnels.json)** : 10 tables, 73 colonnes dont 20 calculées, 7 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist

@@ -1,0 +1,8 @@
+/* La lecture d'un rapport, dans la charte des écrans. */
+html, body { background: #f3f5fc; color: #1a2145; font: 400 1rem/1.5 var(--grist-theme-font-family, 'Segoe UI', system-ui, sans-serif); }
+body { padding: 0 max(1.4rem, calc(50vw - 620px)) 2rem; }
+.bloc { background: #fff; border: 0; border-radius: 16px; box-shadow: 0 1px 2px #1b256312, 0 5px 18px #1b256312; padding: 1.05rem 1.2rem; margin-bottom: 1rem; }
+h2 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; } .doux, .pill { font-size: .95rem; color: #515a7c; }
+.btn { border-radius: 12px; min-height: 44px; padding: .4rem 1.05rem; font-size: 1rem; font-weight: 650; border: 1.5px solid #283583; color: #283583; background: #fff; } .btn.plein { background: #283583; color: #fff; }
+select, input[type=text], input[type=search], textarea, #choix { border: 1.5px solid #76809c; border-radius: 12px; padding: .5rem .75rem; min-height: 44px; font-size: 1rem; background: #fff; color: #1a2145; }
+.msg { border: 0; border-radius: 12px; padding: .8rem 1rem; } .ok { background: #dcf1e5; color: #14532f; } .ko { background: #fde6e2; color: #6b1a10; } .att { background: #fdeec9; color: #5c4200; } .anom { background: #fff; border: 1.5px solid #dbe0f0; border-left-width: 6px; border-radius: 12px; padding: .8rem 1rem; }

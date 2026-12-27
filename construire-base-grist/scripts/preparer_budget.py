@@ -43,6 +43,7 @@ import unicodedata
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from creer_base_grist import Grist  # noqa: E402
+from fabriquer_base import SITE  # noqa: E402
 
 ICI = pathlib.Path(__file__).resolve().parent
 MODELE = ICI.parent / 'assets' / 'bases-types' / 'budget-collectivite.json'
@@ -270,7 +271,8 @@ def decaler(o, ecart):
 def composer(K, A, P, N, R, o):
     """La structure de l'année avec les listes de la collectivité (sans montant), et les enregistrements des tables à remplir."""
     an = o.annee; base = json.loads(MODELE.read_text(encoding='utf-8')); F = base['donnees_fictives']
-    base = decaler({k: v for k, v in base.items() if k != 'donnees_fictives'}, an - AN_MODELE)
+    base = {**decaler({k: v for k, v in base.items() if k not in ('donnees_fictives', 'nouveautes')}, an - AN_MODELE), 'nouveautes': base['nouveautes'],
+            'adresse': f'{SITE}{MODELE.stem}/ecrans/' if an == AN_MODELE else ''}                     # une autre année a ses propres colonnes : les écrans publiés, ceux de l'année du modèle, ne lui vont pas
     base['base'] = f'Budget {an} · {o.organisation}'; base['resume'] = 'Chaque direction suit son budget et propose ses ajustements ; les finances arbitrent ; les synthèses et les rapports se mettent à jour seuls.'
     qui = {(l['Action'], l['Direction dans le fichier']): l for l in R}
     lcom = lambda t: re.split(r'\s*[·:–-]\s*', t, maxsplit=1)
@@ -443,8 +445,9 @@ def main():
     (sortie / 'import').mkdir(parents=True, exist_ok=True)
     structure = sortie / f'budget-{an}.json'
     for w in base['widgets']:
-        if '/' in w['modele']:                                                             # les écrans propres à la base voyagent avec elle
-            c = sortie / w['modele']; c.parent.mkdir(parents=True, exist_ok=True); c.write_bytes((MODELE.parent / w['modele']).read_bytes())
+        m = w.get('modele') or w['ecran']
+        if '/' in m:                                                             # les écrans propres à la base voyagent avec elle
+            c = sortie / m; c.parent.mkdir(parents=True, exist_ok=True); c.write_bytes((MODELE.parent / m).read_bytes())
     structure.write_text(json.dumps(base, ensure_ascii=False, indent=1), encoding='utf-8')
     def ecrire_csv(f, titres_, L):
         with open(f, 'w', encoding='utf-8-sig', newline='') as h:
@@ -477,7 +480,7 @@ def main():
     except ValueError as e:
         print('ARRÊT  ' + str(e)); return 2
     if not o.simulation:
-        print('Terminé. Ouvrir la page « Budget · directions ». Avant d\'inviter les directions : poser les droits (references/base-budget.md).')
+        print('Terminé. Ouvrir la page « Suivre le budget ». Avant d\'inviter les directions : poser les droits (references/base-budget.md).')
     return 0
 
 

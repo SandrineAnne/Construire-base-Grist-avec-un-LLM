@@ -1,13 +1,25 @@
 {
  "base": "Planning d’équipe (démo)",
- "resume": "Le tableau Excel où chacun colorie ses jours, remplacé : présents par équipe, effectif minimum, soldes, saisie en trois temps.",
- "a_essayer": [
-  "Onglet « Poser des jours » : trois temps, solde annoncé avant d’enregistrer",
-  "La grille : effectif présent en rouge sous le minimum",
-  "Tableau de bord : taux d’absence et jours en tension"
+ "version": "2.0.0",
+ "nouveautes": [
+  {
+   "version": "2.0.0",
+   "date": "2026-12-27",
+   "dit": [
+    "« Valider les absences » : une demande d'un bloc, et l'alerte si l'équipe passe sous son minimum.",
+    "« Agents » : les congés qui restent à poser, d'un coup d'œil.",
+    "« Entretenir la base » : contrôles, gestes, exemples à effacer."
+   ]
+  }
  ],
- "droits": { "lecture": ["Agents"] },
+ "resume": "Fini le tableau que chacun colorie : on pose ses jours en trois temps, le responsable valide en voyant qui reste.",
+ "a_essayer": [
+  "« Planning de l'équipe », « Poser des jours » : trois temps, le solde est annoncé avant d'enregistrer",
+  "« Valider les absences » : la page dit qui resterait présent",
+  "« Agents » : une barre par personne, les congés qui restent"
+ ],
  "mots_cles": ["planning", "congés", "équipe", "télétravail", "présence", "absence"],
+ "equipe": ["Responsable de l’équipe", "Adjoint", "Ressources humaines"],
  "tables": [
   {
    "id": "Equipes",
@@ -18,7 +30,8 @@
     {"id": "Couleur", "libelle": "Couleur (code hexadécimal, ex. #3CBAA2)", "type": "Text"},
     {"id": "Effectif_minimum", "libelle": "Effectif minimum", "type": "Int", "description": "En dessous, le jour est signalé en rouge (jours en tension)"},
     {"id": "Ordre", "type": "Int"}
-   ]
+   ],
+   "ajouter": "Ajouter une équipe"
   },
   {
    "id": "Codes",
@@ -37,7 +50,8 @@
     {"id": "Couleur_texte", "libelle": "Couleur du texte (facultatif)", "type": "Text"},
     {"id": "Saisissable", "libelle": "Proposé à la saisie", "type": "Bool"},
     {"id": "Ordre", "type": "Int"}
-   ]
+   ],
+   "ajouter": "Ajouter un code"
   },
   {
    "id": "Agents",
@@ -60,13 +74,9 @@
     {"id": "Nature", "type": "Choice", "choix": ["Fermeture", "Pont", "Vacances scolaires"]},
     {"id": "Debut", "libelle": "Début", "type": "Date"},
     {"id": "Fin", "type": "Date"},
-    {
-     "id": "Non_travaille",
-     "libelle": "Non travaillé",
-     "type": "Bool",
-     "description": "Les jours fériés français sont calculés par le widget : inutile de les saisir"
-    }
-   ]
+    {"id": "Non_travaille", "libelle": "Non travaillé", "type": "Bool", "description": "Les jours fériés français sont calculés par le widget : inutile de les saisir"}
+   ],
+   "ajouter": "Ajouter une période"
   },
   {
    "id": "Planning",
@@ -92,15 +102,123 @@
    ]
   }
  ],
- "widgets": [
+ "controles": [
   {
-   "page": "Planning de l’équipe",
-   "modele": "planning-equipe.html",
-   "table": "Planning",
-   "config": {"titre": "Planning de l’équipe", "organisation": "Organisation · service"}
+   "cle": "agents",
+   "controle": "Aucun agent n'est inscrit deux fois",
+   "que_faire": "« Agents » : garder la bonne fiche, y rattacher les jours, supprimer l'autre.",
+   "gravite": "À corriger",
+   "formule": "import unicodedata\nsimple = lambda t: \"\".join(c for c in unicodedata.normalize(\"NFD\", (t or \"\").lower()) if c.isalnum())\nvus, r = {}, []\nfor x in Agents.all:\n  n = (simple(str(x.Nom or \"\")),)\n  if n in vus:\n    r.append(x.Nom)\n  vus[n] = 1\nreturn r"
+  },
+  {
+   "cle": "doubles",
+   "controle": "Personne n'a deux lignes pour le même jour",
+   "que_faire": "Dans « Données source », table du planning : supprimer la ligne en trop.",
+   "gravite": "À corriger",
+   "formule": "vus, r = set(), []\nfor x in Planning.all:\n  if x.Cle in vus:\n    r.append(\"%s, %s\" % (x.Agent.Nom, x.Date))\n  vus.add(x.Cle)\nreturn r"
+  },
+  {
+   "cle": "equipes",
+   "controle": "Chaque agent en poste a une équipe",
+   "que_faire": "« Agents » : ouvrir la fiche et choisir l'équipe.",
+   "gravite": "À corriger",
+   "formule": "return [x.Nom for x in Agents.all if x.Actif and not x.Equipe]"
+  },
+  {
+   "cle": "minimums",
+   "controle": "Chaque équipe a un minimum de présents",
+   "que_faire": "« Listes et réglages » : ouvrir l'équipe et écrire le nombre. Sans lui, aucune alerte.",
+   "gravite": "À corriger",
+   "formule": "return [x.Nom for x in Equipes.all if not x.Effectif_minimum]"
+  },
+  {
+   "cle": "partis",
+   "controle": "Aucun agent parti n'a de jours à venir",
+   "que_faire": "« Agents » : vérifier, puis retirer ses jours du planning.",
+   "gravite": "À corriger",
+   "formule": "return sorted({x.Agent.Nom for x in Planning.all if x.Agent and not x.Agent.Actif and x.Date and x.Date > TODAY()})"
+  },
+  {
+   "cle": "attentes",
+   "controle": "Aucune demande n'attend à moins d'une semaine du départ",
+   "que_faire": "« Valider les absences » : répondre.",
+   "gravite": "À suivre",
+   "formule": "return sorted({\"%s, %s\" % (x.Agent.Nom, x.Date) for x in Planning.all if x.Statut == \"Déposé\" and x.Date and 0 <= (x.Date - TODAY()).days < 7})"
   }
  ],
- "menu": {"premier": ["Planning"]},
+ "entretien": [
+  {
+   "geste": "Lire les contrôles et corriger",
+   "pourquoi": "Une erreur vue le lendemain se corrige en une minute.",
+   "comment": "En haut de cette page, commencer par « À corriger ».",
+   "tous_les": 7,
+   "fonction": 2,
+   "suppleant": 1,
+   "fait_le": "J-5"
+  },
+  {
+   "geste": "Écrire les fermetures et les vacances de l'année",
+   "pourquoi": "Le planning les grise, chacun pose ses jours en les voyant.",
+   "comment": "« Listes et réglages », calendrier : une ligne par période.",
+   "tous_les": 365,
+   "fonction": 1,
+   "suppleant": 2,
+   "fait_le": "J-340"
+  },
+  {
+   "geste": "Effacer les plannings anciens",
+   "pourquoi": "Une absence en dit parfois beaucoup sur quelqu'un : on ne la garde pas pour toujours.",
+   "comment": "Avec les ressources humaines : choisir la durée, puis effacer les lignes plus anciennes dans « Données source ».",
+   "tous_les": 365,
+   "fonction": 3,
+   "suppleant": 1,
+   "fait_le": "J-300"
+  },
+  {
+   "geste": "Garder une copie de la base",
+   "pourquoi": "Une panne ou une erreur ne prévient pas.",
+   "comment": "Dans Grist, icône de partage en haut à droite, puis « Télécharger ». Ranger le fichier sur le réseau du service.",
+   "tous_les": 30,
+   "fonction": 1,
+   "suppleant": 2
+  },
+  {
+   "geste": "Revoir qui a accès",
+   "pourquoi": "Les équipes changent, les accès restent.",
+   "comment": "Dans Grist, icône de partage, puis « Gérer les accès ».",
+   "tous_les": 180,
+   "fonction": 1,
+   "suppleant": 2,
+   "fait_le": "J-20"
+  },
+  {
+   "geste": "Ajouter une question ou une information à suivre",
+   "pourquoi": "Le service change, la base suit.",
+   "comment": "Dans « Données source », ajouter une colonne à la table : elle apparaît toute seule au bas de la fiche.",
+   "fonction": 1,
+   "suppleant": 2
+  }
+ ],
+ "widgets": [
+  {
+   "page": "PLANNING DE L’ÉQUIPE",
+   "modele": "planning-equipe.html",
+   "table": "Planning",
+   "config": {"titre": "Planning de l’équipe", "organisation": "Organisation · service"},
+   "dit": "Qui est là, jour par jour ; poser ses jours"
+  },
+  {"page": "🔹 Valider les absences", "ecran": "planning-equipe/valider.js", "table": "Planning", "dans": 1, "dit": "Dire oui ou non, en voyant qui reste"},
+  {"page": "🔹 Agents", "ecran": "planning-equipe/agents.js", "table": "Agents", "dans": 1, "dit": "L'équipe, et les congés qui restent à poser"},
+  {
+   "page": "🔧 ENTRETENIR LA BASE",
+   "ecran": "entretenir.js",
+   "table": "Controles_base",
+   "dit": "Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples"
+  },
+  {"page": "🔹 Listes et réglages", "ecran": "listes.js", "table": "Equipe", "dans": 1, "dit": "Les listes que les autres pages proposent, et les fonctions du service"}
+ ],
+ "menu": {"sans_tableaux": true},
+ "droits": {"lecture": ["Agents"]},
  "donnees_fictives": {
   "Equipes": [
    {"Nom": "Accueil", "Couleur": "#9EC5F0", "Effectif_minimum": 2, "Ordre": 1},
@@ -109,47 +227,23 @@
   ],
   "Codes": [
    {"Code": "CA", "Libelle": "Congé annuel", "Famille": "Congé", "Couleur": "#7FC8A9", "Couleur_texte": "#1E2433", "Saisissable": true, "Ordre": 1},
-   {
-    "Code": "RTT",
-    "Libelle": "Réduction du temps de travail",
-    "Famille": "Congé",
-    "Couleur": "#A8D8B9",
-    "Couleur_texte": "#1E2433",
-    "Saisissable": true,
-    "Ordre": 2
-   },
-   {
-    "Code": "TP",
-    "Libelle": "Temps partiel",
-    "Famille": "Temps partiel",
-    "Couleur": "#C9CEDA",
-    "Couleur_texte": "#1E2433",
-    "Saisissable": true,
-    "Ordre": 3
-   },
+   {"Code": "RTT", "Libelle": "Réduction du temps de travail", "Famille": "Congé", "Couleur": "#A8D8B9", "Couleur_texte": "#1E2433", "Saisissable": true, "Ordre": 2},
+   {"Code": "TP", "Libelle": "Temps partiel", "Famille": "Temps partiel", "Couleur": "#C9CEDA", "Couleur_texte": "#1E2433", "Saisissable": true, "Ordre": 3},
    {"Code": "TT", "Libelle": "Télétravail", "Famille": "Télétravail", "Couleur": "#9EC5F0", "Couleur_texte": "#1E2433", "Saisissable": true, "Ordre": 4},
    {"Code": "FOR", "Libelle": "Formation", "Famille": "Formation", "Couleur": "#F2C879", "Couleur_texte": "#1E2433", "Saisissable": true, "Ordre": 5},
-   {
-    "Code": "TER",
-    "Libelle": "Déplacement sur le terrain",
-    "Famille": "Présence",
-    "Couleur": "#D9C2F0",
-    "Couleur_texte": "#1E2433",
-    "Saisissable": true,
-    "Ordre": 6
-   }
+   {"Code": "TER", "Libelle": "Déplacement sur le terrain", "Famille": "Présence", "Couleur": "#D9C2F0", "Couleur_texte": "#1E2433", "Saisissable": true, "Ordre": 6}
   ],
   "Agents": [
    {"Nom": "Nathan L. (démo)", "Equipe": 1, "Quotite": 100, "Droits_conges": 25, "Actif": true},
-   {"Nom": "Lina S. (démo)", "Equipe": 2, "Quotite": 80, "Droits_conges": 25, "Actif": true},
+   {"Nom": "Lina S. (démo)", "Equipe": 2, "Quotite": 80, "Droits_conges": 20, "Actif": true},
    {"Nom": "Paul D. (démo)", "Equipe": 3, "Quotite": 100, "Droits_conges": 25, "Actif": true},
    {"Nom": "Emma N. (démo)", "Equipe": 1, "Quotite": 100, "Droits_conges": 25, "Actif": true},
    {"Nom": "Yanis V. (démo)", "Equipe": 2, "Quotite": 100, "Droits_conges": 25, "Actif": true},
-   {"Nom": "Chloé G. (démo)", "Equipe": 3, "Quotite": 80, "Droits_conges": 25, "Actif": true},
+   {"Nom": "Chloé G. (démo)", "Equipe": 3, "Quotite": 80, "Droits_conges": 20, "Actif": true},
    {"Nom": "Tom R. (démo)", "Equipe": 1, "Quotite": 100, "Droits_conges": 25, "Actif": true},
    {"Nom": "Manon C. (démo)", "Equipe": 2, "Quotite": 100, "Droits_conges": 25, "Actif": true},
    {"Nom": "Adam M. (démo)", "Equipe": 3, "Quotite": 100, "Droits_conges": 25, "Actif": true},
-   {"Nom": "Zoé T. (démo)", "Equipe": 1, "Quotite": 80, "Droits_conges": 25, "Actif": true},
+   {"Nom": "Zoé T. (démo)", "Equipe": 1, "Quotite": 80, "Droits_conges": 20, "Actif": true},
    {"Nom": "Jules F. (démo)", "Equipe": 2, "Quotite": 100, "Droits_conges": 25, "Actif": true},
    {"Nom": "Léna P. (démo)", "Equipe": 3, "Quotite": 100, "Droits_conges": 25, "Actif": true}
   ],
@@ -218,11 +312,11 @@
    {"Agent": 3, "Date": "S+0.2", "Matin": 6, "Statut": "Placé"},
    {"Agent": 3, "Date": "S+1.1", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 3, "Date": "S+2.2", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
-   {"Agent": 3, "Date": "S+3.1", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 3, "Date": "S+3.2", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 3, "Date": "S+3.3", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 3, "Date": "S+3.4", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 3, "Date": "S+3.5", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
+   {"Agent": 3, "Date": "S+3.1", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 3, "Date": "S+3.2", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 3, "Date": "S+3.3", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 3, "Date": "S+3.4", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 3, "Date": "S+3.5", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
    {"Agent": 3, "Date": "S+4.4", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 3, "Date": "S+5.5", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 3, "Date": "S+6.1", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
@@ -235,14 +329,14 @@
    {"Agent": 4, "Date": "S-3.5", "Matin": 1, "Statut": "Validé", "Apres_midi": 1},
    {"Agent": 4, "Date": "S-2.5", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 4, "Date": "S-1.1", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
-   {"Agent": 4, "Date": "S-1.2", "Matin": 5, "Statut": "Placé"},
+   {"Agent": 4, "Date": "S-1.2", "Matin": 5, "Statut": "Validé"},
    {"Agent": 4, "Date": "S+0.2", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 4, "Date": "S+1.3", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
-   {"Agent": 4, "Date": "S+2.1", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 4, "Date": "S+2.2", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 4, "Date": "S+2.3", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 4, "Date": "S+2.4", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 4, "Date": "S+2.5", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
+   {"Agent": 4, "Date": "S+2.1", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 4, "Date": "S+2.2", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 4, "Date": "S+2.3", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 4, "Date": "S+2.4", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 4, "Date": "S+2.5", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
    {"Agent": 4, "Date": "S+3.5", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 4, "Date": "S+4.1", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 4, "Date": "S+5.2", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
@@ -256,11 +350,11 @@
    {"Agent": 5, "Date": "S-2.2", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 5, "Date": "S-1.3", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 5, "Date": "S+0.4", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
-   {"Agent": 5, "Date": "S+1.1", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 5, "Date": "S+1.2", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 5, "Date": "S+1.3", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 5, "Date": "S+1.4", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 5, "Date": "S+1.5", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
+   {"Agent": 5, "Date": "S+1.1", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 5, "Date": "S+1.2", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 5, "Date": "S+1.3", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 5, "Date": "S+1.4", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 5, "Date": "S+1.5", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
    {"Agent": 5, "Date": "S+2.1", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 5, "Date": "S+3.2", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 5, "Date": "S+4.3", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
@@ -300,7 +394,7 @@
    {"Agent": 6, "Date": "S+6.2", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 6, "Date": "S+6.3", "Matin": 3, "Statut": "Validé", "Apres_midi": 3},
    {"Agent": 7, "Date": "S-4.4", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
-   {"Agent": 7, "Date": "S-4.2", "Matin": 6, "Statut": "Placé"},
+   {"Agent": 7, "Date": "S-4.2", "Matin": 6, "Statut": "Validé"},
    {"Agent": 7, "Date": "S-3.5", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 7, "Date": "S-2.1", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 7, "Date": "S-1.1", "Matin": 1, "Statut": "Validé", "Apres_midi": 1},
@@ -350,11 +444,11 @@
    {"Agent": 9, "Date": "S-1.1", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 9, "Date": "S+0.2", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 9, "Date": "S+1.3", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
-   {"Agent": 9, "Date": "S+2.1", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 9, "Date": "S+2.2", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 9, "Date": "S+2.3", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 9, "Date": "S+2.4", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 9, "Date": "S+2.5", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
+   {"Agent": 9, "Date": "S+2.1", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 9, "Date": "S+2.2", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 9, "Date": "S+2.3", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 9, "Date": "S+2.4", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 9, "Date": "S+2.5", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
    {"Agent": 9, "Date": "S+3.5", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 9, "Date": "S+4.1", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 9, "Date": "S+5.2", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
@@ -372,11 +466,11 @@
    {"Agent": 10, "Date": "S-1.4", "Matin": 3, "Statut": "Validé", "Apres_midi": 3},
    {"Agent": 10, "Date": "S+0.4", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 10, "Date": "S+0.3", "Matin": 3, "Statut": "Validé", "Apres_midi": 3},
-   {"Agent": 10, "Date": "S+1.1", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 10, "Date": "S+1.2", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 10, "Date": "S+1.3", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 10, "Date": "S+1.4", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
-   {"Agent": 10, "Date": "S+1.5", "Matin": 1, "Statut": "Placé", "Apres_midi": 1},
+   {"Agent": 10, "Date": "S+1.1", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 10, "Date": "S+1.2", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 10, "Date": "S+1.3", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 10, "Date": "S+1.4", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
+   {"Agent": 10, "Date": "S+1.5", "Matin": 1, "Statut": "Déposé", "Apres_midi": 1},
    {"Agent": 10, "Date": "S+2.1", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 10, "Date": "S+2.3", "Matin": 3, "Statut": "Validé", "Apres_midi": 3},
    {"Agent": 10, "Date": "S+3.2", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
@@ -394,7 +488,7 @@
    {"Agent": 11, "Date": "S-4.2", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 11, "Date": "S-3.3", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 11, "Date": "S-2.4", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
-   {"Agent": 11, "Date": "S-2.2", "Matin": 6, "Statut": "Placé"},
+   {"Agent": 11, "Date": "S-2.2", "Matin": 6, "Statut": "Validé"},
    {"Agent": 11, "Date": "S-1.5", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 11, "Date": "S+0.1", "Matin": 1, "Statut": "Validé", "Apres_midi": 1},
    {"Agent": 11, "Date": "S+0.2", "Matin": 1, "Statut": "Validé", "Apres_midi": 1},
@@ -414,7 +508,7 @@
    {"Agent": 11, "Date": "S+6.2", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 12, "Date": "S-4.4", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 12, "Date": "S-3.5", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
-   {"Agent": 12, "Date": "S-3.2", "Matin": 5, "Statut": "Placé"},
+   {"Agent": 12, "Date": "S-3.2", "Matin": 5, "Statut": "Validé"},
    {"Agent": 12, "Date": "S-2.1", "Matin": 4, "Statut": "Validé", "Apres_midi": 4},
    {"Agent": 12, "Date": "S-1.1", "Matin": 1, "Statut": "Validé", "Apres_midi": 1},
    {"Agent": 12, "Date": "S-1.2", "Matin": 1, "Statut": "Validé", "Apres_midi": 1},

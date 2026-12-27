@@ -1,20 +1,34 @@
 {
  "base": "Aides aux étudiants et professionnels de santé (démo)",
- "resume": "Bourses, aides à l’installation, forfaits kilométriques et projets santé : de la demande au dernier versement, avec l’engagement de service et les enveloppes.",
+ "version": "2.0.0",
+ "nouveautes": [
+  {
+   "version": "2.0.0",
+   "date": "2026-12-27",
+   "dit": [
+    "« Instruire les aides » : ce qui resterait dans chaque enveloppe, avant de dire oui.",
+    "« Versements » : douze mensualités prévues en deux clics.",
+    "« Accompagner » : le chemin de chaque personne, du premier contact à l'installation.",
+    "« Entretenir la base » : contrôles, gestes, exemples à effacer."
+   ]
+  }
+ ],
+ "resume": "Que les futurs soignants restent : décider vite, verser à temps, et ne perdre personne de vue entre la fac et l'installation.",
  "a_essayer": [
-  "Guichet, « Voir une personne » : la fiche à 360° avec ses aides, ses versements et ses contacts",
-  "Guichet, « Faire les versements » : les échéances en retard remontent toutes seules",
-  "« Nouvelle demande de bourse » : la même demande deux fois de suite est refusée",
-  "Page « Dispositifs et enveloppes » : l’enveloppe dépassée passe au rouge"
+  "« Instruire les aides » : cliquer « Accorder », la page dit ce qu'il resterait avant de confirmer",
+  "« Versements » : prévoir douze mensualités en deux clics",
+  "« Accompagner » : ouvrir une personne, ses aides et ses appels sont là"
  ],
  "mots_cles": ["santé", "bourse", "installation", "médecin", "étudiant", "aide", "versement"],
+ "equipe": ["Accompagnement des personnes", "Instruction des aides", "Comptabilité", "Responsable du service"],
  "tables": [
   {
    "id": "Universites",
    "role": "referentiel",
    "libelle": "Universités",
    "description": "",
-   "colonnes": [{"id": "Nom", "libelle": "Université", "type": "Text", "cle": true}]
+   "colonnes": [{"id": "Nom", "libelle": "Université", "type": "Text", "cle": true}],
+   "ajouter": "Ajouter une université"
   },
   {
    "id": "Lieux",
@@ -25,7 +39,8 @@
     {"id": "Nom", "libelle": "Lieu", "type": "Text", "cle": true},
     {"id": "Commune", "libelle": "Commune", "type": "Text"},
     {"id": "Type", "libelle": "Type", "type": "Choice", "choix": ["Maison de santé", "Cabinet", "Centre de santé"]}
-   ]
+   ],
+   "ajouter": "Ajouter un lieu"
   },
   {
    "id": "Dispositifs",
@@ -192,9 +207,113 @@
    ]
   }
  ],
+ "controles": [
+  {
+   "cle": "personnes",
+   "controle": "Aucune personne n'est inscrite deux fois",
+   "que_faire": "« Accompagner » : garder la bonne fiche, y rattacher ses aides, supprimer l'autre.",
+   "gravite": "À corriger",
+   "formule": "import unicodedata\nsimple = lambda t: \"\".join(c for c in unicodedata.normalize(\"NFD\", (t or \"\").lower()) if c.isalnum())\nvus, r = {}, []\nfor x in Personnes.all:\n  n = (simple(str(x.Nom or \"\")), simple(str(x.Commune or \"\")),)\n  if n in vus:\n    r.append(x.Nom)\n  vus[n] = 1\nreturn r"
+  },
+  {
+   "cle": "aides",
+   "controle": "Chaque demande a une personne, une enveloppe et un montant",
+   "que_faire": "« Instruire les aides » : ouvrir la demande et compléter.",
+   "gravite": "À corriger",
+   "formule": "noms = {x.Libelle for x in Dispositifs.all}\nreturn [x.Libelle for x in Aides.all if not (x.Personne and x.Montant and x.Dispositif in noms)]"
+  },
+  {
+   "cle": "versements",
+   "controle": "Personne ne reçoit plus que son aide",
+   "que_faire": "« Versements » : ouvrir le versement en trop et le corriger.",
+   "gravite": "À corriger",
+   "formule": "return [x.Libelle for x in Aides.all if (x.Verse or 0) > (x.Montant or 0) + 0.01]"
+  },
+  {
+   "cle": "refusees",
+   "controle": "Aucun versement n'est prévu sur une aide refusée",
+   "que_faire": "« Versements » : supprimer le versement.",
+   "gravite": "À corriger",
+   "formule": "return [x.Libelle for x in Versements.all if x.Statut != \"Versé\" and x.Aide and x.Aide.Statut != \"Accordée\"]"
+  },
+  {
+   "cle": "sans_dates",
+   "controle": "Chaque aide accordée a ses dates de versement",
+   "que_faire": "« Versements », en haut : choisir en douze mois ou en une fois.",
+   "gravite": "À suivre",
+   "formule": "return [x.Libelle for x in Aides.all if x.Statut == \"Accordée\" and (x.Reste or 0) > 0 and not Versements.lookupRecords(Aide=x.id, Statut=\"À verser\")]"
+  },
+  {
+   "cle": "enveloppes",
+   "controle": "Aucune enveloppe n'est dépassée",
+   "que_faire": "« Instruire les aides », en bas : revoir le montant de l'enveloppe.",
+   "gravite": "À suivre",
+   "formule": "return [x.Libelle for x in Dispositifs.all if (x.Reste or 0) < 0]"
+  },
+  {
+   "cle": "rappels",
+   "controle": "Personne n'attend un appel depuis plus de deux semaines",
+   "que_faire": "« Accompagner », en haut : rappeler, puis « C'est traité ».",
+   "gravite": "À suivre",
+   "formule": "return [x.Objet for x in Contacts.all if x.Statut != \"Traité\" and x.Le and (TODAY() - x.Le).days > 14]"
+  }
+ ],
+ "entretien": [
+  {
+   "geste": "Lire les contrôles et corriger",
+   "pourquoi": "Une erreur vue le lendemain se corrige en une minute.",
+   "comment": "En haut de cette page, commencer par « À corriger ».",
+   "tous_les": 7,
+   "fonction": 2,
+   "suppleant": 4,
+   "fait_le": "J-5"
+  },
+  {
+   "geste": "Revoir les enveloppes de la nouvelle année",
+   "pourquoi": "Le montant engagé repart de zéro au 1er janvier.",
+   "comment": "« Instruire les aides », en bas : écrire le montant voté.",
+   "tous_les": 365,
+   "fonction": 4,
+   "suppleant": 3,
+   "fait_le": "J-340"
+  },
+  {
+   "geste": "Effacer les fiches des personnes sorties du dispositif",
+   "pourquoi": "On ne garde pas des informations sur des personnes plus longtemps que nécessaire.",
+   "comment": "« Accompagner », station « Sorti » : la personne chargée de la protection des données dit au bout de combien de temps.",
+   "tous_les": 365,
+   "fonction": 4,
+   "suppleant": 1,
+   "fait_le": "J-100"
+  },
+  {
+   "geste": "Garder une copie de la base",
+   "pourquoi": "Une panne ou une erreur ne prévient pas.",
+   "comment": "Dans Grist, icône de partage en haut à droite, puis « Télécharger ». Ranger le fichier sur le réseau du service.",
+   "tous_les": 30,
+   "fonction": 4,
+   "suppleant": 2
+  },
+  {
+   "geste": "Revoir qui a accès",
+   "pourquoi": "Les équipes changent, les accès restent.",
+   "comment": "Dans Grist, icône de partage, puis « Gérer les accès ».",
+   "tous_les": 180,
+   "fonction": 4,
+   "suppleant": 2,
+   "fait_le": "J-20"
+  },
+  {
+   "geste": "Ajouter une question ou une information à suivre",
+   "pourquoi": "Le service change, la base suit.",
+   "comment": "Dans « Données source », ajouter une colonne à la table : elle apparaît toute seule au bas de la fiche.",
+   "fonction": 4,
+   "suppleant": 2
+  }
+ ],
  "widgets": [
   {
-   "page": "Guichet unique",
+   "page": "GUICHET UNIQUE",
    "modele": "guichet.html",
    "table": "Personnes",
    "config": {
@@ -583,40 +702,45 @@
       "intro": "Pour reprendre d’un coup ce qui existe déjà dans des fichiers. Le bilan s’affiche avant d’importer.",
       "mots": "dossier répertoire tous fichiers excel reprise",
       "importer": "importer",
-      "journal": {
-       "table": "Imports",
-       "date": "Date_import",
-       "fichier": "Fichier",
-       "chemin": "Dossier",
-       "empreinte": "Empreinte",
-       "bilan": "Bilan",
-       "verifie": "Verifie"
-      }
+      "journal": {"table": "Imports", "date": "Date_import", "fichier": "Fichier", "chemin": "Dossier", "empreinte": "Empreinte", "bilan": "Bilan", "verifie": "Verifie"}
      }
     ]
    }
   },
   {
-   "page": "Tableau de bord des aides",
+   "page": "📁 INSTRUIRE LES AIDES",
+   "ecran": "sante-etudiants-professionnels/aides.js",
+   "table": "Aides",
+   "dit": "Chaque demande à décider, et ce qu'il reste dans l'enveloppe"
+  },
+  {"page": "🔹 Versements", "ecran": "sante-etudiants-professionnels/versements.js", "table": "Versements", "dans": 1, "dit": "Qui attend son argent, mois par mois"},
+  {"page": "🎓 ACCOMPAGNER", "ecran": "sante-etudiants-professionnels/personnes.js", "table": "Personnes", "dit": "Chaque personne, du premier contact à l'installation"},
+  {
+   "page": "RENDRE COMPTE",
    "modele": "indicateurs.html",
    "table": "Aides",
    "config": {
-    "titre": "Aides aux étudiants et professionnels de santé",
+    "titre": "Rendre compte",
     "organisation": "Organisation · service",
     "source": "base Grist, données fictives",
     "objet": {"un": "aide", "des": "aides"},
     "colonnes": {"commune": "Commune", "date": "Demandee_le", "echeance": false, "libelle": "Libelle", "lat": false, "lon": false},
     "dimensions": ["Dispositif", "Situation", "Personne.Profil", "Personne.Filiere"],
     "mesures": [{"col": "Montant", "l": "Montant des aides", "agg": "somme", "unite": "€"}, {"col": "Reste", "l": "Reste à verser", "agg": "somme", "unite": "€"}],
-    "alertes": [
-     {"l": "Versement en retard", "col": "Situation", "valeurs": ["Versement en retard"]},
-     {"l": "À instruire", "col": "Situation", "valeurs": ["À instruire"]}
-    ],
-    "personnes": true
+    "alertes": [{"l": "Versement en retard", "col": "Situation", "valeurs": ["Versement en retard"]}, {"l": "À instruire", "col": "Situation", "valeurs": ["À instruire"]}],
+    "personnes": true,
+    "effets": false
    }
-  }
+  },
+  {
+   "page": "🔧 ENTRETENIR LA BASE",
+   "ecran": "entretenir.js",
+   "table": "Controles_base",
+   "dit": "Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples"
+  },
+  {"page": "🔹 Listes et réglages", "ecran": "listes.js", "table": "Equipe", "dans": 1, "dit": "Les listes que les autres pages proposent, et les fonctions du service"}
  ],
- "menu": {"premier": ["Personnes", "Aides", "Versements", "Dispositifs"]},
+ "menu": {"sans_tableaux": true},
  "donnees_fictives": {
   "Universites": [{"Nom": "Université du Val Fictif"}, {"Nom": "Université de Démoville"}, {"Nom": "École de santé d’Exemple"}],
   "Lieux": [
@@ -1380,51 +1504,11 @@
     "Suite": "Réponse donnée",
     "Traite_le": "J-115"
    },
-   {
-    "Personne": 8,
-    "Le": "J-112",
-    "Canal": "Courriel",
-    "Objet": "Recherche d’un logement pour un stage",
-    "Statut": "À rappeler",
-    "Suite": "",
-    "Traite_le": ""
-   },
-   {
-    "Personne": 15,
-    "Le": "J-104",
-    "Canal": "Rendez-vous",
-    "Objet": "Demande de visite du territoire",
-    "Statut": "Traité",
-    "Suite": "Réponse donnée",
-    "Traite_le": "J-99"
-   },
-   {
-    "Personne": 22,
-    "Le": "J-96",
-    "Canal": "Forum",
-    "Objet": "Pièce manquante au dossier",
-    "Statut": "Traité",
-    "Suite": "Réponse donnée",
-    "Traite_le": "J-91"
-   },
-   {
-    "Personne": 3,
-    "Le": "J-88",
-    "Canal": "Téléphone",
-    "Objet": "Projet d’installation à préciser",
-    "Statut": "Traité",
-    "Suite": "Réponse donnée",
-    "Traite_le": "J-83"
-   },
-   {
-    "Personne": 10,
-    "Le": "J-80",
-    "Canal": "Courriel",
-    "Objet": "Changement de coordonnées bancaires",
-    "Statut": "À rappeler",
-    "Suite": "",
-    "Traite_le": ""
-   },
+   {"Personne": 8, "Le": "J-17", "Canal": "Courriel", "Objet": "Recherche d’un logement pour un stage", "Statut": "À rappeler", "Suite": "", "Traite_le": ""},
+   {"Personne": 15, "Le": "J-104", "Canal": "Rendez-vous", "Objet": "Demande de visite du territoire", "Statut": "Traité", "Suite": "Réponse donnée", "Traite_le": "J-99"},
+   {"Personne": 22, "Le": "J-96", "Canal": "Forum", "Objet": "Pièce manquante au dossier", "Statut": "Traité", "Suite": "Réponse donnée", "Traite_le": "J-91"},
+   {"Personne": 3, "Le": "J-88", "Canal": "Téléphone", "Objet": "Projet d’installation à préciser", "Statut": "Traité", "Suite": "Réponse donnée", "Traite_le": "J-83"},
+   {"Personne": 10, "Le": "J-6", "Canal": "Courriel", "Objet": "Changement de coordonnées bancaires", "Statut": "À rappeler", "Suite": "", "Traite_le": ""},
    {
     "Personne": 17,
     "Le": "J-72",
@@ -1434,79 +1518,15 @@
     "Suite": "Réponse donnée",
     "Traite_le": "J-67"
    },
-   {
-    "Personne": 24,
-    "Le": "J-64",
-    "Canal": "Forum",
-    "Objet": "Recherche d’un logement pour un stage",
-    "Statut": "Traité",
-    "Suite": "Réponse donnée",
-    "Traite_le": "J-59"
-   },
-   {
-    "Personne": 5,
-    "Le": "J-56",
-    "Canal": "Téléphone",
-    "Objet": "Demande de visite du territoire",
-    "Statut": "Traité",
-    "Suite": "Réponse donnée",
-    "Traite_le": "J-51"
-   },
-   {"Personne": 12, "Le": "J-48", "Canal": "Courriel", "Objet": "Pièce manquante au dossier", "Statut": "À rappeler", "Suite": "", "Traite_le": ""},
-   {
-    "Personne": 19,
-    "Le": "J-40",
-    "Canal": "Rendez-vous",
-    "Objet": "Projet d’installation à préciser",
-    "Statut": "Traité",
-    "Suite": "Réponse donnée",
-    "Traite_le": "J-35"
-   },
-   {
-    "Personne": 26,
-    "Le": "J-32",
-    "Canal": "Forum",
-    "Objet": "Changement de coordonnées bancaires",
-    "Statut": "Traité",
-    "Suite": "Réponse donnée",
-    "Traite_le": "J-27"
-   },
-   {
-    "Personne": 7,
-    "Le": "J-24",
-    "Canal": "Téléphone",
-    "Objet": "Question sur la durée d’engagement",
-    "Statut": "Traité",
-    "Suite": "Réponse donnée",
-    "Traite_le": "J-19"
-   },
-   {
-    "Personne": 14,
-    "Le": "J-16",
-    "Canal": "Courriel",
-    "Objet": "Recherche d’un logement pour un stage",
-    "Statut": "À rappeler",
-    "Suite": "",
-    "Traite_le": ""
-   },
-   {
-    "Personne": 21,
-    "Le": "J-8",
-    "Canal": "Rendez-vous",
-    "Objet": "Demande de visite du territoire",
-    "Statut": "Traité",
-    "Suite": "Réponse donnée",
-    "Traite_le": "J-3"
-   },
-   {
-    "Personne": 2,
-    "Le": "J-3",
-    "Canal": "Forum",
-    "Objet": "Pièce manquante au dossier",
-    "Statut": "Traité",
-    "Suite": "Réponse donnée",
-    "Traite_le": "J-2"
-   }
+   {"Personne": 24, "Le": "J-64", "Canal": "Forum", "Objet": "Recherche d’un logement pour un stage", "Statut": "Traité", "Suite": "Réponse donnée", "Traite_le": "J-59"},
+   {"Personne": 5, "Le": "J-56", "Canal": "Téléphone", "Objet": "Demande de visite du territoire", "Statut": "Traité", "Suite": "Réponse donnée", "Traite_le": "J-51"},
+   {"Personne": 12, "Le": "J-3", "Canal": "Courriel", "Objet": "Pièce manquante au dossier", "Statut": "À rappeler", "Suite": "", "Traite_le": ""},
+   {"Personne": 19, "Le": "J-40", "Canal": "Rendez-vous", "Objet": "Projet d’installation à préciser", "Statut": "Traité", "Suite": "Réponse donnée", "Traite_le": "J-35"},
+   {"Personne": 26, "Le": "J-32", "Canal": "Forum", "Objet": "Changement de coordonnées bancaires", "Statut": "Traité", "Suite": "Réponse donnée", "Traite_le": "J-27"},
+   {"Personne": 7, "Le": "J-24", "Canal": "Téléphone", "Objet": "Question sur la durée d’engagement", "Statut": "Traité", "Suite": "Réponse donnée", "Traite_le": "J-19"},
+   {"Personne": 14, "Le": "J-1", "Canal": "Courriel", "Objet": "Question sur la durée d’engagement", "Statut": "À rappeler", "Suite": "", "Traite_le": ""},
+   {"Personne": 21, "Le": "J-8", "Canal": "Rendez-vous", "Objet": "Demande de visite du territoire", "Statut": "Traité", "Suite": "Réponse donnée", "Traite_le": "J-3"},
+   {"Personne": 2, "Le": "J-3", "Canal": "Forum", "Objet": "Pièce manquante au dossier", "Statut": "Traité", "Suite": "Réponse donnée", "Traite_le": "J-2"}
   ]
  }
 }

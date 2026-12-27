@@ -185,11 +185,11 @@ html.fx.fx-motion #app:not(.fx-still) .mapsvg .mc{animation:fx-fade .8s ease bac
 var FX = (function () {
   var lastTab = null, userAt = 0, root = document.documentElement;
   var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  var _off = false;                                  /* choix gardé le temps de la page : le widget ne mémorise rien */
-  function off() { return _off; }
+  var _off = null;                                  /* choix gardé le temps de la page : le widget ne mémorise rien */
+  function off() { if (_off === null) _off = typeof CONFIG !== 'undefined' && CONFIG.effets === false; return _off; }   /* CONFIG est lu plus bas dans la page */
   function setOff(v) { _off = !!v; }
   function apply() { var o = off(); root.classList.toggle('fx', !o); root.classList.toggle('fx-motion', !o && !reduce); }
-  apply();
+  document.addEventListener('DOMContentLoaded', apply);
   ['click', 'change', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { userAt = Date.now(); }, true); });
   function fmtNum(n, d) { return n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function countUp(el) {
@@ -319,6 +319,7 @@ const CONFIG = {
   // 'full' est requis pour lire TOUTES les colonnes (includeColumns:'normal').
   // Avec 'read table', seules les colonnes affichées dans le panneau droit sont lues.
   ACCESS: 'full',
+  effets: true,            // verre dépoli et animations ; false : page sobre, dans la charte des écrans
   DEBOUNCE_MS: 150,
   titre: 'Séances — statistiques',
   organisation: 'Votre organisation · votre service',         // en tête du PDF

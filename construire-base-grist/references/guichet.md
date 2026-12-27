@@ -15,7 +15,7 @@ L'idée revient souvent : « une seule table où l'on saisit tout ». Elle ne ti
 | une correction faite dans la vraie table n'y remonte pas | ce qu'on voit est la base elle-même |
 
 ## Voir des guichets complets
-Dix des onze bases de `assets/bases-types/` ont le leur, réglé pour un métier : partir du plus proche (`bases-types.md`).
+Neuf des onze bases de `assets/bases-types/` ont le leur, réglé pour un métier : partir du plus proche (`bases-types.md`).
 
 ## Quand le faire
 **Justifié**, il passe en premier et reçoit le plus de soin :
@@ -55,6 +55,8 @@ Une action qui **ajoute** déclare :
 - un champ `nombre` accepte « 1 234,50 € » et écrit un vrai nombre ; `unite: '€'` à l'affichage. Une saisie illisible est expliquée et bloque l'enregistrement.
 
 **Plusieurs actions `voir`**, une par table (un organisme, un contact, un projet) : le guichet retient l'objet en cours de chacune, et tout nom qui a sa fiche devient cliquable dans les autres. C'est ce qui fait la fiche à 360° d'un CRM. Pour un lien sur une colonne de `fiche` ou de `rubriques`, y déclarer `table` ; la première colonne d'une rubrique ouvre la fiche de la ligne si sa table a une action `voir`.
+
+**`discrete: true`** sur une action : elle ne figure pas sur l'accueil, mais reste proposée depuis une fiche. Utile quand un écran du menu fait déjà le même geste : le guichet reste court, rien ne se perd.
 
 Les colonnes absentes de la base sont ignorées et signalées en bas de page : le modèle fonctionne sur une base qui n'a pas toutes les colonnes de l'exemple.
 

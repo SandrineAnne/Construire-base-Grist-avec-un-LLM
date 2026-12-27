@@ -1178,7 +1178,7 @@ const VERSION = '2.3.0';
      journal    table où chaque fichier importé ou vérifié est noté (facultative) : { table, empreinte, verifie } obligatoires
                 (un fichier vérifié à la main n'est plus proposé), { date, fichier, chemin, bilan } facultatives
 
-   groupes    rangement des tuiles par intention · debut : encadré du nouvel arrivant (situations → action, lexique)
+   groupes    rangement des tuiles par intention (une action hors groupe va dans « Autres actions », sauf si elle porte discrete: true : l'import s'en sert, l'accueil ne la montre pas) · debut : encadré du nouvel arrivant (situations → action, lexique)
    chiffres   les chiffres du jour ; chacun ouvre l'action qui permet de le faire baisser
               si : { col, egal } · { col, hors: [...] } · { col, depuisJours } · { col, dansJours } · { col, passe: true }
    tableur    « Je faisais ça dans mon tableur : où est-ce ici ? »
@@ -1462,7 +1462,7 @@ function accueil() {
     const as = g[1].map(action).filter(Boolean); as.forEach((a) => { vues[a.id] = 1; });
     if (as.length) tuiles += '<h2 class="groupe">' + esc(g[0]) + '</h2><div class="actions" data-tuto="groupe-' + gi + '">' + as.map(tuile).join('') + '</div>';
   });
-  const autres = ACTIONS.filter((a) => !vues[a.id]);
+  const autres = ACTIONS.filter((a) => !vues[a.id] && !a.discrete);
   if (autres.length) tuiles += (tuiles ? '<h2 class="groupe">Autres actions</h2>' : '') + '<div class="actions">' + autres.map(tuile).join('') + '</div>';
   const deb = CONFIG.debut; let debut = '';
   if (deb) {

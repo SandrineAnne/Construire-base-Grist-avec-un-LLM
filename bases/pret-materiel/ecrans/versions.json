@@ -1,0 +1,106 @@
+{
+ "version": "2.0.0",
+ "date": "2026-12-27",
+ "dit": [
+  "« Sortir et rendre » : ce qui part et ce qui revient, jour par jour.",
+  "Une réservation est refusée quand il n'en reste pas assez ces jours-là, et la page dit combien il en reste.",
+  "« Matériel » : ce qui est dehors, réservé, sur l'étagère.",
+  "« Entretenir la base » : contrôles, gestes, exemples à effacer."
+ ],
+ "ecrans": [
+  {
+   "titre": "Guichet unique",
+   "fichier": "guichet-unique.html",
+   "sha256": "2459ab09932960fce604fb71ad49c87b9ae7e72dbfa129e36373abd5cbbe4b00",
+   "anciens": []
+  },
+  {
+   "titre": "Sortir et rendre",
+   "fichier": "sortir-et-rendre.html",
+   "sha256": "0b425fafbe636fed72f28fa9dfeafb5b8655303250deebb765e28d1a5e451889",
+   "anciens": []
+  },
+  {
+   "titre": "Matériel",
+   "fichier": "materiel.html",
+   "sha256": "5cbb21ba9c8ebb2b88c0ed81cbcdef62c844a0e7956310b81c60ddceabf0fe18",
+   "anciens": []
+  },
+  {
+   "titre": "Rendre compte",
+   "autres": [
+    "Indicateurs et cartes"
+   ],
+   "fichier": "rendre-compte.html",
+   "sha256": "65de73ff776431b54b0cc5d07c22fb2a5bb94e1e7c95ce712bc0b7adc2051951",
+   "anciens": []
+  },
+  {
+   "titre": "Entretenir la base",
+   "fichier": "entretenir-la-base.html",
+   "sha256": "42aeb336a612be50510a80a738dedf57098b65297371ab4299335769db06643f",
+   "anciens": []
+  },
+  {
+   "titre": "Listes et réglages",
+   "fichier": "listes-et-reglages.html",
+   "sha256": "b6c6e5bdda95cf22c20e911e8c9518989505879f35c7f10cbeb46725649eb793",
+   "anciens": []
+  }
+ ],
+ "colonnes": {
+  "Emprunteurs": [
+   "Nom",
+   "Commune",
+   "Retards",
+   "Exemple"
+  ],
+  "Materiels": [
+   "Nom",
+   "Categorie",
+   "Quantite",
+   "Sortis",
+   "Disponibles",
+   "Alerte",
+   "Exemple"
+  ],
+  "Prets": [
+   "Libelle",
+   "Emprunteur",
+   "Materiel",
+   "Quantite",
+   "Sortie_le",
+   "Retour_prevu",
+   "Statut",
+   "Rendu_le",
+   "Suite",
+   "Situation",
+   "Exemple"
+  ],
+  "Equipe": [
+   "Fonction",
+   "Ne_sert_plus"
+  ],
+  "Controles_base": [
+   "Controle",
+   "Cle",
+   "Que_faire",
+   "Gravite",
+   "Constat",
+   "Nombre",
+   "Detail",
+   "Etat"
+  ],
+  "Entretien": [
+   "Geste",
+   "Pourquoi",
+   "Comment",
+   "Tous_les",
+   "Fonction",
+   "Suppleant",
+   "Fait_le",
+   "Prochaine_fois",
+   "Etat"
+  ]
+ }
+}

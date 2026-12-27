@@ -1,0 +1,152 @@
+{
+ "version": "2.0.0",
+ "date": "2026-12-27",
+ "dit": [
+  "« Instruire les aides » : ce qui resterait dans chaque enveloppe, avant de dire oui.",
+  "« Versements » : douze mensualités prévues en deux clics.",
+  "« Accompagner » : le chemin de chaque personne, du premier contact à l'installation.",
+  "« Entretenir la base » : contrôles, gestes, exemples à effacer."
+ ],
+ "ecrans": [
+  {
+   "titre": "Guichet unique",
+   "fichier": "guichet-unique.html",
+   "sha256": "91bc6c373ab41baab31de34941c01258e5b8c82f70e8ec907df3fd0a81806280",
+   "anciens": []
+  },
+  {
+   "titre": "Instruire les aides",
+   "fichier": "instruire-les-aides.html",
+   "sha256": "8b9c09a1d35385bf6d37e494e3b943a284787aa046b7f100d76cd2917b7a5478",
+   "anciens": []
+  },
+  {
+   "titre": "Versements",
+   "fichier": "versements.html",
+   "sha256": "146c6ca67f6e564e1448613844d58e9ac98e7db161660525a061e82db313fced",
+   "anciens": []
+  },
+  {
+   "titre": "Accompagner",
+   "fichier": "accompagner.html",
+   "sha256": "41993747d1a94f8a7e5b60045d17a4dd01087003e8661f3dfb64d63101d53182",
+   "anciens": []
+  },
+  {
+   "titre": "Rendre compte",
+   "autres": [
+    "Indicateurs et cartes"
+   ],
+   "fichier": "rendre-compte.html",
+   "sha256": "e196ed1f796f2de248f979392d08d5b3e6c298d75678137e67076784614ab508",
+   "anciens": []
+  },
+  {
+   "titre": "Entretenir la base",
+   "fichier": "entretenir-la-base.html",
+   "sha256": "3b4d1f992dfb3430aa75b9a5257748147f3dc60d768ea5ccd7b91adbe0ba162c",
+   "anciens": []
+  },
+  {
+   "titre": "Listes et réglages",
+   "fichier": "listes-et-reglages.html",
+   "sha256": "87540240e59c7a91a351eff05181658a0c123832d92ade752b80378919c69c17",
+   "anciens": []
+  }
+ ],
+ "colonnes": {
+  "Universites": [
+   "Nom"
+  ],
+  "Lieux": [
+   "Nom",
+   "Commune",
+   "Type"
+  ],
+  "Dispositifs": [
+   "Libelle",
+   "Enveloppe",
+   "Engage",
+   "Reste",
+   "Alerte"
+  ],
+  "Personnes": [
+   "Nom",
+   "Profil",
+   "Filiere",
+   "Commune",
+   "Universite",
+   "Annee_etude",
+   "Parcours",
+   "Lieu_exercice",
+   "Suivi_depuis",
+   "Total_accorde",
+   "Reste_a_verser",
+   "Mois_dus",
+   "Exemple"
+  ],
+  "Aides": [
+   "Libelle",
+   "Personne",
+   "Dispositif",
+   "Objet",
+   "Demandee_le",
+   "Montant",
+   "Engagement_mois",
+   "Statut",
+   "Suite",
+   "Verse",
+   "Reste",
+   "Situation",
+   "Commune",
+   "Exemple"
+  ],
+  "Versements": [
+   "Libelle",
+   "Aide",
+   "Personne",
+   "Prevu_le",
+   "Montant",
+   "Statut",
+   "Verse_le",
+   "Suite",
+   "Situation",
+   "Exemple"
+  ],
+  "Contacts": [
+   "Objet",
+   "Personne",
+   "Le",
+   "Canal",
+   "Statut",
+   "Traite_le",
+   "Suite",
+   "Exemple"
+  ],
+  "Equipe": [
+   "Fonction",
+   "Ne_sert_plus"
+  ],
+  "Controles_base": [
+   "Controle",
+   "Cle",
+   "Que_faire",
+   "Gravite",
+   "Constat",
+   "Nombre",
+   "Detail",
+   "Etat"
+  ],
+  "Entretien": [
+   "Geste",
+   "Pourquoi",
+   "Comment",
+   "Tous_les",
+   "Fonction",
+   "Suppleant",
+   "Fait_le",
+   "Prochaine_fois",
+   "Etat"
+  ]
+ }
+}

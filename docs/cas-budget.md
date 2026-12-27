@@ -14,13 +14,16 @@
 | | |
 |---|---|
 | **Une directrice, un chef de service** | Où en est le budget, en une phrase. Les lignes qui demandent une décision, avec la raison. D'où vient le budget depuis plusieurs années. Une question écrite comme on parle, une réponse avec les chiffres de la base. Un bouton pour demander ou rendre des crédits. |
-| **Les finances** | Toutes les propositions validées, au même endroit. Les arbitrages, les totaux, l'export pour Excel. Autant de décisions modificatives qu'il en faut, jamais comptées deux fois. |
+| **Les finances** | « Arbitrer » : toutes les propositions validées, les totaux, l'export pour Excel. « Calendrier des votes » : ouvrir une décision modificative, la fermer, la dire votée. Autant qu'il en faut, jamais comptées deux fois. |
 | **Les élus** | Une feuille recto verso par décision et par commission, toujours à jour. |
-| **Qui rédige** | Les rapports budgétaires en Word, montants déjà en place. |
+| **Qui rédige** | Les rapports budgétaires en Word, montants déjà en place. « Préparer la lecture » : les dix plus grosses lignes, expliquées ou non, avant que la question ne soit posée. |
+| **Qui tient la base** | Ce qui cloche, les gestes du mois, et qui les fait. |
 
 ![Tendances d'une direction fictive : les dépenses de 2019 à 2026 en barres, les thématiques qui expliquent l'évolution, puis chaque ligne du budget comparée à ses trois dernières années](images/base-budget-tendances.png)
 
 ![Synthèse pour les élus d'une décision modificative fictive : 800 k€ de dépenses en plus, le passage du budget primitif au budget après décision, les mouvements par commission](images/base-budget-synthese.png)
+
+![« Calendrier des votes » : deux budgets ouverts aux propositions, la fin des propositions et le jour du vote de chacun, et un bouton pour fermer](images/base-budget-calendrier.png)
 
 ## Tout récupérer
 | | Pour | |
@@ -48,10 +51,11 @@ Commune, intercommunalité ou département, quel que soit le logiciel financier 
 ## Le code source
 | Fichier | Rôle |
 |---|---|
-| [`budget-collectivite.json`](../construire-base-grist/assets/bases-types/budget-collectivite.json) | la base entière : 17 tables, formules, guichet, statistiques, données inventées |
+| [`budget-collectivite.json`](../construire-base-grist/assets/bases-types/budget-collectivite.json) | la base entière : tables, formules, recherche d'une ligne, bilan, données inventées |
 | [`directions.html`](../construire-base-grist/assets/bases-types/budget-collectivite/directions.html) | l'écran des directions |
 | [`consolidation.html`](../construire-base-grist/assets/bases-types/budget-collectivite/consolidation.html) | la page des finances |
 | [`syntheses.html`](../construire-base-grist/assets/bases-types/budget-collectivite/syntheses.html) | les synthèses pour les élus et les rapports en Word |
+| [`calendrier.js`](../construire-base-grist/assets/bases-types/budget-collectivite/calendrier.js), [`lecture.js`](../construire-base-grist/assets/bases-types/budget-collectivite/lecture.js) | le calendrier des votes, les lignes expliquées |
 | [`preparer_budget.py`](../construire-base-grist/scripts/preparer_budget.py) | de l'extraction à la base remplie, puis les mises à jour |
 | [`fabriquer_base.py`](../construire-base-grist/scripts/fabriquer_base.py) | de la description à la base Grist |
 | [`base-budget.md`](../construire-base-grist/references/base-budget.md) | les calculs, les droits à poser, les limites |

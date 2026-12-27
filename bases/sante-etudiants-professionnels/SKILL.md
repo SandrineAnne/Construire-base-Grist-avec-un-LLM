@@ -1,6 +1,6 @@
 ---
 name: sante-etudiants-professionnels-grist
-description: "Refait et adapte la base Grist « Aides aux étudiants et professionnels de santé » pour une collectivité ou une association : Bourses, aides à l’installation, forfaits kilométriques et projets santé : de la demande au dernier versement, avec l’engagement de service et les enveloppes. Utiliser dès que quelqu'un veut remplacer un tableau par dispositif, l'échéancier des versements, le suivi des engagements, refaire cette base avec ses propres mots et ses propres données, l'adapter à des bourses d'études, ou parle de : santé, bourse, installation, médecin, étudiant, aide, versement."
+description: "Refait et adapte la base Grist « Aides aux étudiants et professionnels de santé » pour une collectivité ou une association : Que les futurs soignants restent : décider vite, verser à temps, et ne perdre personne de vue entre la fac et l'installation. Utiliser dès que quelqu'un veut remplacer un tableau par dispositif, l'échéancier des versements, le suivi des engagements, refaire cette base avec ses propres mots et ses propres données, l'adapter à des bourses d'études, ou parle de : santé, bourse, installation, médecin, étudiant, aide, versement."
 license: EUPL-1.2
 ---
 
@@ -23,22 +23,24 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 | Universités | liste de réglage | 1 | – |
 | Lieux d’exercice | liste de réglage | 3 | – |
 | Dispositifs et enveloppes | liste de réglage | 5 | 3 |
-| Personnes accompagnées | ce qu'on suit | 12 | 3 |
-| Aides | ce qui se passe | 13 | 5 |
-| Versements | ce qui se passe | 9 | 3 |
-| Demandes et contacts | ce qui se passe | 7 | – |
+| Personnes accompagnées | ce qu'on suit | 13 | 3 |
+| Aides | ce qui se passe | 14 | 5 |
+| Versements | ce qui se passe | 10 | 3 |
+| Demandes et contacts | ce qui se passe | 8 | – |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
-Écrans : « Guichet unique » (`ecrans/guichet-unique.html`) ; « Tableau de bord des aides » (`ecrans/tableau-de-bord-des-aides.html`).
+Écrans : « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 📁 INSTRUIRE LES AIDES » (`ecrans/instruire-les-aides.html`) ; « 🔹 Versements » (`ecrans/versements.html`) ; « 🎓 ACCOMPAGNER » (`ecrans/accompagner.html`) ; « RENDRE COMPTE » (`ecrans/rendre-compte.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
 Actions du guichet : « voir », « bourse », « installation », « forfait », « projet », « personne », « contact », « prevoir », « instruire », « verser », « rappeler », « importer », « dossier ».
 
 ## Déroulé
 ### 1. Montrer
 Remettre `assets/bases-types/sante-etudiants-professionnels.grist` (dans Grist : **Ajouter > Importer un document**), ou l'essai sans compte : https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=sante-etudiants-professionnels
 À faire essayer :
-- Guichet, « Voir une personne » : la fiche à 360° avec ses aides, ses versements et ses contacts
-- Guichet, « Faire les versements » : les échéances en retard remontent toutes seules
-- « Nouvelle demande de bourse » : la même demande deux fois de suite est refusée
-- Page « Dispositifs et enveloppes » : l’enveloppe dépassée passe au rouge
+- « Instruire les aides » : cliquer « Accorder », la page dit ce qu'il resterait avant de confirmer
+- « Versements » : prévoir douze mensualités en deux clics
+- « Accompagner » : ouvrir une personne, ses aides et ses appels sont là
 
 Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
 
@@ -54,7 +56,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 
 ### 3. Adapter
 Copier `assets/bases-types/sante-etudiants-professionnels.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : « Universités », « Lieux d’exercice », « Dispositifs et enveloppes » ;
+- **les listes d'abord** : « Universités », « Lieux d’exercice », « Dispositifs et enveloppes », « Fonctions » ;
 - **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.

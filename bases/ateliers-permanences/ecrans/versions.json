@@ -1,0 +1,167 @@
+{
+ "version": "2.0.0",
+ "date": "2026-12-27",
+ "dit": [
+  "« Séances » : le calendrier, un clic sur un jour prévoit une séance.",
+  "« Inscrire » : la bonne séance est proposée, d'après le souhait et la commune.",
+  "« Faire l'appel » : tous présents en deux clics, puis on corrige les absents.",
+  "« Entretenir la base » : contrôles, gestes, exemples à effacer."
+ ],
+ "ecrans": [
+  {
+   "titre": "Guichet unique",
+   "fichier": "guichet-unique.html",
+   "sha256": "0ae8981a84be9abd264e39479701b932089218b2edef60fb0a94d07b6e4f99ab",
+   "anciens": []
+  },
+  {
+   "titre": "Séances",
+   "fichier": "seances.html",
+   "sha256": "8f2ddb9466a619074d1656befd65e7693c60e41d7731e97573c343711c4645ae",
+   "anciens": []
+  },
+  {
+   "titre": "Inscrire",
+   "fichier": "inscrire.html",
+   "sha256": "7ec46d288bae8727e918aa371dd91ee8fc0cccb4d8803138e2aaf866b60ca3d9",
+   "anciens": []
+  },
+  {
+   "titre": "Faire l’appel",
+   "fichier": "faire-lappel.html",
+   "sha256": "2294988a2f9ac31209e651f2d276e1d22ff9438d57dee798cdc59d413e08ff61",
+   "anciens": []
+  },
+  {
+   "titre": "Préparer",
+   "fichier": "preparer.html",
+   "sha256": "ce339bed9953b7ed633e22fca6a6ad37ae0c8a54a3dc3d01768963abf494a800",
+   "anciens": []
+  },
+  {
+   "titre": "Rendre compte",
+   "autres": [
+    "Statistiques"
+   ],
+   "fichier": "rendre-compte.html",
+   "sha256": "092cf9ec9162c01e0e9c666a6654e211be701ad0b8e5b7e21e8a8d9523d32f25",
+   "anciens": []
+  },
+  {
+   "titre": "Carte des séances",
+   "fichier": "carte-des-seances.html",
+   "sha256": "b23c6b473eb78fb471fa962f66e88acff99515d1a2fe01129b4f9e432fcb5051",
+   "anciens": []
+  },
+  {
+   "titre": "Entretenir la base",
+   "fichier": "entretenir-la-base.html",
+   "sha256": "08d28d87a67da514cda8a9058006daf77c84a78c0565c582843a16ea8683f0b7",
+   "anciens": []
+  },
+  {
+   "titre": "Listes et réglages",
+   "fichier": "listes-et-reglages.html",
+   "sha256": "8340733e609bca9aa96c42aefd7842baf1a628530de4c44ac5194f73d165acc7",
+   "anciens": []
+  }
+ ],
+ "colonnes": {
+  "Themes": [
+   "Nom"
+  ],
+  "Salles": [
+   "Nom",
+   "Commune",
+   "Latitude",
+   "Longitude"
+  ],
+  "Habitants": [
+   "Nom",
+   "Commune",
+   "Tranche_age",
+   "Telephone",
+   "Prioritaire",
+   "Souhait",
+   "Nb_presences",
+   "Exemple"
+  ],
+  "Seances": [
+   "Libelle",
+   "Date",
+   "Horaires",
+   "Theme",
+   "Salle",
+   "Commune",
+   "Intervenant",
+   "Statut",
+   "Places",
+   "Nb_inscrits",
+   "Nb_presents",
+   "Places_restantes",
+   "Exemple"
+  ],
+  "Inscriptions": [
+   "Libelle",
+   "Seance",
+   "Inscrit",
+   "Pointage",
+   "Suite",
+   "Participant",
+   "Date",
+   "Horaires",
+   "Commune",
+   "Statut",
+   "Theme",
+   "Intervenant",
+   "Presence",
+   "Ville_habitation",
+   "Tranche_age",
+   "Participation",
+   "A_pointer",
+   "Exemple"
+  ],
+  "Reservations": [
+   "Libelle",
+   "Salle",
+   "Periode",
+   "Demandee_le",
+   "Statut",
+   "Suite",
+   "Exemple"
+  ],
+  "Notes": [
+   "Objet",
+   "Intervenant",
+   "Le",
+   "Statut",
+   "Suite",
+   "Exemple"
+  ],
+  "Equipe": [
+   "Fonction",
+   "Ne_sert_plus"
+  ],
+  "Controles_base": [
+   "Controle",
+   "Cle",
+   "Que_faire",
+   "Gravite",
+   "Constat",
+   "Nombre",
+   "Detail",
+   "Etat"
+  ],
+  "Entretien": [
+   "Geste",
+   "Pourquoi",
+   "Comment",
+   "Tous_les",
+   "Fonction",
+   "Suppleant",
+   "Fait_le",
+   "Prochaine_fois",
+   "Etat"
+  ]
+ }
+}

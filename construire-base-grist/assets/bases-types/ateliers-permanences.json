@@ -1,19 +1,35 @@
 {
  "base": "Ateliers et permanences (démo)",
- "resume": "Séances, inscriptions, présences, salles à réserver et personnes prioritaires, avec statistiques, cartes et PDF pour les élus.",
+ "version": "2.0.0",
+ "nouveautes": [
+  {
+   "version": "2.0.0",
+   "date": "2026-12-27",
+   "dit": [
+    "« Séances » : le calendrier, un clic sur un jour prévoit une séance.",
+    "« Inscrire » : la bonne séance est proposée, d'après le souhait et la commune.",
+    "« Faire l'appel » : tous présents en deux clics, puis on corrige les absents.",
+    "« Entretenir la base » : contrôles, gestes, exemples à effacer."
+   ]
+  }
+ ],
+ "resume": "Remplir les séances, aller vers ceux qui ne viennent jamais, et montrer aux élus où il reste des zones blanches.",
  "a_essayer": [
-  "« Noter les présences » : la séance passée non pointée apparaît",
-  "Page « Statistiques et cartes » : zones blanches, bassin d’origine, puis PDF A4 paysage",
-  "Page « Carte des séances » : filtres de dates, d’intervenant et de thème"
+  "« Inscrire » : une personne en attente, la bonne séance est déjà proposée",
+  "« Faire l'appel » : « Tous présents », puis corriger un absent",
+  "« Rendre compte » : zones blanches et bassin d'origine, puis le PDF A4 paysage",
+  "« Carte des séances » : filtrer par dates, intervenant et thème"
  ],
  "mots_cles": ["atelier", "séance", "permanence", "inscription", "présence", "médiation", "statistiques"],
+ "equipe": ["Organisation des ateliers", "Intervenants", "Responsable du service"],
  "tables": [
   {
    "id": "Themes",
    "role": "referentiel",
    "libelle": "Thèmes",
    "description": "",
-   "colonnes": [{"id": "Nom", "libelle": "Thème", "type": "Text", "cle": true}]
+   "colonnes": [{"id": "Nom", "libelle": "Thème", "type": "Text", "cle": true}],
+   "ajouter": "Ajouter un thème"
   },
   {
    "id": "Salles",
@@ -25,7 +41,8 @@
     {"id": "Commune", "libelle": "Commune", "type": "Text"},
     {"id": "Latitude", "libelle": "Latitude", "type": "Numeric"},
     {"id": "Longitude", "libelle": "Longitude", "type": "Numeric"}
-   ]
+   ],
+   "ajouter": "Ajouter une salle"
   },
   {
    "id": "Habitants",
@@ -149,9 +166,113 @@
    ]
   }
  ],
+ "controles": [
+  {
+   "cle": "habitants",
+   "controle": "Aucun habitant n'est inscrit deux fois",
+   "que_faire": "« Inscrire » : garder la bonne fiche, y rattacher les inscriptions, supprimer l'autre.",
+   "gravite": "À corriger",
+   "formule": "import unicodedata\nsimple = lambda t: \"\".join(c for c in unicodedata.normalize(\"NFD\", (t or \"\").lower()) if c.isalnum())\nvus, r = {}, []\nfor x in Habitants.all:\n  n = (simple(str(x.Nom or \"\")), simple(str(x.Commune or \"\")),)\n  if n in vus:\n    r.append(x.Nom)\n  vus[n] = 1\nreturn r"
+  },
+  {
+   "cle": "seances",
+   "controle": "Chaque séance a une date, un thème, une salle et un nombre de places",
+   "que_faire": "« Séances » : ouvrir la séance et compléter.",
+   "gravite": "À corriger",
+   "formule": "return [x.Libelle for x in Seances.all if not (x.Date and x.Theme and x.Salle and x.Places)]"
+  },
+  {
+   "cle": "deux_fois",
+   "controle": "Personne n'est inscrit deux fois à la même séance",
+   "que_faire": "« Inscrire », en bas : supprimer l'inscription en trop.",
+   "gravite": "À corriger",
+   "formule": "vus, r = set(), []\nfor x in Inscriptions.all:\n  n = (x.Seance.id, x.Inscrit.id)\n  if n in vus:\n    r.append(x.Libelle)\n  vus.add(n)\nreturn r"
+  },
+  {
+   "cle": "trop",
+   "controle": "Aucune séance n'a plus d'inscrits que de places",
+   "que_faire": "« Inscrire » : proposer une autre date, ou agrandir la salle.",
+   "gravite": "À corriger",
+   "formule": "return [x.Libelle for x in Seances.all if x.Statut != \"Annulé\" and (x.Places_restantes or 0) < 0]"
+  },
+  {
+   "cle": "coordonnees",
+   "controle": "Chaque salle est placée sur la carte",
+   "que_faire": "« Listes et réglages » : ouvrir la salle et écrire sa latitude et sa longitude.",
+   "gravite": "À corriger",
+   "formule": "return [x.Nom for x in Salles.all if not (x.Latitude and x.Longitude)]"
+  },
+  {
+   "cle": "appels",
+   "controle": "Aucun appel n'est en retard de plus d'une semaine",
+   "que_faire": "« Faire l'appel » : pointer les personnes attendues.",
+   "gravite": "À suivre",
+   "formule": "return sorted({x.Seance.Libelle for x in Inscriptions.all if x.A_pointer == \"Oui\" and (TODAY() - x.Seance.Date).days > 7})"
+  },
+  {
+   "cle": "salles",
+   "controle": "Aucune demande de salle n'attend depuis trois semaines",
+   "que_faire": "« Préparer » : relancer la mairie.",
+   "gravite": "À suivre",
+   "formule": "return [x.Libelle for x in Reservations.all if x.Statut == \"Demandée\" and x.Demandee_le and (TODAY() - x.Demandee_le).days > 21]"
+  }
+ ],
+ "entretien": [
+  {
+   "geste": "Lire les contrôles et corriger",
+   "pourquoi": "Une erreur vue le lendemain se corrige en une minute.",
+   "comment": "En haut de cette page, commencer par « À corriger ».",
+   "tous_les": 7,
+   "fonction": 1,
+   "suppleant": 3,
+   "fait_le": "J-5"
+  },
+  {
+   "geste": "Regarder les zones blanches",
+   "pourquoi": "Les habitants les plus éloignés ne demandent jamais rien.",
+   "comment": "« Rendre compte », onglet des territoires : choisir où aller le trimestre suivant.",
+   "tous_les": 90,
+   "fonction": 1,
+   "suppleant": 3,
+   "fait_le": "J-60"
+  },
+  {
+   "geste": "Effacer les fiches des habitants qui ne viennent plus",
+   "pourquoi": "On ne garde pas des informations sur des personnes plus longtemps que nécessaire.",
+   "comment": "« Inscrire » : la personne chargée de la protection des données dit au bout de combien de temps.",
+   "tous_les": 365,
+   "fonction": 3,
+   "suppleant": 1,
+   "fait_le": "J-90"
+  },
+  {
+   "geste": "Garder une copie de la base",
+   "pourquoi": "Une panne ou une erreur ne prévient pas.",
+   "comment": "Dans Grist, icône de partage en haut à droite, puis « Télécharger ». Ranger le fichier sur le réseau du service.",
+   "tous_les": 30,
+   "fonction": 3,
+   "suppleant": 1
+  },
+  {
+   "geste": "Revoir qui a accès",
+   "pourquoi": "Les équipes changent, les accès restent.",
+   "comment": "Dans Grist, icône de partage, puis « Gérer les accès ».",
+   "tous_les": 180,
+   "fonction": 3,
+   "suppleant": 1,
+   "fait_le": "J-20"
+  },
+  {
+   "geste": "Ajouter une question ou une information à suivre",
+   "pourquoi": "Le service change, la base suit.",
+   "comment": "Dans « Données source », ajouter une colonne à la table : elle apparaît toute seule au bas de la fiche.",
+   "fonction": 3,
+   "suppleant": 1
+  }
+ ],
  "widgets": [
   {
-   "page": "Guichet unique",
+   "page": "GUICHET UNIQUE",
    "modele": "guichet.html",
    "table": "Seances",
    "config": {
@@ -197,13 +318,7 @@
     },
     "chiffres": [
      {"libelle": "présence(s) à noter", "table": "Inscriptions", "action": "pointer", "si": {"col": "A_pointer", "egal": "Oui"}, "alerte": true},
-     {
-      "libelle": "salle(s) en attente de réponse",
-      "table": "Reservations",
-      "action": "salles",
-      "si": {"col": "Statut", "egal": "Demandée"},
-      "alerte": true
-     },
+     {"libelle": "salle(s) en attente de réponse", "table": "Reservations", "action": "salles", "si": {"col": "Statut", "egal": "Demandée"}, "alerte": true},
      {"libelle": "personne(s) prioritaire(s)", "table": "Habitants", "action": "voir", "si": {"col": "Prioritaire", "egal": true}},
      {"libelle": "séance(s) dans les 30 jours", "table": "Seances", "action": "voir-seance", "si": {"col": "Date", "dansJours": 30}}
     ],
@@ -299,13 +414,7 @@
        {"col": "Horaires", "libelle": "Horaires", "type": "texte", "syn": ["heure", "créneau"]},
        {"col": "Theme", "libelle": "Thème", "type": "ref", "table": "Themes", "oblig": true, "syn": ["atelier"]},
        {"col": "Salle", "libelle": "Salle", "type": "ref", "table": "Salles", "oblig": true, "syn": ["lieu"]},
-       {
-        "col": "Intervenant",
-        "libelle": "Intervenant",
-        "type": "choix",
-        "choix": ["Alix (démo)", "Morgan (démo)", "Sasha (démo)"],
-        "syn": ["animateur", "médiateur"]
-       },
+       {"col": "Intervenant", "libelle": "Intervenant", "type": "choix", "choix": ["Alix (démo)", "Morgan (démo)", "Sasha (démo)"], "syn": ["animateur", "médiateur"]},
        {"col": "Places", "libelle": "Places", "type": "nombre"}
       ],
       "cle": ["Date", "Horaires", "Salle"],
@@ -426,33 +535,40 @@
       "intro": "Pour reprendre d’un coup ce qui existe déjà dans des fichiers. Le bilan s’affiche avant d’importer.",
       "mots": "dossier répertoire tous fichiers excel reprise",
       "importer": "importer",
-      "journal": {
-       "table": "Imports",
-       "date": "Date_import",
-       "fichier": "Fichier",
-       "chemin": "Dossier",
-       "empreinte": "Empreinte",
-       "bilan": "Bilan",
-       "verifie": "Verifie"
-      }
+      "journal": {"table": "Imports", "date": "Date_import", "fichier": "Fichier", "chemin": "Dossier", "empreinte": "Empreinte", "bilan": "Bilan", "verifie": "Verifie"}
      }
     ]
    }
   },
+  {"page": "📅 SÉANCES", "ecran": "ateliers-permanences/seances.js", "table": "Seances", "dit": "Le calendrier, et les places qui restent"},
+  {"page": "🔹 Inscrire", "ecran": "ateliers-permanences/inscrire.js", "table": "Inscriptions", "dans": 1, "dit": "La bonne séance pour un habitant"},
+  {"page": "🔹 Faire l’appel", "ecran": "ateliers-permanences/appel.js", "table": "Inscriptions", "dans": 1, "dit": "Qui est venu"},
+  {"page": "🔹 Préparer", "ecran": "ateliers-permanences/preparer.js", "table": "Reservations", "dans": 1, "dit": "Les salles à confirmer, et ce qui reste à faire"},
   {
-   "page": "Statistiques et cartes",
+   "page": "RENDRE COMPTE",
    "modele": "statistiques.html",
    "table": "Inscriptions",
-   "config": {"titre": "Ateliers et permanences", "organisation": "Organisation · service", "source": "base Grist, données fictives", "qualite": []}
+   "config": {"titre": "Rendre compte", "organisation": "Organisation · service", "source": "base Grist, données fictives", "qualite": [], "effets": false},
+   "dit": "Statistiques, zones blanches et cartes"
   },
   {
    "page": "Carte des séances",
    "modele": "carte-seances.html",
    "table": "Seances",
-   "config": {"tables": {"seances": "Seances", "salles": "Salles", "themes": "Themes"}, "placesMax": 10}
-  }
+   "config": {"tables": {"seances": "Seances", "salles": "Salles", "themes": "Themes"}, "placesMax": 10},
+   "icone": "🔹",
+   "dans": 1,
+   "dit": "Où ont lieu les séances"
+  },
+  {
+   "page": "🔧 ENTRETENIR LA BASE",
+   "ecran": "entretenir.js",
+   "table": "Controles_base",
+   "dit": "Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples"
+  },
+  {"page": "🔹 Listes et réglages", "ecran": "listes.js", "table": "Equipe", "dans": 1, "dit": "Les listes que les autres pages proposent, et les fonctions du service"}
  ],
- "menu": {"premier": ["Seances", "Inscriptions", "Habitants"]},
+ "menu": {"sans_tableaux": true},
  "donnees_fictives": {
   "Themes": [
    {"Nom": "Débuter avec la tablette"},
@@ -463,405 +579,125 @@
    {"Nom": "Visioconférence en famille"}
   ],
   "Salles": [
-   {"Nom": "Salle des fêtes de Le Fonlisac", "Commune": "Le Fonlisac", "Latitude": 47.3027, "Longitude": 2.1066},
+   {"Nom": "Salle des fêtes du Fonlisac", "Commune": "Le Fonlisac", "Latitude": 47.3027, "Longitude": 2.1066},
    {"Nom": "Médiathèque de Chabruac-en-Bocage", "Commune": "Chabruac-en-Bocage", "Latitude": 47.0421, "Longitude": 2.5504},
    {"Nom": "Mairie annexe de Préprécourt", "Commune": "Préprécourt", "Latitude": 47.347, "Longitude": 2.0018},
-   {"Nom": "Espace jeunes de Les Villis-le-Haut", "Commune": "Les Villis-le-Haut", "Latitude": 46.8705, "Longitude": 2.1112},
-   {"Nom": "Foyer rural de Le Prébruy-les-Prés", "Commune": "Le Prébruy-les-Prés", "Latitude": 46.8271, "Longitude": 2.2231},
-   {"Nom": "Maison des associations de Les Morcour", "Commune": "Les Morcour", "Latitude": 47.0468, "Longitude": 2.3338},
+   {"Nom": "Espace jeunes des Villis-le-Haut", "Commune": "Les Villis-le-Haut", "Latitude": 46.8705, "Longitude": 2.1112},
+   {"Nom": "Foyer rural du Prébruy-les-Prés", "Commune": "Le Prébruy-les-Prés", "Latitude": 46.8271, "Longitude": 2.2231},
+   {"Nom": "Maison des associations des Morcour", "Commune": "Les Morcour", "Latitude": 47.0468, "Longitude": 2.3338},
    {"Nom": "Bibliothèque de Sainte-Préfony-les-Prés", "Commune": "Sainte-Préfony-les-Prés", "Latitude": 47.0422, "Longitude": 1.6707}
   ],
   "Habitants": [
-   {
-    "Nom": "Hugo F. (démo)",
-    "Commune": "Le Fonlisac",
-    "Tranche_age": "Moins de 60 ans",
-    "Telephone": "02 61 91 05 00",
-    "Prioritaire": true,
-    "Souhait": 1
-   },
-   {
-    "Nom": "Sarah P. (démo)",
-    "Commune": "Le Prébruy-les-Prés",
-    "Tranche_age": "80 ans et plus",
-    "Telephone": "02 61 91 05 01",
-    "Prioritaire": false,
-    "Souhait": 2
-   },
+   {"Nom": "Hugo F. (démo)", "Commune": "Le Fonlisac", "Tranche_age": "Moins de 60 ans", "Telephone": "02 61 91 05 00", "Prioritaire": true, "Souhait": 1},
+   {"Nom": "Sarah P. (démo)", "Commune": "Le Prébruy-les-Prés", "Tranche_age": "80 ans et plus", "Telephone": "02 61 91 05 01", "Prioritaire": false, "Souhait": 2},
    {"Nom": "Nathan B. (démo)", "Commune": "Préprécourt", "Tranche_age": "70 à 79 ans", "Telephone": "02 61 91 05 02", "Prioritaire": false, "Souhait": 3},
-   {
-    "Nom": "Lina L. (démo)",
-    "Commune": "Les Courventières",
-    "Tranche_age": "60 à 69 ans",
-    "Telephone": "02 61 91 05 03",
-    "Prioritaire": false,
-    "Souhait": 4
-   },
-   {
-    "Nom": "Paul S. (démo)",
-    "Commune": "Sainte-Préfony-les-Prés",
-    "Tranche_age": "Moins de 60 ans",
-    "Telephone": "02 61 91 05 04",
-    "Prioritaire": false,
-    "Souhait": 5
-   },
-   {
-    "Nom": "Emma D. (démo)",
-    "Commune": "Les Chalisy-sur-Lièvre",
-    "Tranche_age": "80 ans et plus",
-    "Telephone": "02 61 91 05 05",
-    "Prioritaire": false,
-    "Souhait": 6
-   },
+   {"Nom": "Lina L. (démo)", "Commune": "Les Courventières", "Tranche_age": "60 à 69 ans", "Telephone": "02 61 91 05 03", "Prioritaire": false, "Souhait": 4},
+   {"Nom": "Paul S. (démo)", "Commune": "Sainte-Préfony-les-Prés", "Tranche_age": "Moins de 60 ans", "Telephone": "02 61 91 05 04", "Prioritaire": false, "Souhait": 5},
+   {"Nom": "Emma D. (démo)", "Commune": "Les Chalisy-sur-Lièvre", "Tranche_age": "80 ans et plus", "Telephone": "02 61 91 05 05", "Prioritaire": false, "Souhait": 6},
    {"Nom": "Yanis N. (démo)", "Commune": "Chavent", "Tranche_age": "70 à 79 ans", "Telephone": "02 61 91 05 06", "Prioritaire": false, "Souhait": 1},
-   {
-    "Nom": "Chloé V. (démo)",
-    "Commune": "Chabruac-en-Bocage",
-    "Tranche_age": "60 à 69 ans",
-    "Telephone": "02 61 91 05 07",
-    "Prioritaire": false,
-    "Souhait": 2
-   },
-   {
-    "Nom": "Tom G. (démo)",
-    "Commune": "La Lisval-en-Bocage",
-    "Tranche_age": "Moins de 60 ans",
-    "Telephone": "02 61 91 05 08",
-    "Prioritaire": false,
-    "Souhait": 3
-   },
-   {
-    "Nom": "Manon R. (démo)",
-    "Commune": "Montnayac-la-Forêt",
-    "Tranche_age": "80 ans et plus",
-    "Telephone": "02 61 91 05 09",
-    "Prioritaire": true,
-    "Souhait": 4
-   },
+   {"Nom": "Chloé V. (démo)", "Commune": "Chabruac-en-Bocage", "Tranche_age": "60 à 69 ans", "Telephone": "02 61 91 05 07", "Prioritaire": false, "Souhait": 2},
+   {"Nom": "Tom G. (démo)", "Commune": "La Lisval-en-Bocage", "Tranche_age": "Moins de 60 ans", "Telephone": "02 61 91 05 08", "Prioritaire": false, "Souhait": 3},
+   {"Nom": "Manon R. (démo)", "Commune": "Montnayac-la-Forêt", "Tranche_age": "80 ans et plus", "Telephone": "02 61 91 05 09", "Prioritaire": true, "Souhait": 4},
    {"Nom": "Adam C. (démo)", "Commune": "Les Morcour", "Tranche_age": "70 à 79 ans", "Telephone": "02 61 91 05 10", "Prioritaire": false, "Souhait": 5},
-   {
-    "Nom": "Zoé M. (démo)",
-    "Commune": "Les Villis-le-Haut",
-    "Tranche_age": "60 à 69 ans",
-    "Telephone": "02 61 91 05 11",
-    "Prioritaire": false,
-    "Souhait": 6
-   },
-   {
-    "Nom": "Jules T. (démo)",
-    "Commune": "Le Fonlisac",
-    "Tranche_age": "Moins de 60 ans",
-    "Telephone": "02 61 91 05 12",
-    "Prioritaire": false,
-    "Souhait": 1
-   },
-   {
-    "Nom": "Léna F. (démo)",
-    "Commune": "Le Prébruy-les-Prés",
-    "Tranche_age": "80 ans et plus",
-    "Telephone": "02 61 91 05 13",
-    "Prioritaire": false,
-    "Souhait": 2
-   },
+   {"Nom": "Zoé M. (démo)", "Commune": "Les Villis-le-Haut", "Tranche_age": "60 à 69 ans", "Telephone": "02 61 91 05 11", "Prioritaire": false, "Souhait": 6},
+   {"Nom": "Jules T. (démo)", "Commune": "Le Fonlisac", "Tranche_age": "Moins de 60 ans", "Telephone": "02 61 91 05 12", "Prioritaire": false, "Souhait": 1},
+   {"Nom": "Léna F. (démo)", "Commune": "Le Prébruy-les-Prés", "Tranche_age": "80 ans et plus", "Telephone": "02 61 91 05 13", "Prioritaire": false, "Souhait": 2},
    {"Nom": "Noé P. (démo)", "Commune": "Préprécourt", "Tranche_age": "70 à 79 ans", "Telephone": "02 61 91 05 14", "Prioritaire": false, "Souhait": 3},
-   {
-    "Nom": "Maya B. (démo)",
-    "Commune": "Les Courventières",
-    "Tranche_age": "60 à 69 ans",
-    "Telephone": "02 61 91 05 15",
-    "Prioritaire": false,
-    "Souhait": 4
-   },
-   {
-    "Nom": "Théo L. (démo)",
-    "Commune": "Sainte-Préfony-les-Prés",
-    "Tranche_age": "Moins de 60 ans",
-    "Telephone": "02 61 91 05 16",
-    "Prioritaire": false,
-    "Souhait": 5
-   },
-   {
-    "Nom": "Alice S. (démo)",
-    "Commune": "Les Chalisy-sur-Lièvre",
-    "Tranche_age": "80 ans et plus",
-    "Telephone": "02 61 91 05 17",
-    "Prioritaire": false,
-    "Souhait": 6
-   },
+   {"Nom": "Maya B. (démo)", "Commune": "Les Courventières", "Tranche_age": "60 à 69 ans", "Telephone": "02 61 91 05 15", "Prioritaire": false, "Souhait": 4},
+   {"Nom": "Théo L. (démo)", "Commune": "Sainte-Préfony-les-Prés", "Tranche_age": "Moins de 60 ans", "Telephone": "02 61 91 05 16", "Prioritaire": false, "Souhait": 5},
+   {"Nom": "Alice S. (démo)", "Commune": "Les Chalisy-sur-Lièvre", "Tranche_age": "80 ans et plus", "Telephone": "02 61 91 05 17", "Prioritaire": false, "Souhait": 6},
    {"Nom": "Karim D. (démo)", "Commune": "Chavent", "Tranche_age": "70 à 79 ans", "Telephone": "02 61 91 05 18", "Prioritaire": true, "Souhait": 1},
-   {
-    "Nom": "Rose N. (démo)",
-    "Commune": "Chabruac-en-Bocage",
-    "Tranche_age": "60 à 69 ans",
-    "Telephone": "02 61 91 05 19",
-    "Prioritaire": false,
-    "Souhait": 2
-   },
-   {
-    "Nom": "Victor V. (démo)",
-    "Commune": "La Lisval-en-Bocage",
-    "Tranche_age": "Moins de 60 ans",
-    "Telephone": "02 61 91 05 20",
-    "Prioritaire": false,
-    "Souhait": 3
-   },
-   {
-    "Nom": "Camille G. (démo)",
-    "Commune": "Montnayac-la-Forêt",
-    "Tranche_age": "80 ans et plus",
-    "Telephone": "02 61 91 05 21",
-    "Prioritaire": false,
-    "Souhait": 4
-   },
+   {"Nom": "Rose N. (démo)", "Commune": "Chabruac-en-Bocage", "Tranche_age": "60 à 69 ans", "Telephone": "02 61 91 05 19", "Prioritaire": false, "Souhait": 2},
+   {"Nom": "Victor V. (démo)", "Commune": "La Lisval-en-Bocage", "Tranche_age": "Moins de 60 ans", "Telephone": "02 61 91 05 20", "Prioritaire": false, "Souhait": 3},
+   {"Nom": "Camille G. (démo)", "Commune": "Montnayac-la-Forêt", "Tranche_age": "80 ans et plus", "Telephone": "02 61 91 05 21", "Prioritaire": false, "Souhait": 4},
    {"Nom": "Louis R. (démo)", "Commune": "Les Morcour", "Tranche_age": "70 à 79 ans", "Telephone": "02 61 91 05 22", "Prioritaire": false, "Souhait": 5},
-   {
-    "Nom": "Inès C. (démo)",
-    "Commune": "Les Villis-le-Haut",
-    "Tranche_age": "60 à 69 ans",
-    "Telephone": "02 61 91 05 23",
-    "Prioritaire": false,
-    "Souhait": 6
-   },
-   {
-    "Nom": "Hugo M. (démo) bis",
-    "Commune": "Le Fonlisac",
-    "Tranche_age": "Moins de 60 ans",
-    "Telephone": "02 61 91 05 24",
-    "Prioritaire": false,
-    "Souhait": 1
-   },
-   {
-    "Nom": "Sarah T. (démo) bis",
-    "Commune": "Le Prébruy-les-Prés",
-    "Tranche_age": "80 ans et plus",
-    "Telephone": "02 61 91 05 25",
-    "Prioritaire": false,
-    "Souhait": 2
-   },
-   {
-    "Nom": "Nathan F. (démo) bis",
-    "Commune": "Préprécourt",
-    "Tranche_age": "70 à 79 ans",
-    "Telephone": "02 61 91 05 26",
-    "Prioritaire": false,
-    "Souhait": 3
-   },
-   {
-    "Nom": "Lina P. (démo) bis",
-    "Commune": "Les Courventières",
-    "Tranche_age": "60 à 69 ans",
-    "Telephone": "02 61 91 05 27",
-    "Prioritaire": true,
-    "Souhait": 4
-   },
-   {
-    "Nom": "Paul B. (démo) bis",
-    "Commune": "Sainte-Préfony-les-Prés",
-    "Tranche_age": "Moins de 60 ans",
-    "Telephone": "02 61 91 05 28",
-    "Prioritaire": false,
-    "Souhait": 5
-   },
-   {
-    "Nom": "Emma L. (démo) bis",
-    "Commune": "Les Chalisy-sur-Lièvre",
-    "Tranche_age": "80 ans et plus",
-    "Telephone": "02 61 91 05 29",
-    "Prioritaire": false,
-    "Souhait": 6
-   },
-   {"Nom": "Yanis S. (démo) bis", "Commune": "Chavent", "Tranche_age": "70 à 79 ans", "Telephone": "02 61 91 05 30", "Prioritaire": false, "Souhait": 1},
-   {
-    "Nom": "Chloé D. (démo) bis",
-    "Commune": "Chabruac-en-Bocage",
-    "Tranche_age": "60 à 69 ans",
-    "Telephone": "02 61 91 05 31",
-    "Prioritaire": false,
-    "Souhait": 2
-   },
-   {
-    "Nom": "Tom N. (démo) bis",
-    "Commune": "La Lisval-en-Bocage",
-    "Tranche_age": "Moins de 60 ans",
-    "Telephone": "02 61 91 05 32",
-    "Prioritaire": false,
-    "Souhait": 3
-   },
-   {
-    "Nom": "Manon V. (démo) bis",
-    "Commune": "Montnayac-la-Forêt",
-    "Tranche_age": "80 ans et plus",
-    "Telephone": "02 61 91 05 33",
-    "Prioritaire": false,
-    "Souhait": 4
-   },
-   {
-    "Nom": "Adam G. (démo) bis",
-    "Commune": "Les Morcour",
-    "Tranche_age": "70 à 79 ans",
-    "Telephone": "02 61 91 05 34",
-    "Prioritaire": false,
-    "Souhait": 5
-   },
-   {
-    "Nom": "Zoé R. (démo) bis",
-    "Commune": "Les Villis-le-Haut",
-    "Tranche_age": "60 à 69 ans",
-    "Telephone": "02 61 91 05 35",
-    "Prioritaire": false,
-    "Souhait": 6
-   },
-   {
-    "Nom": "Jules C. (démo) bis",
-    "Commune": "Le Fonlisac",
-    "Tranche_age": "Moins de 60 ans",
-    "Telephone": "02 61 91 05 36",
-    "Prioritaire": true,
-    "Souhait": 1
-   },
-   {
-    "Nom": "Léna M. (démo) bis",
-    "Commune": "Le Prébruy-les-Prés",
-    "Tranche_age": "80 ans et plus",
-    "Telephone": "02 61 91 05 37",
-    "Prioritaire": false,
-    "Souhait": 2
-   },
-   {
-    "Nom": "Noé T. (démo) bis",
-    "Commune": "Préprécourt",
-    "Tranche_age": "70 à 79 ans",
-    "Telephone": "02 61 91 05 38",
-    "Prioritaire": false,
-    "Souhait": 3
-   },
-   {
-    "Nom": "Maya F. (démo) bis",
-    "Commune": "Les Courventières",
-    "Tranche_age": "60 à 69 ans",
-    "Telephone": "02 61 91 05 39",
-    "Prioritaire": false,
-    "Souhait": 4
-   },
-   {
-    "Nom": "Théo P. (démo) bis",
-    "Commune": "Sainte-Préfony-les-Prés",
-    "Tranche_age": "Moins de 60 ans",
-    "Telephone": "02 61 91 05 40",
-    "Prioritaire": false,
-    "Souhait": 5
-   },
-   {
-    "Nom": "Alice B. (démo) bis",
-    "Commune": "Les Chalisy-sur-Lièvre",
-    "Tranche_age": "80 ans et plus",
-    "Telephone": "02 61 91 05 41",
-    "Prioritaire": false,
-    "Souhait": 6
-   },
-   {"Nom": "Karim L. (démo) bis", "Commune": "Chavent", "Tranche_age": "70 à 79 ans", "Telephone": "02 61 91 05 42", "Prioritaire": false, "Souhait": 1},
-   {
-    "Nom": "Rose S. (démo) bis",
-    "Commune": "Chabruac-en-Bocage",
-    "Tranche_age": "60 à 69 ans",
-    "Telephone": "02 61 91 05 43",
-    "Prioritaire": false,
-    "Souhait": 2
-   },
-   {
-    "Nom": "Victor D. (démo) bis",
-    "Commune": "La Lisval-en-Bocage",
-    "Tranche_age": "Moins de 60 ans",
-    "Telephone": "02 61 91 05 44",
-    "Prioritaire": false,
-    "Souhait": 3
-   },
-   {
-    "Nom": "Camille N. (démo) bis",
-    "Commune": "Montnayac-la-Forêt",
-    "Tranche_age": "80 ans et plus",
-    "Telephone": "02 61 91 05 45",
-    "Prioritaire": true,
-    "Souhait": 4
-   },
-   {
-    "Nom": "Louis V. (démo) bis",
-    "Commune": "Les Morcour",
-    "Tranche_age": "70 à 79 ans",
-    "Telephone": "02 61 91 05 46",
-    "Prioritaire": false,
-    "Souhait": 5
-   },
-   {
-    "Nom": "Inès G. (démo) bis",
-    "Commune": "Les Villis-le-Haut",
-    "Tranche_age": "60 à 69 ans",
-    "Telephone": "02 61 91 05 47",
-    "Prioritaire": false,
-    "Souhait": 6
-   }
+   {"Nom": "Inès C. (démo)", "Commune": "Les Villis-le-Haut", "Tranche_age": "60 à 69 ans", "Telephone": "02 61 91 05 23", "Prioritaire": false, "Souhait": 6},
+   {"Nom": "Hugo M. (démo)", "Commune": "Le Fonlisac", "Tranche_age": "Moins de 60 ans", "Telephone": "02 61 91 05 24", "Prioritaire": false, "Souhait": 1},
+   {"Nom": "Sarah T. (démo)", "Commune": "Le Prébruy-les-Prés", "Tranche_age": "80 ans et plus", "Telephone": "02 61 91 05 25", "Prioritaire": false, "Souhait": 2},
+   {"Nom": "Nathan F. (démo)", "Commune": "Préprécourt", "Tranche_age": "70 à 79 ans", "Telephone": "02 61 91 05 26", "Prioritaire": false, "Souhait": 3},
+   {"Nom": "Lina P. (démo)", "Commune": "Les Courventières", "Tranche_age": "60 à 69 ans", "Telephone": "02 61 91 05 27", "Prioritaire": true, "Souhait": 4},
+   {"Nom": "Paul B. (démo)", "Commune": "Sainte-Préfony-les-Prés", "Tranche_age": "Moins de 60 ans", "Telephone": "02 61 91 05 28", "Prioritaire": false, "Souhait": 5},
+   {"Nom": "Emma L. (démo)", "Commune": "Les Chalisy-sur-Lièvre", "Tranche_age": "80 ans et plus", "Telephone": "02 61 91 05 29", "Prioritaire": false, "Souhait": 6},
+   {"Nom": "Yanis S. (démo)", "Commune": "Chavent", "Tranche_age": "70 à 79 ans", "Telephone": "02 61 91 05 30", "Prioritaire": false, "Souhait": 1},
+   {"Nom": "Chloé D. (démo)", "Commune": "Chabruac-en-Bocage", "Tranche_age": "60 à 69 ans", "Telephone": "02 61 91 05 31", "Prioritaire": false, "Souhait": 2},
+   {"Nom": "Tom N. (démo)", "Commune": "La Lisval-en-Bocage", "Tranche_age": "Moins de 60 ans", "Telephone": "02 61 91 05 32", "Prioritaire": false, "Souhait": 3},
+   {"Nom": "Manon V. (démo)", "Commune": "Montnayac-la-Forêt", "Tranche_age": "80 ans et plus", "Telephone": "02 61 91 05 33", "Prioritaire": false, "Souhait": 4},
+   {"Nom": "Adam G. (démo)", "Commune": "Les Morcour", "Tranche_age": "70 à 79 ans", "Telephone": "02 61 91 05 34", "Prioritaire": false, "Souhait": 5},
+   {"Nom": "Zoé R. (démo)", "Commune": "Les Villis-le-Haut", "Tranche_age": "60 à 69 ans", "Telephone": "02 61 91 05 35", "Prioritaire": false, "Souhait": 6},
+   {"Nom": "Jules C. (démo)", "Commune": "Le Fonlisac", "Tranche_age": "Moins de 60 ans", "Telephone": "02 61 91 05 36", "Prioritaire": true, "Souhait": 1},
+   {"Nom": "Léna M. (démo)", "Commune": "Le Prébruy-les-Prés", "Tranche_age": "80 ans et plus", "Telephone": "02 61 91 05 37", "Prioritaire": false, "Souhait": 2},
+   {"Nom": "Noé T. (démo)", "Commune": "Préprécourt", "Tranche_age": "70 à 79 ans", "Telephone": "02 61 91 05 38", "Prioritaire": false, "Souhait": 3},
+   {"Nom": "Maya F. (démo)", "Commune": "Les Courventières", "Tranche_age": "60 à 69 ans", "Telephone": "02 61 91 05 39", "Prioritaire": false, "Souhait": 4},
+   {"Nom": "Théo P. (démo)", "Commune": "Sainte-Préfony-les-Prés", "Tranche_age": "Moins de 60 ans", "Telephone": "02 61 91 05 40", "Prioritaire": false, "Souhait": 5},
+   {"Nom": "Alice B. (démo)", "Commune": "Les Chalisy-sur-Lièvre", "Tranche_age": "80 ans et plus", "Telephone": "02 61 91 05 41", "Prioritaire": false, "Souhait": 6},
+   {"Nom": "Karim L. (démo)", "Commune": "Chavent", "Tranche_age": "70 à 79 ans", "Telephone": "02 61 91 05 42", "Prioritaire": false, "Souhait": 1},
+   {"Nom": "Rose S. (démo)", "Commune": "Chabruac-en-Bocage", "Tranche_age": "60 à 69 ans", "Telephone": "02 61 91 05 43", "Prioritaire": false, "Souhait": 2},
+   {"Nom": "Victor D. (démo)", "Commune": "La Lisval-en-Bocage", "Tranche_age": "Moins de 60 ans", "Telephone": "02 61 91 05 44", "Prioritaire": false, "Souhait": 3},
+   {"Nom": "Camille N. (démo)", "Commune": "Montnayac-la-Forêt", "Tranche_age": "80 ans et plus", "Telephone": "02 61 91 05 45", "Prioritaire": true, "Souhait": 4},
+   {"Nom": "Louis V. (démo)", "Commune": "Les Morcour", "Tranche_age": "70 à 79 ans", "Telephone": "02 61 91 05 46", "Prioritaire": false, "Souhait": 5},
+   {"Nom": "Inès G. (démo)", "Commune": "Les Villis-le-Haut", "Tranche_age": "60 à 69 ans", "Telephone": "02 61 91 05 47", "Prioritaire": false, "Souhait": 6}
   ],
   "Seances": [
-   {"Date": "J-330", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 1, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-323", "Horaires": "14h-16h", "Theme": 6, "Salle": 4, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-316", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 7, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-309", "Horaires": "14h-16h", "Theme": 4, "Salle": 3, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-302", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 6, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-295", "Horaires": "14h-16h", "Theme": 2, "Salle": 2, "Intervenant": "Sasha (démo)", "Statut": "Annulé", "Places": 10},
-   {"Date": "J-288", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 5, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-281", "Horaires": "14h-16h", "Theme": 6, "Salle": 1, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-274", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 4, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-267", "Horaires": "14h-16h", "Theme": 4, "Salle": 7, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-260", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 3, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-253", "Horaires": "14h-16h", "Theme": 2, "Salle": 6, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-246", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 2, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-239", "Horaires": "14h-16h", "Theme": 6, "Salle": 5, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-232", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 1, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-225", "Horaires": "14h-16h", "Theme": 4, "Salle": 4, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-218", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 7, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-211", "Horaires": "14h-16h", "Theme": 2, "Salle": 3, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-204", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 6, "Intervenant": "Alix (démo)", "Statut": "Annulé", "Places": 10},
-   {"Date": "J-197", "Horaires": "14h-16h", "Theme": 6, "Salle": 2, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-190", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 5, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-183", "Horaires": "14h-16h", "Theme": 4, "Salle": 1, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-176", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 4, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-169", "Horaires": "14h-16h", "Theme": 2, "Salle": 7, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-162", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 3, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-155", "Horaires": "14h-16h", "Theme": 6, "Salle": 6, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-148", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 2, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-141", "Horaires": "14h-16h", "Theme": 4, "Salle": 5, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-134", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 1, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-127", "Horaires": "14h-16h", "Theme": 2, "Salle": 4, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-120", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 7, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-113", "Horaires": "14h-16h", "Theme": 6, "Salle": 3, "Intervenant": "Morgan (démo)", "Statut": "Annulé", "Places": 10},
-   {"Date": "J-106", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 6, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-99", "Horaires": "14h-16h", "Theme": 4, "Salle": 2, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-92", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 5, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-85", "Horaires": "14h-16h", "Theme": 2, "Salle": 1, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-78", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 4, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-71", "Horaires": "14h-16h", "Theme": 6, "Salle": 7, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-64", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 3, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-57", "Horaires": "14h-16h", "Theme": 4, "Salle": 6, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-50", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 2, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-43", "Horaires": "14h-16h", "Theme": 2, "Salle": 5, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-36", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 1, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-29", "Horaires": "14h-16h", "Theme": 6, "Salle": 4, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-22", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 7, "Intervenant": "Sasha (démo)", "Statut": "Annulé", "Places": 10},
-   {"Date": "J-15", "Horaires": "14h-16h", "Theme": 4, "Salle": 3, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-8", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 6, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J-1", "Horaires": "14h-16h", "Theme": 2, "Salle": 2, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
-   {"Date": "J+6", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 5, "Intervenant": "Alix (démo)", "Statut": "Planifié", "Places": 10},
-   {"Date": "J+13", "Horaires": "14h-16h", "Theme": 6, "Salle": 1, "Intervenant": "Morgan (démo)", "Statut": "Planifié", "Places": 10},
-   {"Date": "J+20", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 4, "Intervenant": "Sasha (démo)", "Statut": "Planifié", "Places": 10},
-   {"Date": "J+27", "Horaires": "14h-16h", "Theme": 4, "Salle": 7, "Intervenant": "Alix (démo)", "Statut": "Planifié", "Places": 10},
-   {"Date": "J+34", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 3, "Intervenant": "Morgan (démo)", "Statut": "Planifié", "Places": 10},
-   {"Date": "J+41", "Horaires": "14h-16h", "Theme": 2, "Salle": 6, "Intervenant": "Sasha (démo)", "Statut": "Planifié", "Places": 10},
-   {"Date": "J+48", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 2, "Intervenant": "Alix (démo)", "Statut": "Planifié", "Places": 10},
-   {"Date": "J+55", "Horaires": "14h-16h", "Theme": 6, "Salle": 5, "Intervenant": "Morgan (démo)", "Statut": "Planifié", "Places": 10},
-   {"Date": "J+62", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 1, "Intervenant": "Sasha (démo)", "Statut": "Planifié", "Places": 10},
-   {"Date": "J+69", "Horaires": "14h-16h", "Theme": 4, "Salle": 4, "Intervenant": "Alix (démo)", "Statut": "Annulé", "Places": 10},
-   {"Date": "J+76", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 7, "Intervenant": "Morgan (démo)", "Statut": "Planifié", "Places": 10},
-   {"Date": "J+83", "Horaires": "14h-16h", "Theme": 2, "Salle": 3, "Intervenant": "Sasha (démo)", "Statut": "Planifié", "Places": 10}
+   {"Date": "S-48.2", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 1, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-47.4", "Horaires": "14h-16h", "Theme": 6, "Salle": 4, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-46.5", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 7, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-45.3", "Horaires": "14h-16h", "Theme": 4, "Salle": 3, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-44.2", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 6, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-43.4", "Horaires": "14h-16h", "Theme": 2, "Salle": 2, "Intervenant": "Sasha (démo)", "Statut": "Annulé", "Places": 10},
+   {"Date": "S-42.5", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 5, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-41.3", "Horaires": "14h-16h", "Theme": 6, "Salle": 1, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-40.2", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 4, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-39.4", "Horaires": "14h-16h", "Theme": 4, "Salle": 7, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-38.5", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 3, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-37.3", "Horaires": "14h-16h", "Theme": 2, "Salle": 6, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-36.2", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 2, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-35.4", "Horaires": "14h-16h", "Theme": 6, "Salle": 5, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-34.5", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 1, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-33.3", "Horaires": "14h-16h", "Theme": 4, "Salle": 4, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-32.2", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 7, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-31.4", "Horaires": "14h-16h", "Theme": 2, "Salle": 3, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-30.5", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 6, "Intervenant": "Alix (démo)", "Statut": "Annulé", "Places": 10},
+   {"Date": "S-29.3", "Horaires": "14h-16h", "Theme": 6, "Salle": 2, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-28.2", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 5, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-27.4", "Horaires": "14h-16h", "Theme": 4, "Salle": 1, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-26.5", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 4, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-25.3", "Horaires": "14h-16h", "Theme": 2, "Salle": 7, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-24.2", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 3, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-23.4", "Horaires": "14h-16h", "Theme": 6, "Salle": 6, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-22.5", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 2, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-21.3", "Horaires": "14h-16h", "Theme": 4, "Salle": 5, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-20.2", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 1, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-19.4", "Horaires": "14h-16h", "Theme": 2, "Salle": 4, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-18.5", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 7, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-17.3", "Horaires": "14h-16h", "Theme": 6, "Salle": 3, "Intervenant": "Morgan (démo)", "Statut": "Annulé", "Places": 10},
+   {"Date": "S-16.2", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 6, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-15.4", "Horaires": "14h-16h", "Theme": 4, "Salle": 2, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-14.5", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 5, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-13.3", "Horaires": "14h-16h", "Theme": 2, "Salle": 1, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-12.2", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 4, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-11.4", "Horaires": "14h-16h", "Theme": 6, "Salle": 7, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-10.5", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 3, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-9.3", "Horaires": "14h-16h", "Theme": 4, "Salle": 6, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-8.2", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 2, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-7.4", "Horaires": "14h-16h", "Theme": 2, "Salle": 5, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-6.5", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 1, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-5.3", "Horaires": "14h-16h", "Theme": 6, "Salle": 4, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-4.2", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 7, "Intervenant": "Sasha (démo)", "Statut": "Annulé", "Places": 10},
+   {"Date": "S-3.4", "Horaires": "14h-16h", "Theme": 4, "Salle": 3, "Intervenant": "Alix (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-2.5", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 6, "Intervenant": "Morgan (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S-1.3", "Horaires": "14h-16h", "Theme": 2, "Salle": 2, "Intervenant": "Sasha (démo)", "Statut": "Réalisé", "Places": 10},
+   {"Date": "S+1.2", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 5, "Intervenant": "Alix (démo)", "Statut": "Planifié", "Places": 10},
+   {"Date": "S+2.4", "Horaires": "14h-16h", "Theme": 6, "Salle": 1, "Intervenant": "Morgan (démo)", "Statut": "Planifié", "Places": 10},
+   {"Date": "S+3.5", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 4, "Intervenant": "Sasha (démo)", "Statut": "Planifié", "Places": 10},
+   {"Date": "S+4.3", "Horaires": "14h-16h", "Theme": 4, "Salle": 7, "Intervenant": "Alix (démo)", "Statut": "Planifié", "Places": 10},
+   {"Date": "S+5.2", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 3, "Intervenant": "Morgan (démo)", "Statut": "Planifié", "Places": 10},
+   {"Date": "S+6.4", "Horaires": "14h-16h", "Theme": 2, "Salle": 6, "Intervenant": "Sasha (démo)", "Statut": "Planifié", "Places": 10},
+   {"Date": "S+7.5", "Horaires": "9h30-11h30", "Theme": 1, "Salle": 2, "Intervenant": "Alix (démo)", "Statut": "Planifié", "Places": 10},
+   {"Date": "S+8.3", "Horaires": "14h-16h", "Theme": 6, "Salle": 5, "Intervenant": "Morgan (démo)", "Statut": "Planifié", "Places": 10},
+   {"Date": "S+9.2", "Horaires": "9h30-11h30", "Theme": 5, "Salle": 1, "Intervenant": "Sasha (démo)", "Statut": "Planifié", "Places": 10},
+   {"Date": "S+10.4", "Horaires": "14h-16h", "Theme": 4, "Salle": 4, "Intervenant": "Alix (démo)", "Statut": "Annulé", "Places": 10},
+   {"Date": "S+11.5", "Horaires": "9h30-11h30", "Theme": 3, "Salle": 7, "Intervenant": "Morgan (démo)", "Statut": "Planifié", "Places": 10},
+   {"Date": "S+12.3", "Horaires": "14h-16h", "Theme": 2, "Salle": 3, "Intervenant": "Sasha (démo)", "Statut": "Planifié", "Places": 10}
   ],
   "Inscriptions": [
    {"Seance": 1, "Inscrit": 1, "Pointage": "Présent"},

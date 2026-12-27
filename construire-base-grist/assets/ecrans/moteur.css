@@ -199,8 +199,17 @@ button.nomc:hover{color: var(--bleu); text-decoration: underline; text-underline
 .ligne-t .ici{flex: 0 0 6.2rem;}
 .ligne-t .ici b{color: var(--bleu); border-color: var(--bleu);}
 .ligne-t .ici b::after{background: var(--bleu); border-color: var(--bleu);}
+.cases{background: var(--carte); border-radius: 16px; box-shadow: var(--ombre); padding: .8rem 1rem 1rem; overflow-x: auto; margin-bottom: .8rem;}
+.cases table{border-collapse: separate; border-spacing: 4px; width: 100%;}
+.cases th{font-size: .9rem; font-weight: 600; color: var(--second); text-align: center; white-space: nowrap; padding: .1rem .2rem;}
+.cases tbody th{text-align: left; color: var(--encre); font-size: 1rem; padding-right: .8rem;}
+.cases button{width: 100%; min-width: 4.3rem; min-height: 2.5rem; padding: 0 .3rem; white-space: nowrap; border: 0; border-radius: 10px; background: var(--p); color: #06303a; font-size: .9rem; font-weight: 600; cursor: pointer;}
+.cases .t-libre{background: none; border: 1.5px dashed var(--bord); color: var(--second); font-weight: 400;}
+.cases .t-j{color: #3d2d00;}
+.cases .t-n{background: #b3bbda; color: #1a2145;}
+.cases button:hover{outline: 3px solid var(--bleu); outline-offset: 1px;}
 .barres{display: grid; gap: .55rem; background: var(--carte); border-radius: 16px; box-shadow: var(--ombre); padding: 1rem 1.2rem 1.1rem;}
-.barres li{display: grid; grid-template-columns: minmax(8rem, 15rem) minmax(6rem, 1fr) minmax(9rem, 17rem); gap: .3rem 1rem; align-items: center;}
+.barres li{display: grid; grid-template-columns: minmax(8rem, 19rem) minmax(6rem, 1fr) minmax(8rem, 17rem); gap: .3rem 1rem; align-items: center;}
 .barres .lien{font-weight: 650; padding: .15rem 0;}
 .bar{display: flex; height: 18px; border-radius: 99px; background: var(--voile); overflow: hidden;}
 .bar i{height: 100%; background: var(--p);}
@@ -252,3 +261,5 @@ button.nomc:hover{color: var(--bleu); text-decoration: underline; text-underline
 .bloc-maj input[type=url]{width: 100%; margin-top: .3rem; font: inherit; color: var(--encre); background: var(--carte); border: 1.5px solid var(--bord); border-radius: 12px; padding: .5rem .8rem;}
 .bloc-maj summary{cursor: pointer; font-weight: 600;}
 .b:disabled{opacity: .5; cursor: default;}
+.fic.ici{box-shadow: 0 0 0 3px var(--p), var(--ombre);}
+input[type=color]{width: 5rem; padding: .2rem; cursor: pointer;}

@@ -1,0 +1,276 @@
+{
+ "version": "2.0.0",
+ "date": "2026-12-27",
+ "dit": [
+  "« Calendrier des votes » : ouvrir une décision modificative, la fermer, la dire votée, sans passer par un tableau.",
+  "« Préparer la lecture » : les plus grosses lignes, expliquées ou non, avant que la question ne soit posée.",
+  "« Entretenir la base » : contrôles, gestes, exemples à effacer.",
+  "Le menu dit ce que chaque page permet de faire."
+ ],
+ "ecrans": [
+  {
+   "titre": "Suivre le budget",
+   "autres": [
+    "Budget  · directions"
+   ],
+   "fichier": "suivre-le-budget.html",
+   "sha256": "97d928f9e64f2cc22e90d7a868129690325caf680e51ae8dcea45a3c38a02c48",
+   "anciens": []
+  },
+  {
+   "titre": "Chercher une ligne",
+   "fichier": "chercher-une-ligne.html",
+   "sha256": "913f7be25a7f3402d5efab10dcc2c65c3cb3f3d133dc9f24d4f5d59af3617c9d",
+   "anciens": []
+  },
+  {
+   "titre": "Arbitrer",
+   "fichier": "arbitrer.html",
+   "sha256": "0cd68f6485a112ba5b62051210a5d72722ea681c2dfdeabe9b6758bbaa089ecc",
+   "anciens": []
+  },
+  {
+   "titre": "Calendrier des votes",
+   "fichier": "calendrier-des-votes.html",
+   "sha256": "b2e1e639c80e0b954cd8b47939b9c184563694c44dcc304c1913e3ea12f4de3c",
+   "anciens": []
+  },
+  {
+   "titre": "Bilan des propositions",
+   "autres": [
+    "Indicateurs et cartes"
+   ],
+   "fichier": "bilan-des-propositions.html",
+   "sha256": "7a650dd4dad6a76fdbff5ebb042ffe2bec1f99312b196e34a4ed15568101bd20",
+   "anciens": []
+  },
+  {
+   "titre": "Synthèses, rapports",
+   "autres": [
+    "Synthèses et rapports"
+   ],
+   "fichier": "syntheses-rapports.html",
+   "sha256": "c80b11bec41a1388a29f0942f26dc44b99a606b7dc0c19cd03b36f5dc45bd8c5",
+   "anciens": []
+  },
+  {
+   "titre": "Préparer la lecture",
+   "fichier": "preparer-la-lecture.html",
+   "sha256": "fc1dd5a68b2dc40b18475ad79dce1d87b809db586d789421c02d041db1529e21",
+   "anciens": []
+  },
+  {
+   "titre": "Entretenir la base",
+   "fichier": "entretenir-la-base.html",
+   "sha256": "effef6723f01aa7727738075abd16cb99efded0dd90c46da588fe9df86380c78",
+   "anciens": []
+  },
+  {
+   "titre": "Listes et réglages",
+   "fichier": "listes-et-reglages.html",
+   "sha256": "1b99a260fa551a55f51c1d8c9ac67d830f912ef246f908c827a77936000088eb",
+   "anciens": []
+  }
+ ],
+ "colonnes": {
+  "Organisation": [
+   "Nom",
+   "Assemblee",
+   "En_tete",
+   "Region",
+   "Signataire"
+  ],
+  "Commissions": [
+   "Code",
+   "Nom",
+   "Presidence"
+  ],
+  "Politiques": [
+   "Code",
+   "Libelle"
+  ],
+  "Natures": [
+   "Code",
+   "Libelle"
+  ],
+  "Directions": [
+   "Nom",
+   "Cadrage_BP_suivant"
+  ],
+  "Actions": [
+   "Code",
+   "Libelle",
+   "Politique"
+  ],
+  "Thematiques": [
+   "Code",
+   "Libelle",
+   "Commission",
+   "Perimetre"
+  ],
+  "Cles": [
+   "Cle",
+   "Descriptif",
+   "Sens",
+   "Section",
+   "Action",
+   "Politique",
+   "Nature",
+   "Service",
+   "Commission",
+   "Direction",
+   "Thematique",
+   "BP_2027",
+   "Vote_2027",
+   "Engage_2027",
+   "Realise_2027",
+   "Taux_realise",
+   "Propose_2028",
+   "Arbitre_2028",
+   "BP_2026",
+   "Vote_2026",
+   "Realise_2026",
+   "Realise_2025",
+   "Realise_2024",
+   "Realise_2023",
+   "Realise_2022",
+   "Realise_2021",
+   "Realise_2020",
+   "Realise_2019",
+   "Libelle_ligne",
+   "Exemple"
+  ],
+  "Lignes_de_lecture": [
+   "Libelle",
+   "Cles",
+   "Exemple"
+  ],
+  "Precisions": [
+   "Cle",
+   "Argumentaire",
+   "Financement",
+   "Exemple"
+  ],
+  "AP_AE": [
+   "Code",
+   "Sens",
+   "Section",
+   "Action",
+   "Libelle",
+   "Montant",
+   "Exercice",
+   "Exemple"
+  ],
+  "Budgets": [
+   "Nom",
+   "Type",
+   "Exercice",
+   "Date_limite",
+   "Date_vote",
+   "Etat",
+   "Dans_compta",
+   "Session_texte",
+   "Commission_texte",
+   "Signataire",
+   "Nb_propositions",
+   "A_arbitrer",
+   "Exemple"
+  ],
+  "Propositions": [
+   "Objet",
+   "Budget",
+   "Ligne",
+   "Direction",
+   "Action",
+   "Sens",
+   "Section",
+   "Commission",
+   "Montant_actuel",
+   "Ajustement_demande",
+   "Montant_demande",
+   "Motif",
+   "Justification",
+   "Priorite",
+   "Etat",
+   "Avis_elu",
+   "Ajustement_retenu",
+   "Montant_retenu",
+   "Commentaire_arbitrage",
+   "Ajustement_equipe",
+   "Demandeur",
+   "Exprimee_par",
+   "Mis_a_jour",
+   "Reference",
+   "Sens_clair",
+   "Exemple"
+  ],
+  "Textes_rapports": [
+   "Titre",
+   "Budget",
+   "Commission",
+   "Partie",
+   "Code",
+   "Texte",
+   "Decision",
+   "Article",
+   "Annexe",
+   "Modifie_par",
+   "Mis_a_jour",
+   "Exemple"
+  ],
+  "Rapports_precedents": [
+   "Titre",
+   "Annee",
+   "Commission",
+   "Numero",
+   "Contenu",
+   "Exemple"
+  ],
+  "Chargements": [
+   "Fichier",
+   "Date_arrete",
+   "Exercice",
+   "Etat",
+   "Cles_chargees",
+   "Total_vote_depenses",
+   "Message",
+   "Charge_le",
+   "Exemple"
+  ],
+  "Historique": [
+   "Direction",
+   "Date",
+   "Exercice",
+   "Vote",
+   "Engage",
+   "Realise",
+   "Libelle",
+   "Exemple"
+  ],
+  "Equipe": [
+   "Fonction",
+   "Ne_sert_plus"
+  ],
+  "Controles_base": [
+   "Controle",
+   "Cle",
+   "Que_faire",
+   "Gravite",
+   "Constat",
+   "Nombre",
+   "Detail",
+   "Etat"
+  ],
+  "Entretien": [
+   "Geste",
+   "Pourquoi",
+   "Comment",
+   "Tous_les",
+   "Fonction",
+   "Suppleant",
+   "Fait_le",
+   "Prochaine_fois",
+   "Etat"
+  ]
+ }
+}

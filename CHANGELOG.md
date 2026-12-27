@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 2.22.0 — 2026-12-27
+- **Les onze bases suivent la règle « des écrans, pas des tableaux »** (skill 1.20.0). Aucune n'est la copie d'une autre : pour chacune, on est parti de qui l'ouvre, quand, et avec quelle question. Les essayer : `docs/ecrans.md`, « Onze bases, onze questions ».
+- **Nouvelle base : « Prêt de salles »**, de l'appel téléphonique à la clé rendue. « Achats, stock et budget » est retirée : elle ne parlait pas assez aux collectivités. Elle reste dans l'historique (2.21.0).
+- **Partout** : « Entretenir la base » (contrôles, gestes du mois, exemples effacés d'un clic, écrans mis à jour en un clic) et « Listes et réglages ».
+- **Quatre images de plus** dans `docs/trouvailles.md` : ce qui est libre, les prochains jours, qui resterait présent, depuis quand.
+- Aperçus et captures refaits. Exemples inventés rendus plus crédibles.
+- Tests : `test_ecrans_bases_grist_reel.py`, dans un vrai Grist. Chaque page de chaque base s'ouvre, un geste de tous les jours est suivi jusque dans les formules, puis les exemples sont effacés et la base vide s'ouvre encore.
+- **Connu** : ces écrans n'ont pas encore été essayés par des agents qui ne les connaissent pas. GitLab : toujours pas essayé.
+
 ## 2.21.0 — 2026-12-27
 - **« Subventions », première base sans aucun tableau au menu** (skill 1.19.0) : sept pages, chacune pour une personne et un moment. [L'essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions).
 - **De quoi refaire les autres** : écrans, menu et « Entretenir la base » se décrivent dans le `.json` de la base.

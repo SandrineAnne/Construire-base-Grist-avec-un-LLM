@@ -49,7 +49,7 @@ Un clic, et la base s'ouvre dans cette fenêtre. Ni compte, ni installation, rie
 
 Quand vous avez fini, supprimez le document. C'est tout.
 
-> **La première page reste vide ?** Votre Grist est peut-être ancien, ou n'autorise pas les pages personnalisées. Les tableaux du menu de gauche s'ouvrent quand même. Votre service informatique saura répondre ; en attendant, regardez les [captures](exemples.md).
+> **La première page reste vide ?** Votre Grist est peut-être ancien, ou n'autorise pas les pages personnalisées. Les données se lisent quand même : « Données source », en bas du menu. Votre service informatique saura répondre ; en attendant, regardez les [captures](exemples.md).
 
 ## Les questions qu'on n'ose pas poser
 <details><summary><b>Est-ce que je peux casser quelque chose ?</b></summary>

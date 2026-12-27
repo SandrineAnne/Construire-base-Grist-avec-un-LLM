@@ -1,6 +1,6 @@
 ---
 name: pret-materiel-grist
-description: "Refait et adapte la base Grist « Prêt de matériel » pour une collectivité ou une association : Barnums, tables, sonorisation : réservations, sorties, retours en retard et disponibilité réelle. Utiliser dès que quelqu'un veut remplacer le cahier des prêts, et le tableau où deux associations ont la même sono, refaire cette base avec ses propres mots et ses propres données, l'adapter à des clés et badges, ou parle de : prêt, matériel, réservation, association, stock."
+description: "Refait et adapte la base Grist « Prêt de matériel » pour une collectivité ou une association : Barnums, tables, sonorisation : savoir ce qui part, ce qui revient, et ne plus promettre deux fois la même table. Utiliser dès que quelqu'un veut remplacer le cahier des prêts, et le tableau où deux associations ont la même sono, refaire cette base avec ses propres mots et ses propres données, l'adapter à des clés et badges, ou parle de : prêt, matériel, réservation, association, stock."
 license: EUPL-1.2
 ---
 
@@ -20,19 +20,23 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 ## Ce que contient la base
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
-| Emprunteurs | ce qu'on suit | 3 | 1 |
-| Matériel | ce qu'on suit | 6 | 3 |
-| Prêts | ce qui se passe | 10 | 2 |
+| Emprunteurs | ce qu'on suit | 4 | 1 |
+| Matériel | ce qu'on suit | 7 | 3 |
+| Prêts | ce qui se passe | 11 | 2 |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
-Écrans : « Guichet unique » (`ecrans/guichet-unique.html`) ; « Tableau de bord » (`ecrans/tableau-de-bord.html`).
+Écrans : « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 📦 SORTIR ET RENDRE » (`ecrans/sortir-et-rendre.html`) ; « 🔹 Matériel » (`ecrans/materiel.html`) ; « RENDRE COMPTE » (`ecrans/rendre-compte.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
 Actions du guichet : « voir », « voir-emprunteur », « preter », « materiel », « emprunteur », « rendre », « importer », « dossier ».
 
 ## Déroulé
 ### 1. Montrer
 Remettre `assets/bases-types/pret-materiel.grist` (dans Grist : **Ajouter > Importer un document**), ou l'essai sans compte : https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=pret-materiel
 À faire essayer :
-- « Enregistrer un prêt » de 50 tables alors qu’il y en a 40 : l’alerte s’affiche
-- « Sortir et rendre » : les retards en premier
+- Réserver 50 tables alors qu'il y en a 40 : la page dit combien il en reste ces jours-là
+- Cliquer « Rendu, en bon état » : le matériel est de nouveau disponible
+- « Matériel » : une barre par matériel, dehors, réservé, sur l'étagère
 
 Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
 
@@ -48,7 +52,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 
 ### 3. Adapter
 Copier `assets/bases-types/pret-materiel.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : les `choix` des colonnes ;
+- **les listes d'abord** : « Fonctions » ;
 - **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.

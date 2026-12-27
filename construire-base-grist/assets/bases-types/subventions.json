@@ -1,7 +1,15 @@
 {
  "base": "Subventions, de la demande au bilan (démo)",
- "version": "2.0.0",
+ "version": "2.1.0",
  "nouveautes": [
+  {
+   "version": "2.1.0",
+   "date": "2026-12-27",
+   "dit": [
+    "« Listes et réglages » : les fonctions du service se changent dans un écran.",
+    "Un clic sur un point mène toujours à sa carte."
+   ]
+  },
   {
    "version": "2.0.0",
    "date": "2026-12-27",
@@ -12,7 +20,7 @@
    ]
   }
  ],
- "resume": "Demandes, instruction, commission, versements et bilans, avec les enveloppes. Sept pages, aucun tableau à déchiffrer.",
+ "resume": "Demandes, instruction, commission, versements et bilans, avec les enveloppes. Huit pages, aucun tableau à déchiffrer.",
  "a_essayer": [
   "« Suivre les dossiers » : cliquer « Dossier complet », il part en commission tout seul",
   "« Commission » : « Noter la décision », l'enveloppe se vide et le versement à faire apparaît",
@@ -523,6 +531,13 @@
    "ecran": "entretenir.js",
    "table": "Controles_base",
    "dit": "Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples"
+  },
+  {
+   "page": "🔹 Listes et réglages",
+   "ecran": "listes.js",
+   "table": "Equipe",
+   "dans": 1,
+   "dit": "Les listes que les autres pages proposent, et les fonctions du service"
   }
  ],
  "menu": {"sans_tableaux": true},

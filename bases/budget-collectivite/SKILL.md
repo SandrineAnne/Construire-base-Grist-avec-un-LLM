@@ -17,7 +17,7 @@ Reproduit, avec les chiffres d'une collectivité, la base livrée en exemple (`a
 
 ## Déroulé
 ### 0. Montrer d'abord
-Remettre `assets/bases-types/budget-collectivite.grist` : dans Grist, **Ajouter > Importer un document**. Trois choses à essayer : choisir une direction, ajouter un besoin puis le retrouver dans « Consolidation · finances », ouvrir la feuille des élus de la DM n° 2. Si cela répond au besoin, continuer.
+Remettre `assets/bases-types/budget-collectivite.grist` : dans Grist, **Ajouter > Importer un document**. Trois choses à essayer : choisir une direction, ajouter un besoin puis le retrouver dans « Arbitrer », ouvrir la feuille des élus de la DM n° 2. Si cela répond au besoin, continuer.
 
 ### 1. Demander l'extraction
 Une question à la fois : quelle collectivité, quelle année, quel logiciel, qui fait l'extraction. Il faut **une ligne par ligne de crédits**, en CSV ou Excel, avec au moins : sens ou nature, budget voté. Très utiles : engagé, mandaté, fonction ou action, service ou direction, libellé, réalisé des années passées. Le texte de demande aux finances est plus bas.

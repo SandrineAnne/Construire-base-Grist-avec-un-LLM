@@ -81,7 +81,7 @@ def etendre(base):
         corps.append(f'if $Cle == "{c["cle"]}":\n' + '\n'.join('  ' + l for l in c['formule'].split('\n')))
     etat = {'À corriger': 'rouge', 'À suivre': 'orange', 'Tout va bien': 'vert'}; rythme = {'En retard': 'rouge', 'Première fois': 'orange', 'Bientôt': 'orange', 'À jour': 'vert', 'À la demande': 'gris'}
     b['tables'] += [
-        {'id': 'Equipe', 'role': 'referentiel', 'libelle': 'Équipe', 'description': 'Les fonctions du service, jamais des noms.', 'colonnes': [dict(texte('Fonction', 'Fonction'), cle=True), {'id': 'Ne_sert_plus', 'libelle': 'Ne sert plus', 'type': 'Bool'}]},
+        {'id': 'Equipe', 'role': 'referentiel', 'libelle': 'Fonctions', 'ajouter': 'Ajouter une fonction', 'description': 'Les fonctions du service, jamais des noms.', 'colonnes': [dict(texte('Fonction', 'Fonction'), cle=True), {'id': 'Ne_sert_plus', 'libelle': 'Ne sert plus', 'type': 'Bool'}]},
         {'id': 'Controles_base', 'role': 'suivi', 'libelle': 'Contrôles', 'description': 'Ce qui doit rester vrai. Rempli de formules : ne rien y écrire.', 'colonnes': [
             dict(texte('Controle', 'Ce qui doit être vrai'), cle=True), texte('Cle', 'Clé'), texte('Que_faire', 'Que faire'), {'id': 'Gravite', 'libelle': 'Gravité', 'type': 'Choice', 'choix': ['À corriger', 'À suivre']},
             {'id': 'Constat', 'libelle': 'Constat', 'type': 'Any', 'formule': '\n'.join(corps) + '\nreturn []'}, {'id': 'Nombre', 'libelle': 'Nombre', 'type': 'Int', 'formule': 'len($Constat or [])'},
@@ -120,10 +120,34 @@ def reglage_ecran(nom, dossier=None):
     return ECRANS / 'ecrans' / nom if '/' not in nom else chemin_widget(nom, dossier)
 
 
+def tables_des_ecrans(base, dossier):
+    """Les tables qui ont leur écran."""
+    return {t for w in base['widgets'] if 'ecran' in w and reglage_ecran(w['ecran'], dossier).exists() for t in re.findall(r"^\s*(?:}, )?\{?\s*table: '(\w+)'", reglage_ecran(w['ecran'], dossier).read_text(encoding='utf-8'), re.M)}
+
+
+def listes(base, dossier):
+    """La page « Listes et réglages » : chaque liste de référence sans écran à elle, puis les fonctions du service. Tout vient de la description."""
+    a_part, T, L = tables_des_ecrans(base, dossier), {t['id']: t for t in base['tables']}, []; cle = lambda t: next((c['id'] for c in t['colonnes'] if c.get('cle')), t['colonnes'][0]['id']); propre = lambda s: s.replace("'", '’')
+    genre = {'Text': 'texte', 'Int': 'nombre', 'Numeric': 'nombre', 'Bool': 'case', 'Date': 'date', 'Choice': 'choix', 'ChoiceList': 'puces', 'Ref': 'choix'}
+    for t in base['tables']:
+        if t.get('role') != 'referentiel' or t['id'] in a_part:
+            continue
+        champs = []
+        for c in t['colonnes']:
+            g, _, de = c['type'].partition(':')
+            if c.get('formule') or g not in genre:
+                continue
+            champs.append({'c': c['id'], 'nom': propre(c.get('libelle') or c['id'].replace('_', ' ')), 'type': 'couleur' if g == 'Text' and c['id'].startswith('Couleur') else genre[g], **({'oblig': True, 'max': 80} if c['id'] == cle(t) else {}), **({'aide': propre(c['description'])} if c.get('description') else {}), **({'valeurs': c['choix']} if c.get('choix') else {}),
+                           **({'ref': True, 'de': de, 'vu': cle(T[de]), 'aucun': 'Aucun'} if g == 'Ref' else {}), **({'min': -1e9, 'maxi': 1e9, 'pas': 'any' if g == 'Numeric' else 1} if genre[g] == 'nombre' else {})})
+        L.append({'table': t['id'], 'titre': propre(t.get('libelle', t['id'])), 'aide': propre(t.get('description', '')), 'ajouter': propre(t.get('ajouter', 'Ajouter')) if t.get('ajouter') is not False else '', 'cle': cle(t), 'champs': champs,
+                  'cites': [[u['id'], c['id']] for u in base['tables'] for c in u['colonnes'] if c['type'] in ('Ref:' + t['id'], 'RefList:' + t['id']) and not c.get('formule')]})
+    return L
+
+
 def code_ecran(w, base, dossier, ident):
     """Le fichier d'un écran : le réglage de la base, dans le moteur commun. « base » est la description étendue."""
-    types = {t['id']: {c['id']: c['type'].split(':')[0] for c in t['colonnes']} for t in base['tables']}
-    return moteur().une_page(reglage_ecran(w['ecran'], dossier).read_text(encoding='utf-8'), w['ecran'], {'version': base.get('version', '1.0.0'), 'adresse': f'{SITE}{ident}/ecrans/'}, types, exemples(base))
+    types = {t['id']: {c['id']: c['type'].split(':')[0] for c in t['colonnes']} for t in base['tables']}; q = reglage_ecran(w['ecran'], dossier).read_text(encoding='utf-8')
+    return moteur().une_page(q, w['ecran'], {'version': base.get('version', '1.0.0'), 'adresse': base.get('adresse', f'{SITE}{ident}/ecrans/')}, types, exemples(base), listes=listes(base, dossier) if '__LISTES__' in q else ())
 
 
 def code_page(w, base, dossier, ident):
@@ -131,7 +155,7 @@ def code_page(w, base, dossier, ident):
     if 'ecran' in w:
         return code_ecran(w, base, dossier, ident)
     h = code_widget(w['modele'], w.get('config'), dossier)
-    return habiller(h, w['modele'], w['page']) if base.get('menu', {}).get('sans_tableaux') else h
+    return habiller(h, w['modele'], w['page'], w.get('dit', '')) if base.get('menu', {}).get('sans_tableaux') else h
 
 
 def en_date(v, jour):
@@ -172,16 +196,29 @@ def code_widget(modele, config, dossier=None):
     return html[:m.start()] + bloc + html[m.end():]
 
 
-def habiller(html, modele, page=''):
-    """Le guichet et le tableau de bord dans la même charte que les écrans : une feuille de style de plus, le modèle ne change pas."""
-    f = ECRANS / f'habillage-{modele}'.replace('.html', '.css')
+MEME_HABIT = {'statistiques.html': 'indicateurs.html', 'carte-seances.html': 'carte-etiquettes.html'}
+SANS_TITRE = {'analyseur-pdf.html'}                                       # ces modèles n'ont pas de bandeau : la page en reçoit un
+
+
+def nom_page(page):
+    """Le nom d'une page sans son icône ni ses capitales : « RENDRE COMPTE » devient « Rendre compte »."""
+    n = re.sub(r'^\W+', '', page)
+    return n.capitalize() if n.isupper() else n
+
+
+def habiller(html, modele, page='', dit=''):
+    """Le guichet, le tableau de bord et les autres modèles dans la même charte que les écrans : une feuille de style de plus, le modèle ne change pas."""
+    # La mise à jour en un clic reconnaît un écran à son titre : c'est le nom de la page, car deux pages peuvent avoir le même modèle.
+    t = f'<title>{nom_page(page)}</title>'
+    html = re.sub(r'<title>[^<]*</title>', t, html, count=1) if '<title>' in html else html.replace('<script src="grist-plugin-api.js"></script>', t + '\n<script src="grist-plugin-api.js"></script>', 1)
+    f = ECRANS / f'habillage-{MEME_HABIT.get(modele, modele)}'.replace('.html', '.css')
     if not f.exists():
         return html
-    charte = (ECRANS / 'charte.css').read_text(encoding='utf-8') if modele == 'guichet.html' else ''
-    if '<title>' not in html:                               # la mise à jour en un clic reconnaît un écran à son titre
-        html = html.replace('<script src="grist-plugin-api.js"></script>', f'<title>{page.capitalize()}</title>\n<script src="grist-plugin-api.js"></script>', 1)
+    charte = (ECRANS / 'charte.css').read_text(encoding='utf-8') if modele == 'guichet.html' else ''; bandeau = ''
+    if modele in SANS_TITRE:
+        bandeau = f'<header class="bandeau"><h1>{page}</h1><p>{dit}</p></header>'; charte = (ECRANS / 'habillage-bandeau.css').read_text(encoding='utf-8')
     i = html.rindex('</style>') + 8
-    return html[:i] + '<style>' + moteur().serrer(charte + f.read_text(encoding='utf-8')) + '</style>' + html[i:]
+    return html[:i] + '<style>' + moteur().serrer(charte + f.read_text(encoding='utf-8')) + '</style>' + bandeau + html[i:]
 
 
 def controler(base, dossier):
@@ -267,7 +304,8 @@ def controler(base, dossier):
         if not any(w.get('ecran') == 'entretenir.js' for w in base['widgets']):
             err.append('Menu : la page « Entretenir la base » manque.')
         vus = {w['table'] for w in base['widgets']} | {t for w in base['widgets'] if w.get('modele') == 'guichet.html' for a in w['config']['actions'] for t in [a.get('table')] if t}
-        vus |= {t for w in base['widgets'] if 'ecran' in w and reglage_ecran(w['ecran'], dossier).exists() for t in re.findall(r"^\s*table: '(\w+)'", reglage_ecran(w['ecran'], dossier).read_text(encoding='utf-8'), re.M)}
+        vus |= tables_des_ecrans(base, dossier) | ({t['id'] for t in base['tables'] if t.get('role') == 'referentiel'} if any(w.get('ecran') == 'listes.js' for w in base['widgets']) else set())
+        propres = ''.join(chemin_widget(w['modele'], dossier).read_text(encoding='utf-8') for w in base['widgets'] if '/' in w.get('modele', '')); vus |= {t for t in tables if re.search(rf'["\']{t}["\']', propres)}   # les tables lues par un écran propre à la base
         err += [f'Menu : la table « {t} » n\'a ni écran ni action au guichet, et le menu ne montre pas de tableau.' for t in tables if t not in vus and t != 'Equipe']
     for t in base.get('menu', {}).get('premier', []):
         a_table(t, 'Menu')

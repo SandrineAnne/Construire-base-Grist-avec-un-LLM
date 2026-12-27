@@ -1,0 +1,6 @@
+/* La carte, avec les caractères et les couleurs des écrans. */
+html, body, .etiquette, .panneau, .panneau select, .panneau input, .panneau button { font-family: var(--grist-theme-font-family, 'Segoe UI', system-ui, sans-serif); }
+.etiquette { color: #1a2145; border: 1.5px solid #dbe0f0; border-radius: 99px; font-weight: 650; font-size: .92rem; padding: .15rem .7rem; box-shadow: 0 2px 8px #1b256326; }
+.panneau { color: #1a2145; border-radius: 16px; padding: .8rem 1rem; box-shadow: 0 5px 18px #1b256333; font-size: .95rem; } .panneau h3 { color: #1a2145; font-size: 1.05rem; } .panneau i, .legende i { border: 0; width: 14px; height: 14px; }
+.panneau label.l { text-transform: none; letter-spacing: 0; font-size: .9rem; font-weight: 600; } .panneau select, .panneau input[type=date] { border: 1.5px solid #76809c; border-radius: 10px; min-height: 36px; font-size: .92rem; } .panneau button { border-radius: 12px; min-height: 36px; font-size: .92rem; }
+.vide { border-radius: 12px; font-size: 1rem; padding: .6rem 1rem; }

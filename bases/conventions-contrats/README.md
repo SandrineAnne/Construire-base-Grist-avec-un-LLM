@@ -14,9 +14,9 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 **À la place de** : le tableau des conventions, et les rappels dans l'agenda de la personne qui est partie.
 
 **À essayer**
-- Le chiffre « préavis à décider »
-- « Voir un partenaire », puis cliquer sur une convention
-- Tableau de bord : les échéances à venir
+- « Renouveler » une convention : la nouvelle période se calcule
+- « Rendez-vous de suivi » : le comité oublié est en rouge
+- « Partenaires » : tout ce qui lie à lui, pendant qu'il est au téléphone
 
 | Je débute | Je connais un peu Grist | Je développe |
 |---|---|---|
@@ -37,25 +37,33 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. [`preparer-import-grist.html`](../../construire-base-grist/assets/outils-navigateur/) prépare toutes les tables d'un coup, sur votre poste. [Comment s'en servir](../../construire-base-grist/references/reprise-donnees.md).
 
 ## Je connais un peu Grist : l'adapter
-**D'abord les listes.** Cette base n’a pas de table de réglage : les choix se modifient dans les colonnes elles-mêmes.
+**D'abord les listes.** Remplacer les valeurs inventées de : « Fonctions ». Le reste suit.
 
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
-| Partenaires | ce qu'on suit | 3 | 1 |
-| Conventions et contrats | ce qu'on suit | 13 | 2 |
-| Rendez-vous de suivi | ce qui se passe | 6 | 1 |
+| Partenaires | ce qu'on suit | 4 | 1 |
+| Conventions et contrats | ce qu'on suit | 14 | 2 |
+| Rendez-vous de suivi | ce qui se passe | 7 | 1 |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
 **Les écrans, à copier-coller.** Ouvrir le code, tout copier. Dans Grist : ajouter une vue « Widget Creator » (« Custom Widget Builder » sur une ancienne version), coller, choisir la table et donner l'accès complet. Les réglages (tables, colonnes, mots) sont dans le bloc `CONFIG`, en tête du code.
 
 | Page | Ce qu'elle fait | Code prêt à coller | Modèle d'origine |
 |---|---|---|---|
-| Guichet unique | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
-| Tableau de bord | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`tableau-de-bord.html`](ecrans/tableau-de-bord.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
+| 📅 DÉCIDER À TEMPS | Quelle convention réclame une décision, avant la fin du préavis | [`decider-a-temps.html`](ecrans/decider-a-temps.html) | [`decider.js`](../../construire-base-grist/assets/bases-types/conventions-contrats/decider.js) |
+| 🔹 Rendez-vous de suivi | Comités, bilans et paiements, mois par mois | [`rendez-vous-de-suivi.html`](ecrans/rendez-vous-de-suivi.html) | [`rendez-vous.js`](../../construire-base-grist/assets/bases-types/conventions-contrats/rendez-vous.js) |
+| 🔹 Partenaires | Un partenaire, et tout ce qui lie à lui | [`partenaires.html`](ecrans/partenaires.html) | [`partenaires.js`](../../construire-base-grist/assets/bases-types/conventions-contrats/partenaires.js) |
+| RENDRE COMPTE | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`rendre-compte.html`](ecrans/rendre-compte.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
+| 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
+| 🔹 Listes et réglages | Les listes que les autres pages proposent, et les fonctions du service | [`listes-et-reglages.html`](ecrans/listes-et-reglages.html) | [`listes.js`](../../construire-base-grist/assets/ecrans/ecrans/listes.js) |
+| Reprendre un Excel | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`reprendre-un-excel.html`](ecrans/reprendre-un-excel.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
 
 Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`conventions-contrats.json`](../../construire-base-grist/assets/bases-types/conventions-contrats.json)** : 3 tables, 22 colonnes dont 4 calculées, 2 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`conventions-contrats.json`](../../construire-base-grist/assets/bases-types/conventions-contrats.json)** : 6 tables, 44 colonnes dont 10 calculées, 7 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist

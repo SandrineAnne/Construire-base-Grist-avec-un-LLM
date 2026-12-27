@@ -1,6 +1,6 @@
 ---
 name: ateliers-permanences-grist
-description: "Refait et adapte la base Grist « Ateliers et permanences » pour une collectivité ou une association : Séances, inscriptions, présences, salles à réserver et personnes prioritaires, avec statistiques, cartes et PDF pour les élus. Utiliser dès que quelqu'un veut remplacer la feuille d'inscription, la feuille de présence, le bilan annuel compté à la main, refaire cette base avec ses propres mots et ses propres données, l'adapter à des permanences sociales, ou parle de : atelier, séance, permanence, inscription, présence, médiation, statistiques."
+description: "Refait et adapte la base Grist « Ateliers et permanences » pour une collectivité ou une association : Remplir les séances, aller vers ceux qui ne viennent jamais, et montrer aux élus où il reste des zones blanches. Utiliser dès que quelqu'un veut remplacer la feuille d'inscription, la feuille de présence, le bilan annuel compté à la main, refaire cette base avec ses propres mots et ses propres données, l'adapter à des permanences sociales, ou parle de : atelier, séance, permanence, inscription, présence, médiation, statistiques."
 license: EUPL-1.2
 ---
 
@@ -22,22 +22,26 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 |---|---|---|---|
 | Thèmes | liste de réglage | 1 | – |
 | Salles | liste de réglage | 4 | – |
-| Habitants | ce qu'on suit | 7 | 1 |
-| Séances | ce qui se passe | 12 | 5 |
-| Inscriptions et présences | ce qui se passe | 17 | 13 |
-| Demandes de salle | ce qui se passe | 6 | 1 |
-| Notes entre intervenants | ce qui se passe | 5 | – |
+| Habitants | ce qu'on suit | 8 | 1 |
+| Séances | ce qui se passe | 13 | 5 |
+| Inscriptions et présences | ce qui se passe | 18 | 13 |
+| Demandes de salle | ce qui se passe | 7 | 1 |
+| Notes entre intervenants | ce qui se passe | 6 | – |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
-Écrans : « Guichet unique » (`ecrans/guichet-unique.html`) ; « Statistiques et cartes » (`ecrans/statistiques-et-cartes.html`) ; « Carte des séances » (`ecrans/carte-des-seances.html`).
+Écrans : « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 📅 SÉANCES » (`ecrans/seances.html`) ; « 🔹 Inscrire » (`ecrans/inscrire.html`) ; « 🔹 Faire l’appel » (`ecrans/faire-lappel.html`) ; « 🔹 Préparer » (`ecrans/preparer.html`) ; « RENDRE COMPTE » (`ecrans/rendre-compte.html`) ; « Carte des séances » (`ecrans/carte-des-seances.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
 Actions du guichet : « voir », « voir-seance », « inscrire », « seance », « habitant », « reservation », « note », « pointer », « salles », « reste », « importer », « dossier ».
 
 ## Déroulé
 ### 1. Montrer
 Remettre `assets/bases-types/ateliers-permanences.grist` (dans Grist : **Ajouter > Importer un document**), ou l'essai sans compte : https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=ateliers-permanences
 À faire essayer :
-- « Noter les présences » : la séance passée non pointée apparaît
-- Page « Statistiques et cartes » : zones blanches, bassin d’origine, puis PDF A4 paysage
-- Page « Carte des séances » : filtres de dates, d’intervenant et de thème
+- « Inscrire » : une personne en attente, la bonne séance est déjà proposée
+- « Faire l'appel » : « Tous présents », puis corriger un absent
+- « Rendre compte » : zones blanches et bassin d'origine, puis le PDF A4 paysage
+- « Carte des séances » : filtrer par dates, intervenant et thème
 
 Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
 
@@ -53,7 +57,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 
 ### 3. Adapter
 Copier `assets/bases-types/ateliers-permanences.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : « Thèmes », « Salles » ;
+- **les listes d'abord** : « Thèmes », « Salles », « Fonctions » ;
 - **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.

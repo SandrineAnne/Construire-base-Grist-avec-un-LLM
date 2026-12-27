@@ -1,0 +1,18 @@
+/* « Agents ». Qui l'ouvre, et quand ? Le responsable, à l'arrivée ou au départ d'un agent ; et en fin d'année, pour les congés qui restent à poser.
+   Image choisie : une barre par personne. Ce qui est pris ou posé, ce qui reste. */
+(function () {
+  const an = new Date().getFullYear(), code = x => x.Matin || x.Apres_midi, pris = (x, o) => o.B.Planning.filter(p => p.Agent === x.id && p.Statut !== 'Refusé' && p.Date && new Date(p.Date * 1000).getUTCFullYear() === an).reduce((s, p) => s + [p.Matin, p.Apres_midi].filter(c => o.nom('Codes', c, 'Code') === 'CA').length / 2, 0), reste = (x, o) => (x.Droits_conges || 0) - pris(x, o), j = n => n.toLocaleString('fr-FR') + (Math.abs(n) > 1 ? ' jours' : ' jour');
+  ECRAN({
+    nom: 'Agents', pour: '🔒 Réservé au responsable', role: 'Tenir la liste de l’équipe, et voir les congés qui restent à poser.', chercher: 'Un nom', exemple: o => o.B.Agents.some(x => x.Exemple),
+    tables: { Agents: 'Nom Equipe Quotite Droits_conges Actif Exemple', Equipes: 'Nom Ordre', Planning: 'Agent Date Matin Apres_midi Statut', Codes: 'Code' },
+    phrase: o => { const L = o.B.Agents.filter(x => x.Actif); return o.pl(L.length, 'agent', 'agents') + ', ' + j(L.reduce((s, x) => s + Math.max(0, reste(x, o)), 0)) + ' de congé à poser'; }, sous: () => `Congés annuels comptés sur l’année ${an}.`,
+    haut: o => o.barres(0, o.B.Agents.filter(x => x.Actif && x.Droits_conges).sort((a, b) => reste(b, o) - reste(a, o)).map(x => ({ id: x.id, nom: x.Nom, trop: reste(x, o) < 0, parts: [{ part: pris(x, o) / x.Droits_conges, ton: reste(x, o) < 0 ? 'r' : 'b' }], dit: reste(x, o) < 0 ? 'Dépasse de ' + j(-reste(x, o)) : 'Reste ' + j(reste(x, o)) + ' sur ' + x.Droits_conges }))) + o.legende([['b', 'pris ou posé']]),
+    sections: [{
+      table: 'Agents', ajouter: 'Ajouter un agent', dit: 'Agent ajouté.', toutes: 'Tous', defaut: 'En poste', grille: true, vide: 'Aucun agent. Ajouter le premier.', supprimer: (x, o) => !o.B.Planning.some(p => p.Agent === x.id), texte: (x, o) => x.Nom + ' ' + o.nom('Equipes', x.Equipe, 'Nom'), groupe: (x, o) => o.nom('Equipes', x.Equipe, 'Nom') || 'Sans équipe', trier: (a, b, o) => (o.nom('Equipes', a.Equipe, 'Ordre') || 99) - (o.nom('Equipes', b.Equipe, 'Ordre') || 99) || ECRAN.abc(a.Nom, b.Nom), filtres: [{ nom: 'En poste', si: x => !!x.Actif }, { nom: 'Parti', dit: 'Partis', si: x => !x.Actif }], nouveau: () => ({ Quotite: 100, Droits_conges: 25, Actif: true }),
+      carte: (x, o) => ({ titre: x.Nom, puces: [!x.Actif && ['Parti'], x.Quotite < 100 && [x.Quotite + ' %']], texte: 'Reste ' + j(reste(x, o)) + ' de congé', sous: j(pris(x, o)) + ' pris ou posés sur ' + (x.Droits_conges || 0), ton: x.Actif ? '' : 'pale' }),
+      gestes: [{ nom: 'A quitté l’équipe', si: x => !!x.Actif, sur: () => 'Son nom sort du planning, ses jours passés restent.', faire: x => [['UpdateRecord', 'Agents', x.id, { Actif: false }]], dit: 'Noté : parti.' }, { nom: 'De retour', si: x => !x.Actif, faire: x => [['UpdateRecord', 'Agents', x.id, { Actif: true }]], dit: 'De retour dans le planning.' }],
+      champs: [{ c: 'Nom', nom: 'Nom et prénom', oblig: true, max: 80 }, { c: 'Equipe', nom: 'Dans quelle équipe ?', type: 'choix', ref: true, oblig: true, choix: o => o.B.Equipes.map(e => [e.id, e.Nom]) }, { c: 'Quotite', nom: 'Temps de travail, en %', type: 'nombre', oblig: true, min: 10, maxi: 100, demi: true }, { c: 'Droits_conges', nom: 'Jours de congé par an', type: 'nombre', pas: '0.5', maxi: 60, demi: true }, { c: 'Actif', nom: 'En poste dans l’équipe', type: 'case' }],
+      verifier: (v, x, o) => (o.B.Agents.some(y => (!x || y.id !== x.id) && o.simple(y.Nom) === o.simple(v.Nom)) ? 'Cet agent est déjà dans la liste.' : ''),
+    }],
+  });
+})();

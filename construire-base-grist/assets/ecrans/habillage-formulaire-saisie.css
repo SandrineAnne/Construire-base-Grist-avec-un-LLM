@@ -1,0 +1,10 @@
+/* La saisie sur place, dans la charte des écrans. Les boutons restent grands : on s'en sert debout, sur un téléphone. */
+:root { --turq: #2b7f94; --navy: #283583; }
+html, body { background: #f3f5fc; color: #1a2145; font: 400 1rem/1.5 var(--grist-theme-font-family, 'Segoe UI', system-ui, sans-serif); padding: 0; }
+.wrap { max-width: none; padding: 0 max(1.2rem, calc(50vw - 24rem)) 2rem; }
+header { margin: 0 calc(-1 * max(1.2rem, calc(50vw - 24rem))) 1.3rem; padding: .9rem max(1.2rem, calc(50vw - 24rem)) 1.1rem; background: linear-gradient(#0f1640, #1f2a6b); border: 0; }
+header h1, [data-grist-appearance="dark"] header h1 { color: #fff; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.12; font-weight: 750; letter-spacing: -.03em; } header p { color: #d6dcf7; font-size: 1rem; }
+.card { background: #fff; border: 0; border-radius: 16px; box-shadow: 0 1px 2px #1b256312, 0 5px 18px #1b256312; padding: 1.1rem 1.2rem; } .card h2, [data-grist-appearance="dark"] .card h2 { color: #1a2145; font-size: 1.15rem; }
+.step { width: 1.7rem; height: 1.7rem; font-size: .95rem; background: #283583; } label, .lab { font-size: 1rem; font-weight: 650; } .help { font-size: .92rem; color: #515a7c; } legend { font-size: 1rem; color: #515a7c; border-color: #dbe0f0; }
+input[type="text"], input[type="number"], input[type="date"], input[type="search"], select, textarea { border: 1.5px solid #76809c; border-radius: 12px; padding: .5rem .75rem; min-height: 44px; font-size: 1rem; background: #fff; color: #1a2145; }
+button, .chip { border-radius: 12px; min-height: 44px; font-size: 1rem; } .chip { border-radius: 99px; }

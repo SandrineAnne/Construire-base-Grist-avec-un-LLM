@@ -16,9 +16,10 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 **À la place de** : les tableaux de suivi de chaque direction, les fichiers de demandes à chaque décision modificative, la synthèse refaite à la main.
 
 **À essayer**
-- « Budget · directions » : choisir une direction, puis « Points d’attention » et « Tendances »
-- Ajouter un besoin sur une ligne, puis le retrouver dans « Consolidation · finances »
-- « Synthèses et rapports » : la feuille pour les élus de la DM n° 2, puis un rapport en Word
+- « Suivre le budget » : choisir une direction, puis « Points d'attention » et « Tendances »
+- Ajouter un besoin sur une ligne, puis le retrouver dans « Arbitrer »
+- « Calendrier des votes » : fermer les propositions de la DM n° 2
+- « Synthèses, rapports » : la feuille pour les élus de la DM n° 2, puis un rapport en Word
 
 | Je débute | Je connais un peu Grist | Je développe |
 |---|---|---|
@@ -39,7 +40,7 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. `preparer_budget.py` fait tout le chemin, de l'extraction du logiciel financier à la base remplie : [mode d'emploi](../../construire-base-grist/references/base-budget.md).
 
 ## Je connais un peu Grist : l'adapter
-**D'abord les listes.** Remplacer les valeurs inventées de : « Organisation », « Commissions », « Politiques », « Natures », « Directions », « Actions », « Thématiques ». Le reste suit.
+**D'abord les listes.** Remplacer les valeurs inventées de : « Organisation », « Commissions », « Politiques », « Natures », « Directions », « Actions », « Thématiques », « Fonctions ». Le reste suit.
 
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
@@ -50,31 +51,38 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | Directions | liste de réglage | 2 | – |
 | Actions | liste de réglage | 3 | – |
 | Thématiques | liste de réglage | 4 | – |
-| Lignes de crédits | ce qu'on suit | 29 | 4 |
-| Lignes de lecture | ce qu'on suit | 2 | – |
-| Ce qu’en dit le service | ce qu'on suit | 3 | – |
-| Autorisations de programme | ce qu'on suit | 7 | – |
-| Budgets et DM | ce qu'on suit | 12 | 2 |
-| Propositions | ce qui se passe | 25 | 6 |
-| Textes des rapports | textes et documents | 11 | – |
-| Rapports de l’an dernier | textes et documents | 5 | – |
-| Mises à jour des chiffres | suivi | 8 | – |
-| Fil de l’année | suivi | 7 | 1 |
+| Lignes de crédits | ce qu'on suit | 30 | 4 |
+| Lignes de lecture | ce qu'on suit | 3 | – |
+| Ce qu’en dit le service | ce qu'on suit | 4 | – |
+| Autorisations de programme | ce qu'on suit | 8 | – |
+| Budgets et DM | ce qu'on suit | 13 | 2 |
+| Propositions | ce qui se passe | 26 | 6 |
+| Textes des rapports | textes et documents | 12 | – |
+| Rapports de l’an dernier | textes et documents | 6 | – |
+| Mises à jour des chiffres | suivi | 9 | – |
+| Fil de l’année | suivi | 8 | 1 |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
 **Les écrans, à copier-coller.** Ouvrir le code, tout copier. Dans Grist : ajouter une vue « Widget Creator » (« Custom Widget Builder » sur une ancienne version), coller, choisir la table et donner l'accès complet. Ces écrans lisent plusieurs tables : garder leurs noms et ceux de leurs colonnes.
 
 | Page | Ce qu'elle fait | Code prêt à coller | Modèle d'origine |
 |---|---|---|---|
-| Budget · directions | Où en est le budget, ligne par ligne, points d'attention, tendances, propositions | [`budget-directions.html`](ecrans/budget-directions.html) | [`directions.html`](../../construire-base-grist/assets/bases-types/budget-collectivite/directions.html) |
-| Consolidation · finances | Toutes les propositions validées : arbitrages, totaux, export | [`consolidation-finances.html`](ecrans/consolidation-finances.html) | [`consolidation.html`](../../construire-base-grist/assets/bases-types/budget-collectivite/consolidation.html) |
-| Synthèses et rapports | La feuille pour les élus et les rapports en Word | [`syntheses-et-rapports.html`](ecrans/syntheses-et-rapports.html) | [`syntheses.html`](../../construire-base-grist/assets/bases-types/budget-collectivite/syntheses.html) |
-| Guichet unique | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
-| Statistiques | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`statistiques.html`](ecrans/statistiques.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
+| SUIVRE LE BUDGET | Où en est le budget, ligne par ligne, et ce qu'il faut demander | [`suivre-le-budget.html`](ecrans/suivre-le-budget.html) | [`directions.html`](../../construire-base-grist/assets/bases-types/budget-collectivite/directions.html) |
+| Chercher une ligne | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`chercher-une-ligne.html`](ecrans/chercher-une-ligne.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
+| ARBITRER | Toutes les propositions, leur total, la décision | [`arbitrer.html`](ecrans/arbitrer.html) | [`consolidation.html`](../../construire-base-grist/assets/bases-types/budget-collectivite/consolidation.html) |
+| 🔸 Calendrier des votes | Ouvrir, fermer, voter une décision modificative | [`calendrier-des-votes.html`](ecrans/calendrier-des-votes.html) | [`calendrier.js`](../../construire-base-grist/assets/bases-types/budget-collectivite/calendrier.js) |
+| Bilan des propositions | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`bilan-des-propositions.html`](ecrans/bilan-des-propositions.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
+| SYNTHÈSES, RAPPORTS | La feuille des élus et les rapports en Word | [`syntheses-rapports.html`](ecrans/syntheses-rapports.html) | [`syntheses.html`](../../construire-base-grist/assets/bases-types/budget-collectivite/syntheses.html) |
+| 🔹 Préparer la lecture | Expliquer les grosses lignes, réunir celles qui se lisent ensemble | [`preparer-la-lecture.html`](ecrans/preparer-la-lecture.html) | [`lecture.js`](../../construire-base-grist/assets/bases-types/budget-collectivite/lecture.js) |
+| 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
+| 🔹 Listes et réglages | Les listes que les autres pages proposent, et les fonctions du service | [`listes-et-reglages.html`](ecrans/listes-et-reglages.html) | [`listes.js`](../../construire-base-grist/assets/ecrans/ecrans/listes.js) |
 
 Partir de votre extraction plutôt que des données inventées : [mode d’emploi](../../construire-base-grist/references/base-budget.md). Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`budget-collectivite.json`](../../construire-base-grist/assets/bases-types/budget-collectivite.json)** : 17 tables, 130 colonnes dont 13 calculées, 5 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`budget-collectivite.json`](../../construire-base-grist/assets/bases-types/budget-collectivite.json)** : 20 tables, 159 colonnes dont 19 calculées, 9 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist

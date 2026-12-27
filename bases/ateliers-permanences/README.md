@@ -14,9 +14,10 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 **À la place de** : la feuille d'inscription, la feuille de présence, le bilan annuel compté à la main.
 
 **À essayer**
-- « Noter les présences » : la séance passée non pointée apparaît
-- Page « Statistiques et cartes » : zones blanches, bassin d’origine, puis PDF A4 paysage
-- Page « Carte des séances » : filtres de dates, d’intervenant et de thème
+- « Inscrire » : une personne en attente, la bonne séance est déjà proposée
+- « Faire l'appel » : « Tous présents », puis corriger un absent
+- « Rendre compte » : zones blanches et bassin d'origine, puis le PDF A4 paysage
+- « Carte des séances » : filtrer par dates, intervenant et thème
 
 | Je débute | Je connais un peu Grist | Je développe |
 |---|---|---|
@@ -37,30 +38,39 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. [`preparer-import-grist.html`](../../construire-base-grist/assets/outils-navigateur/) prépare toutes les tables d'un coup, sur votre poste. [Comment s'en servir](../../construire-base-grist/references/reprise-donnees.md).
 
 ## Je connais un peu Grist : l'adapter
-**D'abord les listes.** Remplacer les valeurs inventées de : « Thèmes », « Salles ». Le reste suit.
+**D'abord les listes.** Remplacer les valeurs inventées de : « Thèmes », « Salles », « Fonctions ». Le reste suit.
 
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
 | Thèmes | liste de réglage | 1 | – |
 | Salles | liste de réglage | 4 | – |
-| Habitants | ce qu'on suit | 7 | 1 |
-| Séances | ce qui se passe | 12 | 5 |
-| Inscriptions et présences | ce qui se passe | 17 | 13 |
-| Demandes de salle | ce qui se passe | 6 | 1 |
-| Notes entre intervenants | ce qui se passe | 5 | – |
+| Habitants | ce qu'on suit | 8 | 1 |
+| Séances | ce qui se passe | 13 | 5 |
+| Inscriptions et présences | ce qui se passe | 18 | 13 |
+| Demandes de salle | ce qui se passe | 7 | 1 |
+| Notes entre intervenants | ce qui se passe | 6 | – |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
 **Les écrans, à copier-coller.** Ouvrir le code, tout copier. Dans Grist : ajouter une vue « Widget Creator » (« Custom Widget Builder » sur une ancienne version), coller, choisir la table et donner l'accès complet. Les réglages (tables, colonnes, mots) sont dans le bloc `CONFIG`, en tête du code.
 
 | Page | Ce qu'elle fait | Code prêt à coller | Modèle d'origine |
 |---|---|---|---|
-| Guichet unique | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
-| Statistiques et cartes | Statistiques, zones blanches et PDF pour les élus | [`statistiques-et-cartes.html`](ecrans/statistiques-et-cartes.html) | [`statistiques.html`](../../construire-base-grist/assets/widgets-modeles/statistiques.html) |
-| Carte des séances | Carte des séances, filtrée par dates, thème et intervenant | [`carte-des-seances.html`](ecrans/carte-des-seances.html) | [`carte-seances.html`](../../construire-base-grist/assets/widgets-modeles/carte-seances.html) |
+| GUICHET UNIQUE | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
+| 📅 SÉANCES | Le calendrier, et les places qui restent | [`seances.html`](ecrans/seances.html) | [`seances.js`](../../construire-base-grist/assets/bases-types/ateliers-permanences/seances.js) |
+| 🔹 Inscrire | La bonne séance pour un habitant | [`inscrire.html`](ecrans/inscrire.html) | [`inscrire.js`](../../construire-base-grist/assets/bases-types/ateliers-permanences/inscrire.js) |
+| 🔹 Faire l’appel | Qui est venu | [`faire-lappel.html`](ecrans/faire-lappel.html) | [`appel.js`](../../construire-base-grist/assets/bases-types/ateliers-permanences/appel.js) |
+| 🔹 Préparer | Les salles à confirmer, et ce qui reste à faire | [`preparer.html`](ecrans/preparer.html) | [`preparer.js`](../../construire-base-grist/assets/bases-types/ateliers-permanences/preparer.js) |
+| RENDRE COMPTE | Statistiques, zones blanches et cartes | [`rendre-compte.html`](ecrans/rendre-compte.html) | [`statistiques.html`](../../construire-base-grist/assets/widgets-modeles/statistiques.html) |
+| Carte des séances | Où ont lieu les séances | [`carte-des-seances.html`](ecrans/carte-des-seances.html) | [`carte-seances.html`](../../construire-base-grist/assets/widgets-modeles/carte-seances.html) |
+| 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
+| 🔹 Listes et réglages | Les listes que les autres pages proposent, et les fonctions du service | [`listes-et-reglages.html`](ecrans/listes-et-reglages.html) | [`listes.js`](../../construire-base-grist/assets/ecrans/ecrans/listes.js) |
 
 Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`ateliers-permanences.json`](../../construire-base-grist/assets/bases-types/ateliers-permanences.json)** : 7 tables, 52 colonnes dont 20 calculées, 3 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`ateliers-permanences.json`](../../construire-base-grist/assets/bases-types/ateliers-permanences.json)** : 10 tables, 76 colonnes dont 26 calculées, 9 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist

@@ -1,6 +1,6 @@
 ---
 name: subventions-grist
-description: "Refait et adapte la base Grist « Subventions, de la demande au bilan » pour une collectivité ou une association : Demandes, instruction, commission, versements et bilans, avec les enveloppes. Sept pages, aucun tableau à déchiffrer. Utiliser dès que quelqu'un veut remplacer le tableau des demandes, celui de la commission, celui des versements, et le pense-bête des bilans à réclamer, refaire cette base avec ses propres mots et ses propres données, l'adapter à des appels à projets, ou parle de : subvention, association, commission, aide aux communes, versement."
+description: "Refait et adapte la base Grist « Subventions, de la demande au bilan » pour une collectivité ou une association : Demandes, instruction, commission, versements et bilans, avec les enveloppes. Huit pages, aucun tableau à déchiffrer. Utiliser dès que quelqu'un veut remplacer le tableau des demandes, celui de la commission, celui des versements, et le pense-bête des bilans à réclamer, refaire cette base avec ses propres mots et ses propres données, l'adapter à des appels à projets, ou parle de : subvention, association, commission, aide aux communes, versement."
 license: EUPL-1.2
 ---
 
@@ -25,11 +25,11 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 | Dossiers | ce qu'on suit | 18 | 9 |
 | Décisions de commission | ce qui se passe | 6 | 1 |
 | Versements | ce qui se passe | 7 | 2 |
-| Équipe | liste de réglage | 2 | – |
+| Fonctions | liste de réglage | 2 | – |
 | Contrôles | suivi | 8 | 4 |
 | Entretien | ce qui se passe | 9 | 2 |
 
-Écrans : « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 📁 SUIVRE LES DOSSIERS » (`ecrans/suivre-les-dossiers.html`) ; « 🔹 Commission » (`ecrans/commission.html`) ; « 🔹 Versements » (`ecrans/versements.html`) ; « 🔹 Organismes » (`ecrans/organismes.html`) ; « RENDRE COMPTE » (`ecrans/rendre-compte.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`).
+Écrans : « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 📁 SUIVRE LES DOSSIERS » (`ecrans/suivre-les-dossiers.html`) ; « 🔹 Commission » (`ecrans/commission.html`) ; « 🔹 Versements » (`ecrans/versements.html`) ; « 🔹 Organismes » (`ecrans/organismes.html`) ; « RENDRE COMPTE » (`ecrans/rendre-compte.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
 Actions du guichet : « voir », « dossier », « decision », « versement », « organisme », « suivre », « importer », « dossier-entier ».
 
 ## Déroulé
@@ -55,7 +55,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 
 ### 3. Adapter
 Copier `assets/bases-types/subventions.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : « Enveloppes », « Équipe » ;
+- **les listes d'abord** : « Enveloppes », « Fonctions » ;
 - **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.

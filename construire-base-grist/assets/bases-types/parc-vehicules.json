@@ -1,24 +1,37 @@
 {
  "base": "Parc de véhicules (démo)",
- "resume": "Contrôles techniques, entretiens, coûts et problèmes signalés par les conducteurs.",
- "a_essayer": ["« Signaler un problème », puis « Régler les problèmes »", "« Voir un véhicule » : prochain contrôle technique calculé"],
+ "version": "2.0.0",
+ "nouveautes": [
+  {
+   "version": "2.0.0",
+   "date": "2026-12-27",
+   "dit": [
+    "« Suivre le parc » : les contrôles techniques à venir, et l'entretien noté en trois gestes.",
+    "« Problèmes signalés » : le conducteur voit où en est ce qu'il a signalé.",
+    "« Entretenir la base » : contrôles, gestes, exemples à effacer."
+   ]
+  }
+ ],
+ "resume": "Aucun véhicule sur la route sans contrôle technique valable, et des conducteurs qui voient que leurs signalements avancent.",
+ "a_essayer": [
+  "Au guichet, « Signaler un problème », comme un conducteur",
+  "« Suivre le parc » : cliquer « Contrôle technique fait », la prochaine date se calcule",
+  "« Problèmes signalés » : le faire avancer jusqu'à « Réglé »"
+ ],
  "mots_cles": ["véhicule", "parc", "garage", "contrôle technique", "entretien", "flotte"],
+ "equipe": ["Gestion du parc", "Moyens généraux", "Responsable du service"],
  "tables": [
   {
    "id": "Types",
    "role": "referentiel",
    "libelle": "Types de véhicules",
-   "description": "",
+   "description": "Le rythme du contrôle technique, pour chaque type de véhicule.",
    "colonnes": [
     {"id": "Libelle", "libelle": "Type", "type": "Text", "cle": true},
-    {
-     "id": "Premier_CT_mois",
-     "libelle": "Premier contrôle (mois)",
-     "type": "Int",
-     "description": "À vérifier selon la réglementation applicable au type de véhicule"
-    },
+    {"id": "Premier_CT_mois", "libelle": "Premier contrôle (mois)", "type": "Int", "description": "À vérifier selon la réglementation applicable au type de véhicule"},
     {"id": "Periode_CT_mois", "libelle": "Puis tous les (mois)", "type": "Int"}
-   ]
+   ],
+   "ajouter": "Ajouter un type"
   },
   {
    "id": "Vehicules",
@@ -50,19 +63,8 @@
      "type": "Date",
      "formule": "DATEADD($Dernier_CT, months=$Type.Periode_CT_mois) if $Dernier_CT and $Type.Periode_CT_mois else (DATEADD($Mise_en_service, months=$Type.Premier_CT_mois) if $Mise_en_service and $Type.Premier_CT_mois else None)"
     },
-    {
-     "id": "Cout_total",
-     "libelle": "Coût d’entretien",
-     "type": "Numeric",
-     "unite": "€",
-     "formule": "SUM(i.Cout for i in Interventions.lookupRecords(Vehicule=$id))"
-    },
-    {
-     "id": "Problemes",
-     "libelle": "Problèmes ouverts",
-     "type": "Int",
-     "formule": "len([s for s in Signalements.lookupRecords(Vehicule=$id) if s.Statut != \"Réglé\"])"
-    },
+    {"id": "Cout_total", "libelle": "Coût d’entretien", "type": "Numeric", "unite": "€", "formule": "SUM(i.Cout for i in Interventions.lookupRecords(Vehicule=$id))"},
+    {"id": "Problemes", "libelle": "Problèmes ouverts", "type": "Int", "formule": "len([s for s in Signalements.lookupRecords(Vehicule=$id) if s.Statut != \"Réglé\"])"},
     {
      "id": "Situation",
      "libelle": "Situation",
@@ -108,9 +110,97 @@
    ]
   }
  ],
+ "controles": [
+  {
+   "cle": "vehicules",
+   "controle": "Aucun véhicule n'est inscrit deux fois",
+   "que_faire": "« Suivre le parc » : garder la bonne fiche, y rattacher les entretiens, supprimer l'autre.",
+   "gravite": "À corriger",
+   "formule": "import unicodedata\nsimple = lambda t: \"\".join(c for c in unicodedata.normalize(\"NFD\", (t or \"\").lower()) if c.isalnum())\nvus, r = {}, []\nfor x in Vehicules.all:\n  n = (simple(str(x.Nom or \"\")),)\n  if n in vus:\n    r.append(x.Nom)\n  vus[n] = 1\nreturn r"
+  },
+  {
+   "cle": "incomplets",
+   "controle": "Chaque véhicule a un type et une date de mise en service",
+   "que_faire": "« Suivre le parc » : ouvrir le véhicule et compléter. Sans eux, le contrôle technique ne se calcule pas.",
+   "gravite": "À corriger",
+   "formule": "return [x.Nom for x in Vehicules.all if not (x.Type and x.Mise_en_service)]"
+  },
+  {
+   "cle": "depasses",
+   "controle": "Aucun contrôle technique n'est dépassé",
+   "que_faire": "« Suivre le parc » : prendre rendez-vous, puis noter le contrôle.",
+   "gravite": "À suivre",
+   "formule": "return [x.Nom for x in Vehicules.all if x.Prochain_CT and x.Prochain_CT < TODAY()]"
+  },
+  {
+   "cle": "compteurs",
+   "controle": "Les kilomètres ne reculent jamais",
+   "que_faire": "« Suivre le parc », en bas : ouvrir l'entretien et corriger les kilomètres.",
+   "gravite": "À corriger",
+   "formule": "r = []\nfor v in Vehicules.all:\n  L = sorted([i for i in Interventions.lookupRecords(Vehicule=v.id) if i.Km and i.Le], key=lambda i: i.Le)\n  if any(b.Km < a.Km for a, b in zip(L, L[1:])):\n    r.append(v.Nom)\nreturn r"
+  },
+  {
+   "cle": "orphelins",
+   "controle": "Chaque entretien et chaque problème a son véhicule",
+   "que_faire": "Ouvrir la ligne et choisir le véhicule.",
+   "gravite": "À corriger",
+   "formule": "return [x.Nature or \"entretien\" for x in Interventions.all if not x.Vehicule] + [x.Description for x in Signalements.all if not x.Vehicule]"
+  },
+  {
+   "cle": "oublies",
+   "controle": "Aucun problème signalé n'attend depuis plus de deux semaines",
+   "que_faire": "« Problèmes signalés » : l'envoyer au garage, ou dire qu'il est réglé.",
+   "gravite": "À suivre",
+   "formule": "return [x.Description for x in Signalements.all if x.Statut == \"Ouvert\" and x.Le and (TODAY() - x.Le).days > 14]"
+  }
+ ],
+ "entretien": [
+  {
+   "geste": "Lire les contrôles et corriger",
+   "pourquoi": "Une erreur vue le lendemain se corrige en une minute.",
+   "comment": "En haut de cette page, commencer par « À corriger ».",
+   "tous_les": 7,
+   "fonction": 1,
+   "suppleant": 3,
+   "fait_le": "J-5"
+  },
+  {
+   "geste": "Vérifier le rythme des contrôles techniques",
+   "pourquoi": "La règle dépend du type de véhicule, et elle peut changer.",
+   "comment": "« Listes et réglages », types de véhicules : comparer avec la règle en vigueur.",
+   "tous_les": 365,
+   "fonction": 1,
+   "suppleant": 2,
+   "fait_le": "J-300"
+  },
+  {
+   "geste": "Garder une copie de la base",
+   "pourquoi": "Une panne ou une erreur ne prévient pas.",
+   "comment": "Dans Grist, icône de partage en haut à droite, puis « Télécharger ». Ranger le fichier sur le réseau du service.",
+   "tous_les": 30,
+   "fonction": 3,
+   "suppleant": 1
+  },
+  {
+   "geste": "Revoir qui a accès",
+   "pourquoi": "Les équipes changent, les accès restent.",
+   "comment": "Dans Grist, icône de partage, puis « Gérer les accès ».",
+   "tous_les": 180,
+   "fonction": 3,
+   "suppleant": 1,
+   "fait_le": "J-20"
+  },
+  {
+   "geste": "Ajouter une question ou une information à suivre",
+   "pourquoi": "Le service change, la base suit.",
+   "comment": "Dans « Données source », ajouter une colonne à la table : elle apparaît toute seule au bas de la fiche.",
+   "fonction": 3,
+   "suppleant": 1
+  }
+ ],
  "widgets": [
   {
-   "page": "Guichet unique",
+   "page": "GUICHET UNIQUE",
    "modele": "guichet.html",
    "table": "Vehicules",
    "config": {
@@ -126,12 +216,7 @@
      "synonymes": [["véhicule", "voiture", "camion"], ["garage", "réparation", "entretien"]],
      "questions": []
     },
-    "groupes": [
-     ["Consulter", ["voir"]],
-     ["Saisir", ["signaler", "intervention", "vehicule"]],
-     ["Suivre", ["suivre"]],
-     ["Reprendre des fichiers Excel", ["importer", "dossier"]]
-    ],
+    "groupes": [["Consulter", ["voir"]], ["Saisir", ["signaler", "intervention", "vehicule"]], ["Suivre", ["suivre"]], ["Reprendre des fichiers Excel", ["importer", "dossier"]]],
     "debut": {
      "intro": "Inutile de connaître les tableaux de la base : partir de ce qui arrive, le guichet ouvre la bonne page.",
      "situations": [
@@ -287,25 +372,19 @@
       "intro": "Pour reprendre d’un coup ce qui existe déjà dans des fichiers. Le bilan s’affiche avant d’importer.",
       "mots": "dossier répertoire tous fichiers excel reprise",
       "importer": "importer",
-      "journal": {
-       "table": "Imports",
-       "date": "Date_import",
-       "fichier": "Fichier",
-       "chemin": "Dossier",
-       "empreinte": "Empreinte",
-       "bilan": "Bilan",
-       "verifie": "Verifie"
-      }
+      "journal": {"table": "Imports", "date": "Date_import", "fichier": "Fichier", "chemin": "Dossier", "empreinte": "Empreinte", "bilan": "Bilan", "verifie": "Verifie"}
      }
     ]
    }
   },
+  {"page": "🚗 SUIVRE LE PARC", "ecran": "parc-vehicules/parc.js", "table": "Vehicules", "dit": "Les contrôles techniques à venir, et les entretiens"},
+  {"page": "🔹 Problèmes signalés", "ecran": "parc-vehicules/problemes.js", "table": "Signalements", "dans": 1, "dit": "Ce que signalent les conducteurs, et où ça en est"},
   {
-   "page": "Tableau de bord",
+   "page": "RENDRE COMPTE",
    "modele": "indicateurs.html",
    "table": "Vehicules",
    "config": {
-    "titre": "Parc de véhicules",
+    "titre": "Rendre compte",
     "organisation": "Organisation · service",
     "source": "base Grist, données fictives",
     "objet": {"un": "véhicule", "des": "véhicules"},
@@ -314,11 +393,19 @@
     "mesures": [{"col": "Cout_total", "l": "Coût d’entretien", "agg": "somme", "unite": "€"}, {"col": "Km", "l": "Kilométrage", "agg": "moyenne", "unite": "km"}],
     "alertes": [{"l": "Contrôle technique à prendre", "col": "Situation", "valeurs": ["Contrôle technique à prendre"]}],
     "personnes": false,
-    "couverture": false
+    "couverture": false,
+    "effets": false
    }
-  }
+  },
+  {
+   "page": "🔧 ENTRETENIR LA BASE",
+   "ecran": "entretenir.js",
+   "table": "Controles_base",
+   "dit": "Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples"
+  },
+  {"page": "🔹 Listes et réglages", "ecran": "listes.js", "table": "Equipe", "dans": 1, "dit": "Les listes que les autres pages proposent, et les fonctions du service"}
  ],
- "menu": {"premier": ["Vehicules", "Interventions"]},
+ "menu": {"sans_tableaux": true},
  "donnees_fictives": {
   "Types": [
    {"Libelle": "Citadine", "Premier_CT_mois": 48, "Periode_CT_mois": 24},
@@ -327,71 +414,80 @@
    {"Libelle": "Fourgon", "Premier_CT_mois": 48, "Periode_CT_mois": 24}
   ],
   "Vehicules": [
-   {"Nom": "DEMO-001", "Type": 1, "Service": "Bâtiments", "Energie": "Électrique", "Mise_en_service": "J-400"},
-   {"Nom": "DEMO-002", "Type": 2, "Service": "Routes", "Energie": "Essence", "Mise_en_service": "J-530"},
-   {"Nom": "DEMO-003", "Type": 3, "Service": "Culture", "Energie": "Diesel", "Mise_en_service": "J-660"},
-   {"Nom": "DEMO-004", "Type": 4, "Service": "Numérique", "Energie": "Électrique", "Mise_en_service": "J-790"},
-   {"Nom": "DEMO-005", "Type": 1, "Service": "Moyens généraux", "Energie": "Essence", "Mise_en_service": "J-920"},
-   {"Nom": "DEMO-006", "Type": 2, "Service": "Bâtiments", "Energie": "Diesel", "Mise_en_service": "J-1050"},
-   {"Nom": "DEMO-007", "Type": 3, "Service": "Routes", "Energie": "Électrique", "Mise_en_service": "J-1180"},
-   {"Nom": "DEMO-008", "Type": 4, "Service": "Culture", "Energie": "Essence", "Mise_en_service": "J-1310"},
-   {"Nom": "DEMO-009", "Type": 1, "Service": "Numérique", "Energie": "Diesel", "Mise_en_service": "J-1440"},
-   {"Nom": "DEMO-010", "Type": 2, "Service": "Moyens généraux", "Energie": "Électrique", "Mise_en_service": "J-1570"},
-   {"Nom": "DEMO-011", "Type": 3, "Service": "Bâtiments", "Energie": "Essence", "Mise_en_service": "J-1700"},
-   {"Nom": "DEMO-012", "Type": 4, "Service": "Routes", "Energie": "Diesel", "Mise_en_service": "J-1830"},
-   {"Nom": "DEMO-013", "Type": 1, "Service": "Culture", "Energie": "Électrique", "Mise_en_service": "J-1960"},
-   {"Nom": "DEMO-014", "Type": 2, "Service": "Numérique", "Energie": "Essence", "Mise_en_service": "J-2090"}
+   {"Nom": "DEMO-001", "Type": 1, "Service": "Bâtiments", "Energie": "Électrique", "Mise_en_service": "J-1400"},
+   {"Nom": "DEMO-002", "Type": 2, "Service": "Routes", "Energie": "Essence", "Mise_en_service": "J-1440"},
+   {"Nom": "DEMO-003", "Type": 3, "Service": "Culture", "Energie": "Diesel", "Mise_en_service": "J-2950"},
+   {"Nom": "DEMO-004", "Type": 4, "Service": "Numérique", "Energie": "Électrique", "Mise_en_service": "J-1335"},
+   {"Nom": "DEMO-005", "Type": 1, "Service": "Moyens généraux", "Energie": "Essence", "Mise_en_service": "J-2600"},
+   {"Nom": "DEMO-006", "Type": 2, "Service": "Bâtiments", "Energie": "Diesel", "Mise_en_service": "J-1290"},
+   {"Nom": "DEMO-007", "Type": 3, "Service": "Routes", "Energie": "Électrique", "Mise_en_service": "J-2400"},
+   {"Nom": "DEMO-008", "Type": 4, "Service": "Culture", "Energie": "Essence", "Mise_en_service": "J-1230"},
+   {"Nom": "DEMO-009", "Type": 1, "Service": "Numérique", "Energie": "Diesel", "Mise_en_service": "J-2850"},
+   {"Nom": "DEMO-010", "Type": 2, "Service": "Moyens généraux", "Energie": "Électrique", "Mise_en_service": "J-700"},
+   {"Nom": "DEMO-011", "Type": 3, "Service": "Bâtiments", "Energie": "Essence", "Mise_en_service": "J-2500"},
+   {"Nom": "DEMO-012", "Type": 4, "Service": "Routes", "Energie": "Diesel", "Mise_en_service": "J-240"},
+   {"Nom": "DEMO-013", "Type": 1, "Service": "Culture", "Energie": "Électrique", "Mise_en_service": "J-2300"},
+   {"Nom": "DEMO-014", "Type": 2, "Service": "Numérique", "Energie": "Essence", "Mise_en_service": "J-1180"}
   ],
   "Interventions": [
-   {"Vehicule": 1, "Nature": "Révision", "Le": "J-420", "Km": 9000, "Cout": 190},
-   {"Vehicule": 2, "Nature": "Contrôle technique", "Le": "J-411", "Km": 13460, "Cout": 85},
-   {"Vehicule": 3, "Nature": "Pneus", "Le": "J-402", "Km": 17920, "Cout": 420},
-   {"Vehicule": 4, "Nature": "Réparation", "Le": "J-393", "Km": 22380, "Cout": 310},
-   {"Vehicule": 5, "Nature": "Révision", "Le": "J-384", "Km": 26840, "Cout": 190},
-   {"Vehicule": 6, "Nature": "Contrôle technique", "Le": "J-375", "Km": 31300, "Cout": 85},
-   {"Vehicule": 7, "Nature": "Pneus", "Le": "J-366", "Km": 35760, "Cout": 420},
-   {"Vehicule": 8, "Nature": "Réparation", "Le": "J-357", "Km": 40220, "Cout": 310},
-   {"Vehicule": 9, "Nature": "Révision", "Le": "J-348", "Km": 44680, "Cout": 190},
-   {"Vehicule": 10, "Nature": "Contrôle technique", "Le": "J-339", "Km": 49140, "Cout": 85},
-   {"Vehicule": 11, "Nature": "Pneus", "Le": "J-330", "Km": 53600, "Cout": 420},
-   {"Vehicule": 12, "Nature": "Réparation", "Le": "J-321", "Km": 58060, "Cout": 310},
-   {"Vehicule": 13, "Nature": "Révision", "Le": "J-312", "Km": 62520, "Cout": 190},
-   {"Vehicule": 14, "Nature": "Contrôle technique", "Le": "J-303", "Km": 66980, "Cout": 85},
-   {"Vehicule": 1, "Nature": "Réparation", "Le": "J-294", "Km": 12640, "Cout": 310},
-   {"Vehicule": 2, "Nature": "Révision", "Le": "J-285", "Km": 17100, "Cout": 190},
-   {"Vehicule": 3, "Nature": "Contrôle technique", "Le": "J-276", "Km": 21560, "Cout": 85},
-   {"Vehicule": 4, "Nature": "Pneus", "Le": "J-267", "Km": 26020, "Cout": 420},
-   {"Vehicule": 5, "Nature": "Réparation", "Le": "J-258", "Km": 30480, "Cout": 310},
-   {"Vehicule": 6, "Nature": "Révision", "Le": "J-249", "Km": 34940, "Cout": 190},
-   {"Vehicule": 7, "Nature": "Contrôle technique", "Le": "J-240", "Km": 39400, "Cout": 85},
-   {"Vehicule": 8, "Nature": "Pneus", "Le": "J-231", "Km": 43860, "Cout": 420},
-   {"Vehicule": 9, "Nature": "Réparation", "Le": "J-222", "Km": 48320, "Cout": 310},
-   {"Vehicule": 10, "Nature": "Révision", "Le": "J-213", "Km": 52780, "Cout": 190},
-   {"Vehicule": 11, "Nature": "Contrôle technique", "Le": "J-204", "Km": 57240, "Cout": 85},
-   {"Vehicule": 12, "Nature": "Pneus", "Le": "J-195", "Km": 61700, "Cout": 420},
-   {"Vehicule": 13, "Nature": "Réparation", "Le": "J-186", "Km": 66160, "Cout": 310},
-   {"Vehicule": 14, "Nature": "Révision", "Le": "J-177", "Km": 70620, "Cout": 190},
-   {"Vehicule": 1, "Nature": "Pneus", "Le": "J-168", "Km": 16280, "Cout": 420},
-   {"Vehicule": 2, "Nature": "Réparation", "Le": "J-159", "Km": 20740, "Cout": 310},
-   {"Vehicule": 3, "Nature": "Révision", "Le": "J-150", "Km": 25200, "Cout": 190},
-   {"Vehicule": 4, "Nature": "Contrôle technique", "Le": "J-141", "Km": 29660, "Cout": 85},
-   {"Vehicule": 5, "Nature": "Pneus", "Le": "J-132", "Km": 34120, "Cout": 420},
-   {"Vehicule": 6, "Nature": "Réparation", "Le": "J-123", "Km": 38580, "Cout": 310},
-   {"Vehicule": 7, "Nature": "Révision", "Le": "J-114", "Km": 43040, "Cout": 190},
-   {"Vehicule": 8, "Nature": "Contrôle technique", "Le": "J-105", "Km": 47500, "Cout": 85},
-   {"Vehicule": 9, "Nature": "Pneus", "Le": "J-96", "Km": 51960, "Cout": 420},
-   {"Vehicule": 10, "Nature": "Réparation", "Le": "J-87", "Km": 56420, "Cout": 310},
-   {"Vehicule": 11, "Nature": "Révision", "Le": "J-78", "Km": 60880, "Cout": 190},
-   {"Vehicule": 12, "Nature": "Contrôle technique", "Le": "J-69", "Km": 65340, "Cout": 85},
-   {"Vehicule": 13, "Nature": "Pneus", "Le": "J-60", "Km": 69800, "Cout": 420},
-   {"Vehicule": 14, "Nature": "Réparation", "Le": "J-51", "Km": 74260, "Cout": 310},
-   {"Vehicule": 1, "Nature": "Contrôle technique", "Le": "J-42", "Km": 19920, "Cout": 85},
-   {"Vehicule": 2, "Nature": "Pneus", "Le": "J-33", "Km": 24380, "Cout": 420}
+   {"Vehicule": 5, "Nature": "Contrôle technique", "Le": "J-742", "Km": 20500, "Cout": 85},
+   {"Vehicule": 3, "Nature": "Contrôle technique", "Le": "J-660", "Km": 15900, "Cout": 85},
+   {"Vehicule": 7, "Nature": "Contrôle technique", "Le": "J-610", "Km": 25100, "Cout": 85},
+   {"Vehicule": 9, "Nature": "Contrôle technique", "Le": "J-560", "Km": 29700, "Cout": 85},
+   {"Vehicule": 11, "Nature": "Contrôle technique", "Le": "J-505", "Km": 34300, "Cout": 85},
+   {"Vehicule": 13, "Nature": "Contrôle technique", "Le": "J-430", "Km": 38900, "Cout": 85},
+   {"Vehicule": 1, "Nature": "Révision", "Le": "J-420", "Km": 11300, "Cout": 190},
+   {"Vehicule": 2, "Nature": "Révision", "Le": "J-411", "Km": 13600, "Cout": 85},
+   {"Vehicule": 3, "Nature": "Pneus", "Le": "J-402", "Km": 25824, "Cout": 420},
+   {"Vehicule": 4, "Nature": "Réparation", "Le": "J-393", "Km": 18200, "Cout": 310},
+   {"Vehicule": 5, "Nature": "Révision", "Le": "J-384", "Km": 34224, "Cout": 190},
+   {"Vehicule": 6, "Nature": "Révision", "Le": "J-375", "Km": 22800, "Cout": 85},
+   {"Vehicule": 7, "Nature": "Pneus", "Le": "J-366", "Km": 34492, "Cout": 420},
+   {"Vehicule": 8, "Nature": "Réparation", "Le": "J-357", "Km": 27400, "Cout": 310},
+   {"Vehicule": 9, "Nature": "Révision", "Le": "J-348", "Km": 37876, "Cout": 190},
+   {"Vehicule": 10, "Nature": "Révision", "Le": "J-339", "Km": 32000, "Cout": 85},
+   {"Vehicule": 11, "Nature": "Pneus", "Le": "J-330", "Km": 41070, "Cout": 420},
+   {"Vehicule": 12, "Nature": "Réparation", "Le": "J-321", "Km": 36600, "Cout": 310},
+   {"Vehicule": 13, "Nature": "Révision", "Le": "J-312", "Km": 43504, "Cout": 190},
+   {"Vehicule": 14, "Nature": "Révision", "Le": "J-303", "Km": 41200, "Cout": 85},
+   {"Vehicule": 1, "Nature": "Réparation", "Le": "J-294", "Km": 16208, "Cout": 310},
+   {"Vehicule": 2, "Nature": "Révision", "Le": "J-285", "Km": 18508, "Cout": 190},
+   {"Vehicule": 3, "Nature": "Révision", "Le": "J-276", "Km": 30732, "Cout": 85},
+   {"Vehicule": 4, "Nature": "Pneus", "Le": "J-267", "Km": 23108, "Cout": 420},
+   {"Vehicule": 5, "Nature": "Réparation", "Le": "J-258", "Km": 39132, "Cout": 310},
+   {"Vehicule": 6, "Nature": "Révision", "Le": "J-249", "Km": 27708, "Cout": 190},
+   {"Vehicule": 7, "Nature": "Révision", "Le": "J-240", "Km": 39400, "Cout": 85},
+   {"Vehicule": 8, "Nature": "Pneus", "Le": "J-231", "Km": 32308, "Cout": 420},
+   {"Vehicule": 9, "Nature": "Réparation", "Le": "J-222", "Km": 42784, "Cout": 310},
+   {"Vehicule": 10, "Nature": "Révision", "Le": "J-213", "Km": 36908, "Cout": 190},
+   {"Vehicule": 11, "Nature": "Révision", "Le": "J-204", "Km": 45978, "Cout": 85},
+   {"Vehicule": 12, "Nature": "Pneus", "Le": "J-195", "Km": 41508, "Cout": 420},
+   {"Vehicule": 13, "Nature": "Réparation", "Le": "J-186", "Km": 48412, "Cout": 310},
+   {"Vehicule": 14, "Nature": "Révision", "Le": "J-177", "Km": 46108, "Cout": 190},
+   {"Vehicule": 1, "Nature": "Pneus", "Le": "J-168", "Km": 21116, "Cout": 420},
+   {"Vehicule": 2, "Nature": "Réparation", "Le": "J-159", "Km": 23416, "Cout": 310},
+   {"Vehicule": 3, "Nature": "Révision", "Le": "J-150", "Km": 35640, "Cout": 190},
+   {"Vehicule": 4, "Nature": "Révision", "Le": "J-141", "Km": 28016, "Cout": 85},
+   {"Vehicule": 5, "Nature": "Pneus", "Le": "J-132", "Km": 44040, "Cout": 420},
+   {"Vehicule": 6, "Nature": "Réparation", "Le": "J-123", "Km": 32616, "Cout": 310},
+   {"Vehicule": 7, "Nature": "Révision", "Le": "J-114", "Km": 44308, "Cout": 190},
+   {"Vehicule": 8, "Nature": "Révision", "Le": "J-105", "Km": 37216, "Cout": 85},
+   {"Vehicule": 9, "Nature": "Pneus", "Le": "J-96", "Km": 47692, "Cout": 420},
+   {"Vehicule": 10, "Nature": "Réparation", "Le": "J-87", "Km": 41816, "Cout": 310},
+   {"Vehicule": 11, "Nature": "Révision", "Le": "J-78", "Km": 50886, "Cout": 190},
+   {"Vehicule": 12, "Nature": "Révision", "Le": "J-69", "Km": 46416, "Cout": 85},
+   {"Vehicule": 13, "Nature": "Pneus", "Le": "J-60", "Km": 53320, "Cout": 420},
+   {"Vehicule": 14, "Nature": "Réparation", "Le": "J-51", "Km": 51016, "Cout": 310},
+   {"Vehicule": 1, "Nature": "Révision", "Le": "J-42", "Km": 26024, "Cout": 85},
+   {"Vehicule": 2, "Nature": "Pneus", "Le": "J-33", "Km": 28324, "Cout": 420}
   ],
   "Signalements": [
-   {"Description": "Voyant de pression des pneus", "Vehicule": 3, "Le": "J-4", "Statut": "Ouvert", "Suite": "", "Regle_le": ""},
-   {"Description": "Rétroviseur cassé", "Vehicule": 7, "Le": "J-12", "Statut": "Au garage", "Suite": "", "Regle_le": ""},
-   {"Description": "Bruit au freinage", "Vehicule": 11, "Le": "J-1", "Statut": "Ouvert", "Suite": "", "Regle_le": ""}
+   {"Description": "Voyant de pression des pneus", "Vehicule": 3, "Le": "J-9", "Statut": "Ouvert", "Suite": ""},
+   {"Description": "Bruit au freinage", "Vehicule": 11, "Le": "J-1", "Statut": "Ouvert", "Suite": ""},
+   {"Description": "Rétroviseur cassé", "Vehicule": 7, "Le": "J-12", "Statut": "Au garage", "Suite": "Pièce commandée, retour prévu vendredi."},
+   {"Description": "Batterie faible le matin", "Vehicule": 5, "Le": "J-20", "Statut": "Au garage", "Suite": ""},
+   {"Description": "Ampoule de phare grillée", "Vehicule": 2, "Le": "J-34", "Statut": "Réglé", "Regle_le": "J-33", "Suite": "Changée sur place."},
+   {"Description": "Climatisation en panne", "Vehicule": 9, "Le": "J-61", "Statut": "Réglé", "Regle_le": "J-40", "Suite": ""}
   ]
  }
 }

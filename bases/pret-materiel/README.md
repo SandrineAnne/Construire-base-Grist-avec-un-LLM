@@ -14,8 +14,9 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 **À la place de** : le cahier des prêts, et le tableau où deux associations ont la même sono.
 
 **À essayer**
-- « Enregistrer un prêt » de 50 tables alors qu’il y en a 40 : l’alerte s’affiche
-- « Sortir et rendre » : les retards en premier
+- Réserver 50 tables alors qu'il y en a 40 : la page dit combien il en reste ces jours-là
+- Cliquer « Rendu, en bon état » : le matériel est de nouveau disponible
+- « Matériel » : une barre par matériel, dehors, réservé, sur l'étagère
 
 | Je débute | Je connais un peu Grist | Je développe |
 |---|---|---|
@@ -36,25 +37,32 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. [`preparer-import-grist.html`](../../construire-base-grist/assets/outils-navigateur/) prépare toutes les tables d'un coup, sur votre poste. [Comment s'en servir](../../construire-base-grist/references/reprise-donnees.md).
 
 ## Je connais un peu Grist : l'adapter
-**D'abord les listes.** Cette base n’a pas de table de réglage : les choix se modifient dans les colonnes elles-mêmes.
+**D'abord les listes.** Remplacer les valeurs inventées de : « Fonctions ». Le reste suit.
 
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
-| Emprunteurs | ce qu'on suit | 3 | 1 |
-| Matériel | ce qu'on suit | 6 | 3 |
-| Prêts | ce qui se passe | 10 | 2 |
+| Emprunteurs | ce qu'on suit | 4 | 1 |
+| Matériel | ce qu'on suit | 7 | 3 |
+| Prêts | ce qui se passe | 11 | 2 |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
 **Les écrans, à copier-coller.** Ouvrir le code, tout copier. Dans Grist : ajouter une vue « Widget Creator » (« Custom Widget Builder » sur une ancienne version), coller, choisir la table et donner l'accès complet. Les réglages (tables, colonnes, mots) sont dans le bloc `CONFIG`, en tête du code.
 
 | Page | Ce qu'elle fait | Code prêt à coller | Modèle d'origine |
 |---|---|---|---|
-| Guichet unique | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
-| Tableau de bord | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`tableau-de-bord.html`](ecrans/tableau-de-bord.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
+| GUICHET UNIQUE | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
+| 📦 SORTIR ET RENDRE | Ce qui part, ce qui revient, jour par jour | [`sortir-et-rendre.html`](ecrans/sortir-et-rendre.html) | [`comptoir.js`](../../construire-base-grist/assets/bases-types/pret-materiel/comptoir.js) |
+| 🔹 Matériel | Ce qui est dehors, réservé, sur l'étagère | [`materiel.html`](ecrans/materiel.html) | [`materiel.js`](../../construire-base-grist/assets/bases-types/pret-materiel/materiel.js) |
+| RENDRE COMPTE | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`rendre-compte.html`](ecrans/rendre-compte.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
+| 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
+| 🔹 Listes et réglages | Les listes que les autres pages proposent, et les fonctions du service | [`listes-et-reglages.html`](ecrans/listes-et-reglages.html) | [`listes.js`](../../construire-base-grist/assets/ecrans/ecrans/listes.js) |
 
 Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`pret-materiel.json`](../../construire-base-grist/assets/bases-types/pret-materiel.json)** : 3 tables, 19 colonnes dont 6 calculées, 2 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`pret-materiel.json`](../../construire-base-grist/assets/bases-types/pret-materiel.json)** : 6 tables, 41 colonnes dont 12 calculées, 6 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist

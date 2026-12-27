@@ -14,8 +14,9 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 **À la place de** : la fiche cartonnée du garage, le tableau des kilomètres, le mot laissé sur le pare-brise.
 
 **À essayer**
-- « Signaler un problème », puis « Régler les problèmes »
-- « Voir un véhicule » : prochain contrôle technique calculé
+- Au guichet, « Signaler un problème », comme un conducteur
+- « Suivre le parc » : cliquer « Contrôle technique fait », la prochaine date se calcule
+- « Problèmes signalés » : le faire avancer jusqu'à « Réglé »
 
 | Je débute | Je connais un peu Grist | Je développe |
 |---|---|---|
@@ -36,26 +37,33 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. [`preparer-import-grist.html`](../../construire-base-grist/assets/outils-navigateur/) prépare toutes les tables d'un coup, sur votre poste. [Comment s'en servir](../../construire-base-grist/references/reprise-donnees.md).
 
 ## Je connais un peu Grist : l'adapter
-**D'abord les listes.** Remplacer les valeurs inventées de : « Types de véhicules ». Le reste suit.
+**D'abord les listes.** Remplacer les valeurs inventées de : « Types de véhicules », « Fonctions ». Le reste suit.
 
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
 | Types de véhicules | liste de réglage | 3 | – |
-| Véhicules | ce qu'on suit | 11 | 6 |
-| Interventions | ce qui se passe | 6 | 1 |
-| Problèmes signalés | alertes | 6 | – |
+| Véhicules | ce qu'on suit | 12 | 6 |
+| Interventions | ce qui se passe | 7 | 1 |
+| Problèmes signalés | alertes | 7 | – |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
 **Les écrans, à copier-coller.** Ouvrir le code, tout copier. Dans Grist : ajouter une vue « Widget Creator » (« Custom Widget Builder » sur une ancienne version), coller, choisir la table et donner l'accès complet. Les réglages (tables, colonnes, mots) sont dans le bloc `CONFIG`, en tête du code.
 
 | Page | Ce qu'elle fait | Code prêt à coller | Modèle d'origine |
 |---|---|---|---|
-| Guichet unique | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
-| Tableau de bord | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`tableau-de-bord.html`](ecrans/tableau-de-bord.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
+| GUICHET UNIQUE | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
+| 🚗 SUIVRE LE PARC | Les contrôles techniques à venir, et les entretiens | [`suivre-le-parc.html`](ecrans/suivre-le-parc.html) | [`parc.js`](../../construire-base-grist/assets/bases-types/parc-vehicules/parc.js) |
+| 🔹 Problèmes signalés | Ce que signalent les conducteurs, et où ça en est | [`problemes-signales.html`](ecrans/problemes-signales.html) | [`problemes.js`](../../construire-base-grist/assets/bases-types/parc-vehicules/problemes.js) |
+| RENDRE COMPTE | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`rendre-compte.html`](ecrans/rendre-compte.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
+| 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
+| 🔹 Listes et réglages | Les listes que les autres pages proposent, et les fonctions du service | [`listes-et-reglages.html`](ecrans/listes-et-reglages.html) | [`listes.js`](../../construire-base-grist/assets/ecrans/ecrans/listes.js) |
 
 Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`parc-vehicules.json`](../../construire-base-grist/assets/bases-types/parc-vehicules.json)** : 4 tables, 26 colonnes dont 7 calculées, 2 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`parc-vehicules.json`](../../construire-base-grist/assets/bases-types/parc-vehicules.json)** : 7 tables, 48 colonnes dont 13 calculées, 6 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist

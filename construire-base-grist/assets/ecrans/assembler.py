@@ -20,19 +20,19 @@ def court(code, nom):
 def serrer(c):
     c = re.sub(r'/\*.*?\*/', '', c, flags=re.S); c = re.sub(r'\s*([{};,])\s*', r'\1', c); return re.sub(r'\s+', ' ', re.sub(r':\s+', ':', c)).replace(';}', '}').strip()
 titre = lambda code: re.search(r"nom: '((?:[^'\\]|\\.)+)'", code)[1]
-def une_page(code, nom, reglages, types=None, exemples=(), css=None, moteur=None, maj=None):
+def une_page(code, nom, reglages, types=None, exemples=(), css=None, moteur=None, maj=None, listes=()):
     """Le fichier d'un écran, à partir de son réglage. Sert aussi à scripts/fabriquer_base.py, pour les écrans d'une base décrite dans un .json."""
     css = css or serrer(L(R / 'charte.css') + L(R / 'moteur.css')); moteur = moteur or court(L(R / 'moteur.js'), 'moteur.js'); q, avec_maj = code, '__ADRESSE__' in code
     connues = {t: list(types[t]) for t in re.findall(r"^\s*table: '(\w+)'", q, re.M) if types and t in types}
     assert 'ECRAN({' in q, nom + ' : ECRAN({ … }) absent'
-    q = q.replace('ECRAN({', 'ECRAN({ version: ' + json.dumps(reglages['version']) + (', connues: ' + json.dumps(connues) if connues else '') + ',', 1).replace('__ADRESSE__', reglages.get('adresse', '')).replace('__VERSION__', reglages['version']).replace('__EXEMPLES__', ' '.join(exemples))
+    q = q.replace('ECRAN({', 'ECRAN({ version: ' + json.dumps(reglages['version']) + (', connues: ' + json.dumps(connues) if connues else '') + ',', 1).replace('__ADRESSE__', reglages.get('adresse', '')).replace('__VERSION__', reglages['version']).replace('__EXEMPLES__', ' '.join(exemples)).replace('__LISTES__', json.dumps(listes, ensure_ascii=False))
     h = L(R / 'gabarit.html').replace('__TITRE__', titre(q)).replace('/*CSS*/', css).replace('/*MOTEUR*/', moteur + (';' + (maj or court(L(R / 'maj.js'), 'maj.js')) if avec_maj else '')).replace('/*PAGE*/', court(q, nom + '.js'))
     assert len(h.encode()) <= LIMITE, f'{nom} : {len(h.encode())} octets, plus de 64 Ko'
     return h
 def fabriquer(types=None):
     G = json.loads(L(R / 'reglages.json')); M = json.loads(L(R / 'menu.json'))['pages']; css = serrer(L(R / 'charte.css') + L(R / 'moteur.css')); moteur = court(L(R / 'moteur.js'), 'moteur.js'); maj = court(L(R / 'maj.js'), 'maj.js'); (R / 'sortie').mkdir(exist_ok=True); P = []
     for m in M:
-        q = L(R / 'ecrans' / (m['ecran'] + '.js')); t = titre(q); b = une_page(q, m['ecran'], G, types, G.get('exemples', ()), css, moteur, maj).encode()
+        q = L(R / 'ecrans' / (m['ecran'] + '.js')); t = titre(q); b = une_page(q, m['ecran'], G, types, G.get('exemples', ()), css, moteur, maj, G.get('listes', ())).encode()
         (R / 'sortie' / (m['ecran'] + '.html')).write_bytes(b); P.append(dict(titre=t, fichier=m['ecran'] + '.html', sha256=hashlib.sha256(b).hexdigest(), octets=len(b)))
     return G, P
 def publier(site, G, P, types):

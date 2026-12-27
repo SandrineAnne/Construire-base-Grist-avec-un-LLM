@@ -6,7 +6,7 @@ Chaque base de `assets/bases-types/` existe en deux fichiers :
 
 Les communes, organismes, personnes et montants sont inventés.
 
-**À savoir avant d'en partir** : `subventions` suit la règle « des écrans, pas des tableaux » (`ecrans.md`) ; **c'est le modèle à imiter**. Les dix autres montrent encore des tableaux dans leur menu et n'ont pas la page « Entretenir la base ». En partant de l'une d'elles, faire ses écrans : plus bas, « Des écrans à la place des tableaux ».
+**À savoir avant d'en partir** : les onze suivent la règle « des écrans, pas des tableaux » (`ecrans.md`), et **aucune n'est la copie d'une autre**. En partant de l'une d'elles, refaire le chemin : qui ouvre, quand, avec quelle question. Un écran qui ne répond plus à une question du service se retire ; ne pas garder une page parce qu'elle était là.
 
 ## Laquelle
 | Base | Pour | Mots de l'agent |
@@ -15,19 +15,19 @@ Les communes, organismes, personnes et montants sont inventés.
 | `subventions` | demande, instruction, commission, décision, acomptes, bilan ; enveloppes par politique | association, aide aux communes, commission |
 | `relation-communes` | **relation usagers et partenaires (CRM)** : organisations, contacts, demandes avec délai, projets par étape, relances | CRM, maire, partenaire, relance, suivi des demandes |
 | `budget-collectivite` | **le budget d'une collectivité** : suivi ligne à ligne, tendances, décisions modificatives, budget suivant, synthèses pour les élus, rapports en Word ; se remplit depuis une extraction financière (`base-budget.md`) | BP, DM, crédits, engagé, finances, direction |
-| `achats-stock-budget` | **petite gestion intégrée (ERP)** : commande → budget engagé → réception → stock → facture rapprochée | ERP, achat, magasin, fournisseur, crédits |
-| `batiments-maintenance` | la plus complète : sites, équipements, contrôles, anomalies ; sept pages, dont cartes, fiche de commission et lecture d'un rapport PDF | contrôle, sécurité, patrimoine, mainteneur |
+| `pret-salles` | **les salles de la commune** : qui est libre quand, tarifs votés, options, pièces à recevoir, clés et état des lieux, créneaux des associations | salle des fêtes, location, réservation, clé |
+| `batiments-maintenance` | la plus complète : sites, équipements, contrôles, anomalies ; onze pages, dont carte, visite de sécurité, relevé sur place et lecture d'un rapport PDF | contrôle, sécurité, patrimoine, mainteneur |
 | `ateliers-permanences` | séances, inscriptions, présences, salles ; statistiques, cartes et PDF pour les élus | atelier, médiation, permanence |
 | `planning-equipe` | qui est là quand, effectif minimum, soldes | congés, télétravail, planning |
 | `conventions-contrats` | préavis à décider, échéances, rendez-vous de suivi | convention, bail, tacite reconduction |
 | `pret-materiel` | réservations, sorties, retours en retard, disponibilité | barnum, prêt, association |
 | `parc-vehicules` | contrôles techniques, entretiens, coûts, problèmes signalés | flotte, garage |
 
-Un besoin qui n'y est pas se rapproche presque toujours de l'une d'elles : *des dossiers qu'on instruit* → `subventions` ; *des gens ou des organismes qu'on suit* → `relation-communes` ; *des choses qu'on contrôle* → `batiments-maintenance` ; *des quantités qui entrent et sortent* → `achats-stock-budget` ; *des crédits votés, engagés, à ajuster* → `budget-collectivite` ; *des dates à ne pas manquer* → `conventions-contrats`.
+Un besoin qui n'y est pas se rapproche presque toujours de l'une d'elles : *des dossiers qu'on instruit* → `subventions` ; *des gens ou des organismes qu'on suit* → `relation-communes` ; *des choses qu'on contrôle* → `batiments-maintenance` ; *des lieux ou des créneaux qu'on se partage* → `pret-salles` ; *des crédits votés, engagés, à ajuster* → `budget-collectivite` ; *des dates à ne pas manquer* → `conventions-contrats`.
 
 ## Montrer
 1. Remettre le `.grist`. Dans Grist : page d'accueil, **Ajouter** (ou « Nouveau ») > **Importer un document**, choisir le fichier.
-2. La base s'ouvre sur le guichet. La page « Pour aller plus loin », quand elle existe, dit quoi essayer.
+2. La base s'ouvre sur sa première page : le guichet, ou l'écran du geste principal quand un guichet ajouterait un clic (conventions, planning, budget). Quoi essayer : la clé `a_essayer` du `.json`, reprise dans `bases/<base>/README.md`.
 3. Les dates ont été calculées le jour où le fichier a été fabriqué : plus il est ancien, plus il montre de retards. Pour des dates du jour, refabriquer.
 4. Si Grist refuse le fichier parce qu'il vient d'une version plus récente (fichiers faits avec Grist 1.7.23), fabriquer la base sur l'instance avec le script.
 
@@ -41,7 +41,7 @@ L'espace est le numéro qui suit `/ws/` dans l'adresse de l'espace de travail. `
 ## Adapter à un autre besoin
 1. **Copier** le `.json` le plus proche (les chemins des pièces jointes sont relatifs au fichier).
 2. **Tables** : même format que `valider_schema.py`. En plus : `couleurs` sur une liste de choix (`rouge`, `orange`, `jaune`, `vert`, `bleu`, `gris`) et `unite` sur un nombre (`"€"`).
-3. **Guichet** : `widgets[0].config`. Réécrire d'abord les situations du nouvel arrivant et les libellés, puis les actions (`guichet.md`).
+3. **Guichet**, s'il y en a un : la clé `config` de la page `guichet.html`. Réécrire d'abord les situations du nouvel arrivant et les libellés, puis les actions (`guichet.md`).
 4. **Colonnes à valeur proposée** : `"defaut": "$Ligne.Direction if $Ligne else value"`, recalculée avec `"defaut_suit": ["Ligne"]`. À la différence d'une `formule`, l'agent peut la changer.
 5. **Écran propre à la base** : si aucun modèle ne convient, `"modele": "ma-base/ecran.html"` (rangé à côté du `.json`) et `"icone"`. Il se règle par les tables et passe les mêmes tests d'injection que les modèles.
 6. **Données fictives** : dates relatives (`"J-12"`, `"S+1.3"` pour le mercredi de la semaine prochaine), références par numéro de ligne ou par libellé. Prévoir au moins un cas en retard, un manquant, un dépassé, un à jour.
@@ -50,7 +50,7 @@ L'espace est le numéro qui suit `/ws/` dans l'adresse de l'espace de travail. `
 9. **Poser les droits** avant d'inviter qui que ce soit : `python3 scripts/poser_droits.py --base ma-base.json --simulation` dit ce que chacun pourra faire, puis la même commande les pose (`droits.md`). Cas particuliers dans la clé `"droits"` du fichier.
 
 ## Des écrans à la place des tableaux
-Exemple complet : `subventions.json` et le dossier `subventions/`.
+Exemples complets : les onze bases. Partir de celle dont **la question** ressemble, pas de celle dont les tables ressemblent : une échéance (`conventions-contrats/decider.js`, `batiments-maintenance/echeances.js`), un chemin (`subventions/dossiers.js`, `batiments-maintenance/a-reparer.js`), une enveloppe (`sante-etudiants-professionnels/aides.js`), des jours (`pret-materiel/comptoir.js`, `planning-equipe/valider.js`), ce qui est libre (`pret-salles/reserver.js`), un calendrier (`ateliers-permanences/seances.js`), un oubli (`relation-communes/visite.js`).
 
 1. **Lister les gestes** : qui ouvre, quand, pour faire quoi (`ecrans.md`, A). Un écran par réponse. Pas de réponse, pas d'écran.
 2. **Un réglage par écran**, dans un dossier au nom de la base, à côté du `.json` : `subventions/dossiers.js`. Mode d'emploi : `assets/ecrans/LISEZMOI.md`.
@@ -62,15 +62,16 @@ Exemple complet : `subventions.json` et le dossier `subventions/`.
    ```
    `dans: 1` range la page sous la précédente. Puis `"menu": {"sans_tableaux": true}` : les tableaux restent dans « Données source », le guichet et le tableau de bord prennent la charte des écrans.
 4. **« Entretenir la base »**, en trois clés : `equipe` (des fonctions, jamais des noms), `controles` (`cle`, `controle`, `que_faire`, `gravite`, `formule` : une formule Python qui rend la liste de ce qui cloche) et `entretien` (`geste`, `pourquoi`, `comment`, `tous_les`, `fonction`, `suppleant`, `fait_le`). Le script fabrique les tables, et une colonne « Exemple » qui permet d'effacer toutes les lignes inventées d'un clic.
-5. **Contrôler** (`--controle`) : icône et longueur des noms, colonnes lues qui n'existent pas, table sans écran, page d'entretien oubliée.
-6. **Fabriquer, puis essayer** : `assets/ecrans/tester.py` avec les données du prototype, et le parcours complet dans un vrai Grist.
+5. **« Listes et réglages »** : `{"page": "🔹 Listes et réglages", "ecran": "listes.js", "table": "Equipe", "dans": 1}`. La page se fabrique toute seule : chaque table `referentiel` qui n'a pas son écran, puis les fonctions. Clé `ajouter` d'une table : le texte de son bouton (`false` : pas de bouton, pour une table d'une seule ligne).
+6. **Contrôler** (`--controle`) : icône et longueur des noms, colonnes lues qui n'existent pas, table sans écran, page d'entretien oubliée.
+7. **Fabriquer, puis essayer** : `assets/ecrans/tester.py` avec les données du prototype, et le parcours complet dans un vrai Grist.
 
 Avec les vraies données : fabriquer avec `--sans-donnees`, dans l'instance de l'organisation, puis reprise des données (`reprise-donnees.md`). Les listes de réglage gardent leurs valeurs de démonstration : les relire.
 
 ## CRM, ERP : ce qui est vrai, ce qui ne l'est pas
 À dire **avant** de se lancer.
 
-**Oui** : une base Grist bien construite tient le suivi complet d'une activité, avec les mécanismes de ces logiciels. Fiche à 360° dont chaque nom s'ouvre ; historique des échanges, relances, délais de réponse ; circuit demande → validation → engagement → réception → facture ; stock calculé ; enveloppes et alertes ; tableaux de bord et cartes ; droits par profil ; pièces jointes ; historique des modifications ; API pour échanger avec d'autres outils.
+**Oui** : une base Grist bien construite tient le suivi complet d'une activité, avec les mécanismes de ces logiciels. Fiche à 360° dont chaque nom s'ouvre ; historique des échanges, relances, délais de réponse ; circuit demande → instruction → décision → versement ; prix et disponibilité calculés ; enveloppes et alertes ; tableaux de bord et cartes ; droits par profil ; pièces jointes ; historique des modifications ; API pour échanger avec d'autres outils.
 
 **Non** :
 - pas de **comptabilité** publique ni générale, de paie, de facturation à valeur légale, de signature électronique, de télétransmission : ces fonctions restent dans les logiciels agréés. La base prépare et suit ; elle ne remplace pas le logiciel financier, et ses montants engagés n'ont pas valeur d'engagement comptable ;
@@ -82,4 +83,4 @@ Avec les vraies données : fabriquer avec `--sans-donnees`, dans l'instance de l
 **Quand prendre un logiciel du marché** : obligation réglementaire, plusieurs centaines d'utilisateurs simultanés, interfaces temps réel avec les finances ou les ressources humaines. La base reste alors un excellent cahier des charges : un prototype que le métier a essayé.
 
 ## Pour qui maintient ce dépôt
-Après toute modification d'un `.json` ou d'un modèle de widget, refabriquer les `.grist` sur un Grist de test (`--sortie assets/bases-types/NOM.grist --supprimer`) : `tests/test_bases_types.py` refuse un fichier en retard sur ses sources. Avant une version : `tests/test_bases_types_grist_reel.py`.
+Après toute modification d'un `.json` ou d'un modèle de widget, refabriquer les `.grist` sur un Grist de test (`--sortie assets/bases-types/NOM.grist --supprimer`) : `tests/test_bases_types.py` refuse un fichier en retard sur ses sources. Avant une version, dans un vrai Grist : `tests/test_bases_types_grist_reel.py` et `tests/test_ecrans_bases_grist_reel.py` (chaque page, un geste de tous les jours par base, les exemples effacés).

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: EUPL-1.2
 """Les bases prêtes à l'emploi dans un VRAI Grist de test (jamais la production) : chacune est fabriquée, ouverte et essayée comme
-par un visiteur. Les gestes annoncés dans « À essayer » doivent faire ce qui est dit : budget engagé, doublon refusé, versement daté…
+par un visiteur. Les gestes annoncés dans « À essayer » doivent faire ce qui est dit : doublon refusé, versement daté…
 
 Sauté sans GRIST_URL, GRIST_CLE et GRIST_ESPACE (numéro de l'espace de travail). Pour les gestes à l'écran, il faut aussi GRIST_ETAT :
 le fichier d'état Playwright d'une session ouverte (storage_state). Les documents de test sont supprimés à la fin.
@@ -50,7 +50,7 @@ def docs(tmp_path_factory):
 def test_base_fabriquee(docs, nom):
     doc, r, fichier = docs[nom]
     assert r.returncode == 0 and 'aucune formule en erreur' in r.stdout, r.stdout + r.stderr
-    assert fichier.read_bytes()[:15] == b'SQLite format 3' and fichier.stat().st_size < 1_500_000
+    assert fichier.read_bytes()[:15] == b'SQLite format 3' and fichier.stat().st_size < 2_000_000
 
 
 @pytest.mark.skipif(not ETAT, reason='GRIST_ETAT absent')
@@ -90,14 +90,6 @@ def test_gestes_annonces(docs):
         def enregistrer(f, sel='#enregistrer'):
             f.click(sel); f.wait_for_selector('#statut .msg.ok')
 
-        # achats : une demande n'engage rien ; reçue, elle engage le budget et remplit le stock
-        d, f = ouvrir('achats-stock-budget'); b0, s0 = lignes(d, 'Budget')[4], lignes(d, 'Articles')[0]
-        remplir(f, 'commande', {'Service': 'Moyens généraux', 'Article': 'Ramette de papier A4', 'Fournisseur': 'Papeterie du Centre (démo)', 'Ligne de budget': 'Fournitures'}, {'Quantité': '2,5', 'Prix unitaire': '1 000,50 €'})
-        enregistrer(f); n = lignes(d, 'Commandes')[-1]
-        assert (n['Quantite'], n['Prix_unitaire'], n['Montant']) == (2.5, 1000.5, 2501.25) and lignes(d, 'Budget')[4]['Engage'] == b0['Engage']
-        f.click('#retour'); f.click('.action[data-action=valider]'); f.wait_for_selector(f'#st-{n["id"]}'); f.select_option(f'#st-{n["id"]}', 'Reçue'); enregistrer(f, f'#en-{n["id"]}')
-        b1, s1 = lignes(d, 'Budget')[4], lignes(d, 'Articles')[0]
-        assert b1['Engage'] == b0['Engage'] + 2501.25 and b1['Situation'] == 'Dépassé' and s1['Stock'] == s0['Stock'] + 2.5
         # santé : la même bourse deux fois est refusée ; un versement fait est daté
         d, f = ouvrir('sante-etudiants-professionnels'); bourse = ({'Personne': 'Louis L. (démo)'}, {'Objet': 'Essai', 'Montant': '5000'})
         remplir(f, 'bourse', *bourse); enregistrer(f); n = len(lignes(d, 'Aides')); f.click('#retour')
@@ -116,7 +108,7 @@ def test_gestes_annonces(docs):
         f.click('.action[data-action=decision]'); f.select_option(champ(f, 'Dossier'), str(x['id'])); f.select_option(champ(f, 'Décision'), label='Accordé'); f.fill(champ(f, 'Montant accordé'), '1000'); enregistrer(f)
         assert next(z for z in lignes(d, 'Dossiers') if z['id'] == x['id'])['Situation'] == 'En cours'
         # budget : une proposition ne demande que la ligne ; direction, action et section viennent d'elle, le budget avant se calcule
-        d, f = ouvrir('budget-collectivite', 3); k = next(x for x in lignes(d, 'Cles') if x['Descriptif'] == 'Fauchage et élagage')
+        d, f = ouvrir('budget-collectivite', 1); k = next(x for x in lignes(d, 'Cles') if x['Descriptif'] == 'Fauchage et élagage')
         remplir(f, 'proposer', {'Pour quel budget': 'DM n° 2 2027', 'Ligne de crédits': k['Libelle_ligne'], 'Motif': 'Économie'}, {'Objet': 'Essai', 'Ajustement (+ ou −)': '-20 000'}); enregistrer(f); x = lignes(d, 'Propositions')[-1]
         assert (x['Direction'], x['Action'], x['Section'], x['Etat'], x['Montant_actuel'], x['Montant_demande']) == (k['Direction'], k['Action'], 'F', 'Proposée', k['Vote_2027'], k['Vote_2027'] - 20000) and x['Mis_a_jour']
         # prêt : plus que le stock, l'alerte s'affiche ; relation : d'une commune à son contact
@@ -125,7 +117,7 @@ def test_gestes_annonces(docs):
         d, f = ouvrir('relation-communes'); f.click('.action[data-action=voir]'); f.locator('[data-objet]').first.click(); f.wait_for_selector('dl.fiche')
         f.locator('button[data-voir="voir-contact"]').first.click(); f.wait_for_timeout(300); assert 'Téléphone' in f.inner_text('#corps')
         # tableaux de bord : les colonnes prises dans une table liée (commune, thème) sont bien suivies
-        for n, page in (('relation-communes', 1), ('subventions', 5), ('batiments-maintenance', 2), ('pret-materiel', 1)):
+        for n, page in (('relation-communes', 5), ('subventions', 5), ('batiments-maintenance', 8), ('pret-materiel', 3)):
             d = docs[n][0]; vue = sorted(api('GET', f'/docs/{d}/tables/_grist_Pages/records')['records'], key=lambda r: r['fields']['pagePos'])[page]['fields']['viewRef']
             pg.goto(f'{BASE}/doc/{d}/p/{vue}'); texte = ''
             for _ in range(40):

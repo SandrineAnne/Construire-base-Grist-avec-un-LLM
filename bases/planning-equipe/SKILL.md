@@ -1,6 +1,6 @@
 ---
 name: planning-equipe-grist
-description: "Refait et adapte la base Grist « Planning d'équipe » pour une collectivité ou une association : Le tableau Excel où chacun colorie ses jours, remplacé : présents par équipe, effectif minimum, soldes, saisie en trois temps. Utiliser dès que quelqu'un veut remplacer le fichier Excel des congés que tout le monde ouvre en même temps, refaire cette base avec ses propres mots et ses propres données, l'adapter à un tableau d'astreintes, ou parle de : planning, congés, équipe, télétravail, présence, absence."
+description: "Refait et adapte la base Grist « Planning d'équipe » pour une collectivité ou une association : Fini le tableau que chacun colorie : on pose ses jours en trois temps, le responsable valide en voyant qui reste. Utiliser dès que quelqu'un veut remplacer le fichier Excel des congés que tout le monde ouvre en même temps, refaire cette base avec ses propres mots et ses propres données, l'adapter à un tableau d'astreintes, ou parle de : planning, congés, équipe, télétravail, présence, absence."
 license: EUPL-1.2
 ---
 
@@ -22,19 +22,22 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 |---|---|---|---|
 | Équipes | liste de réglage | 4 | – |
 | Codes (légende) | liste de réglage | 7 | – |
-| Agents | ce qu'on suit | 5 | – |
+| Agents | ce qu'on suit | 6 | – |
 | Calendrier (fermetures et vacances) | liste de réglage | 5 | – |
-| Planning (une ligne par agent et par jour) | ce qui se passe | 9 | 3 |
+| Planning (une ligne par agent et par jour) | ce qui se passe | 10 | 3 |
+| Fonctions | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
-Écrans : « Planning de l’équipe » (`ecrans/planning-de-lequipe.html`).
+Écrans : « PLANNING DE L’ÉQUIPE » (`ecrans/planning-de-lequipe.html`) ; « 🔹 Valider les absences » (`ecrans/valider-les-absences.html`) ; « 🔹 Agents » (`ecrans/agents.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
 
 ## Déroulé
 ### 1. Montrer
 Remettre `assets/bases-types/planning-equipe.grist` (dans Grist : **Ajouter > Importer un document**), ou l'essai sans compte : https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-equipe
 À faire essayer :
-- Onglet « Poser des jours » : trois temps, solde annoncé avant d’enregistrer
-- La grille : effectif présent en rouge sous le minimum
-- Tableau de bord : taux d’absence et jours en tension
+- « Planning de l'équipe », « Poser des jours » : trois temps, le solde est annoncé avant d'enregistrer
+- « Valider les absences » : la page dit qui resterait présent
+- « Agents » : une barre par personne, les congés qui restent
 
 Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
 
@@ -50,7 +53,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 
 ### 3. Adapter
 Copier `assets/bases-types/planning-equipe.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : « Équipes », « Codes (légende) », « Calendrier (fermetures et vacances) » ;
+- **les listes d'abord** : « Équipes », « Codes (légende) », « Calendrier (fermetures et vacances) », « Fonctions » ;
 - **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.

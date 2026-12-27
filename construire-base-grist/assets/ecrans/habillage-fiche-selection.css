@@ -1,0 +1,15 @@
+/* La fiche à emporter, dans la charte des écrans. À l'écran seulement : l'impression garde son allure. */
+@media screen {
+:root { --turq: #2b7f94; --navy: #283583; --rose: #b93a2a; --jaune: #f2b01e; }
+html, body { background: #f3f5fc; color: #1a2145; font: 400 1rem/1.5 var(--grist-theme-font-family, 'Segoe UI', system-ui, sans-serif); padding: 0; }
+.wrap { max-width: none; padding: 0 max(1.4rem, calc(50vw - 620px)) 2rem; }
+header { margin: 0 calc(-1 * max(1.4rem, calc(50vw - 620px))) 1.3rem; padding: .9rem max(1.4rem, calc(50vw - 620px)) 1.1rem; background: linear-gradient(#0f1640, #1f2a6b); border: 0; color: #fff; }
+header h1, [data-grist-appearance="dark"] header h1 { color: #fff; font-size: clamp(1.55rem, 3.1vw, 2.35rem); line-height: 1.1; font-weight: 750; letter-spacing: -.03em; }
+label.choix { color: #d6dcf7; font-size: .95rem; } select, input { border: 1.5px solid #76809c; border-radius: 12px; padding: .42rem .7rem; min-height: 42px; background: #fff; color: #1a2145; font-size: 1rem; }
+h2, [data-grist-appearance="dark"] h2 { color: #1a2145; font-size: 1.2rem; letter-spacing: -.01em; margin: 1.6rem 0 .6rem; }
+.info, table { background: #fff; border: 0; border-radius: 16px; box-shadow: 0 1px 2px #1b256312, 0 5px 18px #1b256312; } .info { padding: .8rem 1rem; } .info .l { font-size: .9rem; color: #515a7c; } .info .v { font-size: 1.1rem; font-weight: 700; }
+table { border-collapse: separate; border-spacing: 0; overflow: hidden; font-size: .95rem; } th, td { padding: .6rem .9rem; border-bottom: 1px solid #e7eafb; } th { color: #515a7c; font-size: .9rem; font-weight: 600; }
+.bilan { border: 0; border-radius: 16px; padding: 1rem 1.2rem; background: #e2f3ea; } .bilan.ko { background: #fde6e2; color: #6b1a10; }
+.chip { border-radius: 99px; padding: .1rem .7rem; font-size: .88rem; font-weight: 600; } .c-retard, .c-Critique, .c-Ouverte, .c-Manquant, .c-nonconf { background: #fde6e2; color: #8f2114; } .c-60, .c-Majeure, .c-dem, .c-obs { background: #fdeec9; color: #6b4a00; } .c-ok, .c-Recu, .c-Levee, .c-conf { background: #dcf1e5; color: #14532f; } .c-Mineure, .c-cours, .c-na { background: #eceffa; color: #3b4470; }
+button { border-radius: 12px; min-height: 42px; padding: .4rem 1.05rem; font-size: 1rem; font-weight: 650; }
+}

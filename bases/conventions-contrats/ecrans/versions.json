@@ -1,0 +1,114 @@
+{
+ "version": "2.0.0",
+ "date": "2026-12-27",
+ "dit": [
+  "La première page répond à la seule question qui compte : quelle décision ne peut plus attendre ?",
+  "Renouveler, ou ne pas renouveler, en deux clics : les nouvelles dates se calculent.",
+  "« Entretenir la base » : contrôles, gestes, exemples à effacer."
+ ],
+ "ecrans": [
+  {
+   "titre": "Décider à temps",
+   "fichier": "decider-a-temps.html",
+   "sha256": "b5c6ca985724cb8d1fd5929a21160a5cc1c8560aa142cd4844ed42842cdd79cb",
+   "anciens": []
+  },
+  {
+   "titre": "Rendez-vous de suivi",
+   "fichier": "rendez-vous-de-suivi.html",
+   "sha256": "02a3ed0467c7b33b6acd810b2108f455575015e761936abf44c4ca4432b300ce",
+   "anciens": []
+  },
+  {
+   "titre": "Partenaires",
+   "fichier": "partenaires.html",
+   "sha256": "338e426f2159ea647f4b268c9b56d58fb42f0ca0eeea4bee5830e78fce0db934",
+   "anciens": []
+  },
+  {
+   "titre": "Rendre compte",
+   "autres": [
+    "Indicateurs et cartes"
+   ],
+   "fichier": "rendre-compte.html",
+   "sha256": "7c1fd8e36a121a75fd20400a8658295954f8ec6275df70d340038d98668c6d6c",
+   "anciens": []
+  },
+  {
+   "titre": "Entretenir la base",
+   "fichier": "entretenir-la-base.html",
+   "sha256": "2eb247e80b05b1b2756f8df7e8ac49465d43d60a4e686611a56bd1c899d9ebb9",
+   "anciens": []
+  },
+  {
+   "titre": "Listes et réglages",
+   "fichier": "listes-et-reglages.html",
+   "sha256": "b6c6e5bdda95cf22c20e911e8c9518989505879f35c7f10cbeb46725649eb793",
+   "anciens": []
+  },
+  {
+   "titre": "Reprendre un Excel",
+   "fichier": "reprendre-un-excel.html",
+   "sha256": "2b12c7097c45ce7a12b1f86a368ea6d9a0f7cb49bd2e47837d5a384b49666783",
+   "anciens": []
+  }
+ ],
+ "colonnes": {
+  "Partenaires": [
+   "Nom",
+   "Commune",
+   "Nb",
+   "Exemple"
+  ],
+  "Conventions": [
+   "Objet",
+   "Partenaire",
+   "Nature",
+   "Debut",
+   "Fin",
+   "Preavis_mois",
+   "Reconduction",
+   "Montant_annuel",
+   "Document",
+   "Suivi",
+   "Suite",
+   "Decider_avant",
+   "Situation",
+   "Exemple"
+  ],
+  "RendezVous": [
+   "Libelle",
+   "Convention",
+   "Nature",
+   "Le",
+   "Statut",
+   "Suite",
+   "Exemple"
+  ],
+  "Equipe": [
+   "Fonction",
+   "Ne_sert_plus"
+  ],
+  "Controles_base": [
+   "Controle",
+   "Cle",
+   "Que_faire",
+   "Gravite",
+   "Constat",
+   "Nombre",
+   "Detail",
+   "Etat"
+  ],
+  "Entretien": [
+   "Geste",
+   "Pourquoi",
+   "Comment",
+   "Tous_les",
+   "Fonction",
+   "Suppleant",
+   "Fait_le",
+   "Prochaine_fois",
+   "Etat"
+  ]
+ }
+}

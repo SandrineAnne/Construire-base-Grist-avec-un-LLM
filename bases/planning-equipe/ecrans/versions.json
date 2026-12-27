@@ -1,0 +1,113 @@
+{
+ "version": "2.0.0",
+ "date": "2026-12-27",
+ "dit": [
+  "« Valider les absences » : une demande d'un bloc, et l'alerte si l'équipe passe sous son minimum.",
+  "« Agents » : les congés qui restent à poser, d'un coup d'œil.",
+  "« Entretenir la base » : contrôles, gestes, exemples à effacer."
+ ],
+ "ecrans": [
+  {
+   "titre": "Planning de l’équipe",
+   "autres": [
+    "Planning d'équipe"
+   ],
+   "fichier": "planning-de-lequipe.html",
+   "sha256": "b7803418e1c7e4b68b222006bd982c28e551ad3c4a3bdf267b63bfd1cb4c164d",
+   "anciens": []
+  },
+  {
+   "titre": "Valider les absences",
+   "fichier": "valider-les-absences.html",
+   "sha256": "51f919f361d4935fac7da38063db0536c6c4dd899274d82091987e22d8e01534",
+   "anciens": []
+  },
+  {
+   "titre": "Agents",
+   "fichier": "agents.html",
+   "sha256": "ed8221653b6c2100d6b813b6a17b39b86e0461f1f9378af81114c76e308edc89",
+   "anciens": []
+  },
+  {
+   "titre": "Entretenir la base",
+   "fichier": "entretenir-la-base.html",
+   "sha256": "3c13b05ffa3d71cd96d250993d6a396a213e5c9f68aa253b395073d326965d99",
+   "anciens": []
+  },
+  {
+   "titre": "Listes et réglages",
+   "fichier": "listes-et-reglages.html",
+   "sha256": "3afc5b739395f7d8bc7d185345bc28b736d83bbdfdf9eeeddabc9165b891c71d",
+   "anciens": []
+  }
+ ],
+ "colonnes": {
+  "Equipes": [
+   "Nom",
+   "Couleur",
+   "Effectif_minimum",
+   "Ordre"
+  ],
+  "Codes": [
+   "Code",
+   "Libelle",
+   "Famille",
+   "Couleur",
+   "Couleur_texte",
+   "Saisissable",
+   "Ordre"
+  ],
+  "Agents": [
+   "Nom",
+   "Equipe",
+   "Quotite",
+   "Droits_conges",
+   "Actif",
+   "Exemple"
+  ],
+  "Calendrier": [
+   "Libelle",
+   "Nature",
+   "Debut",
+   "Fin",
+   "Non_travaille"
+  ],
+  "Planning": [
+   "Agent",
+   "Date",
+   "Matin",
+   "Apres_midi",
+   "Precision",
+   "Statut",
+   "Annee",
+   "Mois",
+   "Cle",
+   "Exemple"
+  ],
+  "Equipe": [
+   "Fonction",
+   "Ne_sert_plus"
+  ],
+  "Controles_base": [
+   "Controle",
+   "Cle",
+   "Que_faire",
+   "Gravite",
+   "Constat",
+   "Nombre",
+   "Detail",
+   "Etat"
+  ],
+  "Entretien": [
+   "Geste",
+   "Pourquoi",
+   "Comment",
+   "Tous_les",
+   "Fonction",
+   "Suppleant",
+   "Fait_le",
+   "Prochaine_fois",
+   "Etat"
+  ]
+ }
+}

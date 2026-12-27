@@ -1,13 +1,27 @@
 {
  "base": "Bâtiments : maintenance et sécurité (démo)",
- "resume": "La démo la plus complète : guichet, tableau de bord, cartes, fiche de commission, lecture de rapports PDF et saisie de terrain.",
+ "version": "2.0.0",
+ "nouveautes": [
+  {
+   "version": "2.0.0",
+   "date": "2026-12-27",
+   "dit": [
+    "Deux portes : « Ce qui arrive », pour qui planifie ; « Connaître un site », pour qui part sur place.",
+    "Un contrôle se note depuis la ligne en retard, la prochaine échéance se calcule.",
+    "« Entretenir la base » : contrôles, gestes, exemples à effacer."
+   ]
+  }
+ ],
+ "resume": "Savoir ce qui arrive à échéance, réparer ce qui cloche, et partir sur un site en sachant tout de lui.",
  "a_essayer": [
-  "« Importer un fichier Excel » au guichet, avec un tableur inventé",
-  "Page « Lire un rapport PDF » : un rapport fictif est déjà joint",
-  "Page « Carte des sites » : couleur selon l’état des contrôles",
-  "Page « Préparer une commission de sécurité » : la fiche d’un site en une page"
+  "« Ce qui arrive » : noter un contrôle en retard, la prochaine échéance se calcule",
+  "« Connaître un site » : ses équipements, ses échéances, ses anomalies, en une fiche",
+  "« Visite de sécurité » : la fiche d'un site en une page, à emporter",
+  "« Lire un rapport PDF » : un rapport inventé est déjà joint",
+  "Au guichet, « Importer un fichier Excel », avec un tableur inventé"
  ],
  "mots_cles": ["maintenance", "bâtiment", "équipement", "contrôle", "sécurité", "anomalie", "rapport"],
+ "equipe": ["Maintenance des bâtiments", "Sécurité et accessibilité", "Responsable des bâtiments"],
  "tables": [
   {
    "id": "Familles",
@@ -18,14 +32,16 @@
     {"id": "Libelle", "libelle": "Famille", "type": "Text", "cle": true},
     {"id": "Periodicite_mois", "libelle": "Périodicité (mois)", "type": "Int", "description": "Valeur d’exemple, à valider avant usage"},
     {"id": "Penalite_jour", "libelle": "Pénalité par jour de retard", "type": "Numeric", "unite": "€", "description": "Valeur d’exemple"}
-   ]
+   ],
+   "ajouter": "Ajouter une famille"
   },
   {
    "id": "Mainteneurs",
    "role": "referentiel",
    "libelle": "Mainteneurs",
    "description": "",
-   "colonnes": [{"id": "Nom", "libelle": "Nom", "type": "Text", "cle": true}]
+   "colonnes": [{"id": "Nom", "libelle": "Nom", "type": "Text", "cle": true}],
+   "ajouter": "Ajouter un mainteneur"
   },
   {
    "id": "Sites",
@@ -46,13 +62,7 @@
     {"id": "Type_ERP", "libelle": "Type ERP", "type": "Text"},
     {"id": "Categorie_ERP", "libelle": "Catégorie ERP", "type": "Text"},
     {"id": "Derniere_commission", "libelle": "Dernière commission", "type": "Date"},
-    {
-     "id": "Avis_commission",
-     "libelle": "Avis",
-     "type": "Choice",
-     "choix": ["Favorable", "Défavorable"],
-     "couleurs": {"Favorable": "vert", "Défavorable": "rouge"}
-    },
+    {"id": "Avis_commission", "libelle": "Avis", "type": "Choice", "choix": ["Favorable", "Défavorable"], "couleurs": {"Favorable": "vert", "Défavorable": "rouge"}},
     {"id": "Prochaine_commission", "libelle": "Prochaine commission", "type": "Date"},
     {"id": "Autres_noms", "libelle": "Autres noms", "type": "Text"},
     {"id": "Nb_equipements", "libelle": "Équipements", "type": "Int", "formule": "len(Equipements.lookupRecords(Site=$id))"},
@@ -175,12 +185,7 @@
      "type": "Date",
      "formule": "DATEADD($Dernier_controle, months=$Famille.Periodicite_mois) if $Dernier_controle and $Famille.Periodicite_mois else None"
     },
-    {
-     "id": "Jours_retard",
-     "libelle": "Jours de retard",
-     "type": "Int",
-     "formule": "max(0, (TODAY() - $Echeance_retenue).days) if $Echeance_retenue else 0"
-    },
+    {"id": "Jours_retard", "libelle": "Jours de retard", "type": "Int", "formule": "max(0, (TODAY() - $Echeance_retenue).days) if $Echeance_retenue else 0"},
     {
      "id": "Statut",
      "libelle": "Statut",
@@ -235,9 +240,120 @@
    ]
   }
  ],
+ "controles": [
+  {
+   "cle": "sites",
+   "controle": "Aucun site n'est inscrit deux fois",
+   "que_faire": "« Connaître un site » : garder la bonne fiche, y rattacher les équipements, supprimer l'autre.",
+   "gravite": "À corriger",
+   "formule": "import unicodedata\nsimple = lambda t: \"\".join(c for c in unicodedata.normalize(\"NFD\", (t or \"\").lower()) if c.isalnum())\nvus, r = {}, []\nfor x in Sites.all:\n  n = (simple(str(x.Nom or \"\")),)\n  if n in vus:\n    r.append(x.Nom)\n  vus[n] = 1\nreturn r"
+  },
+  {
+   "cle": "reperes",
+   "controle": "Aucun repère n'est en double sur un même site",
+   "que_faire": "« Connaître un site », en bas : changer un des deux repères.",
+   "gravite": "À corriger",
+   "formule": "import unicodedata\nsimple = lambda t: \"\".join(c for c in unicodedata.normalize(\"NFD\", (t or \"\").lower()) if c.isalnum())\nvus, r = {}, []\nfor x in Equipements.all:\n  n = (simple(str(x.Site.Nom or \"\")), simple(str(x.Famille.Libelle or \"\")), simple(str(x.Repere or \"\")),)\n  if n in vus:\n    r.append(x.Repere)\n  vus[n] = 1\nreturn r"
+  },
+  {
+   "cle": "suivis",
+   "controle": "Chaque famille d'équipements présente sur un site est suivie",
+   "que_faire": "« Ce qui arrive » : noter le dernier contrôle connu, le suivi se crée tout seul.",
+   "gravite": "À corriger",
+   "formule": "vus = {(s.Site.id, s.Famille.id) for s in Suivi.all}\nreturn sorted({\"%s · %s\" % (e.Site.Nom, e.Famille.Libelle) for e in Equipements.all if e.Site and e.Famille and (e.Site.id, e.Famille.id) not in vus})"
+  },
+  {
+   "cle": "rythmes",
+   "controle": "Chaque famille a un rythme de contrôle",
+   "que_faire": "« Listes et réglages » : ouvrir la famille et écrire tous les combien de mois.",
+   "gravite": "À corriger",
+   "formule": "return [x.Libelle for x in Familles.all if not x.Periodicite_mois]"
+  },
+  {
+   "cle": "orphelins",
+   "controle": "Chaque équipement et chaque anomalie a son site",
+   "que_faire": "Ouvrir la ligne et choisir le site.",
+   "gravite": "À corriger",
+   "formule": "return [x.Repere for x in Equipements.all if not x.Site] + [x.Description for x in Anomalies.all if not x.Site]"
+  },
+  {
+   "cle": "retards",
+   "controle": "Aucun contrôle n'est en retard",
+   "que_faire": "« Ce qui arrive » : relancer le mainteneur, puis noter le contrôle.",
+   "gravite": "À suivre",
+   "formule": "return [x.Libelle for x in Suivi.all if x.Statut in (\"En retard\", \"Jamais contrôlé\")]"
+  },
+  {
+   "cle": "critiques",
+   "controle": "Aucune anomalie critique n'attend depuis plus d'une semaine",
+   "que_faire": "« Anomalies » : la demander au mainteneur, ou dire qu'elle est réparée.",
+   "gravite": "À suivre",
+   "formule": "return [x.Description for x in Anomalies.all if x.Gravite == \"Critique\" and x.Statut != \"Levée\" and x.Date_constat and (TODAY() - x.Date_constat).days > 7]"
+  },
+  {
+   "cle": "rapports",
+   "controle": "Aucun rapport n'est attendu depuis plus de deux mois",
+   "que_faire": "« Ce qui arrive », en bas : le réclamer, puis dire qu'il est arrivé.",
+   "gravite": "À suivre",
+   "formule": "return [x.Libelle for x in Controles.all if x.Statut_rapport == \"Manquant\" and x.Date_visite and (TODAY() - x.Date_visite).days > 60]"
+  }
+ ],
+ "entretien": [
+  {
+   "geste": "Lire les contrôles et corriger",
+   "pourquoi": "Une erreur vue le lendemain se corrige en une minute.",
+   "comment": "En haut de cette page, commencer par « À corriger ».",
+   "tous_les": 7,
+   "fonction": 1,
+   "suppleant": 3,
+   "fait_le": "J-5"
+  },
+  {
+   "geste": "Comparer avec l'inventaire du mainteneur",
+   "pourquoi": "Un équipement oublié n'est pas contrôlé, un équipement disparu est facturé.",
+   "comment": "« Connaître un site », en bas, « Écart avec le mainteneur » : trancher chaque ligne.",
+   "tous_les": 180,
+   "fonction": 1,
+   "suppleant": 2,
+   "fait_le": "J-150"
+  },
+  {
+   "geste": "Vérifier les rythmes de contrôle",
+   "pourquoi": "Un contrat ou un texte peut les changer.",
+   "comment": "« Listes et réglages », familles d'équipements : comparer avec le contrat en vigueur.",
+   "tous_les": 365,
+   "fonction": 2,
+   "suppleant": 3,
+   "fait_le": "J-200"
+  },
+  {
+   "geste": "Garder une copie de la base",
+   "pourquoi": "Une panne ou une erreur ne prévient pas.",
+   "comment": "Dans Grist, icône de partage en haut à droite, puis « Télécharger ». Ranger le fichier sur le réseau du service.",
+   "tous_les": 30,
+   "fonction": 3,
+   "suppleant": 1
+  },
+  {
+   "geste": "Revoir qui a accès",
+   "pourquoi": "Les équipes changent, les accès restent.",
+   "comment": "Dans Grist, icône de partage, puis « Gérer les accès ».",
+   "tous_les": 180,
+   "fonction": 3,
+   "suppleant": 1,
+   "fait_le": "J-20"
+  },
+  {
+   "geste": "Ajouter une question ou une information à suivre",
+   "pourquoi": "Le service change, la base suit.",
+   "comment": "Dans « Données source », ajouter une colonne à la table : elle apparaît toute seule au bas de la fiche.",
+   "fonction": 3,
+   "suppleant": 1
+  }
+ ],
  "widgets": [
   {
-   "page": "Guichet unique",
+   "page": "GUICHET UNIQUE",
    "modele": "guichet.html",
    "table": "Sites",
    "config": {
@@ -250,12 +366,7 @@
      "appli": "guichet-batiments-maintenance",
      "referent": "le référent de la base",
      "confidentialite": "Le guichet lit et écrit dans cette base Grist avec le compte et les droits de la personne connectée. L’aide et l’assistant ne lisent aucune donnée et n’envoient rien.",
-     "synonymes": [
-      ["anomalie", "défaut", "panne"],
-      ["contrôle", "visite", "passage", "vérification"],
-      ["site", "bâtiment", "établissement"],
-      ["lever", "réparé", "clore"]
-     ],
+     "synonymes": [["anomalie", "défaut", "panne"], ["contrôle", "visite", "passage", "vérification"], ["site", "bâtiment", "établissement"], ["lever", "réparé", "clore"]],
      "questions": [
       {
        "q": "Comment joindre le rapport du prestataire ?",
@@ -383,34 +494,13 @@
       "intro": "Le passage d’un prestataire, avec son rapport.",
       "champs": [
        {"col": "Site", "libelle": "Site", "type": "ref", "table": "Sites", "oblig": true, "garder": true, "syn": ["établissement", "bâtiment", "collège"]},
-       {
-        "col": "Famille",
-        "libelle": "Famille",
-        "type": "ref",
-        "table": "Familles",
-        "oblig": true,
-        "garder": true,
-        "syn": ["type", "catégorie", "lot", "prestation"]
-       },
-       {
-        "col": "Date_visite",
-        "libelle": "Date du contrôle",
-        "type": "date",
-        "oblig": true,
-        "def": "aujourdhui",
-        "syn": ["date", "date de passage", "dernière visite"]
-       },
+       {"col": "Famille", "libelle": "Famille", "type": "ref", "table": "Familles", "oblig": true, "garder": true, "syn": ["type", "catégorie", "lot", "prestation"]},
+       {"col": "Date_visite", "libelle": "Date du contrôle", "type": "date", "oblig": true, "def": "aujourdhui", "syn": ["date", "date de passage", "dernière visite"]},
        {
         "col": "Type_intervention",
         "libelle": "Type d’intervention",
         "type": "choix",
-        "choix": [
-         "Maintenance préventive",
-         "Vérification périodique réglementaire",
-         "Contrôle bureau de contrôle",
-         "Maintenance corrective / dépannage",
-         "Levée de réserves"
-        ],
+        "choix": ["Maintenance préventive", "Vérification périodique réglementaire", "Contrôle bureau de contrôle", "Maintenance corrective / dépannage", "Levée de réserves"],
         "syn": ["type", "nature"]
        },
        {"col": "Mainteneur", "libelle": "Mainteneur", "type": "ref", "table": "Mainteneurs", "syn": ["prestataire", "société"]},
@@ -429,14 +519,7 @@
       "intro": "Un défaut constaté sur un équipement.",
       "champs": [
        {"col": "Site", "libelle": "Site", "type": "ref", "table": "Sites", "oblig": true, "garder": true, "syn": ["établissement", "bâtiment", "collège"]},
-       {
-        "col": "Equipement",
-        "libelle": "Équipement",
-        "type": "ref",
-        "table": "Equipements",
-        "filtre": {"col": "Site", "par": "Site"},
-        "syn": ["repère", "matériel"]
-       },
+       {"col": "Equipement", "libelle": "Équipement", "type": "ref", "table": "Equipements", "filtre": {"col": "Site", "par": "Site"}, "syn": ["repère", "matériel"]},
        {"col": "Gravite", "libelle": "Gravité", "type": "choix", "choix": ["Critique", "Majeure", "Mineure"], "oblig": true, "syn": ["priorité", "niveau"]},
        {"col": "Description", "libelle": "Description", "type": "long", "oblig": true, "syn": ["défaut", "observation", "constat", "problème"]},
        {"col": "Date_constat", "libelle": "Date du constat", "type": "date", "def": "aujourdhui", "syn": ["date"]}
@@ -457,15 +540,7 @@
       "intro": "Une porte, un extincteur, un ascenseur…",
       "champs": [
        {"col": "Site", "libelle": "Site", "type": "ref", "table": "Sites", "oblig": true, "garder": true, "syn": ["établissement", "bâtiment", "collège"]},
-       {
-        "col": "Famille",
-        "libelle": "Famille",
-        "type": "ref",
-        "table": "Familles",
-        "oblig": true,
-        "garder": true,
-        "syn": ["type", "catégorie", "lot", "prestation"]
-       },
+       {"col": "Famille", "libelle": "Famille", "type": "ref", "table": "Familles", "oblig": true, "garder": true, "syn": ["type", "catégorie", "lot", "prestation"]},
        {
         "col": "Repere",
         "libelle": "Repère",
@@ -529,52 +604,61 @@
       "intro": "Pour reprendre d’un coup ce qui existe déjà dans des fichiers. Le bilan s’affiche avant d’importer.",
       "mots": "dossier répertoire tous fichiers excel reprise",
       "importer": "importer",
-      "journal": {
-       "table": "Imports",
-       "date": "Date_import",
-       "fichier": "Fichier",
-       "chemin": "Dossier",
-       "empreinte": "Empreinte",
-       "bilan": "Bilan",
-       "verifie": "Verifie"
-      }
+      "journal": {"table": "Imports", "date": "Date_import", "fichier": "Fichier", "chemin": "Dossier", "empreinte": "Empreinte", "bilan": "Bilan", "verifie": "Verifie"}
      }
     ]
    }
   },
-  {"page": "Tableau de bord", "modele": "tableau-de-bord.html", "table": "Sites"},
+  {"page": "📅 CE QUI ARRIVE", "ecran": "batiments-maintenance/echeances.js", "table": "Suivi", "dit": "Les contrôles en retard et à venir, et ceux qui sont faits"},
+  {"page": "🔹 Anomalies", "ecran": "batiments-maintenance/a-reparer.js", "table": "Anomalies", "dans": 1, "dit": "Ce qui ne marche pas, qui s'en occupe"},
   {
-   "page": "Échéances et cartes",
+   "page": "Lire un rapport PDF",
+   "modele": "analyseur-pdf.html",
+   "table": "Controles",
+   "icone": "🔹",
+   "dans": 1,
+   "dit": "Un rapport de contrôle, lu sur le poste et rangé dans la base"
+  },
+  {"page": "🏫 CONNAÎTRE UN SITE", "ecran": "batiments-maintenance/sites.js", "table": "Sites", "dit": "Un site, ses équipements, et ce qui cloche"},
+  {
+   "page": "Visite de sécurité",
+   "modele": "fiche-selection.html",
+   "table": "Sites",
+   "icone": "🔸",
+   "dans": 1,
+   "dit": "La fiche d'un site en une page, à emporter à la commission"
+  },
+  {"page": "Relevé sur place", "modele": "formulaire-saisie.html", "table": "Equipements", "icone": "🔸", "dans": 1, "dit": "Ajouter un équipement depuis un téléphone"},
+  {"page": "Carte des sites", "modele": "carte-etiquettes.html", "table": "Sites", "icone": "🔸", "dans": 1, "dit": "Où sont les sites, et lesquels ont un retard"},
+  {
+   "page": "RENDRE COMPTE",
    "modele": "indicateurs.html",
    "table": "Suivi",
    "config": {
-    "titre": "Échéances de contrôle",
+    "titre": "Rendre compte",
     "organisation": "Organisation · service",
     "source": "base Grist, données fictives",
     "objet": {"un": "échéance", "des": "échéances"},
-    "colonnes": {
-     "commune": "Site.Commune",
-     "date": "Dernier_controle",
-     "echeance": "Echeance_retenue",
-     "libelle": "Libelle",
-     "lat": "Site.Latitude",
-     "lon": "Site.Longitude"
-    },
+    "colonnes": {"commune": "Site.Commune", "date": "Dernier_controle", "echeance": "Echeance_retenue", "libelle": "Libelle", "lat": "Site.Latitude", "lon": "Site.Longitude"},
     "dimensions": ["Statut", "Famille", "Site.Typologie"],
     "mesures": [
      {"col": "Penalite_estimee", "l": "Pénalités estimées", "agg": "somme", "unite": "€"},
      {"col": "Jours_retard", "l": "Jours de retard", "agg": "moyenne", "unite": "jours"}
     ],
     "alertes": [{"l": "En retard", "col": "Statut", "valeurs": ["En retard"]}, {"l": "Jamais contrôlé", "col": "Statut", "valeurs": ["Jamais contrôlé"]}],
-    "personnes": false
+    "personnes": false,
+    "effets": false
    }
   },
-  {"page": "Carte des sites", "modele": "carte-etiquettes.html", "table": "Sites"},
-  {"page": "Préparer une commission de sécurité", "modele": "fiche-selection.html", "table": "Sites"},
-  {"page": "Lire un rapport PDF", "modele": "analyseur-pdf.html", "table": "Controles"},
-  {"page": "Saisie de terrain", "modele": "formulaire-saisie.html", "table": "Equipements"}
+  {
+   "page": "🔧 ENTRETENIR LA BASE",
+   "ecran": "entretenir.js",
+   "table": "Controles_base",
+   "dit": "Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples"
+  },
+  {"page": "🔹 Listes et réglages", "ecran": "listes.js", "table": "Equipe", "dans": 1, "dit": "Les listes que les autres pages proposent, et les fonctions du service"}
  ],
- "menu": {"premier": ["Suivi", "Anomalies"]},
+ "menu": {"sans_tableaux": true},
  "donnees_fictives": {
   "Familles": [
    {"Libelle": "Portes et portails automatiques", "Periodicite_mois": 6, "Penalite_jour": 50},
@@ -1356,7 +1440,8 @@
     "Mainteneur": 1,
     "Resultat": "Conforme",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-238"
    },
    {
     "Site": 1,
@@ -1366,7 +1451,8 @@
     "Mainteneur": 2,
     "Resultat": "Conforme avec réserves",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-388"
    },
    {
     "Site": 2,
@@ -1376,7 +1462,8 @@
     "Mainteneur": 1,
     "Resultat": "Conforme",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-181"
    },
    {
     "Site": 2,
@@ -1386,7 +1473,8 @@
     "Mainteneur": 2,
     "Resultat": "Conforme",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-66"
    },
    {
     "Site": 2,
@@ -1396,7 +1484,8 @@
     "Mainteneur": 1,
     "Resultat": "Conforme avec réserves",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-221"
    },
    {
     "Site": 3,
@@ -1406,7 +1495,8 @@
     "Mainteneur": 1,
     "Resultat": "Conforme",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-164"
    },
    {
     "Site": 3,
@@ -1426,7 +1516,8 @@
     "Mainteneur": 2,
     "Resultat": "Conforme",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-354"
    },
    {
     "Site": 4,
@@ -1436,7 +1527,8 @@
     "Mainteneur": 1,
     "Resultat": "Conforme",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-187"
    },
    {
     "Site": 4,
@@ -1446,7 +1538,8 @@
     "Mainteneur": 2,
     "Resultat": "Conforme avec réserves",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-337"
    },
    {
     "Site": 5,
@@ -1466,7 +1559,8 @@
     "Mainteneur": 1,
     "Resultat": "Conforme avec réserves",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-170"
    },
    {
     "Site": 5,
@@ -1476,7 +1570,8 @@
     "Mainteneur": 2,
     "Resultat": "Conforme",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-320"
    },
    {
     "Site": 6,
@@ -1486,7 +1581,8 @@
     "Mainteneur": 1,
     "Resultat": "Conforme",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-113"
    },
    {
     "Site": 6,
@@ -1506,7 +1602,8 @@
     "Mainteneur": 1,
     "Resultat": "Conforme",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-153"
    },
    {
     "Site": 7,
@@ -1516,7 +1613,8 @@
     "Mainteneur": 1,
     "Resultat": "Conforme avec réserves",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-96"
    },
    {
     "Site": 7,
@@ -1526,7 +1624,8 @@
     "Mainteneur": 1,
     "Resultat": "Conforme",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-136"
    },
    {
     "Site": 8,
@@ -1536,12 +1635,13 @@
     "Mainteneur": 1,
     "Resultat": "Conforme",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-79"
    },
    {
     "Site": 8,
     "Famille": 2,
-    "Date_visite": "J+24",
+    "Date_visite": "J-24",
     "Type_intervention": "Maintenance préventive",
     "Mainteneur": 2,
     "Resultat": "Conforme",
@@ -1556,7 +1656,8 @@
     "Mainteneur": 2,
     "Resultat": "Conforme",
     "Rapport": "",
-    "Observations": ""
+    "Observations": "",
+    "Date_reception": "J-269"
    }
   ],
   "Suivi": [
