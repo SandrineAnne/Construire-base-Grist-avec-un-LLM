@@ -87,4 +87,4 @@ def test_donnees_sans_personne_ni_motif():
 
 def test_chaque_seuil_a_son_texte():
     for r in B['donnees_fictives']['Reglages']:
-        assert r['Source'] and r['Relu_le'] and (r['Cle'] == 'tolerance' or r['Adresse'].startswith('https://www.legifrance.gouv.fr/')), r['Regle']
+        assert r['Source'] and re.fullmatch(r'\d{4}-\d\d-\d\d', r['Relu_le']) and (r['Cle'] == 'tolerance' or r['Adresse'].startswith('https://www.legifrance.gouv.fr/')), r['Regle']

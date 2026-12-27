@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 1.21.1 — 2026-12-27
+- **« Planning en temps annualisé »** : « Relu le » porte la vraie date de lecture des textes, et non la veille de la fabrication. À retenir pour toute base qui cite un texte : une date de relecture ne s'écrit jamais en date relative (`J-1`).
+
 ## 1.21.0 — 2026-12-27
 **« Planning en temps annualisé »**, onzième base prête.
 - **`assets/bases-types/planning-annualise.json`** et son dossier de sept écrans : préparer la semaine, congés et absences, suivre les heures, relevé d'un agent, organiser l'année, semaines types, règles du temps.
