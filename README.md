@@ -9,6 +9,8 @@ La base est faite avec [Grist](https://www.getgrist.com/), un logiciel libre qui
 > 🟢 **Utilisable dès maintenant.** Les onze bases ont été essayées sur un vrai Grist. Les serrures d'abord, les invités ensuite : poser les [droits d'accès](construire-base-grist/references/droits.md) avant d'ouvrir à une équipe.
 >
 > Un défaut, une idée ? [Le dire ici](../../issues) : une correction peut arriver le jour même.
+>
+> **DSI, OPSN, intercommunalité ?** [L'installer chez soi, ou le refaire à son nom](https://sandrineanne.github.io/reprendre/#grist-ia).
 
 ## Par où entrer ?
 
