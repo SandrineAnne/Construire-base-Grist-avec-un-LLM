@@ -93,3 +93,8 @@ def test_exemple_de_la_page_technique_valide(tmp_path):
     assert r.returncode == 0 and 'Fichier correct' in r.stdout, r.stdout + r.stderr
     for nom in re.findall(r'`(\w+\.(?:py|js))`', t):
         assert list(RACINE.rglob(nom)), nom
+
+
+def test_la_skill_s_enregistre():
+    """Une skill enregistrée dans Claude tient en 200 fichiers : au-delà, l'enregistrement est refusé. Les exemples fabriqués (dossiers « sortie ») sont les premiers à retirer."""
+    n = sum(p.is_file() and '__pycache__' not in p.parts for p in (RACINE / 'construire-base-grist').rglob('*')); assert n <= 200, f'{n} fichiers'

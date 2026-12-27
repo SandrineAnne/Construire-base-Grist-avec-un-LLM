@@ -15,7 +15,7 @@
 - **Guichet** : action `discrete`, proposée seulement depuis une fiche.
 - **Mise à jour en un clic** : chaque écran porte le nom de sa page. Avant, deux tableaux de bord dans la même base portaient le même titre et pouvaient être confondus.
 - **`preparer_budget.py`** : emporte les nouveaux écrans ; une base d'une autre année que 2027 ne propose pas de mise à jour en un clic (ses colonnes sont différentes).
-- **Corrigé** : trier une liste dont un nom est vide arrêtait l'écran.
+- **Corrigé** : trier une liste dont un nom est vide arrêtait l'écran. « Suivre le budget » : la recherche d'une direction s'effaçait quand la base se relisait.
 
 ## 1.19.0 — 2026-12-27
 **La base « Subventions » montre l'exemple** : sept pages, aucun tableau au menu.

@@ -114,6 +114,7 @@ def test_ecran_des_directions(tmp_path):
                 assert millions(somme(f'Realise_{an}', sens))[:-3] in valeurs, (sens, an, valeurs)
         # une direction : ses lignes seulement ; un besoin noté arrive dans la table, avec la bonne ligne et le bon budget
         pg.click('#b-dir'); pg.fill('#q-dir', 'infrastructures'); pg.wait_for_function("() => [...document.querySelectorAll('.dirs button')].filter((x) => !x.hidden && x.offsetParent).length === 1")   # le filtre a fini
+        pg.wait_for_timeout(1500); assert pg.input_value('#q-dir') == 'infrastructures' and pg.locator('.dirs button:visible').count() == 1                                                     # la base se relit entre-temps : la recherche reste
         pg.locator('.dirs button:visible').click(); pg.wait_for_timeout(200)
         d = 'Direction des routes et des infrastructures'
         assert millions(somme('Vote_2027', 'D', Direction=d)) in propre(pg.inner_text('#vue'))

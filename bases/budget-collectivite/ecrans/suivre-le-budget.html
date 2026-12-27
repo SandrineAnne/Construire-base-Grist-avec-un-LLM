@@ -2488,16 +2488,21 @@ window.CB_LANCER = function () {
    return;
   }
   if (!S.dir) {
+   const tape = ($("#q-dir") || {}).value || "";   // la base se relit quand un collègue enregistre : ce qui est tapé reste
    $("#vue").innerHTML = choixDirection(!!S.dirAvant || !lire("prefs", {}).dir);
    const b = $("#bandeau");
    b.className = "demo";
    b.innerHTML = SRC && SRC.alerte ? SRC.alerte(jour) : "";
    POS = "";
-   scrollTo({
+   if (!tape) scrollTo({
     top: 0
    });
    const q = $("#q-dir");
    if (q) q.focus();
+   if (q && tape) {
+    q.value = tape;
+    q.dispatchEvent(new Event("input", { bubbles: true }));
+   }
    return;
   }
   $("#b-dir-nom").textContent = S.dir === "all" ? "Toute la collectivité" : aff(S.dir);

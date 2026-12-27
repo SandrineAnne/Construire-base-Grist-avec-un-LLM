@@ -14,8 +14,10 @@
     "Budget  · directions"
    ],
    "fichier": "suivre-le-budget.html",
-   "sha256": "97d928f9e64f2cc22e90d7a868129690325caf680e51ae8dcea45a3c38a02c48",
-   "anciens": []
+   "sha256": "12fcb3c086e175d65531ff4620972072bcf698286dbd2ad0fc9c6d72d669d054",
+   "anciens": [
+    "97d928f9e64f2cc22e90d7a868129690325caf680e51ae8dcea45a3c38a02c48"
+   ]
   },
   {
    "titre": "Chercher une ligne",
