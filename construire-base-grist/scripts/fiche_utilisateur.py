@@ -61,7 +61,7 @@ document.getElementById('garder').addEventListener('click',function(){{
 def fiche(base, adresse, contact):
     e = lambda s: html.escape(str(s))
     nom = re.sub(r'\s*\(démo\)$', '', base['base'])
-    g = next((w['config'] for w in base.get('widgets', []) if w['modele'] == 'guichet.html'), None)
+    g = next((w['config'] for w in base.get('widgets', []) if w.get('modele') == 'guichet.html'), None)
     c = [f'<h1>{e(nom)}</h1>', f'<p>{e(base.get("resume", ""))}</p>',
          f'<p class="ouvrir"><b>Ouvrir la base :</b> {e(adresse)}<br>Ajouter cette page aux favoris : tout part de la première page du menu'
          + (', le <b>guichet</b>.</p>' if g else f', « {e(base["widgets"][0]["page"])} ».</p>' if base.get('widgets') else '.</p>')]

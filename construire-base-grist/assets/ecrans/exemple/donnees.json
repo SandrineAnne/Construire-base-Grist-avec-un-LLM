@@ -14,6 +14,11 @@
    "Ville-Exemple",
    "Bourg-Test",
    "Ville-Exemple"
+  ],
+  "Exemple": [
+   true,
+   true,
+   true
   ]
  },
  "Equipe": {
@@ -107,22 +112,22 @@
    "Chaudière"
   ],
   "Dernier_controle": [
-   1763683200,
-   1768003200,
-   1769731200,
-   1780963200,
-   1790467200,
-   1795651200,
-   1797379200,
-   1768867200,
-   1775779200,
-   1785283200,
-   1787875200,
-   1793059200,
-   1794355200,
-   1796515200,
-   1797811200,
-   1766102400
+   1763769600,
+   1768089600,
+   1769817600,
+   1781049600,
+   1790553600,
+   1795737600,
+   1797465600,
+   1768953600,
+   1775865600,
+   1785369600,
+   1787961600,
+   1793145600,
+   1794441600,
+   1796601600,
+   1797897600,
+   1766188800
   ],
   "Tous_les": [
    365,
@@ -143,22 +148,22 @@
    365
   ],
   "Prochain_controle": [
-   1795219200,
-   1799539200,
-   1801267200,
-   1812499200,
-   1822003200,
-   1827187200,
-   1828915200,
-   1800403200,
-   1807315200,
-   1816819200,
-   1819411200,
-   1824595200,
-   1825891200,
-   1828051200,
-   1829347200,
-   1797638400
+   1795305600,
+   1799625600,
+   1801353600,
+   1812585600,
+   1822089600,
+   1827273600,
+   1829001600,
+   1800489600,
+   1807401600,
+   1816905600,
+   1819497600,
+   1824681600,
+   1825977600,
+   1828137600,
+   1829433600,
+   1797724800
   ],
   "Etat": [
    "En service",
@@ -177,6 +182,24 @@
    "En service",
    "En service",
    "En service"
+  ],
+  "Exemple": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
   ]
  },
  "Anomalies": {
@@ -223,11 +246,11 @@
    1
   ],
   "Constatee_le": [
-   1798156800,
-   1797897600,
-   1797465600,
-   1795651200,
-   1793059200
+   1798243200,
+   1797984000,
+   1797552000,
+   1795737600,
+   1793145600
   ],
   "Relu_par": [
    0,
@@ -241,7 +264,14 @@
    null,
    null,
    null,
-   1793491200
+   1793577600
+  ],
+  "Exemple": [
+   true,
+   true,
+   true,
+   true,
+   true
   ]
  },
  "Controles_base": {
@@ -267,19 +297,19 @@
    "Changer un des deux repères.",
    "Ouvrir l’équipement et écrire la date.",
    "Faire le contrôle, puis le noter.",
-   "Avant l’usage réel, les effacer."
+   "Les effacer avant de commencer pour de vrai."
   ],
   "Nombre": [
    0,
    0,
    2,
-   16
+   39
   ],
   "Detail": [
    "",
    "",
    "P1, C16",
-   "16 équipements inventés"
+   "3 sites, 16 équipements, 5 anomalies, 9 réunions, 4 règles, 2 messages"
   ],
   "Etat": [
    "Tout va bien",
@@ -325,19 +355,166 @@
    1
   ],
   "Fait_le": [
-   1797811200,
+   1797897600,
    null,
-   1796515200
+   1796601600
   ],
   "Prochaine_fois": [
-   1798416000,
+   1798502400,
    null,
-   1812067200
+   1812153600
   ],
   "Etat": [
    "Bientôt",
    "Première fois",
    "À jour"
+  ]
+ },
+ "Reunions": {
+  "id": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "Instance": [
+   "Conseil d’administration",
+   "Commission de sécurité",
+   "Conseil d’administration",
+   "Commission des achats",
+   "Commission de sécurité",
+   "Conseil d’administration",
+   "Réunion d’équipe",
+   "Commission des achats",
+   "Conseil d’administration"
+  ],
+  "Reunion": [
+   1794873600,
+   1799366400,
+   1801180800,
+   1802390400,
+   1804809600,
+   1806624000,
+   1807228800,
+   1810252800,
+   1812326400
+  ],
+  "Dossiers_jusqu_au": [
+   1793059200,
+   1799020800,
+   1799366400,
+   1800576000,
+   1803600000,
+   1804809600,
+   null,
+   1808438400,
+   1810512000
+  ],
+  "Exemple": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "Changements": {
+  "id": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "Date_d_effet": [
+   1781049600,
+   1794441600,
+   1800057600,
+   1807833600
+  ],
+  "Ce_qui_change": [
+   "Contrôle des échelles : tous les ans",
+   "Un seul registre par site",
+   "Les demandes passent par le guichet",
+   "Badge obligatoire dans les ateliers"
+  ],
+  "En_bref": [
+   "Avant, tous les deux ans. Maintenant, chaque année.",
+   "Avant, un registre par corps de métier. Maintenant, un seul, rangé à l’accueil.",
+   "Avant, par courriel ou par téléphone. Bientôt, une seule page.",
+   "Avant, une clé. Bientôt, un badge à demander un mois avant."
+  ],
+  "Ecrit_par": [
+   1,
+   2,
+   1,
+   1
+  ],
+  "Relu_par": [
+   2,
+   1,
+   2,
+   0
+  ],
+  "Relu_le": [
+   1780185600,
+   1794009600,
+   1798070400,
+   null
+  ],
+  "Exemple": [
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "Annonces": {
+  "id": [
+   1,
+   2
+  ],
+  "Message": [
+   "Le gymnase ferme deux jours pour le contrôle des paniers. Il rouvre lundi à 8 h.",
+   "L’ascenseur de la mairie annexe est réparé."
+  ],
+  "Montrer_jusqu_au": [
+   1799107200,
+   1797292800
+  ],
+  "Exemple": [
+   true,
+   true
+  ]
+ },
+ "Reglages": {
+  "id": [
+   1,
+   2
+  ],
+  "Reglage": [
+   "Répondre à un signalement en",
+   "Annoncer un contrôle"
+  ],
+  "Valeur": [
+   3,
+   60
+  ],
+  "Unite": [
+   "jours ouvrés",
+   "jours avant"
+  ],
+  "Cle": [
+   "reponse",
+   "rappel"
   ]
  }
 }

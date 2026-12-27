@@ -18,6 +18,7 @@ Méthode indépendante de l'assistant IA utilisé (en ligne ou local). Quand une
 | Un besoin proche d'une base prête (subventions, santé, communes, achats, bâtiments, ateliers, planning, conventions, prêts, véhicules) | **Partir de cette base** et l'adapter : étape 2, voie A |
 | « Remplacer notre fichier Excel », une réunion, une idée | Étape 0, puis le déroulé |
 | « Notre base Grist est devenue inutilisable » | `references/refonte-base-existante.md` |
+| « Une page publique à jour toute seule », « préviens-moi si la base cloche », « automatise » | `assets/automatique/LISEZMOI.md` : le robot de nuit. L'assistant prépare les fichiers ; la clé, une personne la range elle-même |
 | « C'est moche », « personne ne s'en sert », « il faut m'expliquer » | `references/ecrans.md` : remplacer les tableaux par des écrans, un geste à la fois |
 | « Remplir la base avec nos fichiers », « mon Excel est abîmé » | Étape 7 |
 | « Ajouter une colonne, corriger une formule » dans une base en service | Étape 8 |
@@ -117,7 +118,8 @@ Règle interne sur les données (confirmation à demander au démarrage), couleu
 | Dossier | Contenu |
 |---|---|
 | `assets/bases-types/` | onze bases complètes : `.grist` à importer, `.json` pour les reproduire et les adapter |
-| `assets/ecrans/` | **les écrans d'une base** : moteur, exemples, charte, assembleur, essais, mise à jour en un clic |
+| `assets/ecrans/` | **les écrans d'une base** : moteur, sept exemples, charte, assembleur, essais, mise à jour en un clic |
+| `assets/automatique/` | **le robot de nuit** : lire la base en lecture seule, vérifier, publier une page ou alerter (GitHub, GitLab) |
 | `assets/widgets-modeles/` | douze widgets à régler |
 | `assets/outils-navigateur/` | trois pages autonomes : préparer un tableur, préparer un import, comparer à une base |
 | `assets/reprise/`, `assets/exemples/`, `assets/pages-integrees/` | outil de reprise d'une ancienne base et guides ; schémas et fichiers fictifs ; page existante affichée dans le guichet |

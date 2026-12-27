@@ -1,0 +1,27 @@
+/* Le guichet dans la même charte que les écrans. Posé par fabriquer_base.py quand la base n'a aucun tableau au menu ; le modèle guichet.html ne change pas. */
+@media screen {
+:root { --turq: #44bdd0; --navy: var(--bleu); --rose: #d9503f; --jaune: #f2b01e; --rouge: #a3201c; }
+[data-grist-appearance=dark] { --rouge: #ffb9b5; }
+body { padding: 0; font: 400 16px/1.5 var(--grist-theme-font-family, 'Segoe UI', system-ui, sans-serif); color: var(--encre); background: var(--fond); overflow-x: clip; }
+.wrap { max-width: none; padding: 0 max(1.4rem, calc(50vw - 620px)) 5.5rem; }
+header { margin: 0 calc(-1 * max(1.4rem, calc(50vw - 620px))) 1.3rem; padding: .9rem max(1.4rem, calc(50vw - 620px)) 1.1rem; border: 0; background: var(--ciel); color: #fff; }
+header h1, [data-grist-appearance=dark] header h1 { color: #fff; font-size: clamp(1.55rem, 3.1vw, 2.35rem); line-height: 1.1; font-weight: 750; letter-spacing: -.03em; }
+header p { color: #d6dcf7; font-size: 1.04rem; margin-top: .3rem; }
+header .pem-btn { background: #ffffff24; border-color: #ffffff52; color: #fff; border-radius: 12px; min-height: 40px; padding: .35rem .95rem; }
+header .pem-btn .pem-q { background: #ffd66b; color: #3d2d00; }
+h2, h3, [data-grist-appearance=dark] h2, [data-grist-appearance=dark] h3 { color: var(--encre); letter-spacing: -.01em; } h2 { font-size: 1.32rem; } h3 { font-size: 1.08rem; }
+h2.groupe { font-size: 1.16rem; text-transform: none; letter-spacing: -.01em; color: var(--encre); margin: 1.7rem 0 .6rem; }
+.aide, .action span.d, .chiffre span, .barre-haut .fil, .barre-haut .echap { font-size: .95rem; color: var(--second); }
+.action, .chiffre, .carte, details.debut, details.tableur { background: var(--carte); border: 2px solid transparent; border-radius: 16px; box-shadow: var(--ombre); }
+.action { padding: 1rem 1.1rem; } .action b, [data-grist-appearance=dark] .action b { color: var(--encre); font-size: 1.05rem; line-height: 1.35; } .action .ic { font-size: 1.6rem; }
+.action:hover, .chiffre:hover { border-color: var(--bleu); }
+.chiffre b, [data-grist-appearance=dark] .chiffre b { font-size: 2.1rem; line-height: 1.15; font-weight: 750; letter-spacing: -.02em; color: var(--bleu); } .chiffre b.alerte, [data-grist-appearance=dark] .chiffre b.alerte { color: var(--rouge); }
+details.debut, details.tableur { padding: .8rem 1.1rem; } details.debut { background: var(--pale); box-shadow: none; } details > summary, [data-grist-appearance=dark] details > summary { color: var(--bleu); font-weight: 650; }
+.situations li, .avant li, dl.fiche div { border-color: var(--trait); }
+input[type=text], input[type=date], input[type=file], input[type=search], select, textarea { color: var(--encre); background: var(--carte); border: 1.5px solid var(--bord); border-radius: 12px; min-height: 44px; }
+#q { font-size: 1.08rem; min-height: 52px; padding: .6rem 1.1rem; } label { font-size: 1rem; font-weight: 650; }
+.btn, .btn.lien { border-radius: 12px; min-height: 44px; font-weight: 650; border-width: 1.5px; } .btn.main { background: var(--bleu); color: var(--sur); } .btn.sec, .btn.lien, [data-grist-appearance=dark] .btn.lien { color: var(--bleu); border-color: var(--bleu); }
+.barre-haut { background: var(--fond); border-bottom: 1px solid var(--trait); } .puce { background: var(--carte); border: 1.5px solid var(--trait); } .etq { border-radius: 99px; font-size: .9rem; } .travail { background: var(--pale); border-radius: 12px; } .msg { border-radius: 12px; }
+:focus-visible { outline: 3px solid var(--encre) !important; outline-offset: 2px; } header :focus-visible { outline-color: #ffd66b !important; }
+.pem-as-btn { border-radius: 99px; }
+}

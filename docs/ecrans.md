@@ -30,6 +30,8 @@ Partout les mêmes gestes : ajouter, corriger, retirer, **annuler**. Un texte co
 ![Écran « Anomalies » : trois anomalies ouvertes dont une critique, un chemin en trois étapes, signalée, confiée, réparée, avec un point par anomalie, puis une carte par anomalie avec le bouton « C'est réparé »](images/ecran-anomalies.png)
 *Une autre table, une autre question, une autre image : ici, où en est chaque anomalie sur son chemin.*
 
+**[Voir les neuf images, et la question à laquelle chacune répond →](trouvailles.md)**
+
 ## « Entretenir la base », dans toutes les bases
 Une base que personne n'entretient se dégrade sans bruit. Cette page est dans tous les menus :
 
@@ -56,6 +58,8 @@ Le code des écrans vit dans un dépôt : un dossier en ligne qui garde toutes l
 | À vérifier | rien | que le serveur accepte d'être lu depuis Grist (c'est le réglage d'origine de GitLab Pages, un administrateur peut le couper) |
 | Essayé | oui, sur une vraie base | **pas encore** : dites-nous si vous le faites |
 
+**[Et le reste : un robot de nuit pour publier une page ou surveiller la base →](automatiser.md)**
+
 L'adresse se change dans la page elle-même. Une organisation peut donc partir de ce dépôt, tenir sa propre copie, et ne plus dépendre de personne. **C'est le sens du projet : un commun, que chacun peut reprendre chez soi.**
 
 À savoir : un écran lit toute la base. On ne prend donc ses écrans que d'une adresse de confiance.
@@ -78,4 +82,22 @@ Cet essai compte plus que tous les contrôles automatiques. Dans une base réell
 ## Pour les personnes techniques
 Un moteur commun, un court réglage par page : [`assets/ecrans/LISEZMOI.md`](../construire-base-grist/assets/ecrans/LISEZMOI.md). La règle complète et la liste de contrôle : [`references/ecrans.md`](../construire-base-grist/references/ecrans.md). Coût à prévoir : ces écrans sont du code. Un seul moteur les rend tenables ; dix moteurs différents, non.
 
-**Où en sont les onze bases prêtes ?** Elles datent d'avant cette règle. Elles s'ouvrent sur un guichet, un planning ou des écrans soignés, mais leur menu montre encore des tableaux, et la page « Entretenir la base » n'y est pas. C'est le prochain chantier.
+**Où en sont les onze bases prêtes ?** Une est refaite : « Subventions ». Les dix autres s'ouvrent sur un guichet, un planning ou des écrans soignés, mais leur menu montre encore des tableaux, et la page « Entretenir la base » n'y est pas.
+
+## Le voir en vrai : « Subventions »
+[![La base des subventions : au menu, guichet unique, suivre les dossiers, commission, versements, organismes, rendre compte, entretenir la base. À l'écran, « 6 dossiers attendent un geste » et le chemin de chaque demande, de l'arrivée au bilan](images/base-subventions-dossiers.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)
+
+Sept pages, aucun tableau. **[L'essayer dans le navigateur, sans rien installer](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)** : données inventées, rien n'est enregistré.
+
+| La page | Qui l'ouvre, et quand |
+|---|---|
+| Guichet unique | qui vient de temps en temps : tout se fait depuis cette page |
+| Suivre les dossiers | la personne qui instruit, chaque matin |
+| Commission | le secrétariat, la semaine d'avant, puis le lendemain |
+| Versements | la personne qui tient les comptes, une fois par semaine |
+| Organismes | toute l'équipe, quand un organisme appelle |
+| Rendre compte | la direction et les élus |
+| Entretenir la base | la personne qui la tient, chaque semaine |
+
+![La page « Commission » : « 6 dossiers prêts, 159 800 € demandés », une barre par enveloppe, et l'enveloppe Culture qui dépasserait de 10 000 € si tout était accordé](images/base-subventions-commission.png)
+*Une question par page. Ici : a-t-on encore de quoi tout accorder ?*

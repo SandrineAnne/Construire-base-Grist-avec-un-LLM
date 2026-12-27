@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 2.21.0 — 2026-12-27
+- **« Subventions », première base sans aucun tableau au menu** (skill 1.19.0) : sept pages, chacune pour une personne et un moment. [L'essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions).
+- **De quoi refaire les autres** : écrans, menu et « Entretenir la base » se décrivent dans le `.json` de la base.
+- **Les écrans d'une base se mettent à jour en un clic** depuis ce dépôt : `bases/subventions/ecrans/versions.json`.
+- Corrigé : au guichet des subventions, « Importer un dossier entier » ouvrait « Nouvelle demande ». Détail : `construire-base-grist/CHANGELOG.md`.
+- **Un robot de nuit** pour n'importe quelle base : page publique à jour au matin, courriel si la base cloche. Présentation : `docs/automatiser.md`.
+- **Neuf images qui remplacent un tableau** : `docs/trouvailles.md`, avec le code de chacune.
+- Tests : écrans de chaque base sous deux navigateurs, contrôles de la règle, robot (`test_automatique.py`), parcours complet dans un vrai Grist (`test_subventions_grist_reel.py`).
+- **Connu** : les dix autres bases ne suivent pas encore la règle.
+
 ## 2.20.0 — 2026-12-26
 - **Des écrans, pas des tableaux** (skill 1.18.0) : la règle, son garde-fou, un moteur d'écrans prêt à régler avec trois exemples, et la page « Entretenir la base ». Page illustrée : `docs/ecrans.md`.
 - **Mise à jour des écrans en un clic**, depuis GitHub, un GitLab ou tout site qui se laisse lire depuis Grist. Essayée sur une vraie base avec GitHub ; GitLab reste à essayer.

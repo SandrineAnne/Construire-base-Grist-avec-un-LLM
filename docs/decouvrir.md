@@ -43,8 +43,8 @@ Un clic, et la base s'ouvre dans cette fenêtre. Ni compte, ni installation, rie
 
 **3. Cliquer partout.** Dans la base des subventions, par exemple :
 - ouvrir « Nouveau dans l'équipe ? Commencez ici » ;
-- « Voir un organisme » : toutes ses aides apparaissent, année après année ;
-- « Enregistrer une décision » : le dossier change de situation tout seul ;
+- « Suivre les dossiers » : cliquer « Dossier complet », il part en commission tout seul ;
+- « Commission » : noter une décision, et voir l'enveloppe se vider ;
 - « Une question ? », puis taper une phrase comme vous la diriez à un collègue.
 
 Quand vous avez fini, supprimez le document. C'est tout.

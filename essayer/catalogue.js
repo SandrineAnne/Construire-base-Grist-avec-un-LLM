@@ -15,9 +15,10 @@ window.BASES = [
   "signe": "💶",
   "titre": "Subventions, de la demande au bilan",
   "essayer": [
-   "« Enregistrer une décision » : le dossier change de situation tout seul",
-   "« Voir un organisme » : toutes ses aides, année après année",
-   "Tableau de bord, onglet « Cartes » : montants par commune ou intercommunalité"
+   "« Suivre les dossiers » : cliquer « Dossier complet », il part en commission tout seul",
+   "« Commission » : « Noter la décision », l'enveloppe se vide et le versement à faire apparaît",
+   "« Organismes » : ouvrir un nom, toutes ses aides sont là",
+   "« Rendre compte », onglet « Cartes » : montants par commune ou intercommunalité"
   ]
  },
  {

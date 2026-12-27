@@ -174,7 +174,7 @@ html.fx.fx-motion #app:not(.fx-still) .mapsvg .mc{animation:fx-fade .8s ease bac
 .plab{font-size:9px;fill:#1E2433;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
 .opt input[type=checkbox]{margin-right:6px}.opt select{margin-left:6px}
 .alertchip[data-tab]{font:inherit;font-size:11px;font-weight:700}
-</style></head>
+</style><style>@media screen{:root{--navy:#283583;--teal:#2b7f94;--coral:#b93a2a;--ink:#1a2145;--mute:#515a7c;--line:#dbe0f0}html,body{background:#f3f5fc;font:400 15px/1.5 var(--grist-theme-font-family,'Segoe UI',system-ui,sans-serif)}#app{max-width:none;padding:0 max(1.4rem,calc(50vw - 620px)) 2rem}.top{margin:0 calc(-1 * max(1.4rem,calc(50vw - 620px))) 1.2rem;padding:.9rem max(1.4rem,calc(50vw - 620px)) 1.1rem;background:linear-gradient(#0f1640,#1f2a6b);border:0;color:#fff}.top:after{display:none}.top h1{color:#fff;font-size:clamp(1.55rem,3.1vw,2.35rem);line-height:1.1;font-weight:750;letter-spacing:-.03em}.top .meta{color:#d6dcf7;font-size:1rem}.fx-row{display:none}.pdfbtn{background:#ffffff24;border:1.5px solid #ffffff52;color:#fff;border-radius:12px;min-height:44px;padding:.4rem 1.05rem;font-size:1rem;font-weight:650}.pdfbtn:hover{background:#fff;color:#1b2563}.tabs button,.tabs.main button{border:1.5px solid #dbe0f0;border-radius:99px;padding:.32rem 1rem;min-height:40px;font-weight:600}.tabs{gap:.4rem}.card,.kpi,.banner{background:#fff;border:0;border-radius:16px;box-shadow:0 1px 2px #1b256312,0 5px 18px #1b256312;padding:1rem 1.15rem}.kpi.warn{box-shadow:inset 0 0 0 2px #fde6e2,0 5px 18px #1b256312}.kpi-v{font-size:2rem;font-weight:750;letter-spacing:-.02em}.kpi-l{font-size:.98rem}.kpi-s,.sub,.meta,.note,.legend,.dleg li,.hb-l,.hb-v,table,.fiche dt,.fiche dd,summary,.checks li{font-size:.9rem}h3{font-size:1.08rem;color:#1a2145;letter-spacing:-.01em}.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));align-items:end;gap:.8rem}.filters select,.filters input{width:100%;max-width:none;box-sizing:border-box}.filters label,.mapctl label{font-size:.9rem;gap:.25rem}select,textarea,.pf-i,.filters input{border:1.5px solid #76809c;border-radius:12px;padding:.42rem .7rem;min-height:42px;background:#fff}.reset,.tbtn{border-radius:12px;padding:.3rem .85rem;min-height:36px;font-size:.92rem}.grid{gap:1rem}.kpis{gap:1rem;margin-bottom:1.2rem}}</style></head>
 <body><div id="app"></div><div id="tip"></div>
 <!-- ============================================================
   Modèle « indicateurs » — construire-base-grist (EUPL 1.2).
@@ -193,11 +193,11 @@ html.fx.fx-motion #app:not(.fx-still) .mapsvg .mc{animation:fx-fade .8s ease bac
 var FX = (function () {
   var lastTab = null, userAt = 0, root = document.documentElement;
   var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  var _off = false;                                  /* choix gardé le temps de la page : le widget ne mémorise rien */
-  function off() { return _off; }
+  var _off = null;                                  /* choix gardé le temps de la page : le widget ne mémorise rien */
+  function off() { if (_off === null) _off = typeof CONFIG !== 'undefined' && CONFIG.effets === false; return _off; }   /* CONFIG est lu plus bas dans la page */
   function setOff(v) { _off = !!v; }
   function apply() { var o = off(); root.classList.toggle('fx', !o); root.classList.toggle('fx-motion', !o && !reduce); }
-  apply();
+  document.addEventListener('DOMContentLoaded', apply);
   ['click', 'change', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { userAt = Date.now(); }, true); });
   function fmtNum(n, d) { return n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function countUp(el) {
@@ -337,13 +337,14 @@ const CONFIG = {
   personnes: null,         // true : les lignes décrivent des personnes (secret statistique, pas de points, listes hors PDF) ; null = automatique
   couverture: true,        // carte « communes sans ligne » et éloignement (false : la retirer, par exemple pour un inventaire)
   seuil: 5,                // effectifs de personnes de 1 à seuil − 1 masqués sur les cartes et par territoire
+  effets: true,            // verre dépoli et animations ; false : page sobre, dans la charte des écrans
   anneeMin: 2000,          // date plus ancienne = date à vérifier
   corrigerDates: true,     // onglet « Réglages » : saisir la date corrigée d'une date impossible et l'écrire (colonne de la table)
   onglets: { dash: 'Tableau de bord', terr: 'Territoires', cartes: 'Cartes', detail: 'Détail', reglages: 'Réglages' }
 };
 /* Réglage de cette base */
 Object.assign(CONFIG, {
- "titre": "Subventions",
+ "titre": "Rendre compte",
  "organisation": "Organisation · service",
  "source": "base Grist, données fictives",
  "objet": {
@@ -399,7 +400,8 @@ Object.assign(CONFIG, {
    ]
   }
  ],
- "personnes": false
+ "personnes": false,
+ "effets": false
 });
 
 const COLORS = { navy: '#283583', teal: '#3CBAA2', coral: '#F07E54', grey: '#9AA1B5' };

@@ -1,7 +1,8 @@
 {
  "Sites": {
   "Nom": "Text",
-  "Commune": "Text"
+  "Commune": "Text",
+  "Exemple": "Bool"
  },
  "Equipe": {
   "Fonction": "Text",
@@ -14,7 +15,8 @@
   "Dernier_controle": "Date",
   "Tous_les": "Int",
   "Prochain_controle": "Date",
-  "Etat": "Choice"
+  "Etat": "Choice",
+  "Exemple": "Bool"
  },
  "Anomalies": {
   "Description": "Text",
@@ -24,7 +26,8 @@
   "Confiee_a": "Ref:Equipe",
   "Constatee_le": "Date",
   "Relu_par": "Ref:Equipe",
-  "Relu_le": "Date"
+  "Relu_le": "Date",
+  "Exemple": "Bool"
  },
  "Controles_base": {
   "Cle": "Text",
@@ -44,5 +47,31 @@
   "Fait_le": "Date",
   "Prochaine_fois": "Date",
   "Etat": "Choice"
+ },
+ "Reunions": {
+  "Instance": "Text",
+  "Reunion": "Date",
+  "Dossiers_jusqu_au": "Date",
+  "Exemple": "Bool"
+ },
+ "Changements": {
+  "Date_d_effet": "Date",
+  "Ce_qui_change": "Text",
+  "En_bref": "Text",
+  "Ecrit_par": "Ref:Equipe",
+  "Relu_par": "Ref:Equipe",
+  "Relu_le": "Date",
+  "Exemple": "Bool"
+ },
+ "Annonces": {
+  "Message": "Text",
+  "Montrer_jusqu_au": "Date",
+  "Exemple": "Bool"
+ },
+ "Reglages": {
+  "Reglage": "Text",
+  "Valeur": "Int",
+  "Unite": "Text",
+  "Cle": "Text"
  }
 }

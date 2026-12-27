@@ -125,7 +125,7 @@ def test_gestes_annonces(docs):
         d, f = ouvrir('relation-communes'); f.click('.action[data-action=voir]'); f.locator('[data-objet]').first.click(); f.wait_for_selector('dl.fiche')
         f.locator('button[data-voir="voir-contact"]').first.click(); f.wait_for_timeout(300); assert 'Téléphone' in f.inner_text('#corps')
         # tableaux de bord : les colonnes prises dans une table liée (commune, thème) sont bien suivies
-        for n, page in (('relation-communes', 1), ('subventions', 1), ('batiments-maintenance', 2), ('pret-materiel', 1)):
+        for n, page in (('relation-communes', 1), ('subventions', 5), ('batiments-maintenance', 2), ('pret-materiel', 1)):
             d = docs[n][0]; vue = sorted(api('GET', f'/docs/{d}/tables/_grist_Pages/records')['records'], key=lambda r: r['fields']['pagePos'])[page]['fields']['viewRef']
             pg.goto(f'{BASE}/doc/{d}/p/{vue}'); texte = ''
             for _ in range(40):

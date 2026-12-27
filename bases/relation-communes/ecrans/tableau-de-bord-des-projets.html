@@ -193,11 +193,11 @@ html.fx.fx-motion #app:not(.fx-still) .mapsvg .mc{animation:fx-fade .8s ease bac
 var FX = (function () {
   var lastTab = null, userAt = 0, root = document.documentElement;
   var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  var _off = false;                                  /* choix gardé le temps de la page : le widget ne mémorise rien */
-  function off() { return _off; }
+  var _off = null;                                  /* choix gardé le temps de la page : le widget ne mémorise rien */
+  function off() { if (_off === null) _off = typeof CONFIG !== 'undefined' && CONFIG.effets === false; return _off; }   /* CONFIG est lu plus bas dans la page */
   function setOff(v) { _off = !!v; }
   function apply() { var o = off(); root.classList.toggle('fx', !o); root.classList.toggle('fx-motion', !o && !reduce); }
-  apply();
+  document.addEventListener('DOMContentLoaded', apply);
   ['click', 'change', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { userAt = Date.now(); }, true); });
   function fmtNum(n, d) { return n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function countUp(el) {
@@ -337,6 +337,7 @@ const CONFIG = {
   personnes: null,         // true : les lignes décrivent des personnes (secret statistique, pas de points, listes hors PDF) ; null = automatique
   couverture: true,        // carte « communes sans ligne » et éloignement (false : la retirer, par exemple pour un inventaire)
   seuil: 5,                // effectifs de personnes de 1 à seuil − 1 masqués sur les cartes et par territoire
+  effets: true,            // verre dépoli et animations ; false : page sobre, dans la charte des écrans
   anneeMin: 2000,          // date plus ancienne = date à vérifier
   corrigerDates: true,     // onglet « Réglages » : saisir la date corrigée d'une date impossible et l'écrire (colonne de la table)
   onglets: { dash: 'Tableau de bord', terr: 'Territoires', cartes: 'Cartes', detail: 'Détail', reglages: 'Réglages' }

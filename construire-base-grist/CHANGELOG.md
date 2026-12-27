@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 1.19.0 — 2026-12-27
+**La base « Subventions » montre l'exemple** : sept pages, aucun tableau au menu.
+- **`assets/bases-types/subventions/`** (nouveau) : quatre écrans réglés, suivre les dossiers, commission, versements, organismes. Une demande va de l'arrivée au solde sans ouvrir un tableau.
+- **`scripts/fabriquer_base.py`** : écrans propres à une base (`ecran`), menu par familles (`dans`, `sans_tableaux`), et « Entretenir la base » en trois clés (`equipe`, `controles`, `entretien`). `--controle` refuse une page sans icône, un nom trop long, une table sans écran, deux actions du guichet qui portent le même nom.
+- **Moteur d'écrans** : barres (enveloppes, stocks), montants en euros, un geste qui ouvre une saisie déjà remplie, un geste à confirmer, un bouton pour toute une section, les exemples effacés d'un clic et remis d'un clic (un exemple dont une vraie ligne se sert reste : aucun lien ne casse).
+- **Une seule charte** : le guichet et le tableau de bord prennent celle des écrans (`habillage-*.css`), sans changer leurs modèles.
+- **Corrigé, « Subventions »** : « Importer un dossier entier » ouvrait « Nouvelle demande ». L'enveloppe d'un dossier est maintenant un vrai lien, plus un mot à recopier ; l'enveloppe ne se vide plus au 1er janvier sans prévenir. Exemples plus crédibles.
+- **`assets/automatique/`** (nouveau) : un robot de nuit, sans module à installer ni IA. Il publie une page tirée de la base avec sa recherche, surveille les contrôles, relève un fichier public. Un refus garde l'ancienne version. Tâches GitHub et GitLab.
+- **Quatre écrans d'exemple de plus** : calendrier de l'année, ligne « aujourd'hui » avec relecture par une autre personne, aperçu pendant la frappe, réglage qui dit ce qu'il change.
+- **Corrigé, moteur d'écrans** : l'aperçu affichait `${esc(TX.apercu)}` au lieu de « Aperçu » (depuis la 1.18.0 ; aucune base livrée ne s'en servait). `tester.py` lit maintenant aussi les fiches ouvertes.
+- **Connu** : les dix autres bases montrent encore des tableaux dans leur menu. GitLab : jamais essayé.
+
 ## 1.18.0 — 2026-12-26
 **Des écrans, pas des tableaux.** Personne ne doit avoir à comprendre la base pour faire son travail.
 - **`references/ecrans.md`** (nouveau) : partir du geste, trois niveaux d'interface, quand un guichet est justifié, ce que contient chaque écran, l'image juste selon la question, la première utilisation, le menu, « Entretenir la base » dans toutes les bases, la mise à jour en un clic, ce qui doit rester dans Grist.

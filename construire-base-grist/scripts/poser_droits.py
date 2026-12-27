@@ -28,6 +28,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from creer_base_grist import Grist, TEINTES  # noqa: E402
+from fabriquer_base import etendre  # noqa: E402
 
 MARQUE = '[droits] '
 PROFILS = ['Responsable', 'Contributeur', 'Lecteur']
@@ -92,7 +93,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--base', required=True, help='description .json de la base'); ap.add_argument('--serveur'); ap.add_argument('--doc')
     ap.add_argument('--responsable', nargs='*', default=[], help='adresses à inscrire comme responsables'); ap.add_argument('--simulation', action='store_true'); ap.add_argument('--retirer', action='store_true'); ap.add_argument('--cafile')
-    a = ap.parse_args(); b = json.loads(pathlib.Path(a.base).read_text(encoding='utf-8')); e = verifier(b)
+    a = ap.parse_args(); b = etendre(json.loads(pathlib.Path(a.base).read_text(encoding='utf-8'))); e = verifier(b)
     if e:
         print('Clé « droits » à corriger :\n- ' + '\n- '.join(e)); return 2
     print('Ce que chacun pourra faire :\n- ' + '\n- '.join(en_clair(b)))

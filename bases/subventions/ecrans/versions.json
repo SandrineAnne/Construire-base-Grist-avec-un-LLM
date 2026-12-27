@@ -1,0 +1,151 @@
+{
+ "version": "2.0.0",
+ "date": "2026-12-27",
+ "dit": [
+  "Des écrans à la place des tableaux : dossiers, commission, versements, organismes.",
+  "« Entretenir la base » : neuf contrôles, six gestes, les exemples s'effacent d'un clic.",
+  "« Importer un dossier entier », au guichet, s'ouvre enfin."
+ ],
+ "ecrans": [
+  {
+   "titre": "Guichet unique",
+   "fichier": "guichet-unique.html",
+   "sha256": "78de5d9dd93a902494823f25a6486a0e3e07532c5e51f8c2e5c3f4e1314f159b",
+   "anciens": []
+  },
+  {
+   "titre": "Suivre les dossiers",
+   "fichier": "suivre-les-dossiers.html",
+   "sha256": "9b01eea8e8b11d240cf8fe2b9263953b364673dcf6e20e0fe73e346570ed79f8",
+   "anciens": [
+    "5253e10225103b3d8a97ab582a75a3ceb5184471cd642131b5cc28942b572669",
+    "2e434e81642e73766b390c403572312a8c996bd6d631a5d4d8e3dcb11588fcfe"
+   ]
+  },
+  {
+   "titre": "Commission",
+   "fichier": "commission.html",
+   "sha256": "b4c7087303ef372e52a444b5fc459c1c42ef9cefa3cb7e9ad51a6b1074175821",
+   "anciens": [
+    "0939efde5faca378c389da1d448ab68ca6f44b35866ed59f567375969e71dfc0",
+    "caeae107780b8faf85efb390ce296431961c54d47469c40a2ccdf9d17ceb069c"
+   ]
+  },
+  {
+   "titre": "Versements",
+   "fichier": "versements.html",
+   "sha256": "83532c4042323f915b1270ba32b04560282f44f80dfca25aea4761acc82efcfd",
+   "anciens": [
+    "e74d407b4f5eed20cadd84820be785797cf4683387408ecd71d47ccd16f38563",
+    "832ad1a7e0b57ec854a40bb5b24d3eda1214caa6f31626e67b57dc36383f4e92"
+   ]
+  },
+  {
+   "titre": "Organismes",
+   "fichier": "organismes.html",
+   "sha256": "7662d2e9110f928ddccaa00f51f3e993b4cd37e0bbd889db7d31e20c0aeae6b0",
+   "anciens": [
+    "cfbeab02a9e645e0eeb1ba1bca8ee170703f51a9a0ca020988ac6e778b6d26de",
+    "514e2e3a8ee19f9554ec688ce0aef0be380677b5ed06c1c7ae828f5fe8442d18"
+   ]
+  },
+  {
+   "titre": "Indicateurs et cartes",
+   "fichier": "rendre-compte.html",
+   "sha256": "1dd63236598e3e7ad187ed357bc1f98afc0df77c4614686f592207550ed5e797",
+   "anciens": [
+    "4022f6f4a450abb362dfd07805ac3ccafff5d93fc65e57c88db27443ece1a9dc"
+   ]
+  },
+  {
+   "titre": "Entretenir la base",
+   "fichier": "entretenir-la-base.html",
+   "sha256": "3bf55add219028cd112b13408124334fa25ba07c7f030fd2875a8c8f76357d67",
+   "anciens": [
+    "25ffcc9bfc00dee26ed35be23462bcbe9cded4f57e23a17652d03fda57097667",
+    "3ebebc81498d4043c29413b3060b3ed21a6fefef519a05134ffa639196457018"
+   ]
+  }
+ ],
+ "colonnes": {
+  "Dispositifs": [
+   "Libelle",
+   "Enveloppe",
+   "Ouverte_le",
+   "Accorde",
+   "Reste",
+   "Demandes_en_attente"
+  ],
+  "Organismes": [
+   "Nom",
+   "Type",
+   "Commune",
+   "Courriel",
+   "Nb_dossiers",
+   "Total_accorde",
+   "Exemple"
+  ],
+  "Dossiers": [
+   "Libelle",
+   "Numero",
+   "Organisme",
+   "Dispositif",
+   "Objet",
+   "Depose_le",
+   "Cout_projet",
+   "Montant_demande",
+   "Avancement",
+   "Suite",
+   "Commission_le",
+   "Montant_accorde",
+   "Verse",
+   "Reste_a_verser",
+   "Taux",
+   "Situation",
+   "Commune",
+   "Exemple"
+  ],
+  "Decisions": [
+   "Libelle",
+   "Dossier",
+   "Le",
+   "Decision",
+   "Montant",
+   "Exemple"
+  ],
+  "Versements": [
+   "Libelle",
+   "Dossier",
+   "Organisme",
+   "Le",
+   "Nature",
+   "Montant",
+   "Exemple"
+  ],
+  "Equipe": [
+   "Fonction",
+   "Ne_sert_plus"
+  ],
+  "Controles_base": [
+   "Controle",
+   "Cle",
+   "Que_faire",
+   "Gravite",
+   "Constat",
+   "Nombre",
+   "Detail",
+   "Etat"
+  ],
+  "Entretien": [
+   "Geste",
+   "Pourquoi",
+   "Comment",
+   "Tous_les",
+   "Fonction",
+   "Suppleant",
+   "Fait_le",
+   "Prochaine_fois",
+   "Etat"
+  ]
+ }
+}

@@ -17,7 +17,7 @@ Pour les garder : télécharger le fichier `.grist`, puis dans Grist (gratuit su
 |---|---|---|
 | **Budget d'une collectivité : suivi, DM et BP**<br>Chaque direction suit ses crédits et propose ses ajustements, les finances arbitrent, les synthèses pour les élus et les rapports se mettent à jour seuls. | • « Budget · directions » : choisir une direction, puis « Points d'attention » et « Tendances »<br>• Ajouter un besoin sur une ligne, puis le retrouver dans « Consolidation · finances »<br>• « Synthèses et rapports » : la feuille des élus, puis un rapport en Word | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=budget-collectivite)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/budget-collectivite.grist)<br>[Tout pour la refaire](../bases/budget-collectivite/README.md) |
 | **Aides aux étudiants et professionnels de santé**<br>Bourses, aides à l’installation, forfaits kilométriques et projets santé : de la demande au dernier versement, avec l’engagement de service et les enveloppes. | • Guichet, « Voir une personne » : la fiche à 360° avec ses aides, ses versements et ses contacts<br>• Guichet, « Faire les versements » : les échéances en retard remontent toutes seules<br>• « Nouvelle demande de bourse » : la même demande deux fois de suite est refusée | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=sante-etudiants-professionnels)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/sante-etudiants-professionnels.grist)<br>[Tout pour la refaire](../bases/sante-etudiants-professionnels/README.md) |
-| **Subventions, de la demande au bilan**<br>Demandes, instruction, commission, décisions, acomptes, soldes et bilans, avec les enveloppes par politique. | • « Enregistrer une décision » : le dossier change de situation tout seul<br>• « Voir un organisme » : toutes ses aides, année après année<br>• Tableau de bord, onglet « Cartes » : montants par commune ou intercommunalité | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/subventions.grist)<br>[Tout pour la refaire](../bases/subventions/README.md) |
+| **Subventions, de la demande au bilan**<br>Demandes, instruction, commission, versements et bilans, avec les enveloppes. Sept pages, aucun tableau à déchiffrer. | • « Suivre les dossiers » : cliquer « Dossier complet », il part en commission tout seul<br>• « Commission » : « Noter la décision », l'enveloppe se vide et le versement à faire apparaît<br>• « Organismes » : ouvrir un nom, toutes ses aides sont là<br>• « Rendre compte », onglet « Cartes » : montants par commune ou intercommunalité | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/subventions.grist)<br>[Tout pour la refaire](../bases/subventions/README.md) |
 | **Relation avec les communes et partenaires**<br>Un CRM de collectivité : fiche à 360°, contacts, visites, demandes avec délai de réponse, projets par étape et relances. | • « Voir une organisation », puis cliquer sur un contact : les fiches s’enchaînent<br>• Le chiffre « sans échange depuis 6 mois »<br>• Tableau de bord des projets : le montant par étape | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=relation-communes)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/relation-communes.grist)<br>[Tout pour la refaire](../bases/relation-communes/README.md) |
 | **Achats, stock et budget**<br>Une petite gestion intégrée : la commande validée engage le budget, la réception remplit le stock, la facture est rapprochée de la commande. | • « Demander un achat », puis « Valider et réceptionner » : le budget et le stock bougent<br>• « Voir un article » : stock réel, commandes et sorties<br>• « Contrôler et payer les factures » : l’écart avec la commande est signalé | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=achats-stock-budget)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/achats-stock-budget.grist)<br>[Tout pour la refaire](../bases/achats-stock-budget/README.md) |
 | **Bâtiments : maintenance et sécurité**<br>La démo la plus complète : guichet, tableau de bord, cartes, fiche de commission, lecture de rapports PDF et saisie de terrain. | • « Importer un fichier Excel » au guichet, avec un tableur inventé<br>• Page « Lire un rapport PDF » : un rapport fictif est déjà joint<br>• Page « Carte des sites » : couleur selon l’état des contrôles | [**Essayer en ligne**](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=batiments-maintenance)<br>[Télécharger la base](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/batiments-maintenance.grist)<br>[Tout pour la refaire](../bases/batiments-maintenance/README.md) |
@@ -63,6 +63,10 @@ Bourses, aides à l'installation, forfaits kilométriques, projets : de la deman
 ### Subventions
 Demande, instruction, commission, décision, acomptes, bilan à réclamer. La situation du dossier se calcule seule ; les montants se lisent par commune, canton ou intercommunalité.
 
+La première base refaite selon la règle « [des écrans, pas des tableaux](ecrans.md) ».
+
+![« Suivre les dossiers » : six dossiers attendent un geste ; le chemin d'une demande en sept stations, un point par dossier](images/base-subventions-dossiers.png)
+
 ![Carte des dossiers de subvention par intercommunalité d'un territoire fictif, avec le classement](images/base-subventions-carte.png)
 
 ### Ce qu'il ne faut pas lui demander
@@ -89,13 +93,13 @@ Dit avant de commencer, pour éviter les déceptions :
 | **Saisir** | | |
 | Court formulaire, valeurs proposées, nombres « 1 234,50 € » | `achats-stock-budget` | « Demander un achat » |
 | Doublon refusé, même écrit autrement ou à deux en même temps | `sante-…` | la même bourse deux fois |
-| Faire avancer un dossier, date posée toute seule | `subventions`, `sante-…` | « Faire avancer les dossiers », « Faire les versements » |
+| Faire avancer un dossier, date posée toute seule | `subventions`, `sante-…` | « Suivre les dossiers », « Faire les versements » |
 | Poser ses congés en trois temps, solde annoncé | `planning-equipe` | « Poser des jours » |
 | Saisie de terrain, pièces jointes | `batiments-maintenance` | « Saisie de terrain » |
 | **Calculer, alerter** | | |
 | Fin d'année probable, dépassement annoncé avant décembre | `budget-collectivite` | « Points d'attention » |
 | Situation, échéance et retard calculés, en couleur | toutes | colonnes « Situation », « Alerte » |
-| Enveloppe suivie, dépassement signalé | `subventions`, `sante-…`, `achats-…` | « Dispositifs et enveloppes », « Budget » |
+| Enveloppe suivie, dépassement signalé | `subventions`, `sante-…`, `achats-…` | « Commission », « Dispositifs et enveloppes », « Budget » |
 | Stock et disponibilité réelle | `achats-stock-budget`, `pret-materiel` | « Stock », « Matériel » |
 | Préavis avant tacite reconduction | `conventions-contrats` | « Décider des échéances » |
 | Effectif minimum, en rouge | `planning-equipe` | la grille |
@@ -107,6 +111,7 @@ Dit avant de commencer, pour éviter les déceptions :
 | Zones blanches, bassin d'origine, PDF A4 pour les élus | `ateliers-permanences` | « Statistiques et cartes » |
 | Carte de lieux, noms lisibles, couleur selon l'état | `batiments-maintenance` | « Carte des sites » |
 | Carte filtrée par dates, thème, intervenant | `ateliers-permanences` | « Carte des séances » |
+| Contrôles qui se refont seuls, gestes d'entretien, exemples effacés d'un clic | `subventions` | « Entretenir la base » |
 | **Reprendre l'existant** | | |
 | Importer un fichier Excel tel qu'il est | toutes sauf le planning | « Importer un fichier Excel » |
 | Importer un dossier entier de tableurs | idem | « Importer un dossier entier » |

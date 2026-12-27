@@ -1,0 +1,19 @@
+# Le robot de nuit, dans un GitLab interne. PAS ENCORE ESSAYÉ sur un vrai GitLab : le service informatique le valide d'abord.
+# À copier à la racine du dépôt sous le nom .gitlab-ci.yml, avec le dossier automatique/ et robot.json à côté.
+# Réglage à mettre dans « Paramètres, CI/CD, Variables » : GRIST_CLE, masquée et protégée. Une clé qui peut seulement lire.
+# Puis « Build, Pipeline schedules » : une fois par nuit, par exemple 17 3 * * *.
+stages: [nuit]
+pages:                          # GitLab met en ligne le dossier « public »
+  stage: nuit
+  image: python:3.13-slim       # à recopier dans le registre interne si le serveur n'a pas accès à internet
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
+  variables:
+    SITE: public
+  cache:                        # garde la version d'hier : c'est elle qui permet de dire ce qui a changé
+    key: robot-de-nuit
+    paths: [public]
+  script:
+    - python automatique/robot.py robot.json
+  artifacts:
+    paths: [public]

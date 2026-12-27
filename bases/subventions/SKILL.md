@@ -1,6 +1,6 @@
 ---
 name: subventions-grist
-description: "Refait et adapte la base Grist « Subventions, de la demande au bilan » pour une collectivité ou une association : Demandes, instruction, commission, décisions, acomptes, soldes et bilans, avec les enveloppes par politique. Utiliser dès que quelqu'un veut remplacer le tableau des demandes, celui de la commission, celui des versements, et le pense-bête des bilans à réclamer, refaire cette base avec ses propres mots et ses propres données, l'adapter à des appels à projets, ou parle de : subvention, association, commission, aide aux communes, versement."
+description: "Refait et adapte la base Grist « Subventions, de la demande au bilan » pour une collectivité ou une association : Demandes, instruction, commission, versements et bilans, avec les enveloppes. Sept pages, aucun tableau à déchiffrer. Utiliser dès que quelqu'un veut remplacer le tableau des demandes, celui de la commission, celui des versements, et le pense-bête des bilans à réclamer, refaire cette base avec ses propres mots et ses propres données, l'adapter à des appels à projets, ou parle de : subvention, association, commission, aide aux communes, versement."
 license: EUPL-1.2
 ---
 
@@ -20,22 +20,26 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 ## Ce que contient la base
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
-| Dispositifs et enveloppes | liste de réglage | 5 | 3 |
-| Organismes | ce qu'on suit | 6 | 2 |
-| Dossiers | ce qu'on suit | 17 | 9 |
-| Décisions de commission | ce qui se passe | 5 | 1 |
-| Versements | ce qui se passe | 6 | 2 |
+| Enveloppes | liste de réglage | 6 | 3 |
+| Organismes | ce qu'on suit | 7 | 2 |
+| Dossiers | ce qu'on suit | 18 | 9 |
+| Décisions de commission | ce qui se passe | 6 | 1 |
+| Versements | ce qui se passe | 7 | 2 |
+| Équipe | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
-Écrans : « Guichet unique » (`ecrans/guichet-unique.html`) ; « Tableau de bord » (`ecrans/tableau-de-bord.html`).
-Actions du guichet : « voir », « dossier », « decision », « versement », « organisme », « suivre », « importer », « dossier ».
+Écrans : « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 📁 SUIVRE LES DOSSIERS » (`ecrans/suivre-les-dossiers.html`) ; « 🔹 Commission » (`ecrans/commission.html`) ; « 🔹 Versements » (`ecrans/versements.html`) ; « 🔹 Organismes » (`ecrans/organismes.html`) ; « RENDRE COMPTE » (`ecrans/rendre-compte.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`).
+Actions du guichet : « voir », « dossier », « decision », « versement », « organisme », « suivre », « importer », « dossier-entier ».
 
 ## Déroulé
 ### 1. Montrer
 Remettre `assets/bases-types/subventions.grist` (dans Grist : **Ajouter > Importer un document**), ou l'essai sans compte : https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions
 À faire essayer :
-- « Enregistrer une décision » : le dossier change de situation tout seul
-- « Voir un organisme » : toutes ses aides, année après année
-- Tableau de bord, onglet « Cartes » : montants par commune ou intercommunalité
+- « Suivre les dossiers » : cliquer « Dossier complet », il part en commission tout seul
+- « Commission » : « Noter la décision », l'enveloppe se vide et le versement à faire apparaît
+- « Organismes » : ouvrir un nom, toutes ses aides sont là
+- « Rendre compte », onglet « Cartes » : montants par commune ou intercommunalité
 
 Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
 
@@ -51,7 +55,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 
 ### 3. Adapter
 Copier `assets/bases-types/subventions.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : « Dispositifs et enveloppes » ;
+- **les listes d'abord** : « Enveloppes », « Équipe » ;
 - **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.

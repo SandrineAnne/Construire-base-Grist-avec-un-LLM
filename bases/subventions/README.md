@@ -14,9 +14,10 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 **À la place de** : le tableau des demandes, celui de la commission, celui des versements, et le pense-bête des bilans à réclamer.
 
 **À essayer**
-- « Enregistrer une décision » : le dossier change de situation tout seul
-- « Voir un organisme » : toutes ses aides, année après année
-- Tableau de bord, onglet « Cartes » : montants par commune ou intercommunalité
+- « Suivre les dossiers » : cliquer « Dossier complet », il part en commission tout seul
+- « Commission » : « Noter la décision », l'enveloppe se vide et le versement à faire apparaît
+- « Organismes » : ouvrir un nom, toutes ses aides sont là
+- « Rendre compte », onglet « Cartes » : montants par commune ou intercommunalité
 
 | Je débute | Je connais un peu Grist | Je développe |
 |---|---|---|
@@ -37,27 +38,35 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. [`preparer-import-grist.html`](../../construire-base-grist/assets/outils-navigateur/) prépare toutes les tables d'un coup, sur votre poste. [Comment s'en servir](../../construire-base-grist/references/reprise-donnees.md).
 
 ## Je connais un peu Grist : l'adapter
-**D'abord les listes.** Remplacer les valeurs inventées de : « Dispositifs et enveloppes ». Le reste suit.
+**D'abord les listes.** Remplacer les valeurs inventées de : « Enveloppes », « Équipe ». Le reste suit.
 
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
-| Dispositifs et enveloppes | liste de réglage | 5 | 3 |
-| Organismes | ce qu'on suit | 6 | 2 |
-| Dossiers | ce qu'on suit | 17 | 9 |
-| Décisions de commission | ce qui se passe | 5 | 1 |
-| Versements | ce qui se passe | 6 | 2 |
+| Enveloppes | liste de réglage | 6 | 3 |
+| Organismes | ce qu'on suit | 7 | 2 |
+| Dossiers | ce qu'on suit | 18 | 9 |
+| Décisions de commission | ce qui se passe | 6 | 1 |
+| Versements | ce qui se passe | 7 | 2 |
+| Équipe | liste de réglage | 2 | – |
+| Contrôles | suivi | 8 | 4 |
+| Entretien | ce qui se passe | 9 | 2 |
 
 **Les écrans, à copier-coller.** Ouvrir le code, tout copier. Dans Grist : ajouter une vue « Widget Creator » (« Custom Widget Builder » sur une ancienne version), coller, choisir la table et donner l'accès complet. Les réglages (tables, colonnes, mots) sont dans le bloc `CONFIG`, en tête du code.
 
 | Page | Ce qu'elle fait | Code prêt à coller | Modèle d'origine |
 |---|---|---|---|
-| Guichet unique | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
-| Tableau de bord | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`tableau-de-bord.html`](ecrans/tableau-de-bord.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
+| GUICHET UNIQUE | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
+| 📁 SUIVRE LES DOSSIERS | Où en est chaque demande, et le geste suivant | [`suivre-les-dossiers.html`](ecrans/suivre-les-dossiers.html) | [`dossiers.js`](../../construire-base-grist/assets/bases-types/subventions/dossiers.js) |
+| 🔹 Commission | L'ordre du jour, les décisions, et ce qui resterait dans chaque enveloppe | [`commission.html`](ecrans/commission.html) | [`commission.js`](../../construire-base-grist/assets/bases-types/subventions/commission.js) |
+| 🔹 Versements | Ce qui est à payer, et ce qui est payé, mois par mois | [`versements.html`](ecrans/versements.html) | [`versements.js`](../../construire-base-grist/assets/bases-types/subventions/versements.js) |
+| 🔹 Organismes | Un organisme, son contact, tout ce qu'il a reçu | [`organismes.html`](ecrans/organismes.html) | [`organismes.js`](../../construire-base-grist/assets/bases-types/subventions/organismes.js) |
+| RENDRE COMPTE | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`rendre-compte.html`](ecrans/rendre-compte.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
+| 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
 
 Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`subventions.json`](../../construire-base-grist/assets/bases-types/subventions.json)** : 5 tables, 39 colonnes dont 17 calculées, 2 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`subventions.json`](../../construire-base-grist/assets/bases-types/subventions.json)** : 8 tables, 63 colonnes dont 23 calculées, 7 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist

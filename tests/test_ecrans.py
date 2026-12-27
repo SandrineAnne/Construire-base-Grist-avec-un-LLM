@@ -47,6 +47,31 @@ def test_ecrans_essayes(tmp_path, nav):
     assert r.returncode == 0 and ' 0 défaut' in r.stdout, r.stdout[-1500:] + r.stderr[-800:]
 
 
+BASES = [p for p in sorted((SKILL / 'assets/bases-types').glob('*.json')) if '"sans_tableaux": true' in p.read_text(encoding='utf-8')]
+
+
+@pytest.mark.parametrize('base', BASES, ids=lambda p: p.stem)
+@pytest.mark.parametrize('nav', [[], ['--firefox']], ids=['chromium', 'firefox'])
+def test_ecrans_des_bases(tmp_path, base, nav):
+    """Les écrans de chaque base prête, avec ses données inventées et ses formules déjà calculées par Grist."""
+    pytest.importorskip('playwright')
+    r = lancer(SKILL / 'scripts', 'exporter_donnees_test.py', str(base.with_suffix('.grist')), '--dossier', str(tmp_path)); assert r.returncode == 0, r.stderr
+    r = lancer(E, 'tester.py', '--donnees', str(tmp_path / 'donnees.json'), '--types', str(tmp_path / 'types.json'), '--ecrans', str(RACINE / 'bases' / base.stem / 'ecrans'), *nav)
+    if "Executable doesn't exist" in r.stderr:
+        pytest.skip('navigateur absent')
+    assert r.returncode == 0 and ' 0 défaut' in r.stdout and r.stdout.count('✓') >= 3, r.stdout[-1500:] + r.stderr[-800:]
+
+
+@pytest.mark.parametrize('base', BASES, ids=lambda p: p.stem)
+def test_mise_a_jour_publiee(base):
+    """Le dépôt publie les écrans de chaque base : la page « Entretenir la base » les compare à ceux en service."""
+    d = RACINE / 'bases' / base.stem / 'ecrans'; v = json.loads((d / 'versions.json').read_text(encoding='utf-8')); t = (d / 'entretenir-la-base.html').read_text(encoding='utf-8')
+    assert f'https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/bases/{base.stem}/ecrans/' in t and v['dit']
+    for e in v['ecrans']:
+        assert hashlib.sha256((d / e['fichier']).read_bytes()).hexdigest() == e['sha256'] and f"<title>{e['titre']}</title>" in (d / e['fichier']).read_text(encoding='utf-8')
+    assert len(v['ecrans']) == len({e['titre'] for e in v['ecrans']}) == len(list(d.glob('*.html')))
+
+
 def test_publication_et_empreintes(tmp_path):
     d, site = copie(tmp_path), tmp_path / 'site'
     assert lancer(d, 'assembler.py', '--types', 'exemple/types.json', '--publier', str(site)).returncode == 0

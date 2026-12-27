@@ -1,27 +1,42 @@
 {
  "base": "Subventions, de la demande au bilan (démo)",
- "resume": "Demandes, instruction, commission, décisions, acomptes, soldes et bilans, avec les enveloppes par politique.",
+ "version": "2.0.0",
+ "nouveautes": [
+  {
+   "version": "2.0.0",
+   "date": "2026-12-27",
+   "dit": [
+    "Des écrans à la place des tableaux : dossiers, commission, versements, organismes.",
+    "« Entretenir la base » : neuf contrôles, six gestes, les exemples s'effacent d'un clic.",
+    "« Importer un dossier entier », au guichet, s'ouvre enfin."
+   ]
+  }
+ ],
+ "resume": "Demandes, instruction, commission, versements et bilans, avec les enveloppes. Sept pages, aucun tableau à déchiffrer.",
  "a_essayer": [
-  "« Enregistrer une décision » : le dossier change de situation tout seul",
-  "« Voir un organisme » : toutes ses aides, année après année",
-  "Tableau de bord, onglet « Cartes » : montants par commune ou intercommunalité"
+  "« Suivre les dossiers » : cliquer « Dossier complet », il part en commission tout seul",
+  "« Commission » : « Noter la décision », l'enveloppe se vide et le versement à faire apparaît",
+  "« Organismes » : ouvrir un nom, toutes ses aides sont là",
+  "« Rendre compte », onglet « Cartes » : montants par commune ou intercommunalité"
  ],
  "mots_cles": ["subvention", "association", "commission", "aide aux communes", "versement"],
+ "equipe": ["Instruction des dossiers", "Secrétariat de la commission", "Comptabilité", "Responsable du service"],
  "tables": [
   {
    "id": "Dispositifs",
    "role": "referentiel",
-   "libelle": "Dispositifs et enveloppes",
-   "description": "",
+   "libelle": "Enveloppes",
+   "description": "Une enveloppe par politique : son montant, ce qui est accordé, ce qui reste.",
    "colonnes": [
-    {"id": "Libelle", "libelle": "Dispositif", "type": "Text", "cle": true},
-    {"id": "Enveloppe", "libelle": "Enveloppe annuelle", "type": "Numeric", "unite": "€"},
+    {"id": "Libelle", "libelle": "Enveloppe", "type": "Text", "cle": true},
+    {"id": "Enveloppe", "libelle": "Montant de l'enveloppe", "type": "Numeric", "unite": "€"},
+    {"id": "Ouverte_le", "libelle": "Compter les décisions depuis le", "type": "Date"},
     {
      "id": "Accorde",
-     "libelle": "Accordé cette année",
+     "libelle": "Accordé",
      "type": "Numeric",
      "unite": "€",
-     "formule": "SUM(d.Montant_accorde for d in Dossiers.lookupRecords(Dispositif=$Libelle) if d.Commission_le and d.Commission_le.year == TODAY().year)"
+     "formule": "SUM(d.Montant_accorde for d in Dossiers.lookupRecords(Dispositif=$id) if d.Commission_le and (not $Ouverte_le or d.Commission_le >= $Ouverte_le))"
     },
     {"id": "Reste", "libelle": "Reste à attribuer", "type": "Numeric", "unite": "€", "formule": "($Enveloppe or 0) - $Accorde"},
     {
@@ -29,7 +44,7 @@
      "libelle": "Demandes en attente",
      "type": "Numeric",
      "unite": "€",
-     "formule": "SUM(d.Montant_demande for d in Dossiers.lookupRecords(Dispositif=$Libelle) if d.Situation in (\"À compléter\", \"À présenter en commission\", \"À instruire\"))"
+     "formule": "SUM(d.Montant_demande for d in Dossiers.lookupRecords(Dispositif=$id) if d.Situation in (\"À compléter\", \"À présenter en commission\", \"À instruire\"))"
     }
    ]
   },
@@ -62,7 +77,7 @@
     {"id": "Libelle", "libelle": "Dossier", "type": "Text", "cle": true, "formule": "\"%s · %s · %s\" % ($Numero, $Organisme.Nom, $Objet or \"\")"},
     {"id": "Numero", "libelle": "N°", "type": "Text", "formule": "\"%s-%03d\" % ($Depose_le.year if $Depose_le else \"SD\", $id)"},
     {"id": "Organisme", "libelle": "Organisme", "type": "Ref:Organismes"},
-    {"id": "Dispositif", "libelle": "Dispositif", "type": "Choice", "choix": ["Vie associative", "Sport", "Culture", "Aide aux communes"]},
+    {"id": "Dispositif", "libelle": "Enveloppe", "type": "Ref:Dispositifs"},
     {"id": "Objet", "libelle": "Objet", "type": "Text"},
     {"id": "Depose_le", "libelle": "Déposé le", "type": "Date"},
     {"id": "Cout_projet", "libelle": "Coût du projet", "type": "Numeric", "unite": "€"},
@@ -133,15 +148,9 @@
    "id": "Versements",
    "role": "evenement",
    "libelle": "Versements",
-   "description": "",
+   "description": "Ce qui est payé, acompte ou solde. Le paiement lui-même se fait dans le logiciel financier.",
    "colonnes": [
-    {
-     "id": "Libelle",
-     "libelle": "Versement",
-     "type": "Text",
-     "cle": true,
-     "formule": "\"%s · %s · %s €\" % ($Dossier.Numero, $Nature or \"\", $Montant or 0)"
-    },
+    {"id": "Libelle", "libelle": "Versement", "type": "Text", "cle": true, "formule": "\"%s · %s · %s €\" % ($Dossier.Numero, $Nature or \"\", $Montant or 0)"},
     {"id": "Dossier", "libelle": "Dossier", "type": "Ref:Dossiers"},
     {"id": "Organisme", "libelle": "Organisme", "type": "Ref:Organismes", "formule": "$Dossier.Organisme"},
     {"id": "Le", "libelle": "Le", "type": "Date"},
@@ -150,16 +159,127 @@
    ]
   }
  ],
+ "controles": [
+  {
+   "cle": "organismes",
+   "controle": "Aucun organisme n'est inscrit deux fois",
+   "que_faire": "« Organismes » : garder la bonne fiche, y rattacher les dossiers, supprimer l'autre.",
+   "gravite": "À corriger",
+   "formule": "import unicodedata\nsimple = lambda t: \"\".join(c for c in unicodedata.normalize(\"NFD\", (t or \"\").lower()) if c.isalnum())\nvus, r = {}, []\nfor x in Organismes.all:\n  n = (simple(x.Nom), simple(x.Commune))\n  if n in vus:\n    r.append(x.Nom)\n  vus[n] = 1\nreturn r"
+  },
+  {
+   "cle": "incomplets",
+   "controle": "Chaque dossier a un organisme, une enveloppe, un montant et une date",
+   "que_faire": "« Suivre les dossiers » : ouvrir le dossier et compléter.",
+   "gravite": "À corriger",
+   "formule": "return [d.Numero for d in Dossiers.all if not (d.Organisme and d.Dispositif and d.Montant_demande and d.Depose_le)]"
+  },
+  {
+   "cle": "accords",
+   "controle": "Chaque accord a un montant, chaque refus n'en a pas",
+   "que_faire": "« Commission » : ouvrir la décision et corriger le montant.",
+   "gravite": "À corriger",
+   "formule": "return [x.Dossier.Numero for x in Decisions.all if (x.Decision == \"Accordé\") != bool(x.Montant)]"
+  },
+  {
+   "cle": "decisions",
+   "controle": "Un dossier a une seule décision définitive",
+   "que_faire": "« Commission » : garder la bonne décision, supprimer l'autre.",
+   "gravite": "À corriger",
+   "formule": "return [d.Numero for d in Dossiers.all if len([x for x in Decisions.lookupRecords(Dossier=d.id) if x.Decision != \"Ajourné\"]) > 1]"
+  },
+  {
+   "cle": "versements",
+   "controle": "Aucun dossier n'a reçu plus que son aide",
+   "que_faire": "« Versements » : ouvrir le versement en trop et le corriger.",
+   "gravite": "À corriger",
+   "formule": "return [d.Numero for d in Dossiers.all if (d.Verse or 0) > (d.Montant_accorde or 0)]"
+  },
+  {
+   "cle": "enveloppes",
+   "controle": "Aucune enveloppe n'est dépassée",
+   "que_faire": "« Commission », en bas : revoir le montant de l'enveloppe.",
+   "gravite": "À suivre",
+   "formule": "return [x.Libelle for x in Dispositifs.all if (x.Reste or 0) < 0]"
+  },
+  {
+   "cle": "annee",
+   "controle": "Chaque enveloppe a moins d'un an",
+   "que_faire": "« Commission », en bas : changer la date et le montant.",
+   "gravite": "À suivre",
+   "formule": "return [x.Libelle for x in Dispositifs.all if not x.Ouverte_le or (TODAY() - x.Ouverte_le).days > 366]"
+  },
+  {
+   "cle": "oublies",
+   "controle": "Aucune demande n'attend depuis plus de quatre mois",
+   "que_faire": "« Suivre les dossiers » : relancer l'organisme, ou présenter le dossier.",
+   "gravite": "À suivre",
+   "formule": "return [d.Numero for d in Dossiers.all if d.Situation in (\"À instruire\", \"À compléter\", \"À présenter en commission\") and d.Depose_le and (TODAY() - d.Depose_le).days > 120]"
+  }
+ ],
+ "entretien": [
+  {
+   "geste": "Lire les contrôles et corriger",
+   "pourquoi": "Une erreur vue le lendemain se corrige en une minute.",
+   "comment": "En haut de cette page, commencer par « À corriger ».",
+   "tous_les": 7,
+   "fonction": 1,
+   "suppleant": 4,
+   "fait_le": "J-5"
+  },
+  {
+   "geste": "Réclamer les bilans en retard",
+   "pourquoi": "Sans bilan, le solde ne peut pas être versé.",
+   "comment": "« Suivre les dossiers », station « Bilan » : copier la relance et l'envoyer.",
+   "tous_les": 30,
+   "fonction": 1,
+   "suppleant": 2,
+   "fait_le": "J-41"
+  },
+  {
+   "geste": "Garder une copie de la base",
+   "pourquoi": "Une panne ou une erreur ne prévient pas.",
+   "comment": "Dans Grist, icône de partage en haut à droite, puis « Télécharger ». Ranger le fichier sur le réseau du service.",
+   "tous_les": 30,
+   "fonction": 4,
+   "suppleant": 1
+  },
+  {
+   "geste": "Ouvrir les enveloppes de la nouvelle année",
+   "pourquoi": "Les décisions de l'an dernier ne doivent plus compter.",
+   "comment": "« Commission », en bas : changer la date et le montant de chaque enveloppe.",
+   "tous_les": 365,
+   "fonction": 4,
+   "suppleant": 3,
+   "fait_le": "J-230"
+  },
+  {
+   "geste": "Revoir qui a accès",
+   "pourquoi": "Les équipes changent, les accès restent.",
+   "comment": "Dans Grist, icône de partage, puis « Gérer les accès ».",
+   "tous_les": 180,
+   "fonction": 4,
+   "suppleant": 1,
+   "fait_le": "J-20"
+  },
+  {
+   "geste": "Ajouter une question ou une information à suivre",
+   "pourquoi": "Le service change, la base suit.",
+   "comment": "Dans « Données source », ajouter une colonne à la table : elle apparaît toute seule au bas de la fiche.",
+   "fonction": 4,
+   "suppleant": 1
+  }
+ ],
  "widgets": [
   {
-   "page": "Guichet unique",
+   "page": "GUICHET UNIQUE",
    "modele": "guichet.html",
    "table": "Organismes",
    "config": {
     "titre": "Guichet unique",
     "sousTitre": "De la demande au solde : dossiers, commission, décisions, versements et bilans.",
     "recherche": "Un organisme, une commune, ou une action (« dossier », « versement »)…",
-    "affichage": {"Organismes": "Nom", "Dossiers": "Libelle"},
+    "affichage": {"Organismes": "Nom", "Dossiers": "Libelle", "Dispositifs": "Libelle"},
     "alias": {},
     "aide": {
      "appli": "guichet-subventions",
@@ -179,7 +299,7 @@
      ["Consulter", ["voir"]],
      ["Saisir", ["dossier", "decision", "versement", "organisme"]],
      ["Suivre", ["suivre"]],
-     ["Reprendre des fichiers Excel", ["importer", "dossier"]]
+     ["Reprendre des fichiers Excel", ["importer", "dossier-entier"]]
     ],
     "debut": {
      "intro": "Inutile de connaître les tableaux de la base : partir de ce qui arrive, le guichet ouvre la bonne page.",
@@ -199,19 +319,11 @@
     },
     "chiffres": [
      {"libelle": "dossier(s) à compléter", "table": "Dossiers", "action": "suivre", "si": {"col": "Situation", "egal": "À compléter"}, "alerte": true},
-     {
-      "libelle": "dossier(s) prêt(s) pour la commission",
-      "table": "Dossiers",
-      "action": "decision",
-      "si": {"col": "Situation", "egal": "À présenter en commission"}
-     },
+     {"libelle": "dossier(s) prêt(s) pour la commission", "table": "Dossiers", "action": "decision", "si": {"col": "Situation", "egal": "À présenter en commission"}},
      {"libelle": "bilan(s) à réclamer", "table": "Dossiers", "action": "suivre", "si": {"col": "Situation", "egal": "Bilan à réclamer"}, "alerte": true},
      {"libelle": "organisme(s)", "table": "Organismes", "action": "voir"}
     ],
-    "tableur": [
-     {"avant": "J’avais un tableau par commission", "action": "decision"},
-     {"avant": "Je suivais les acomptes dans un autre fichier", "action": "versement"}
-    ],
+    "tableur": [{"avant": "J’avais un tableau par commission", "action": "decision"}, {"avant": "Je suivais les acomptes dans un autre fichier", "action": "versement"}],
     "actions": [
      {
       "id": "voir",
@@ -253,11 +365,7 @@
         "table": "Versements",
         "lien": "Organisme",
         "actions": ["versement"],
-        "colonnes": [
-         {"col": "Le", "libelle": "Le", "type": "date"},
-         {"col": "Nature", "libelle": "Nature"},
-         {"col": "Montant", "libelle": "Montant", "type": "nombre", "unite": "€"}
-        ],
+        "colonnes": [{"col": "Le", "libelle": "Le", "type": "date"}, {"col": "Nature", "libelle": "Nature"}, {"col": "Montant", "libelle": "Montant", "type": "nombre", "unite": "€"}],
         "tri": {"col": "Le", "sens": "desc"}
        }
       ]
@@ -280,14 +388,7 @@
         "garder": true,
         "syn": ["association", "bénéficiaire", "demandeur", "commune"]
        },
-       {
-        "col": "Dispositif",
-        "libelle": "Dispositif",
-        "type": "choix",
-        "choix": ["Vie associative", "Sport", "Culture", "Aide aux communes"],
-        "oblig": true,
-        "syn": ["aide", "politique"]
-       },
+       {"col": "Dispositif", "libelle": "Enveloppe", "type": "ref", "table": "Dispositifs", "oblig": true, "syn": ["dispositif", "aide", "politique"]},
        {"col": "Objet", "libelle": "Objet", "type": "texte", "oblig": true, "syn": ["projet", "intitulé", "nature"]},
        {"col": "Depose_le", "libelle": "Déposé le", "type": "date", "oblig": true, "def": "aujourdhui", "syn": ["date", "reçu le"]},
        {"col": "Montant_demande", "libelle": "Montant demandé", "type": "nombre", "oblig": true, "unite": "€", "syn": ["demande", "subvention demandée"]},
@@ -358,12 +459,7 @@
       "etiquette": "Situation",
       "date": "Depose_le",
       "par": {"table": "Organismes", "col": "Organisme", "libelle": "Organisme"},
-      "statut": {
-       "col": "Avancement",
-       "libelle": "Statut",
-       "choix": ["Déposé", "Pièces manquantes", "En instruction", "Bilan reçu, clos"],
-       "clos": ["Bilan reçu, clos"]
-      },
+      "statut": {"col": "Avancement", "libelle": "Statut", "choix": ["Déposé", "Pièces manquantes", "En instruction", "Bilan reçu, clos"], "clos": ["Bilan reçu, clos"]},
       "suite": {"col": "Suite", "libelle": "Suite donnée"}
      },
      {
@@ -378,7 +474,7 @@
       "memoire": {"table": "Modeles_import", "titres": "Titres", "cible": "Cible", "correspondance": "Correspondance"}
      },
      {
-      "id": "dossier",
+      "id": "dossier-entier",
       "type": "dossier",
       "icone": "📁",
       "libelle": "Importer un dossier entier",
@@ -386,25 +482,27 @@
       "intro": "Pour reprendre d’un coup ce qui existe déjà dans des fichiers. Le bilan s’affiche avant d’importer.",
       "mots": "dossier répertoire tous fichiers excel reprise",
       "importer": "importer",
-      "journal": {
-       "table": "Imports",
-       "date": "Date_import",
-       "fichier": "Fichier",
-       "chemin": "Dossier",
-       "empreinte": "Empreinte",
-       "bilan": "Bilan",
-       "verifie": "Verifie"
-      }
+      "journal": {"table": "Imports", "date": "Date_import", "fichier": "Fichier", "chemin": "Dossier", "empreinte": "Empreinte", "bilan": "Bilan", "verifie": "Verifie"}
      }
     ]
    }
   },
+  {"page": "📁 SUIVRE LES DOSSIERS", "ecran": "subventions/dossiers.js", "table": "Dossiers", "dit": "Où en est chaque demande, et le geste suivant"},
   {
-   "page": "Tableau de bord",
+   "page": "🔹 Commission",
+   "ecran": "subventions/commission.js",
+   "table": "Decisions",
+   "dans": 1,
+   "dit": "L'ordre du jour, les décisions, et ce qui resterait dans chaque enveloppe"
+  },
+  {"page": "🔹 Versements", "ecran": "subventions/versements.js", "table": "Versements", "dans": 1, "dit": "Ce qui est à payer, et ce qui est payé, mois par mois"},
+  {"page": "🔹 Organismes", "ecran": "subventions/organismes.js", "table": "Organismes", "dans": 1, "dit": "Un organisme, son contact, tout ce qu'il a reçu"},
+  {
+   "page": "RENDRE COMPTE",
    "modele": "indicateurs.html",
    "table": "Dossiers",
    "config": {
-    "titre": "Subventions",
+    "titre": "Rendre compte",
     "organisation": "Organisation · service",
     "source": "base Grist, données fictives",
     "objet": {"un": "dossier", "des": "dossiers"},
@@ -416,445 +514,382 @@
      {"col": "Reste_a_verser", "l": "Reste à verser", "agg": "somme", "unite": "€"}
     ],
     "alertes": [{"l": "À compléter", "col": "Situation", "valeurs": ["À compléter"]}, {"l": "Bilan à réclamer", "col": "Situation", "valeurs": ["Bilan à réclamer"]}],
-    "personnes": false
+    "personnes": false,
+    "effets": false
    }
+  },
+  {
+   "page": "🔧 ENTRETENIR LA BASE",
+   "ecran": "entretenir.js",
+   "table": "Controles_base",
+   "dit": "Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples"
   }
  ],
- "menu": {"premier": ["Dossiers", "Organismes", "Dispositifs"]},
+ "menu": {"sans_tableaux": true},
  "donnees_fictives": {
   "Dispositifs": [
-   {"Libelle": "Vie associative", "Enveloppe": 20000},
-   {"Libelle": "Sport", "Enveloppe": 45000},
-   {"Libelle": "Culture", "Enveloppe": 80000},
-   {"Libelle": "Aide aux communes", "Enveloppe": 600000}
+   {"Libelle": "Vie associative", "Enveloppe": 20000, "Ouverte_le": "J-230"},
+   {"Libelle": "Sport", "Enveloppe": 30000, "Ouverte_le": "J-230"},
+   {"Libelle": "Culture", "Enveloppe": 80000, "Ouverte_le": "J-230"},
+   {"Libelle": "Aide aux communes", "Enveloppe": 480000, "Ouverte_le": "J-230"}
   ],
   "Organismes": [
-   {"Nom": "Harmonie municipale (démo)", "Commune": "Le Fonlisac", "Type": "Association", "Courriel": "contact00@exemple.fr"},
-   {"Nom": "Club de handball du Val (démo)", "Commune": "Les Villis-le-Haut", "Type": "Association", "Courriel": "contact01@exemple.fr"},
-   {"Nom": "Commune de Chavent (démo)", "Commune": "Les Morcour", "Type": "Commune", "Courriel": "contact02@exemple.fr"},
-   {"Nom": "Commune de Préprécourt (démo)", "Commune": "Montnayac-la-Forêt", "Type": "Commune", "Courriel": "contact03@exemple.fr"},
-   {"Nom": "Ciné-club des Prés (démo)", "Commune": "La Lisval-en-Bocage", "Type": "Association", "Courriel": "contact04@exemple.fr"},
-   {
-    "Nom": "Communauté de communes du Val Fictif (démo)",
-    "Commune": "Chabruac-en-Bocage",
-    "Type": "Intercommunalité",
-    "Courriel": "contact05@exemple.fr"
-   },
-   {"Nom": "Collège des Tilleuls (démo)", "Commune": "Chavent", "Type": "Établissement scolaire", "Courriel": "contact06@exemple.fr"},
-   {"Nom": "Les Amis du moulin (démo)", "Commune": "Les Chalisy-sur-Lièvre", "Type": "Association", "Courriel": "contact07@exemple.fr"},
-   {"Nom": "Commune des Morcour (démo)", "Commune": "Sainte-Préfony-les-Prés", "Type": "Commune", "Courriel": "contact08@exemple.fr"},
-   {"Nom": "Festival des Lumières (démo)", "Commune": "Les Courventières", "Type": "Association", "Courriel": "contact09@exemple.fr"},
-   {"Nom": "Judo-club du Bocage (démo)", "Commune": "Préprécourt", "Type": "Association", "Courriel": "contact10@exemple.fr"},
-   {"Nom": "Théâtre des Villis (démo)", "Commune": "Le Prébruy-les-Prés", "Type": "Association", "Courriel": "contact11@exemple.fr"}
+   {"Nom": "Harmonie municipale (démo)", "Commune": "Le Fonlisac", "Type": "Association", "Courriel": "contact01@exemple.fr"},
+   {"Nom": "Club de handball du Val (démo)", "Commune": "Les Villis-le-Haut", "Type": "Association", "Courriel": "contact02@exemple.fr"},
+   {"Nom": "Commune de Chavent (démo)", "Commune": "Chavent", "Type": "Commune", "Courriel": "contact03@exemple.fr"},
+   {"Nom": "Commune de Préprécourt (démo)", "Commune": "Préprécourt", "Type": "Commune", "Courriel": "contact04@exemple.fr"},
+   {"Nom": "Ciné-club des Prés (démo)", "Commune": "Le Prébruy-les-Prés", "Type": "Association", "Courriel": "contact05@exemple.fr"},
+   {"Nom": "Communauté de communes du Val Fictif (démo)", "Commune": "Montnayac-la-Forêt", "Type": "Intercommunalité", "Courriel": "contact06@exemple.fr"},
+   {"Nom": "Collège des Tilleuls (démo)", "Commune": "La Lisval-en-Bocage", "Type": "Établissement scolaire", "Courriel": "contact07@exemple.fr"},
+   {"Nom": "Les Amis du moulin (démo)", "Commune": "Les Chalisy-sur-Lièvre", "Type": "Association", "Courriel": "contact08@exemple.fr"},
+   {"Nom": "Commune des Morcour (démo)", "Commune": "Les Morcour", "Type": "Commune", "Courriel": "contact09@exemple.fr"},
+   {"Nom": "Festival des Lumières (démo)", "Commune": "Les Courventières", "Type": "Association", "Courriel": "contact10@exemple.fr"},
+   {"Nom": "Judo-club du Bocage (démo)", "Commune": "Chabruac-en-Bocage", "Type": "Association", "Courriel": "contact11@exemple.fr"},
+   {"Nom": "Théâtre de Sainte-Préfony (démo)", "Commune": "Sainte-Préfony-les-Prés", "Type": "Association", "Courriel": "contact12@exemple.fr"},
+   {"Nom": "Fanfare de Lanvalac (démo)", "Commune": "Lanvalac", "Type": "Association", "Courriel": "contact13@exemple.fr"},
+   {"Nom": "Commune du Ventlany (démo)", "Commune": "Le Ventlany", "Type": "Commune", "Courriel": "contact14@exemple.fr"},
+   {"Nom": "Collège de Romorcourt (démo)", "Commune": "Romorcourt-en-Bocage", "Type": "Établissement scolaire", "Courriel": "contact15@exemple.fr"}
   ],
   "Dossiers": [
    {
     "Organisme": 1,
-    "Dispositif": "Vie associative",
-    "Objet": "Fonctionnement annuel",
-    "Depose_le": "J-566",
-    "Montant_demande": 1500,
-    "Cout_projet": 2700,
+    "Dispositif": 1,
+    "Objet": "Achat de deux clarinettes",
+    "Depose_le": "J-520",
+    "Montant_demande": 1200,
+    "Cout_projet": 2600,
     "Suite": "",
     "Avancement": "Bilan reçu, clos"
-   },
-   {
-    "Organisme": 6,
-    "Dispositif": "Sport",
-    "Objet": "Achat de matériel",
-    "Depose_le": "J-545",
-    "Montant_demande": 8000,
-    "Cout_projet": 14400,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 11,
-    "Dispositif": "Culture",
-    "Objet": "Saison culturelle",
-    "Depose_le": "J-527",
-    "Montant_demande": 24000,
-    "Cout_projet": 43200,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 4,
-    "Dispositif": "Aide aux communes",
-    "Objet": "Rénovation de la salle des fêtes",
-    "Depose_le": "J-518",
-    "Montant_demande": 45000,
-    "Cout_projet": 81000,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 9,
-    "Dispositif": "Vie associative",
-    "Objet": "Tournoi intercommunal",
-    "Depose_le": "J-508",
-    "Montant_demande": 3000,
-    "Cout_projet": 5400,
-    "Suite": "",
-    "Avancement": "En instruction"
    },
    {
     "Organisme": 2,
-    "Dispositif": "Sport",
-    "Objet": "Restauration du patrimoine",
-    "Depose_le": "J-485",
-    "Montant_demande": 12000,
-    "Cout_projet": 21600,
-    "Suite": "",
-    "Avancement": "Bilan reçu, clos"
-   },
-   {
-    "Organisme": 7,
-    "Dispositif": "Culture",
-    "Objet": "Fonctionnement annuel",
-    "Depose_le": "J-468",
-    "Montant_demande": 8000,
-    "Cout_projet": 14400,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 12,
-    "Dispositif": "Aide aux communes",
-    "Objet": "Achat de matériel",
-    "Depose_le": "J-462",
-    "Montant_demande": 90000,
-    "Cout_projet": 162000,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 5,
-    "Dispositif": "Vie associative",
-    "Objet": "Saison culturelle",
-    "Depose_le": "J-444",
-    "Montant_demande": 4500,
-    "Cout_projet": 8100,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 10,
-    "Dispositif": "Sport",
-    "Objet": "Rénovation de la salle des fêtes",
-    "Depose_le": "J-415",
-    "Montant_demande": 4000,
-    "Cout_projet": 7200,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 3,
-    "Dispositif": "Culture",
-    "Objet": "Tournoi intercommunal",
-    "Depose_le": "J-414",
-    "Montant_demande": 16000,
-    "Cout_projet": 28800,
-    "Suite": "",
-    "Avancement": "Bilan reçu, clos"
-   },
-   {
-    "Organisme": 8,
-    "Dispositif": "Aide aux communes",
-    "Objet": "Restauration du patrimoine",
-    "Depose_le": "J-395",
-    "Montant_demande": 135000,
-    "Cout_projet": 243000,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 1,
-    "Dispositif": "Vie associative",
-    "Objet": "Fonctionnement annuel",
-    "Depose_le": "J-373",
-    "Montant_demande": 1500,
-    "Cout_projet": 2700,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 6,
-    "Dispositif": "Sport",
-    "Objet": "Achat de matériel",
-    "Depose_le": "J-341",
-    "Montant_demande": 8000,
-    "Cout_projet": 14400,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 11,
-    "Dispositif": "Culture",
-    "Objet": "Saison culturelle",
-    "Depose_le": "J-347",
-    "Montant_demande": 24000,
-    "Cout_projet": 43200,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 4,
-    "Dispositif": "Aide aux communes",
-    "Objet": "Rénovation de la salle des fêtes",
-    "Depose_le": "J-325",
-    "Montant_demande": 45000,
-    "Cout_projet": 81000,
-    "Suite": "",
-    "Avancement": "Bilan reçu, clos"
-   },
-   {
-    "Organisme": 9,
-    "Dispositif": "Vie associative",
-    "Objet": "Tournoi intercommunal",
-    "Depose_le": "J-291",
+    "Dispositif": 2,
+    "Objet": "Tournoi des jeunes",
+    "Depose_le": "J-505",
     "Montant_demande": 3000,
-    "Cout_projet": 5400,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 2,
-    "Dispositif": "Sport",
-    "Objet": "Restauration du patrimoine",
-    "Depose_le": "J-279",
-    "Montant_demande": 12000,
-    "Cout_projet": 21600,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 7,
-    "Dispositif": "Culture",
-    "Objet": "Fonctionnement annuel",
-    "Depose_le": "J-266",
-    "Montant_demande": 8000,
-    "Cout_projet": 14400,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 12,
-    "Dispositif": "Aide aux communes",
-    "Objet": "Achat de matériel",
-    "Depose_le": "J-269",
-    "Montant_demande": 90000,
-    "Cout_projet": 162000,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 5,
-    "Dispositif": "Vie associative",
-    "Objet": "Saison culturelle",
-    "Depose_le": "J-226",
-    "Montant_demande": 4500,
-    "Cout_projet": 8100,
+    "Cout_projet": 7400,
     "Suite": "",
     "Avancement": "Bilan reçu, clos"
    },
    {
     "Organisme": 10,
-    "Dispositif": "Sport",
+    "Dispositif": 3,
+    "Objet": "Édition du festival",
+    "Depose_le": "J-498",
+    "Montant_demande": 18000,
+    "Cout_projet": 64000,
+    "Suite": "",
+    "Avancement": "Bilan reçu, clos"
+   },
+   {
+    "Organisme": 13,
+    "Dispositif": 1,
+    "Objet": "Uniformes",
+    "Depose_le": "J-515",
+    "Montant_demande": 1800,
+    "Cout_projet": 3400,
+    "Suite": "",
+    "Avancement": "Bilan reçu, clos"
+   },
+   {
+    "Organisme": 14,
+    "Dispositif": 4,
+    "Objet": "Aire de jeux",
+    "Depose_le": "J-500",
+    "Montant_demande": 24000,
+    "Cout_projet": 60000,
+    "Suite": "",
+    "Avancement": "Bilan reçu, clos"
+   },
+   {
+    "Organisme": 15,
+    "Dispositif": 3,
+    "Objet": "Atelier théâtre",
+    "Depose_le": "J-310",
+    "Montant_demande": 2200,
+    "Cout_projet": 4000,
+    "Suite": "",
+    "Avancement": "Bilan reçu, clos"
+   },
+   {
+    "Organisme": 4,
+    "Dispositif": 4,
     "Objet": "Rénovation de la salle des fêtes",
-    "Depose_le": "J-219",
+    "Depose_le": "J-480",
+    "Montant_demande": 90000,
+    "Cout_projet": 240000,
+    "Suite": "Travaux finis en juin, le bilan est promis.",
+    "Avancement": "En instruction"
+   },
+   {
+    "Organisme": 11,
+    "Dispositif": 2,
+    "Objet": "Tatamis du dojo",
+    "Depose_le": "J-470",
     "Montant_demande": 4000,
-    "Cout_projet": 7200,
+    "Cout_projet": 9800,
+    "Suite": "",
+    "Avancement": "En instruction"
+   },
+   {
+    "Organisme": 5,
+    "Dispositif": 3,
+    "Objet": "Projections en plein air",
+    "Depose_le": "J-450",
+    "Montant_demande": 2500,
+    "Cout_projet": 5200,
     "Suite": "",
     "Avancement": "En instruction"
    },
    {
     "Organisme": 3,
-    "Dispositif": "Culture",
-    "Objet": "Tournoi intercommunal",
-    "Depose_le": "J-220",
-    "Montant_demande": 16000,
-    "Cout_projet": 28800,
+    "Dispositif": 4,
+    "Objet": "Toiture de l’école",
+    "Depose_le": "J-330",
+    "Montant_demande": 120000,
+    "Cout_projet": 310000,
     "Suite": "",
-    "Avancement": "En instruction"
+    "Avancement": "Bilan reçu, clos"
    },
    {
     "Organisme": 8,
-    "Dispositif": "Aide aux communes",
-    "Objet": "Restauration du patrimoine",
-    "Depose_le": "J-202",
-    "Montant_demande": 135000,
-    "Cout_projet": 243000,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 1,
-    "Dispositif": "Vie associative",
-    "Objet": "Fonctionnement annuel",
-    "Depose_le": "J-182",
-    "Montant_demande": 1500,
-    "Cout_projet": 2700,
+    "Dispositif": 3,
+    "Objet": "Restauration de la roue du moulin",
+    "Depose_le": "J-320",
+    "Montant_demande": 9000,
+    "Cout_projet": 21000,
     "Suite": "",
     "Avancement": "En instruction"
    },
    {
     "Organisme": 6,
-    "Dispositif": "Sport",
-    "Objet": "Achat de matériel",
-    "Depose_le": "J-149",
-    "Montant_demande": 8000,
-    "Cout_projet": 14400,
-    "Suite": "",
-    "Avancement": "Bilan reçu, clos"
-   },
-   {
-    "Organisme": 11,
-    "Dispositif": "Culture",
-    "Objet": "Saison culturelle",
-    "Depose_le": "J-130",
-    "Montant_demande": 24000,
-    "Cout_projet": 43200,
+    "Dispositif": 4,
+    "Objet": "Maison de santé intercommunale",
+    "Depose_le": "J-310",
+    "Montant_demande": 150000,
+    "Cout_projet": 820000,
     "Suite": "",
     "Avancement": "En instruction"
    },
    {
-    "Organisme": 4,
-    "Dispositif": "Aide aux communes",
-    "Objet": "Rénovation de la salle des fêtes",
-    "Depose_le": "J-119",
-    "Montant_demande": 45000,
-    "Cout_projet": 81000,
+    "Organisme": 12,
+    "Dispositif": 3,
+    "Objet": "Résidence d’une compagnie",
+    "Depose_le": "J-300",
+    "Montant_demande": 12000,
+    "Cout_projet": 30000,
+    "Suite": "",
+    "Avancement": "Bilan reçu, clos"
+   },
+   {
+    "Organisme": 2,
+    "Dispositif": 2,
+    "Objet": "Formation de trois arbitres",
+    "Depose_le": "J-290",
+    "Montant_demande": 900,
+    "Cout_projet": 1500,
+    "Suite": "",
+    "Avancement": "En instruction"
+   },
+   {
+    "Organisme": 1,
+    "Dispositif": 1,
+    "Objet": "Concert du bicentenaire",
+    "Depose_le": "J-200",
+    "Montant_demande": 3500,
+    "Cout_projet": 8200,
     "Suite": "",
     "Avancement": "En instruction"
    },
    {
     "Organisme": 9,
-    "Dispositif": "Vie associative",
-    "Objet": "Tournoi intercommunal",
-    "Depose_le": "J-122",
-    "Montant_demande": 3000,
-    "Cout_projet": 5400,
-    "Suite": "",
-    "Avancement": "En instruction"
-   },
-   {
-    "Organisme": 2,
-    "Dispositif": "Sport",
-    "Objet": "Restauration du patrimoine",
-    "Depose_le": "J-104",
-    "Montant_demande": 12000,
-    "Cout_projet": 21600,
+    "Dispositif": 4,
+    "Objet": "Accessibilité de la mairie",
+    "Depose_le": "J-190",
+    "Montant_demande": 60000,
+    "Cout_projet": 145000,
     "Suite": "",
     "Avancement": "En instruction"
    },
    {
     "Organisme": 7,
-    "Dispositif": "Culture",
-    "Objet": "Fonctionnement annuel",
-    "Depose_le": "J-67",
-    "Montant_demande": 8000,
-    "Cout_projet": 14400,
+    "Dispositif": 2,
+    "Objet": "Section sportive scolaire",
+    "Depose_le": "J-180",
+    "Montant_demande": 5000,
+    "Cout_projet": 11000,
     "Suite": "",
-    "Avancement": "Bilan reçu, clos"
+    "Avancement": "En instruction"
+   },
+   {
+    "Organisme": 8,
+    "Dispositif": 1,
+    "Objet": "Journées du patrimoine",
+    "Depose_le": "J-175",
+    "Montant_demande": 1500,
+    "Cout_projet": 2900,
+    "Suite": "",
+    "Avancement": "En instruction"
+   },
+   {
+    "Organisme": 10,
+    "Dispositif": 3,
+    "Objet": "Édition du festival",
+    "Depose_le": "J-160",
+    "Montant_demande": 20000,
+    "Cout_projet": 70000,
+    "Suite": "",
+    "Avancement": "En instruction"
+   },
+   {
+    "Organisme": 4,
+    "Dispositif": 4,
+    "Objet": "Éclairage du stade",
+    "Depose_le": "J-150",
+    "Montant_demande": 45000,
+    "Cout_projet": 98000,
+    "Suite": "",
+    "Avancement": "En instruction"
+   },
+   {
+    "Organisme": 11,
+    "Dispositif": 2,
+    "Objet": "Stage d’été pour les adolescents",
+    "Depose_le": "J-140",
+    "Montant_demande": 2800,
+    "Cout_projet": 6000,
+    "Suite": "La commission demande le nombre d’inscrits.",
+    "Avancement": "En instruction"
    },
    {
     "Organisme": 12,
-    "Dispositif": "Aide aux communes",
-    "Objet": "Achat de matériel",
-    "Depose_le": "J-54",
-    "Montant_demande": 90000,
-    "Cout_projet": 162000,
+    "Dispositif": 3,
+    "Objet": "Création jeune public",
+    "Depose_le": "J-75",
+    "Montant_demande": 14000,
+    "Cout_projet": 36000,
     "Suite": "",
+    "Avancement": "En instruction"
+   },
+   {
+    "Organisme": 5,
+    "Dispositif": 3,
+    "Objet": "Nouvel écran",
+    "Depose_le": "J-62",
+    "Montant_demande": 38000,
+    "Cout_projet": 52000,
+    "Suite": "",
+    "Avancement": "En instruction"
+   },
+   {
+    "Organisme": 3,
+    "Dispositif": 4,
+    "Objet": "Voie cyclable du bourg",
+    "Depose_le": "J-58",
+    "Montant_demande": 85000,
+    "Cout_projet": 260000,
+    "Suite": "",
+    "Avancement": "En instruction"
+   },
+   {
+    "Organisme": 2,
+    "Dispositif": 2,
+    "Objet": "Achat d’un minibus",
+    "Depose_le": "J-50",
+    "Montant_demande": 16000,
+    "Cout_projet": 32000,
+    "Suite": "",
+    "Avancement": "En instruction"
+   },
+   {
+    "Organisme": 1,
+    "Dispositif": 1,
+    "Objet": "Tarifs réduits à l’école de musique",
+    "Depose_le": "J-44",
+    "Montant_demande": 4000,
+    "Cout_projet": 12500,
+    "Suite": "",
+    "Avancement": "En instruction"
+   },
+   {
+    "Organisme": 6,
+    "Dispositif": 4,
+    "Objet": "Étude d’un réseau de chaleur",
+    "Depose_le": "J-132",
+    "Montant_demande": 30000,
+    "Cout_projet": 75000,
+    "Suite": "La délibération et le plan de financement.",
     "Avancement": "Pièces manquantes"
    },
    {
-    "Organisme": 5,
-    "Dispositif": "Vie associative",
-    "Objet": "Saison culturelle",
-    "Depose_le": "J-40",
-    "Montant_demande": 4500,
-    "Cout_projet": 8100,
+    "Organisme": 7,
+    "Dispositif": 3,
+    "Objet": "Voyage sur les lieux de mémoire",
+    "Depose_le": "J-38",
+    "Montant_demande": 3200,
+    "Cout_projet": 9000,
+    "Suite": "Le relevé d’identité bancaire du collège.",
+    "Avancement": "Pièces manquantes"
+   },
+   {"Organisme": 9, "Dispositif": 4, "Objet": "Mur du cimetière", "Depose_le": "J-9", "Montant_demande": 22000, "Cout_projet": 48000, "Suite": "", "Avancement": "Déposé"},
+   {
+    "Organisme": 8,
+    "Dispositif": 1,
+    "Objet": "Site internet de l’association",
+    "Depose_le": "J-4",
+    "Montant_demande": 800,
+    "Cout_projet": 1600,
     "Suite": "",
     "Avancement": "Déposé"
-   },
-   {
-    "Organisme": 10,
-    "Dispositif": "Sport",
-    "Objet": "Rénovation de la salle des fêtes",
-    "Depose_le": "J-33",
-    "Montant_demande": 4000,
-    "Cout_projet": 7200,
-    "Suite": "",
-    "Avancement": "En instruction"
    }
   ],
   "Decisions": [
-   {"Dossier": 1, "Le": "J-496", "Decision": "Accordé", "Montant": 1200},
-   {"Dossier": 2, "Le": "J-475", "Decision": "Accordé", "Montant": 4800},
-   {"Dossier": 3, "Le": "J-457", "Decision": "Accordé", "Montant": 24000},
-   {"Dossier": 4, "Le": "J-448", "Decision": "Refusé", "Montant": null},
-   {"Dossier": 5, "Le": "J-438", "Decision": "Accordé", "Montant": 1800},
-   {"Dossier": 6, "Le": "J-415", "Decision": "Accordé", "Montant": 12000},
-   {"Dossier": 7, "Le": "J-398", "Decision": "Accordé", "Montant": 6400},
-   {"Dossier": 8, "Le": "J-392", "Decision": "Accordé", "Montant": 54000},
-   {"Dossier": 9, "Le": "J-374", "Decision": "Refusé", "Montant": null},
-   {"Dossier": 10, "Le": "J-345", "Decision": "Accordé", "Montant": 3200},
-   {"Dossier": 11, "Le": "J-344", "Decision": "Accordé", "Montant": 9600},
-   {"Dossier": 12, "Le": "J-325", "Decision": "Accordé", "Montant": 135000},
-   {"Dossier": 13, "Le": "J-303", "Decision": "Accordé", "Montant": 1200},
-   {"Dossier": 14, "Le": "J-271", "Decision": "Refusé", "Montant": null},
-   {"Dossier": 15, "Le": "J-277", "Decision": "Accordé", "Montant": 24000},
-   {"Dossier": 16, "Le": "J-255", "Decision": "Accordé", "Montant": 36000},
-   {"Dossier": 17, "Le": "J-221", "Decision": "Accordé", "Montant": 1800},
-   {"Dossier": 18, "Le": "J-209", "Decision": "Accordé", "Montant": 12000},
-   {"Dossier": 19, "Le": "J-196", "Decision": "Refusé", "Montant": null},
-   {"Dossier": 20, "Le": "J-199", "Decision": "Accordé", "Montant": 54000},
-   {"Dossier": 21, "Le": "J-156", "Decision": "Accordé", "Montant": 4500},
-   {"Dossier": 22, "Le": "J-149", "Decision": "Accordé", "Montant": 3200},
-   {"Dossier": 23, "Le": "J-150", "Decision": "Accordé", "Montant": 9600},
-   {"Dossier": 24, "Le": "J-132", "Decision": "Refusé", "Montant": null},
-   {"Dossier": 25, "Le": "J-112", "Decision": "Accordé", "Montant": 1200},
-   {"Dossier": 26, "Le": "J-79", "Decision": "Accordé", "Montant": 4800},
-   {"Dossier": 27, "Le": "J-60", "Decision": "Accordé", "Montant": 24000},
-   {"Dossier": 28, "Le": "J-49", "Decision": "Accordé", "Montant": 36000},
-   {"Dossier": 29, "Le": "J-52", "Decision": "Refusé", "Montant": null},
-   {"Dossier": 30, "Le": "J-34", "Decision": "Accordé", "Montant": 12000},
-   {"Dossier": 31, "Le": "J+3", "Decision": "Accordé", "Montant": 6400}
+   {"Dossier": 1, "Le": "J-455", "Decision": "Accordé", "Montant": 1200},
+   {"Dossier": 2, "Le": "J-455", "Decision": "Accordé", "Montant": 2500},
+   {"Dossier": 3, "Le": "J-455", "Decision": "Accordé", "Montant": 15000},
+   {"Dossier": 4, "Le": "J-455", "Decision": "Accordé", "Montant": 1500},
+   {"Dossier": 5, "Le": "J-455", "Decision": "Accordé", "Montant": 20000},
+   {"Dossier": 6, "Le": "J-215", "Decision": "Accordé", "Montant": 2000},
+   {"Dossier": 7, "Le": "J-385", "Decision": "Accordé", "Montant": 70000},
+   {"Dossier": 8, "Le": "J-385", "Decision": "Accordé", "Montant": 3500},
+   {"Dossier": 9, "Le": "J-385", "Decision": "Refusé", "Montant": null},
+   {"Dossier": 10, "Le": "J-215", "Decision": "Accordé", "Montant": 100000},
+   {"Dossier": 11, "Le": "J-215", "Decision": "Accordé", "Montant": 8000},
+   {"Dossier": 12, "Le": "J-215", "Decision": "Accordé", "Montant": 150000},
+   {"Dossier": 13, "Le": "J-215", "Decision": "Accordé", "Montant": 10000},
+   {"Dossier": 14, "Le": "J-215", "Decision": "Refusé", "Montant": null},
+   {"Dossier": 15, "Le": "J-96", "Decision": "Accordé", "Montant": 3000},
+   {"Dossier": 16, "Le": "J-96", "Decision": "Accordé", "Montant": 55000},
+   {"Dossier": 17, "Le": "J-96", "Decision": "Accordé", "Montant": 5000},
+   {"Dossier": 18, "Le": "J-96", "Decision": "Accordé", "Montant": 1500},
+   {"Dossier": 19, "Le": "J-12", "Decision": "Accordé", "Montant": 18000},
+   {"Dossier": 20, "Le": "J-12", "Decision": "Accordé", "Montant": 40000},
+   {"Dossier": 21, "Le": "J-12", "Decision": "Ajourné", "Montant": null}
   ],
   "Versements": [
-   {"Dossier": 1, "Le": "J-476", "Montant": 600, "Nature": "Acompte"},
-   {"Dossier": 1, "Le": "J-266", "Montant": 600, "Nature": "Solde"},
-   {"Dossier": 2, "Le": "J-455", "Montant": 2400, "Nature": "Acompte"},
-   {"Dossier": 3, "Le": "J-437", "Montant": 12000, "Nature": "Acompte"},
-   {"Dossier": 5, "Le": "J-418", "Montant": 900, "Nature": "Acompte"},
-   {"Dossier": 6, "Le": "J-395", "Montant": 6000, "Nature": "Acompte"},
-   {"Dossier": 6, "Le": "J-185", "Montant": 6000, "Nature": "Solde"},
-   {"Dossier": 7, "Le": "J-378", "Montant": 3200, "Nature": "Acompte"},
-   {"Dossier": 8, "Le": "J-372", "Montant": 27000, "Nature": "Acompte"},
-   {"Dossier": 10, "Le": "J-325", "Montant": 1600, "Nature": "Acompte"},
-   {"Dossier": 11, "Le": "J-324", "Montant": 4800, "Nature": "Acompte"},
-   {"Dossier": 11, "Le": "J-114", "Montant": 4800, "Nature": "Solde"},
-   {"Dossier": 12, "Le": "J-305", "Montant": 67500, "Nature": "Acompte"},
-   {"Dossier": 13, "Le": "J-283", "Montant": 600, "Nature": "Acompte"},
-   {"Dossier": 15, "Le": "J-257", "Montant": 12000, "Nature": "Acompte"},
-   {"Dossier": 16, "Le": "J-235", "Montant": 18000, "Nature": "Acompte"},
-   {"Dossier": 16, "Le": "J-25", "Montant": 18000, "Nature": "Solde"},
-   {"Dossier": 17, "Le": "J-201", "Montant": 900, "Nature": "Acompte"},
-   {"Dossier": 18, "Le": "J-189", "Montant": 6000, "Nature": "Acompte"},
-   {"Dossier": 20, "Le": "J-179", "Montant": 27000, "Nature": "Acompte"},
-   {"Dossier": 21, "Le": "J-136", "Montant": 2250, "Nature": "Acompte"},
-   {"Dossier": 21, "Le": "J-8", "Montant": 2250, "Nature": "Solde"},
-   {"Dossier": 22, "Le": "J-129", "Montant": 1600, "Nature": "Acompte"},
-   {"Dossier": 23, "Le": "J-130", "Montant": 4800, "Nature": "Acompte"},
-   {"Dossier": 25, "Le": "J-92", "Montant": 600, "Nature": "Acompte"},
-   {"Dossier": 26, "Le": "J-59", "Montant": 2400, "Nature": "Acompte"},
-   {"Dossier": 26, "Le": "J-8", "Montant": 2400, "Nature": "Solde"},
-   {"Dossier": 27, "Le": "J-40", "Montant": 12000, "Nature": "Acompte"},
-   {"Dossier": 28, "Le": "J-29", "Montant": 18000, "Nature": "Acompte"},
-   {"Dossier": 30, "Le": "J-14", "Montant": 6000, "Nature": "Acompte"},
-   {"Dossier": 31, "Le": "J+23", "Montant": 3200, "Nature": "Acompte"},
-   {"Dossier": 31, "Le": "J-8", "Montant": 3200, "Nature": "Solde"}
+   {"Dossier": 1, "Le": "J-440", "Nature": "Acompte", "Montant": 600},
+   {"Dossier": 1, "Le": "J-300", "Nature": "Solde", "Montant": 600},
+   {"Dossier": 2, "Le": "J-438", "Nature": "Acompte", "Montant": 1250},
+   {"Dossier": 2, "Le": "J-310", "Nature": "Solde", "Montant": 1250},
+   {"Dossier": 3, "Le": "J-436", "Nature": "Acompte", "Montant": 7500},
+   {"Dossier": 3, "Le": "J-280", "Nature": "Solde", "Montant": 7500},
+   {"Dossier": 4, "Le": "J-442", "Nature": "Acompte", "Montant": 750},
+   {"Dossier": 4, "Le": "J-320", "Nature": "Solde", "Montant": 750},
+   {"Dossier": 5, "Le": "J-430", "Nature": "Acompte", "Montant": 10000},
+   {"Dossier": 5, "Le": "J-150", "Nature": "Solde", "Montant": 10000},
+   {"Dossier": 6, "Le": "J-190", "Nature": "Acompte", "Montant": 1000},
+   {"Dossier": 6, "Le": "J-20", "Nature": "Solde", "Montant": 1000},
+   {"Dossier": 7, "Le": "J-360", "Nature": "Acompte", "Montant": 35000},
+   {"Dossier": 8, "Le": "J-362", "Nature": "Acompte", "Montant": 1750},
+   {"Dossier": 10, "Le": "J-190", "Nature": "Acompte", "Montant": 50000},
+   {"Dossier": 11, "Le": "J-195", "Nature": "Acompte", "Montant": 4000},
+   {"Dossier": 12, "Le": "J-188", "Nature": "Acompte", "Montant": 75000},
+   {"Dossier": 13, "Le": "J-192", "Nature": "Acompte", "Montant": 5000},
+   {"Dossier": 13, "Le": "J-40", "Nature": "Solde", "Montant": 5000},
+   {"Dossier": 15, "Le": "J-75", "Nature": "Acompte", "Montant": 1500},
+   {"Dossier": 16, "Le": "J-70", "Nature": "Acompte", "Montant": 27500},
+   {"Dossier": 17, "Le": "J-72", "Nature": "Acompte", "Montant": 2500},
+   {"Dossier": 18, "Le": "J-74", "Nature": "Acompte", "Montant": 750}
   ]
  }
 }

@@ -5,7 +5,7 @@
 
 Une page du menu ne montre jamais un tableau brut. Elle montre un écran pensé pour la personne qui s'en sert, pas pour celle qui gère la base, et réussi dès la première ouverture. Les tableaux existent toujours, dans « Données source », en bas du menu : ils servent à dépanner, à trier, à coller cinquante lignes.
 
-Modèle prêt à régler : `assets/ecrans/` (moteur commun, trois écrans d'exemple, assembleur, essais). Mode d'emploi : `assets/ecrans/LISEZMOI.md`.
+Modèle prêt à régler : `assets/ecrans/` (moteur commun, sept écrans d'exemple, assembleur, essais). Mode d'emploi : `assets/ecrans/LISEZMOI.md`.
 
 ## A. Partir du geste, pas de la table
 
@@ -62,14 +62,15 @@ Une image se choisit pour la question que l'on se pose devant cette table. **Un 
 |---|---|---|
 | Qu'est-ce qui arrive, et quand ? | douze mois, un point par ligne | `o.colonnes` |
 | Où en est chaque chose, sur un chemin ? | des stations reliées, un point par ligne | `o.parcours` |
-| Qu'est-ce qui a changé, qu'est-ce qui vient ? | une ligne avec « aujourd'hui » | `o.ligne` |
-| Quels jours sont pris ? | le calendrier de l'année, on clique sur un jour | grille `.mois` |
+| Qu'est-ce qui a changé, qu'est-ce qui vient ? | une ligne avec « aujourd'hui » | `o.ligne`, `ecrans/changements.js` |
+| A-t-on encore de quoi ? | une barre par enveloppe | `o.barres`, `bases-types/subventions/commission.js` |
+| Quels jours sont pris ? | le calendrier de l'année, on clique sur un jour | `ecrans/calendrier.js` |
 | Combien reste-t-il avant de refaire ? | une jauge sur chaque carte | `jauge` |
 | Quelle part est couverte ? | une jauge et ses deux nombres, « 262 sur 325 » | `jauge` |
-| Qui porte quoi ? | un point par tâche sous chaque nom | `nb` |
+| Qui porte quoi ? | un point par tâche sous chaque nom | `nb`, `ecrans/equipe.js` |
 | Où ? | une carte claire | `indicateurs.html` |
-| Que verra le destinataire ? | un aperçu, pendant la frappe | `apercu` |
-| Que change ce réglage ? | une phrase avec de vraies dates : « réponse avant le 30 décembre » | `carte` |
+| Que verra le destinataire ? | un aperçu, pendant la frappe | `apercu`, `ecrans/annonces.js` |
+| Que change ce réglage ? | une phrase avec de vraies dates : « réponse avant le 30 décembre » | `carte`, `ecrans/equipe.js` |
 
 Une couleur a un seul sens dans toute la base : rouge, à traiter ; jaune, bientôt ou à relire ; vert, fait ; bleu, en attente d'un autre ; gris, rien à faire. Une légende à chaque image.
 
@@ -116,6 +117,8 @@ Le code des écrans vit dans un dépôt, GitHub ou GitLab, avec ses versions. La
 - **L'adresse se change** : une organisation peut tenir sa propre copie. À dire clairement : un écran lit toute la base, on ne prend donc que d'une adresse de confiance.
 
 `python3 assembler.py --publier <dossier du site>` écrit les écrans et `versions.json`.
+
+**Le reste, chaque nuit** : publier une page tirée de la base, ou recevoir un courriel quand un contrôle passe au rouge : `assets/automatique/LISEZMOI.md`. Seules les colonnes nommées sortent, la clé peut seulement lire, et un refus laisse l'ancienne version en place.
 
 ## I. Les règles vivent dans Grist, pas dans l'écran
 

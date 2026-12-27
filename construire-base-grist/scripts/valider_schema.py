@@ -37,7 +37,7 @@ import re
 import sys
 from collections import defaultdict
 
-TYPES = {'Text', 'Numeric', 'Int', 'Bool', 'Date', 'DateTime', 'Choice', 'ChoiceList', 'Attachments'}
+TYPES = {'Any', 'Text', 'Numeric', 'Int', 'Bool', 'Date', 'DateTime', 'Choice', 'ChoiceList', 'Attachments'}
 ROLES = {'referentiel', 'objet', 'evenement', 'suivi', 'alerte', 'document'}
 COULEURS = ('rouge', 'orange', 'jaune', 'vert', 'bleu', 'gris')
 RESERVES = {'id', 'manualSort', 'group', 'count'}

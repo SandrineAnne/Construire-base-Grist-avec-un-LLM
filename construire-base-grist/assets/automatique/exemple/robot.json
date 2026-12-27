@@ -1,0 +1,30 @@
+{
+ "dit": "Exemple : la page publique des subventions accordées, tirée de la base « Subventions ». Pour une vraie base : « base » est l'identifiant du document, « serveur » l'adresse du Grist, et « exemples » disparaît.",
+ "serveur": "",
+ "base": "../../bases-types/subventions.grist",
+ "site": "sortie",
+ "surveiller": {"table": "Controles_base", "colonne": "Etat", "refuse": ["À corriger"], "nom": "Controle"},
+ "pages": [
+  {
+   "fichier": "index.html",
+   "titre": "Les subventions accordées",
+   "role": "Qui a reçu une aide, pour quel projet, et pour quel montant.",
+   "une": "subvention accordée", "des": "subventions accordées",
+   "table": "Dossiers",
+   "garder": {"Situation": ["En cours", "Bilan à réclamer", "Solde à verser", "Clos"]},
+   "colonnes": [
+    {"lire": "Objet", "nom": "Projet"},
+    {"lire": "Organisme.Nom", "nom": "Organisme"},
+    {"lire": "Montant_accorde", "nom": "Montant", "unite": "€", "total": true},
+    {"lire": "Commission_le", "nom": "Décidé le"},
+    {"lire": "Commune", "nom": "Commune"},
+    {"lire": "Dispositif.Libelle", "nom": "Enveloppe", "filtre": true}
+   ],
+   "trier": "-Montant",
+   "au_moins": 5,
+   "baisse_max": 30,
+   "exemples": true
+  }
+ ],
+ "releves": []
+}

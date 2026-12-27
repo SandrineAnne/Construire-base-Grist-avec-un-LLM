@@ -6,7 +6,7 @@ Chaque base de `assets/bases-types/` existe en deux fichiers :
 
 Les communes, organismes, personnes et montants sont inventés.
 
-**À savoir avant d'en partir** : ces bases datent d'avant la règle « des écrans, pas des tableaux » (`ecrans.md`). Leur menu montre encore des tableaux, et la page « Entretenir la base » n'y est pas. En partant de l'une d'elles, remplacer ces pages par des écrans et ajouter `assets/ecrans/ecrans/entretenir.js`.
+**À savoir avant d'en partir** : `subventions` suit la règle « des écrans, pas des tableaux » (`ecrans.md`) ; **c'est le modèle à imiter**. Les dix autres montrent encore des tableaux dans leur menu et n'ont pas la page « Entretenir la base ». En partant de l'une d'elles, faire ses écrans : plus bas, « Des écrans à la place des tableaux ».
 
 ## Laquelle
 | Base | Pour | Mots de l'agent |
@@ -27,7 +27,7 @@ Un besoin qui n'y est pas se rapproche presque toujours de l'une d'elles : *des 
 
 ## Montrer
 1. Remettre le `.grist`. Dans Grist : page d'accueil, **Ajouter** (ou « Nouveau ») > **Importer un document**, choisir le fichier.
-2. La base s'ouvre sur le guichet. La page « Pour aller plus loin » dit quoi essayer.
+2. La base s'ouvre sur le guichet. La page « Pour aller plus loin », quand elle existe, dit quoi essayer.
 3. Les dates ont été calculées le jour où le fichier a été fabriqué : plus il est ancien, plus il montre de retards. Pour des dates du jour, refabriquer.
 4. Si Grist refuse le fichier parce qu'il vient d'une version plus récente (fichiers faits avec Grist 1.7.23), fabriquer la base sur l'instance avec le script.
 
@@ -48,6 +48,22 @@ L'espace est le numéro qui suit `/ws/` dans l'adresse de l'espace de travail. `
 7. **Contrôler**, sans réseau ni clé : `python3 scripts/fabriquer_base.py ma-base.json --controle`. Il dit quelle action vise une colonne absente, quel choix n'existe pas, quelle date est illisible.
 8. **Fabriquer, essayer**, puis poursuivre à l'étape 6 du déroulé (`SKILL.md`). La fiche des utilisateurs sort du même fichier : `python3 scripts/fiche_utilisateur.py ma-base.json -o fiche.html`.
 9. **Poser les droits** avant d'inviter qui que ce soit : `python3 scripts/poser_droits.py --base ma-base.json --simulation` dit ce que chacun pourra faire, puis la même commande les pose (`droits.md`). Cas particuliers dans la clé `"droits"` du fichier.
+
+## Des écrans à la place des tableaux
+Exemple complet : `subventions.json` et le dossier `subventions/`.
+
+1. **Lister les gestes** : qui ouvre, quand, pour faire quoi (`ecrans.md`, A). Un écran par réponse. Pas de réponse, pas d'écran.
+2. **Un réglage par écran**, dans un dossier au nom de la base, à côté du `.json` : `subventions/dossiers.js`. Mode d'emploi : `assets/ecrans/LISEZMOI.md`.
+3. **Le menu** : une ligne par page dans `widgets`, dans l'ordre du menu.
+   ```json
+   {"page": "📁 SUIVRE LES DOSSIERS", "ecran": "subventions/dossiers.js", "table": "Dossiers", "dit": "Où en est chaque demande"},
+   {"page": "🔹 Commission", "ecran": "subventions/commission.js", "table": "Decisions", "dans": 1},
+   {"page": "🔧 ENTRETENIR LA BASE", "ecran": "entretenir.js", "table": "Controles_base"}
+   ```
+   `dans: 1` range la page sous la précédente. Puis `"menu": {"sans_tableaux": true}` : les tableaux restent dans « Données source », le guichet et le tableau de bord prennent la charte des écrans.
+4. **« Entretenir la base »**, en trois clés : `equipe` (des fonctions, jamais des noms), `controles` (`cle`, `controle`, `que_faire`, `gravite`, `formule` : une formule Python qui rend la liste de ce qui cloche) et `entretien` (`geste`, `pourquoi`, `comment`, `tous_les`, `fonction`, `suppleant`, `fait_le`). Le script fabrique les tables, et une colonne « Exemple » qui permet d'effacer toutes les lignes inventées d'un clic.
+5. **Contrôler** (`--controle`) : icône et longueur des noms, colonnes lues qui n'existent pas, table sans écran, page d'entretien oubliée.
+6. **Fabriquer, puis essayer** : `assets/ecrans/tester.py` avec les données du prototype, et le parcours complet dans un vrai Grist.
 
 Avec les vraies données : fabriquer avec `--sans-donnees`, dans l'instance de l'organisation, puis reprise des données (`reprise-donnees.md`). Les listes de réglage gardent leurs valeurs de démonstration : les relire.
 

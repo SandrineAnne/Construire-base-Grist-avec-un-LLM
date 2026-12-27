@@ -6,6 +6,7 @@
 - nombres à la française, fiches qui s'ouvrent l'une l'autre, une fiche « Voir » par table.
 Sur un vrai Grist : tests/test_bases_types_grist_reel.py."""
 import copy
+import shutil
 import datetime as dt
 import json
 import pathlib
@@ -25,11 +26,12 @@ PIEGE = '"><img src=x onerror="window.__xss=1">\'</script>'
 
 
 def base(nom):
-    return json.loads((BASES / f'{nom}.json').read_text(encoding='utf-8'))
+    """La description, étendue : équipe, contrôles et entretien compris quand la base en a."""
+    return fabriquer_base.etendre(json.loads((BASES / f'{nom}.json').read_text(encoding='utf-8')))
 
 
 def guichet(b):
-    return next((w for w in b['widgets'] if w['modele'] == 'guichet.html'), None)
+    return next((w for w in b['widgets'] if w.get('modele') == 'guichet.html'), None)
 
 
 def controle(fichier):
@@ -62,6 +64,7 @@ def test_base_coherente_et_fictive(nom):
     (lambda b: b['donnees_fictives']['Commandes'][0].update(Demandee_le='bientôt'), 'illisible'),
     (lambda b: b['widgets'][0].update(modele='absent.html'), 'absent.html'),
     (lambda b: b['menu']['premier'].append('Rien'), 'Rien'),
+    (lambda b: b['widgets'][0]['config']['actions'].append(copy.deepcopy(b['widgets'][0]['config']['actions'][0])), 'deux actions'),            # la seconde ne s'ouvrirait jamais
     (lambda b: b['widgets'].append({'page': 'Ailleurs', 'modele': '../../../README.md', 'table': 'Budget'}), 'README.md'),      # un écran propre à la base reste dans son dossier
     (lambda b: b['tables'][0]['colonnes'][0].update(defaut='1', formule='2'), 's\'excluent'),
     (lambda b: b['tables'][0]['colonnes'][0].update(defaut='1', defaut_suit=['Nulle_part']), 'Nulle_part'),
@@ -71,6 +74,23 @@ def test_fichier_abime_refuse(tmp_path, abime, message):
     (tmp_path / 'b.json').write_text(json.dumps(b, ensure_ascii=False), encoding='utf-8')
     r = controle(tmp_path / 'b.json')
     assert r.returncode != 0 and message in r.stdout + r.stderr, r.stdout + r.stderr
+
+
+@pytest.mark.parametrize('abime, message', [
+    (lambda b: b['widgets'].pop(), 'Entretenir la base'),
+    (lambda b: b['widgets'][1].update(page='Suivre les dossiers'), 'icône'),
+    (lambda b: b['widgets'][1].update(page='📁 SUIVRE TOUS LES DOSSIERS'), 'icône'),
+    (lambda b: b['widgets'][1].update(ecran='subventions/absent.js'), 'absent.js'),
+    (lambda b: b['widgets'][1].update(ecran='../../../README.md'), 'README.md'),
+    (lambda b: b['widgets'].pop(4), None),                                                         # les organismes restent au guichet : rien n'est perdu
+    (lambda b: b['tables'].append({'id': 'Orpheline', 'role': 'objet', 'libelle': 'Orpheline', 'colonnes': [{'id': 'Nom', 'libelle': 'Nom', 'type': 'Text', 'cle': True}]}), 'Orpheline'),
+    (lambda b: b['tables'][2]['colonnes'].pop(4), 'Objet'),
+])
+def test_base_sans_tableau_au_menu(tmp_path, abime, message):
+    """La règle des écrans se contrôle : « Entretenir la base » présente, une icône et un nom court par page, aucune table sans écran, chaque colonne lue existe."""
+    b = json.loads((BASES / 'subventions.json').read_text(encoding='utf-8')); abime(b); shutil.copytree(BASES / 'subventions', tmp_path / 'subventions')
+    (tmp_path / 'subventions.json').write_text(json.dumps(b, ensure_ascii=False), encoding='utf-8'); r = controle(tmp_path / 'subventions.json')
+    assert (r.returncode == 0) == (message is None) and (message or '') in r.stdout + r.stderr, r.stdout + r.stderr
 
 
 def test_config_ne_ferme_jamais_la_balise():
@@ -211,13 +231,17 @@ def test_fichier_grist_a_jour(nom):
     b = base(nom); f = BASES / f'{nom}.grist'
     c = sqlite3.connect(f'file:{f}?mode=ro', uri=True)
     tables_ = dict(c.execute("select tableId, id from _grist_Tables where summarySourceTable = 0"))
+    au_menu = {x for (x,) in c.execute('select s.parentKey from _grist_Pages p join _grist_Views_section s on s.parentId = p.viewRef')}
+    assert not b['menu'].get('sans_tableaux') or au_menu == {'creator'}, au_menu
     for t in b['tables']:
         cols = {x[0] for x in c.execute('select colId from _grist_Tables_column where parentId = ?', (tables_[t['id']],))}
         assert {k['id'] for k in t['colonnes']} <= cols, t['id']
         assert c.execute(f'select count(*) from "{t["id"]}"').fetchone()[0] == len(b['donnees_fictives'].get(t['id'], [])), t['id']
     codes = [json.loads(o)['html'] for (o,) in c.execute("select options from _grist_Views_section where parentKey = 'creator'") if 'html' in json.loads(o)]
     for w in b['widgets']:
-        assert fabriquer_base.code_widget(w['modele'], w.get('config')) in codes, f'{nom}, page « {w["page"]} » : relancer fabriquer_base.py --sortie (voir references/bases-types.md)'
+        if 'ecran' in w and not shutil.which('npx'):
+            continue                                                                                # sans node, le code n'est pas raccourci : rien à comparer
+        assert fabriquer_base.code_page(w, b, BASES, nom) in codes, f'{nom}, page « {w["page"]} » : relancer fabriquer_base.py --sortie (voir references/bases-types.md)'
     assert c.execute('select count(*) from _gristsys_ActionHistory').fetchone()[0] <= 1
     texte = '\n'.join(c.iterdump()); c.close()
     assert not re.search(r'localhost|/home/', texte)

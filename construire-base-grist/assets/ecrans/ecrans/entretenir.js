@@ -1,15 +1,19 @@
 /* « Entretenir la base » : présente dans TOUTES les bases. Ce qui cloche, ce qui est à refaire, la mise à jour des écrans.
    Tables : Controles_base (remplie de formules, voir LISEZMOI.md) et Entretien. */
 (function () {
+  /* Les tables qui portent des lignes d'exemple (colonne « Exemple ») : fabriquer_base.py les écrit ici. Vide : pas de geste « Effacer les exemples ». */
+  const EX = '__EXEMPLES__'.split(' ').filter(t => /^[A-Z]\w*$/.test(t));
+  const inventes = o => o.libres(EX, y => y.Exemple), combien = o => inventes(o).reduce((n, [, l]) => n + l.length, 0);  // un exemple dont une vraie ligne se sert n'en fait pas partie
   const A = { 'En retard': 0, 'Première fois': 1, 'Bientôt': 2, 'À jour': 3, 'À la demande': 4 };
   ECRAN({
     nom: 'Entretenir la base', pour: '🔒 Réservé au service', role: 'Voir ce qui cloche, faire les gestes du mois, mettre à jour les écrans.',
-    tables: { Controles_base: 'Cle Controle Que_faire Nombre Detail Etat', Entretien: 'Geste Pourquoi Comment Tous_les Fonction Suppleant Fait_le Prochaine_fois Etat', Equipe: 'Fonction Ne_sert_plus' }, calculees: ['Nombre', 'Detail', 'Etat', 'Prochaine_fois'],
+    tables: { Controles_base: 'Cle Controle Que_faire Nombre Detail Etat', Entretien: 'Geste Pourquoi Comment Tous_les Fonction Suppleant Fait_le Prochaine_fois Etat', Equipe: 'Fonction Ne_sert_plus', ...Object.fromEntries(EX.map(t => [t, 'Exemple'])) }, calculees: ['Nombre', 'Detail', 'Etat', 'Prochaine_fois'],
     phrase: o => { const m = o.B.Controles_base.filter(x => x.Etat === 'À corriger').length, s = o.B.Controles_base.filter(x => x.Etat === 'À suivre').length; return m ? o.pl(m, 'point', 'points') + ' à corriger' : 'La base est saine' + (s ? ', ' + o.pl(s, 'point', 'points') + ' à suivre' : ''); },
     sous: o => `${o.pl(o.B.Controles_base.length, 'contrôle se refait tout seul', 'contrôles se refont tout seuls')}, à chaque changement.`,
     sections: [{
       table: 'Controles_base', titre: 'À regarder', toutes: 'Tous', defaut: 'À traiter', grille: true, vide: 'Aucun contrôle dans cette base.', calme: 'Rien à corriger, rien à suivre.', filtres: [{ nom: 'À traiter', si: x => x.Etat !== 'Tout va bien' }, { nom: 'Tout va bien', si: x => x.Etat === 'Tout va bien' }], trier: (a, b) => (a.Etat === 'À corriger' ? 0 : 1) - (b.Etat === 'À corriger' ? 0 : 1) || a.id - b.id,
       carte: x => ({ titre: x.Controle, texte: x.Detail, sous: x.Etat === 'Tout va bien' ? '' : x.Que_faire, puces: [[x.Etat, x.Etat === 'À corriger' ? 'r' : x.Etat === 'À suivre' ? 'j' : 'v']] }),
+      gestes: [{ nom: 'Effacer tous les exemples', si: (x, o) => x.Cle === 'exemples' && combien(o) > 0, sur: (x, o) => (n => (n > 1 ? n + ' lignes inventées vont disparaître, pour tout le monde. Les autres restent.' : 'Une ligne inventée va disparaître, pour tout le monde.') + (r => (r > 1 ? ` ${r} exemples restent aussi : de vraies lignes s’en servent.` : r ? ' Un exemple reste aussi : une vraie ligne s’en sert.' : ''))(x.Nombre - n))(combien(o)), faire: (x, o) => inventes(o).map(([t, l]) => ['BulkRemoveRecord', t, l]), dit: 'Les exemples sont effacés. La base est prête.' }],
     }, {
       table: 'Entretien', titre: 'Les gestes d’entretien', ajouter: 'Ajouter un geste', dit: 'Geste ajouté.', toutes: 'Tous', grille: true, trier: (a, b) => (A[a.Etat] ?? 9) - (A[b.Etat] ?? 9) || a.id - b.id, filtres: [{ nom: 'À faire', si: x => ['En retard', 'Première fois', 'Bientôt'].includes(x.Etat) }],
       carte: (x, o) => ({ titre: x.Geste, texte: x.Comment, sous: [x.Fonction ? o.nom('Equipe', x.Fonction, 'Fonction') : 'à confier', x.Fait_le && 'fait le ' + o.dit(x.Fait_le)].filter(Boolean).join(', '), puces: [x.Etat === 'En retard' ? [x.Etat, 'r'] : x.Etat === 'À jour' ? [x.Etat, 'v'] : x.Etat && [x.Etat, 'j']], jauge: x.Fait_le && x.Tous_les && (p => ({ part: Math.max(0, p), ton: p <= 0 ? 'r' : p < .2 ? 'j' : 'v', dit: p > 0 ? 'À refaire ' + o.dans(x.Fait_le + x.Tous_les * o.J) : 'À refaire maintenant' }))(1 - (o.auj() - x.Fait_le) / (x.Tous_les * o.J)) }),

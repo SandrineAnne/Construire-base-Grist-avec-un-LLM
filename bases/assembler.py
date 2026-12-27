@@ -6,6 +6,7 @@ construire-base-grist/assets/bases-types/ (le .json et le .grist). tests/test_ba
     python3 bases/assembler.py             refait tout
     python3 bases/assembler.py --controle  dit ce qui est en retard, sans rien écrire
 """
+import hashlib
 import html
 import io
 import json
@@ -22,6 +23,8 @@ TYPES, MODELES = SKILL / 'assets/bases-types', SKILL / 'assets/widgets-modeles'
 DEPOT = 'https://github.com/SandrineAnne/construire-base-grist-avec-un-llm'
 BRUT = 'https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main'
 SITE = 'https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM'                       # majuscules comprises : l'adresse que donne GitHub Pages
+sys.path.insert(0, str(SKILL / 'scripts'))
+import fabriquer_base  # noqa: E402
 C = json.loads((ICI / 'catalogue.json').read_text(encoding='utf-8'))
 ROLES = {'referentiel': 'liste de réglage', 'objet': 'ce qu\'on suit', 'evenement': 'ce qui se passe', 'suivi': 'suivi', 'alerte': 'alertes', 'document': 'textes et documents'}
 ECRANS = {'guichet.html': 'La page d\'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur',
@@ -40,7 +43,7 @@ BUDGET = ['LICENSE', 'references/base-budget.md', 'references/droits.md', 'scrip
 
 
 def lire(i):
-    return json.loads((TYPES / f'{i}.json').read_text(encoding='utf-8'))
+    return fabriquer_base.etendre(json.loads((TYPES / f'{i}.json').read_text(encoding='utf-8')))
 
 
 def court(t):
@@ -52,7 +55,30 @@ def ecrans(i):
     b, base = lire(i), sqlite3.connect(f'file:{TYPES / i}.grist?mode=ro&immutable=1', uri=True)
     vus = [json.loads(o)['html'] for (o,) in base.execute("select options from _grist_Views_section where parentKey='creator' order by id")]
     base.close(); W = b['widgets']; assert len(vus) >= len(W), i
-    return [(w['page'], court(w['page']) + '.html', h, w['modele']) for w, h in zip(W, vus)]
+    return [(w['page'], court(w['page']) + '.html', h, w.get('modele') or w['ecran']) for w, h in zip(W, vus)]
+
+
+def reglage(m):
+    """Le fichier d'où vient un écran, relatif à la skill : modèle commun, écran propre à la base, ou réglage du moteur d'écrans."""
+    return f'assets/bases-types/{m}' if '/' in m else f'assets/ecrans/ecrans/{m}' if m.endswith('.js') else f'assets/widgets-modeles/{m}'
+
+
+def moteur():
+    """De quoi refaire les écrans d'une base sans tableau au menu : le moteur, la charte, l'assembleur, les essais."""
+    return ['references/ecrans.md', *sorted(p.relative_to(SKILL).as_posix() for p in (SKILL / 'assets/ecrans').glob('*') if p.is_file()), 'assets/ecrans/exemple/faux_grist.js', 'scripts/exporter_donnees_test.py']
+
+
+def versions(i, E):
+    """Le fichier que lit « Entretenir la base » : l'empreinte de chaque écran, et celles d'avant. Rien pour une base sans cette page."""
+    b = lire(i); f = ICI / i / 'ecrans/versions.json'
+    if not b.get('nouveautes'):
+        return None
+    avant = {e['titre']: e for e in json.loads(f.read_text(encoding='utf-8'))['ecrans']} if f.exists() else {}; L = []
+    for _, nom, h, _ in E:
+        t, s = re.search(r'<title>([^<]*)</title>', h)[1], hashlib.sha256(h.encode()).hexdigest(); a = avant.get(t, {})
+        L.append({'titre': t, 'fichier': nom, 'sha256': s, 'anciens': [x for x in dict.fromkeys(a.get('anciens', []) + ([a['sha256']] if a else [])) if x != s][-40:]})
+    n = b['nouveautes'][0]; assert n['version'] == b['version'], f'{i} : dire dans « nouveautes » ce que change la version {b["version"]}'
+    return json.dumps({'version': n['version'], 'date': n['date'], 'dit': n['dit'], 'ecrans': L, 'colonnes': {t['id']: [c['id'] for c in t['colonnes']] for t in b['tables']}}, ensure_ascii=False, indent=1) + '\n'
 
 
 def pieces(i):
@@ -77,10 +103,11 @@ def listes(b):
 
 
 def tableau_ecrans(i, E):
+    dit = {w['page']: w['dit'] for w in lire(i)['widgets'] if w.get('dit')}
     L = ['| Page | Ce qu\'elle fait | Code prêt à coller | Modèle d\'origine |', '|---|---|---|---|']
     for page, f, _, m in E:
-        src = f'../../construire-base-grist/assets/bases-types/{m}' if '/' in m else f'../../construire-base-grist/assets/widgets-modeles/{m}'
-        L.append(f"| {page} | {ECRANS[m]} | [`{f}`](ecrans/{f}) | [`{m.split('/')[-1]}`]({src}) |")
+        src = f'../../construire-base-grist/{reglage(m)}'
+        L.append(f"| {page} | {dit.get(page) or ECRANS[m]} | [`{f}`](ecrans/{f}) | [`{m.split('/')[-1]}`]({src}) |")
     return '\n'.join(L)
 
 
@@ -283,7 +310,7 @@ Source, tests et versions : {DEPOT}
 def skill_zip(c):
     """Le .skill d'une base : même contenu, même fichier (dates fixes)."""
     i, E = c['id'], ecrans(c['id']); F = {'SKILL.md': skill_md(c).encode()}
-    modeles = sorted({(f'assets/bases-types/{m}' if '/' in m else f'assets/widgets-modeles/{m}') for *_, m in E})
+    modeles = sorted({reglage(m) for *_, m in E}) + (moteur() if any(m.endswith('.js') for *_, m in E) else [])
     for f in [*(BUDGET if i == 'budget-collectivite' else COMMUNS), f'assets/bases-types/{i}.json', f'assets/bases-types/{i}.grist', *modeles, *pieces(i)]:
         F[f] = (SKILL / f).read_bytes()
     if i != 'budget-collectivite':
@@ -316,7 +343,9 @@ def tout():
         i = c['id']; S[f'bases/{i}/README.md'] = page(c).encode(); S[f'bases/{i}/{i}-grist.skill'] = skill_zip(c)
         if i != 'budget-collectivite':
             S[f'bases/{i}/SKILL.md'] = skill_md(c).encode()
-        S.update({f'bases/{i}/ecrans/{f}': h.encode() for _, f, h, _ in ecrans(i)})
+        E = ecrans(i); S.update({f'bases/{i}/ecrans/{f}': h.encode() for _, f, h, _ in E}); v = versions(i, E)
+        if v:
+            S[f'bases/{i}/ecrans/versions.json'] = v.encode()
     return S
 
 

@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 
 ICI = pathlib.Path(__file__).resolve().parent
 # la page la plus parlante de chaque base, et le geste qui la rend parlante
-VUES = {'subventions': ('Tableau de bord', None), 'relation-communes': ('Guichet unique', 'Voir une organisation'), 'achats-stock-budget': ('Tableau de bord', None), 'batiments-maintenance': ('Carte des sites', None),
+VUES = {'subventions': ('SUIVRE LES DOSSIERS', None), 'relation-communes': ('Guichet unique', 'Voir une organisation'), 'achats-stock-budget': ('Tableau de bord', None), 'batiments-maintenance': ('Carte des sites', None),
         'ateliers-permanences': ('Statistiques et cartes', None), 'sante-etudiants-professionnels': ('Guichet unique', None), 'planning-equipe': ('Planning de l’équipe', None), 'conventions-contrats': ('Guichet unique', None),
         'pret-materiel': ('Guichet unique', None), 'parc-vehicules': ('Guichet unique', None), 'budget-collectivite': ('Budget · directions', None)}
 

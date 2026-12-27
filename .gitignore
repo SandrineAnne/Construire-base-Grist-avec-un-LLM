@@ -32,3 +32,6 @@ rapport.txt
 !construire-base-grist/assets/ecrans/sortie/
 !construire-base-grist/assets/ecrans/ecrans/anomalies.js
 !construire-base-grist/assets/ecrans/sortie/anomalies.html
+# Exception : la page et le journal d'exemple du robot de nuit, données inventées (assets/automatique/robot.py)
+!construire-base-grist/assets/automatique/exemple/sortie/
+!construire-base-grist/assets/automatique/exemple/sortie/index.csv

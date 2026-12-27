@@ -3,6 +3,10 @@
  "pages": [
   {"nom": "🛠️ SUIVRE LE MATÉRIEL", "ecran": "equipements"},
   {"nom": "🔹 Anomalies", "ecran": "anomalies", "dans": 1},
-  {"nom": "🔧 ENTRETENIR LA BASE", "ecran": "entretenir"}
+  {"nom": "📅 CALENDRIER", "ecran": "calendrier"},
+  {"nom": "🔸 Ce qui change", "ecran": "changements", "dans": 1},
+  {"nom": "🔸 Message du moment", "ecran": "annonces", "dans": 1},
+  {"nom": "🔧 ENTRETENIR LA BASE", "ecran": "entretenir"},
+  {"nom": "▪️ Équipe et réglages", "ecran": "equipe", "dans": 1}
  ]
 }

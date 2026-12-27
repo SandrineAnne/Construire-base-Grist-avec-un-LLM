@@ -4,7 +4,7 @@ Un seul moteur, un court réglage par page. La règle et le choix des écrans : 
 
 ```
 menu.json          le menu : les pages, leur ordre, l'écran de chacune
-ecrans/            un réglage par page (trois exemples : equipements, anomalies, entretenir)
+ecrans/            un réglage par page, sept exemples (voir plus bas)
 charte.css         les couleurs, une seule fois pour toute la base
 moteur.js, .css    lit, cherche, affiche, enregistre, annule. Ne pas y toucher
 maj.js             la mise à jour des écrans en un clic
@@ -19,12 +19,24 @@ exemple/           des données inventées
 
 1. Copier ce dossier dans le projet. Vider `ecrans/` et `menu.json`, garder `entretenir.js`.
 2. Sortir la structure et les données **inventées** du prototype : `python3 scripts/exporter_donnees_test.py prototype.grist --dossier test`.
-3. Écrire un réglage par page, en partant de l'exemple le plus proche.
+3. Écrire un réglage par page, en partant de l'exemple le plus proche (tableau ci-dessous).
 4. `python3 assembler.py --types test/types.json`, puis `python3 tester.py --donnees test/donnees.json --types test/types.json --captures vues`.
 5. Regarder les images. Corriger. Recommencer.
 6. Dans Grist : une page, un widget « Widget Creator », **accès complet au document**, coller le fichier de `sortie/`. Rien d'autre sur la page.
 
 Un widget pèse 64 Ko au plus ; un écran en pèse environ 45.
+
+## Les exemples, et l'image de chacun
+
+| Fichier | L'image | À reprendre pour |
+|---|---|---|
+| `equipements.js` | douze mois d'échéances, une jauge par carte | contrôles, contrats |
+| `anomalies.js` | un chemin en étapes, un point par ligne | dossiers, demandes |
+| `calendrier.js` | l'année, jour par jour ; un clic ajoute | réunions, permanences |
+| `changements.js` | une ligne avec « aujourd'hui », relecture par une autre personne | règles, tarifs |
+| `annonces.js` | ce que verra le destinataire, pendant la frappe | messages |
+| `equipe.js` | un point par tâche ; un réglage qui dit ce qu'il change | équipe et délais |
+| `entretenir.js` | contrôles et gestes d'entretien | **toutes les bases** |
 
 ## Un réglage
 
@@ -55,7 +67,9 @@ Une section est une liste de cartes et sa fiche :
 | `carte(x, o)` | `{ titre, texte, sous, puces: [[mot, couleur]], marge, ton, jauge: { part, ton, dit }, nb }` |
 | `champs` | la fiche. `{ c, nom, type, oblig, max, aide, exemple, choix, ref, sansNom, fige }` |
 | `verifier(v, x, o, n)` | rend une phrase si quelque chose ne va pas. `x` vide : on ajoute. `n` : ce qui part, à compléter |
-| `gestes` | `[{ nom, si, faire(x, o) → actions Grist, dit, copie, signe }]` |
+| `gestes` | `[{ nom, si, faire(x, o) → actions Grist, dit, copie, signe, plein }]`. `ouvre: (x, o) => [n, { … }]` : ouvre la saisie de la section n, déjà remplie. `sur: x => '…'` : demande un second clic |
+| `outils` | `[{ nom, si(o), copie(o), dit }]` : un bouton pour toute la section, par exemple « Copier l'ordre du jour » |
+| `garder` | `(x, o)` : ne montrer que certaines lignes de la table |
 | `relecture` | `{ par, le, auteur, champs, si, perime }` : une personne écrit, une autre signe. Corriger efface la signature |
 | `supprimer` | `true`, ou une fonction |
 | `rapide` | un nombre qui se change sur la carte, `{ c, min, max, unite }` |
@@ -65,7 +79,7 @@ Types de champ : `long`, `date`, `nombre`, `choix`, `liste` (on tape, elle propo
 
 `sansNom: true` refuse « M. » ou « Mme » suivi d'un nom. C'est une aide, pas une garantie.
 
-L'objet `o` : `B` (les tables lues), `par(table, id)`, `nom(table, id, colonne)`, `dit(date)`, `dans(date)`, `auj()`, `ouvres(n)` (n jours ouvrés, sans les jours fériés), `pl(n, 'jour', 'jours')`, `esc(texte)` **obligatoire pour tout texte de la base écrit en HTML**, `regle(cle, defaut)` (table `Reglages`), `enService(table, id)`, et les images : `rond`, `colonnes`, `parcours`, `ligne`, `legende`.
+L'objet `o` : `B` (les tables lues), `par(table, id)`, `nom(table, id, colonne)`, `dit(date)`, `dans(date)`, `auj()`, `ouvres(n)` (n jours ouvrés, sans les jours fériés), `pl(n, 'jour', 'jours')`, `esc(texte)` **obligatoire pour tout texte de la base écrit en HTML**, `regle(cle, defaut)` (table `Reglages`), `enService(table, id)`, `eur(montant)`, et les images : `rond`, `colonnes`, `parcours`, `barres`, `ligne`, `legende`.
 
 Couleurs des points et des étiquettes : `r` à traiter, `j` bientôt ou à relire, `v` fait, `b` en attente d'un autre, `n` rien à faire.
 
@@ -105,6 +119,10 @@ if not $Fait_le: return "Première fois"
 j = ($Prochaine_fois - TODAY()).days
 return "En retard" if j < 0 else "Bientôt" if j <= 10 else "À jour"
 ```
+
+**Effacer les exemples d'un clic** : une colonne `Exemple` (oui ou non) dans chaque table qui porte des lignes inventées, les noms de ces tables dans `reglages.json` (`exemples`, les plus dépendantes d'abord), et un contrôle dont la `Cle` est `exemples`. Le bouton apparaît sur sa carte. Deux clics, et « Annuler » remet tout. **Aucun lien ne casse** : un exemple dont une vraie ligne se sert reste, et l'écran le dit (`o.libres(tables, si)`, à reprendre pour tout effacement groupé).
+
+**Une base décrite dans un `.json`** n'a rien à faire de tout cela à la main : `scripts/fabriquer_base.py` fabrique ces tables, ces formules et cette colonne (`references/bases-types.md`, « Des écrans à la place des tableaux »).
 
 ## Publier, pour la mise à jour en un clic
 

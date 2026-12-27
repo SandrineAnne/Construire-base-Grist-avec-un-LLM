@@ -12,7 +12,7 @@ Nécessite : pip install playwright, puis playwright install chromium (et firefo
 """
 import argparse, copy, json, pathlib, re, shutil, sys
 from playwright.sync_api import sync_playwright
-R = pathlib.Path(__file__).resolve().parent; a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('--donnees', default=str(R / 'exemple/donnees.json')); a.add_argument('--types', default=str(R / 'exemple/types.json')); a.add_argument('--firefox', action='store_true'); a.add_argument('--captures'); a = a.parse_args(); D0 = json.loads(pathlib.Path(a.donnees).read_text(encoding='utf-8')); TY = json.loads(pathlib.Path(a.types).read_text(encoding='utf-8')); n = 0; ko = []
+R = pathlib.Path(__file__).resolve().parent; a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('--donnees', default=str(R / 'exemple/donnees.json')); a.add_argument('--types', default=str(R / 'exemple/types.json')); a.add_argument('--firefox', action='store_true'); a.add_argument('--ecrans', default=str(R / 'sortie'), help='dossier des écrans fabriqués'); a.add_argument('--captures'); a = a.parse_args(); D0 = json.loads(pathlib.Path(a.donnees).read_text(encoding='utf-8')); TY = json.loads(pathlib.Path(a.types).read_text(encoding='utf-8')); n = 0; ko = []
 def ok(v, m):
     global n; n += 1
     if not v: ko.append(m); print('  ✗', m)
@@ -25,7 +25,7 @@ def meta(D, TY):
             i += 1
             for k, v in dict(id=i, colId=c, parentId=t, label=c.replace('_', ' '), type=ty, isFormula=False, formula='', description='', widgetOptions='', visibleCol=0).items(): C[k].append(v)
     return {**D, '_grist_Tables': A, '_grist_Tables_column': C, '_grist_Views_section': dict(id=[], parentKey=[], options=[])}
-FAUX = (R / 'exemple/faux_grist.js').read_text(encoding='utf-8'); net = lambda s: (s or '').replace('\u00a0', ' ').strip(); LAID = r'undefined|NaN|\[object|\bnull\b|Invalid|Infinity|1970'
+FAUX = (R / 'exemple/faux_grist.js').read_text(encoding='utf-8'); net = lambda s: (s or '').replace('\u00a0', ' ').strip(); LAID = r'undefined|NaN|\[object|\bnull\b|Invalid|Infinity|1970|\$\{'
 CONTRASTE = '''() => { const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); }, lire = s => { const m = (s.match(/[\\d.]+/g) || []).map(Number); return m.length ? [m[0], m[1], m[2], m[3] === undefined ? 1 : m[3]] : null; }, sur = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
  const fond = e => { const pile = []; for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x), d = c.backgroundImage.match(/rgba?\\([^)]*\\)/g), k = lire(c.backgroundColor); if (d) { pile.push(d.map(lire).sort((a, b) => lum(b) - lum(a))[0]); break; } if (k && k[3]) { pile.push(k); if (k[3] === 1) break; } } let r = [255, 255, 255, 1]; for (const c of pile.reverse()) r = sur(c, r); return r; };
  const mal = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) { const e = t.parentElement; if (!t.data.trim() || !e.offsetParent || e.closest('svg, script, style, [aria-hidden=true], option, [disabled]')) continue; const c = getComputedStyle(e); if (c.visibility === 'hidden') continue; const b = fond(e), a = sur(lire(c.color), b), x = lum(a), y = lum(b), r = (Math.max(x, y) + .05) / (Math.min(x, y) + .05), g = parseFloat(c.fontSize) >= 24 || (parseFloat(c.fontSize) >= 18.6 && +c.fontWeight >= 700); if (r < (g ? 3 : 4.5)) mal.push(t.data.trim().slice(0, 30) + ' ' + r.toFixed(2)); } return [...new Set(mal)]; }'''
@@ -47,8 +47,8 @@ def premier(p):
     return bool(x)
 with sync_playwright() as pw:
     nav = pw.firefox if a.firefox else pw.chromium; chrome = shutil.which('google-chrome'); b = nav.launch(**(dict(executable_path=chrome, args=['--no-sandbox']) if chrome and not a.firefox else {})); S = {}
-    for f in sorted((R / 'sortie').glob('*.html')):
-        e = f.stem; D = meta(copy.deepcopy(D0), TY); p = ouvrir(b, f, D); T = p.evaluate('ECRAN.reglage.sections.filter(s => s.champs).concat(ECRAN.reglage.sections).map(s => s.table)'); txt = net(p.inner_text('body')); S[e] = p.evaluate(STYLE)
+    for f in sorted(x for x in pathlib.Path(a.ecrans).glob('*.html') if 'window.ECRAN' in x.read_text(encoding='utf-8')):
+        e = f.stem; D = meta(copy.deepcopy(D0), TY); p = ouvrir(b, f, D); LU = p.evaluate('ECRAN.reglage.tables'); T = p.evaluate('ECRAN.reglage.sections.filter(s => s.champs).concat(ECRAN.reglage.sections).map(s => s.table)'); txt = net(p.inner_text('body')); S[e] = p.evaluate(STYLE)
         ok(not p.err, f'{e} : erreur {p.err[:1]}'); ok(not re.search(LAID, txt), f'{e} : mot technique {re.findall(".{0,20}(?:" + LAID + ").{0,10}", txt)[:2]}'); ok('charge…' not in net(p.inner_text('h1')), f'{e} : titre jamais rempli'); ok(not p.is_visible('#manque'), f'{e} : ' + net(p.inner_text('#manque'))); ok(net(p.inner_text('#role')).count('.') and len(net(p.inner_text('#role'))) < 130, f'{e} : le rôle tient en une phrase courte'); ok(not p.dehors, f'{e} : appel extérieur sans clic {p.dehors[:1]}'); ok('—' not in txt and "'" not in txt, f'{e} : tiret long ou apostrophe droite')
         ok(p.evaluate("[...document.querySelectorAll('button, input, select, textarea')].filter(x => x.offsetParent).every(x => (x.textContent || '').trim() || x.getAttribute('aria-label') || x.title || (x.labels && x.labels.length))"), f'{e} : un bouton ou un champ sans nom'); mal = p.evaluate(CONTRASTE); ok(not mal, f'{e} : texte peu lisible {mal[:4]}')
         for q in [x.get_attribute('data-f') for x in p.query_selector_all('.puce')][:8]:
@@ -57,15 +57,24 @@ with sync_playwright() as pw:
         if a.captures: pathlib.Path(a.captures).mkdir(parents=True, exist_ok=True); p.screenshot(path=f'{a.captures}/{e}.png')
         p.context.close(); p = ouvrir(b, f, D)
         if premier(p):
-            ok(ouverte(p), f'{e} : la fiche s’ouvre'); p.keyboard.press('Escape'); ok(not ouverte(p), f'{e} : Échap ferme'); premier(p); c = next((x for x in p.query_selector_all('#corps textarea, #corps input[type=text]') if x.is_visible() and not x.get_attribute('list')), None)
+            ok(ouverte(p), f'{e} : la fiche s’ouvre'); m = re.findall('.{0,20}(?:' + LAID + ').{0,10}', net(p.inner_text('#corps'))); ok(not m, f'{e} : mot technique dans la fiche {m[:2]}'); p.keyboard.press('Escape'); ok(not ouverte(p), f'{e} : Échap ferme'); premier(p); c = next((x for x in p.query_selector_all('#corps textarea, #corps input[type=text]') if x.is_visible() and not x.get_attribute('list')), None)
             if c: c.fill('Un essai'); p.keyboard.press('Escape'); ok(ouverte(p) and 'enregistré' in faux(p), f'{e} : un texte commencé est protégé'); p.evaluate('REFUS = true'); p.click('#corps [type=submit]'); p.wait_for_timeout(150); ok(ouverte(p) and faux(p), f'{e} : un refus s’explique et la fiche reste ouverte')
         ok(not p.err, f'{e} : erreur en cours de route {p.err[:1]}'); p.context.close()
+        # Les gestes qui ouvrent une saisie déjà remplie, et ceux qui demandent deux clics
+        p = ouvrir(b, f, D); G = p.evaluate("ECRAN.reglage.sections.flatMap((s, i) => (s.gestes || []).map(g => [g.nom, !!g.ouvre, !!g.sur]))")
+        for nom, ouvre, sur in G:
+            x = next((y for y in p.query_selector_all('main .gestes button') if net(y.inner_text()) == nom), None)
+            if x and ouvre: x.click(); ok(ouverte(p) and not faux(p), f'{e} : « {nom} » ouvre la saisie'); p.keyboard.press('Escape'); ok(not ouverte(p), f'{e} : « {nom} » se referme')
+            elif x and sur:
+                T0 = p.evaluate('JSON.stringify(T)'); x.click(); ok(p.evaluate('ACTES.length') == 0 and 'confirmer' in net(p.inner_text('#mot')), f'{e} : « {nom} » demande confirmation'); p.click('main .gestes button:has-text("Oui, confirmer")'); p.wait_for_timeout(250); ok(p.evaluate('ACTES.length') > 0, f'{e} : « {nom} » s’exécute au second clic'); p.click('#mot button'); p.wait_for_timeout(250)
+                ok(p.evaluate('Object.values(JSON.parse(%s)).every((t, i) => t.id.length === Object.values(T)[i].id.length)' % json.dumps(T0)), f'{e} : « {nom} » s’annule en entier'); ok(not p.err, f'{e} : « {nom} » {p.err[:1]}')
+        p.context.close()
         for t in T[:1]:
             X = copy.deepcopy(D); X[t]['Colonne_neuve'] = ['' for _ in X[t]['id']]; C = X['_grist_Tables_column']
             for k, v in dict(id=99999, colId='Colonne_neuve', parentId=X['_grist_Tables']['tableId'].index(t) + 1, label='Colonne neuve', type='Text', isFormula=False, formula='', description='', widgetOptions='', visibleCol=0).items(): C[k].append(v)
             p = ouvrir(b, f, X)
             if premier(p): ok('Colonne neuve' in net(p.text_content('#corps')), f'{e} : une colonne ajoutée par le service apparaît seule')
-            p.context.close(); X = copy.deepcopy(D); X[t].pop(next(k for k in X[t] if k != 'id')); p = ouvrir(b, f, X); ok(not p.err and p.is_visible('#manque'), f'{e} : une colonne perdue est signalée {p.err[:1]}'); p.context.close()
+            p.context.close(); X = copy.deepcopy(D); X[t].pop(LU[t].split(' ')[0]); p = ouvrir(b, f, X); ok(not p.err and p.is_visible('#manque'), f'{e} : une colonne perdue est signalée {p.err[:1]}'); p.context.close()
         for nom, change in (('une ligne vide', lambda L, q: L and L.__setitem__(0, None)), ('tables vides', lambda L, q: L.clear())):
             X = copy.deepcopy(D)
             for t in T:

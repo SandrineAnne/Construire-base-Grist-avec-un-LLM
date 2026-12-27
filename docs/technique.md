@@ -33,7 +33,8 @@ Python 3.9 ou plus. Dépendances facultatives (`pip install -r requirements.txt`
 | … [`SKILL.md`](../construire-base-grist/SKILL.md), [`references/`](../construire-base-grist/references/) | la méthode ; chaque référence n'est chargée qu'à son étape |
 | … [`assets/bases-types/`](../construire-base-grist/assets/bases-types/) | onze bases : `.json` (source) et `.grist` (fabriqué) ; un dossier du même nom quand la base a ses propres écrans |
 | … [`assets/widgets-modeles/`](../construire-base-grist/assets/widgets-modeles/) | douze widgets, un fichier HTML chacun, réglés par un bloc `CONFIG` |
-| … [`assets/ecrans/`](../construire-base-grist/assets/ecrans/LISEZMOI.md) | les écrans qui remplacent les tableaux : un moteur, un réglage par page, assembleur, essais, mise à jour en un clic ([présentation](ecrans.md)) |
+| … [`assets/ecrans/`](../construire-base-grist/assets/ecrans/LISEZMOI.md) | les écrans qui remplacent les tableaux : un moteur, un réglage par page, assembleur, essais, mise à jour en un clic ([présentation](ecrans.md), [neuf images](trouvailles.md)) |
+| … [`assets/automatique/`](../construire-base-grist/assets/automatique/LISEZMOI.md) | le robot de nuit : lire la base, vérifier, publier une page ou alerter ; GitHub et GitLab ([présentation](automatiser.md)) |
 | … [`scripts/`](../construire-base-grist/scripts/), [`lanceurs/`](../construire-base-grist/lanceurs/) | Python sans dépendance obligatoire ; menus Windows, Mac, Linux |
 | [`bases/`](../bases/README.md) | un dossier par base : page, écrans extraits, skill ; fabriqué par `assembler.py` d'après `catalogue.json` et les bases. Cas d'usage détaillé : [`cas-budget.md`](cas-budget.md) |
 | [`essayer/`](../essayer/LISEZMOI.md), `index.html` | le site d'essai : Grist dans le navigateur, sans serveur |

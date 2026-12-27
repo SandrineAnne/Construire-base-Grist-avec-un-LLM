@@ -1,0 +1,41 @@
+# Le robot de nuit, sur GitHub.
+# À copier dans le dépôt de la base sous le nom .github/workflows/nuit.yml, avec le dossier automatique/ à la racine.
+# Chaque nuit, ou à la demande (onglet « Actions », « Run workflow »), il lit la base, vérifie, et ne publie que si tout est vert.
+# Un contrôle refuse : l'ancienne version reste, la croix est rouge, et GitHub envoie un courriel.
+name: Mise à jour de nuit
+on:
+  schedule:
+    - cron: '17 2 * * *'        # vers 3 h 17 l'hiver, 4 h 17 l'été
+  workflow_dispatch:
+permissions:
+  contents: write               # enregistrer la nouvelle version
+  pages: write                  # demander sa mise en ligne
+concurrency: nuit
+jobs:
+  nuit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Lire la base, vérifier, fabriquer
+        id: robot
+        continue-on-error: true  # ce qui est vert paraît, même si une autre page est refusée ; la croix rouge vient à la fin
+        env:
+          GRIST_CLE: ${{ secrets.GRIST_CLE }}   # Settings, Secrets and variables, Actions : une clé qui peut seulement lire
+        run: python automatique/robot.py robot.json
+      - name: Publier, seulement s'il y a du nouveau
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -d site ] || { echo 'Rien à publier.'; exit 0; }
+          git add -A site
+          git diff --cached --quiet && { echo 'Rien de neuf : rien à publier.'; exit 0; }
+          git -c user.name='Robot de nuit' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'Mise à jour de nuit'
+          git pull -q --rebase && git push -q
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || { echo "::error title=Le site du dépôt n'est pas en ligne::La nouvelle version est enregistrée, mais pas visible. Ouvrir Settings, Pages, Branch : main, / (root), Save. Puis relancer."; exit 1; }
+      - name: Dire si un contrôle a refusé
+        if: steps.robot.outcome == 'failure'
+        run: echo "::error title=Un contrôle a refusé::Lire les lignes ✗ de l'étape « Lire la base, vérifier, fabriquer »." && exit 1

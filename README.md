@@ -32,7 +32,7 @@ Personne ne devrait avoir à comprendre la base pour faire son travail. Chaque p
 
 [![Avant : un tableau de seize lignes à déchiffrer. Après : le même, avec « 16 équipements : 2 en retard, 3 bientôt », les échéances de l'année et une carte par équipement](docs/images/ecran-avant-apres.png)](docs/ecrans.md)
 
-**[Comment, et ce que cela change →](docs/ecrans.md)**
+**[Comment, et ce que cela change →](docs/ecrans.md)** · **[Neuf images qui remplacent un tableau →](docs/trouvailles.md)** · **[Ce qui se fait tout seul, la nuit →](docs/automatiser.md)**
 
 ## Onze bases à ouvrir tout de suite
 

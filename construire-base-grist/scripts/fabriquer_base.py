@@ -19,7 +19,14 @@ puis --controle. Le fichier contient :
   tables             format de valider_schema.py (types, formules, choix, couleurs, unite : "€")
   widgets            une page par widget : { page, modele (assets/widgets-modeles/), table, config (remplace ou complète CONFIG) }
                      modele avec un dossier (« ma-base/ecran.html ») : écran propre à cette base, rangé à côté du .json ; « icone » choisit le signe du menu
-  menu.premier       les tables laissées au premier niveau ; les autres sont rangées sous « Pour aller plus loin »
+                     ou un écran : { page, ecran, table, dans } ; « ecran » est un réglage du moteur assets/ecrans/ (« ma-base/dossiers.js », à côté
+                     du .json, ou « entretenir.js », commun à toutes les bases) ; « dans: 1 » range la page sous la précédente
+  menu.sans_tableaux true : aucun tableau dans le menu, chaque geste a son écran (la règle : references/ecrans.md)
+  menu.premier       sinon : les tables laissées au premier niveau ; les autres sont rangées sous « Pour aller plus loin »
+  equipe             les fonctions du service, jamais des noms : ["Instruction", …]
+  controles          ce qui doit rester vrai : { cle, controle, que_faire, gravite, formule } ; la formule rend la liste de ce qui cloche
+  entretien          les gestes à refaire : { geste, pourquoi, comment, tous_les, fonction, suppleant, fait_le }
+                     Ces trois clés fabriquent les tables de « Entretenir la base », et une colonne « Exemple » qui permet de tout effacer d'un clic
   donnees_fictives   { Table: [ { Colonne: valeur } ] } ; pour une référence : numéro de ligne (1, 2…) ou texte de la colonne clé ;
                      pour une date : AAAA-MM-JJ, "J-12" (il y a 12 jours) ou "S+1.3" (mercredi de la semaine prochaine) ;
                      pour une pièce jointe : "fichier:chemin" (relatif au fichier de la base)
@@ -28,6 +35,8 @@ Ne jamais y mettre de données réelles. Bibliothèque standard Python uniquemen
 """
 import argparse
 import datetime as dt
+import functools
+import importlib.util
 import json
 import os
 import pathlib
@@ -43,6 +52,8 @@ from creer_base_grist import Grist  # noqa: E402
 ICI = pathlib.Path(__file__).resolve().parent
 MODELES = ICI.parent / 'assets' / 'widgets-modeles'
 BASES = ICI.parent / 'assets' / 'bases-types'
+ECRANS = ICI.parent / 'assets' / 'ecrans'
+SITE = 'https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/bases/'       # les écrans publiés, pour la mise à jour en un clic
 # Icônes Unicode 6.0 au plus : les plus récentes s'affichent en carré vide sur les postes anciens.
 ICONES = {'guichet.html': '🏠', 'indicateurs.html': '📊', 'statistiques.html': '📊', 'tableau-de-bord.html': '📊', 'carte-etiquettes.html': '📍',
           'carte-seances.html': '📍', 'planning-equipe.html': '📅', 'fiche-selection.html': '📋', 'analyseur-pdf.html': '📄', 'formulaire-saisie.html': '✏',
@@ -51,6 +62,76 @@ CONFIG_REMPLACEE = {'guichet.html'}                      # CONFIG remplacé en e
 SANS_CONFIG = {'tableau-de-bord.html', 'carte-etiquettes.html', 'fiche-selection.html', 'analyseur-pdf.html', 'formulaire-saisie.html'}
 TECHNIQUES = {'Modeles_import': [('Titres', 'Text'), ('Cible', 'Text'), ('Correspondance', 'Text')],
               'Imports': [('Date_import', 'Date'), ('Fichier', 'Text'), ('Dossier', 'Text'), ('Empreinte', 'Text'), ('Bilan', 'Text'), ('Verifie', 'Bool')]}
+
+
+def etendre(base):
+    """Ajoute à la description ce que « equipe », « controles » et « entretien » résument : trois tables remplies et la colonne « Exemple »."""
+    if 'controles' not in base:
+        return base
+    b = json.loads(json.dumps(base)); D = b.setdefault('donnees_fictives', {}); exemples = [t for t in b['tables'] if t.get('role') != 'referentiel']
+    for t in exemples:
+        t['colonnes'].append({'id': 'Exemple', 'libelle': 'Exemple inventé', 'type': 'Bool'})
+        for l in D.get(t['id'], []):
+            l['Exemple'] = True
+    texte = lambda i, l: {'id': i, 'libelle': l, 'type': 'Text'}; corps = []
+    noms = [(t['id'], next((c['id'] for c in t['colonnes'] if c.get('cle')), t['colonnes'][0]['id'])) for t in exemples]
+    C = b['controles'] + [{'cle': 'exemples', 'controle': "Il ne reste aucune ligne d'exemple", 'que_faire': 'Quand on commence pour de vrai : « Effacer tous les exemples ». Un exemple dont une vraie ligne se sert reste.', 'gravite': 'À suivre',
+                           'formule': 'return ' + ' + '.join(f'["%s" % x.{c} for x in {t}.lookupRecords(Exemple=True)]' for t, c in noms)}]
+    for c in C:
+        corps.append(f'if $Cle == "{c["cle"]}":\n' + '\n'.join('  ' + l for l in c['formule'].split('\n')))
+    etat = {'À corriger': 'rouge', 'À suivre': 'orange', 'Tout va bien': 'vert'}; rythme = {'En retard': 'rouge', 'Première fois': 'orange', 'Bientôt': 'orange', 'À jour': 'vert', 'À la demande': 'gris'}
+    b['tables'] += [
+        {'id': 'Equipe', 'role': 'referentiel', 'libelle': 'Équipe', 'description': 'Les fonctions du service, jamais des noms.', 'colonnes': [dict(texte('Fonction', 'Fonction'), cle=True), {'id': 'Ne_sert_plus', 'libelle': 'Ne sert plus', 'type': 'Bool'}]},
+        {'id': 'Controles_base', 'role': 'suivi', 'libelle': 'Contrôles', 'description': 'Ce qui doit rester vrai. Rempli de formules : ne rien y écrire.', 'colonnes': [
+            dict(texte('Controle', 'Ce qui doit être vrai'), cle=True), texte('Cle', 'Clé'), texte('Que_faire', 'Que faire'), {'id': 'Gravite', 'libelle': 'Gravité', 'type': 'Choice', 'choix': ['À corriger', 'À suivre']},
+            {'id': 'Constat', 'libelle': 'Constat', 'type': 'Any', 'formule': '\n'.join(corps) + '\nreturn []'}, {'id': 'Nombre', 'libelle': 'Nombre', 'type': 'Int', 'formule': 'len($Constat or [])'},
+            {'id': 'Detail', 'libelle': 'Détail', 'type': 'Text', 'formule': '", ".join(str(x) for x in ($Constat or [])[:6]) + (" et %d autres" % (len($Constat) - 6) if len($Constat or []) > 6 else "")'},
+            {'id': 'Etat', 'libelle': 'État', 'type': 'Choice', 'choix': list(etat), 'couleurs': etat, 'formule': '$Gravite if $Nombre else "Tout va bien"'}]},
+        {'id': 'Entretien', 'role': 'evenement', 'libelle': 'Entretien', 'description': 'Les gestes à refaire, et qui les fait.', 'colonnes': [
+            dict(texte('Geste', 'Le geste'), cle=True), texte('Pourquoi', 'Pourquoi'), texte('Comment', 'Comment'), {'id': 'Tous_les', 'libelle': 'Tous les … jours', 'type': 'Int'}, {'id': 'Fonction', 'libelle': "Qui s'en charge", 'type': 'Ref:Equipe'},
+            {'id': 'Suppleant', 'libelle': 'Qui le remplace', 'type': 'Ref:Equipe'}, {'id': 'Fait_le', 'libelle': 'Fait le', 'type': 'Date'},
+            {'id': 'Prochaine_fois', 'libelle': 'Prochaine fois', 'type': 'Date', 'formule': '$Fait_le + datetime.timedelta(days=$Tous_les) if $Fait_le and $Tous_les else None'},
+            {'id': 'Etat', 'libelle': 'État', 'type': 'Choice', 'choix': list(rythme), 'couleurs': rythme,
+             'formule': 'if not $Tous_les:\n  return "À la demande"\nif not $Fait_le:\n  return "Première fois"\nj = ($Prochaine_fois - TODAY()).days\nreturn "En retard" if j < 0 else "Bientôt" if j <= 10 else "À jour"'}]}]
+    propre = lambda v: v.replace("'", '’') if isinstance(v, str) else v
+    D['Equipe'] = [{'Fonction': propre(f)} for f in b['equipe']]
+    D['Controles_base'] = [{'Controle': propre(c['controle']), 'Cle': c['cle'], 'Que_faire': propre(c['que_faire']), 'Gravite': c['gravite']} for c in C]
+    D['Entretien'] = [{k: propre(v) for k, v in {'Geste': e['geste'], 'Pourquoi': e['pourquoi'], 'Comment': e['comment'], 'Tous_les': e.get('tous_les'), 'Fonction': e.get('fonction'), 'Suppleant': e.get('suppleant'), 'Fait_le': e.get('fait_le')}.items() if v} for e in b['entretien']]
+    return b
+
+
+DE_LA_BASE = ('Equipe', 'Controles_base', 'Entretien')                    # elles restent quand on demande la structure sans les données fictives
+
+
+def exemples(base):
+    """Les tables qui portent des lignes d'exemple, les plus dépendantes d'abord."""
+    return [t['id'] for t in reversed(base['tables']) if any(c['id'] == 'Exemple' for c in t['colonnes'])]
+
+
+@functools.lru_cache
+def moteur():
+    """L'assembleur des écrans, chargé sous un nom à lui : d'autres dossiers ont aussi leur assembler.py."""
+    s = importlib.util.spec_from_file_location('assembler_ecrans', ECRANS / 'assembler.py'); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
+    return m
+
+
+def reglage_ecran(nom, dossier=None):
+    """Le réglage d'un écran : commun (« entretenir.js ») ou propre à la base (« subventions/dossiers.js »)."""
+    return ECRANS / 'ecrans' / nom if '/' not in nom else chemin_widget(nom, dossier)
+
+
+def code_ecran(w, base, dossier, ident):
+    """Le fichier d'un écran : le réglage de la base, dans le moteur commun. « base » est la description étendue."""
+    types = {t['id']: {c['id']: c['type'].split(':')[0] for c in t['colonnes']} for t in base['tables']}
+    return moteur().une_page(reglage_ecran(w['ecran'], dossier).read_text(encoding='utf-8'), w['ecran'], {'version': base.get('version', '1.0.0'), 'adresse': f'{SITE}{ident}/ecrans/'}, types, exemples(base))
+
+
+def code_page(w, base, dossier, ident):
+    """Le code d'une page, tel qu'il est posé dans la base : un écran, ou un modèle réglé, dans la charte des écrans si la base n'a pas de tableau au menu."""
+    if 'ecran' in w:
+        return code_ecran(w, base, dossier, ident)
+    h = code_widget(w['modele'], w.get('config'), dossier)
+    return habiller(h, w['modele'], w['page']) if base.get('menu', {}).get('sans_tableaux') else h
 
 
 def en_date(v, jour):
@@ -91,6 +172,18 @@ def code_widget(modele, config, dossier=None):
     return html[:m.start()] + bloc + html[m.end():]
 
 
+def habiller(html, modele, page=''):
+    """Le guichet et le tableau de bord dans la même charte que les écrans : une feuille de style de plus, le modèle ne change pas."""
+    f = ECRANS / f'habillage-{modele}'.replace('.html', '.css')
+    if not f.exists():
+        return html
+    charte = (ECRANS / 'charte.css').read_text(encoding='utf-8') if modele == 'guichet.html' else ''
+    if '<title>' not in html:                               # la mise à jour en un clic reconnaît un écran à son titre
+        html = html.replace('<script src="grist-plugin-api.js"></script>', f'<title>{page.capitalize()}</title>\n<script src="grist-plugin-api.js"></script>', 1)
+    i = html.rindex('</style>') + 8
+    return html[:i] + '<style>' + moteur().serrer(charte + f.read_text(encoding='utf-8')) + '</style>' + html[i:]
+
+
 def controler(base, dossier):
     """Ce que valider_schema.py ne voit pas : widgets, guichet et données fictives. Renvoie la liste des erreurs."""
     err, tables = [], {t['id']: {c['id']: c for c in t['colonnes']} for t in base['tables']}
@@ -98,6 +191,21 @@ def controler(base, dossier):
     a_table = lambda t, ou: t in tables or t in TECHNIQUES or err.append(f'{ou} : table « {t} » inconnue.')
     for w in base.get('widgets', []):
         ou = f'Page « {w.get("page")} »'
+        if 'ecran' in w:
+            a_table(w['table'], ou)
+            try:
+                q = reglage_ecran(w['ecran'], dossier).read_text(encoding='utf-8')
+            except (ValueError, OSError):
+                err.append(f'{ou} : écran « {w["ecran"]} » introuvable.'); continue
+            lues = re.search(r'\btables: \{(.*?)\}', q, re.S)
+            for t, c in re.findall(r"(\w+): '([^']*)'", lues[1] if lues else ''):
+                a_table(t, ou)
+                for x in c.split():
+                    a_col(t, x, ou)
+            nom = re.sub(r'^\W+', '', w['page'])
+            if nom == w['page'] or len(nom) > (20 if nom.isupper() else 22):
+                err.append(f'{ou} : il faut une icône devant le nom, et 22 signes au plus (20 en capitales), sinon Grist affiche une lettre ou coupe le nom.')
+            continue
         try:
             connu = chemin_widget(w['modele'], dossier).exists()
         except ValueError:
@@ -112,6 +220,7 @@ def controler(base, dossier):
         if w['modele'] != 'guichet.html':
             continue
         g = w['config']; ids = {a['id'] for a in g['actions']}
+        err += [f'Guichet : deux actions portent le nom « {x} », la seconde ne s\'ouvrirait jamais.' for x in sorted(ids) if sum(a['id'] == x for a in g['actions']) > 1]
         for a in g['actions']:
             o = f'Guichet, action « {a["id"]} »'
             if a.get('table'):
@@ -154,6 +263,12 @@ def controler(base, dossier):
                 err.append(f'Guichet : action « {x} » inconnue dans les groupes.')
         for t, c in g['affichage'].items():
             a_table(t, 'Guichet, affichage'); a_col(t, c, 'Guichet, affichage')
+    if base.get('menu', {}).get('sans_tableaux'):
+        if not any(w.get('ecran') == 'entretenir.js' for w in base['widgets']):
+            err.append('Menu : la page « Entretenir la base » manque.')
+        vus = {w['table'] for w in base['widgets']} | {t for w in base['widgets'] if w.get('modele') == 'guichet.html' for a in w['config']['actions'] for t in [a.get('table')] if t}
+        vus |= {t for w in base['widgets'] if 'ecran' in w and reglage_ecran(w['ecran'], dossier).exists() for t in re.findall(r"^\s*table: '(\w+)'", reglage_ecran(w['ecran'], dossier).read_text(encoding='utf-8'), re.M)}
+        err += [f'Menu : la table « {t} » n\'a ni écran ni action au guichet, et le menu ne montre pas de tableau.' for t in tables if t not in vus and t != 'Equipe']
     for t in base.get('menu', {}).get('premier', []):
         a_table(t, 'Menu')
     donnees = base.get('donnees_fictives', {})
@@ -223,10 +338,10 @@ def main():
     ap.add_argument('--nom'); ap.add_argument('--sans-donnees', action='store_true'); ap.add_argument('--controle', action='store_true')
     ap.add_argument('--sortie'); ap.add_argument('--supprimer', action='store_true'); ap.add_argument('--cafile')
     a = ap.parse_args()
-    chemin = pathlib.Path(a.fichier); base = json.loads(chemin.read_text(encoding='utf-8'))
+    chemin = pathlib.Path(a.fichier); base = etendre(json.loads(chemin.read_text(encoding='utf-8')))
     with tempfile.TemporaryDirectory() as tmp:
-        tmp = pathlib.Path(tmp)
-        r = script('valider_schema.py', [chemin, '--plan', tmp / 'plan.json'])
+        tmp = pathlib.Path(tmp); (tmp / 'base.json').write_text(json.dumps(base, ensure_ascii=False), encoding='utf-8')
+        r = script('valider_schema.py', [tmp / 'base.json', '--plan', tmp / 'plan.json'])
         err = controler(base, chemin.parent)
         print(r.splitlines()[0])
         if err:
@@ -241,7 +356,7 @@ def main():
         jour, types, jointes, donnees = dt.date.today(), {t['id']: {c['id']: c['type'] for c in t['colonnes']} for t in base['tables']}, [], {}
         listes = {t['id'] for t in base['tables'] if t.get('role') == 'referentiel'}
         for t, lignes in base.get('donnees_fictives', {}).items():
-            if a.sans_donnees and t not in listes:
+            if a.sans_donnees and t not in listes and not ('controles' in base and t in DE_LA_BASE):
                 continue
             donnees[t] = []
             for i, l in enumerate(lignes, 1):
@@ -285,7 +400,10 @@ def main():
                    ['UpdateRecord', '_grist_Views', r['viewRef'], {'name': nom}]])
         return r['viewRef']
     for w in base.get('widgets', []):
-        ordre.append((ajouter_page((w.get('icone') or ICONES[w['modele']]) + ' ' + w['page'], w['table'], code_widget(w['modele'], w.get('config'), chemin.parent), 'read table' if w['modele'] == 'carte-etiquettes.html' else 'full'), 0))
+        if 'ecran' in w:
+            ordre.append((ajouter_page(w['page'], w['table'], code_page(w, base, chemin.parent, chemin.stem), 'full'), w.get('dans', 0)))
+            print(f'  écran « {w["page"]} »'); continue
+        ordre.append((ajouter_page((w.get('icone') or ICONES[w['modele']]) + ' ' + w['page'], w['table'], code_page(w, base, chemin.parent, chemin.stem), 'read table' if w['modele'] == 'carte-etiquettes.html' else 'full'), w.get('dans', 0)))
         print(f'  page « {w["page"]} »')
 
     # --- pages des tables : nom clair, largeur des colonnes, rangement
@@ -298,7 +416,9 @@ def main():
     appliquer([['BulkUpdateRecord', '_grist_Views_section_field', [r['id'] for r in champs], {'width': [largeur(colonnes[r['fields']['colRef']]) for r in champs]}]])
     ordre += [(tabs[t]['fields']['primaryViewId'], 0) for t in premier]
     rangees = [t for t in base['tables'] if t['id'] not in premier]
-    if rangees:
+    if base.get('menu', {}).get('sans_tableaux'):                         # les tableaux restent dans « Données source »
+        appliquer([['RemoveView', tabs[t]['fields']['primaryViewId']] for t in par_id]); ordre = [x for x in ordre if x[0] not in {tabs[t]['fields']['primaryViewId'] for t in par_id}]
+    elif rangees:
         ordre.append((ajouter_page('📂 Pour aller plus loin', rangees[0]['id'], page_plus_loin(base, rangees), 'none'), 0))
         ordre += [(tabs[t['id']]['fields']['primaryViewId'], 1) for t in rangees]
     pages = {r['fields']['viewRef']: r['id'] for r in meta('_grist_Pages')}
