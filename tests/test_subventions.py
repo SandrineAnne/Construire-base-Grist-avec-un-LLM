@@ -49,6 +49,13 @@ const id = l => Object.fromEntries((l || []).map((x, i) => [x.id || i + 1, { ...
 console.log(JSON.stringify(L.map(o => { const b = base(o); return o.quoi === 'calcul' ? b.dossiers.map(d => R.calcul(d, b)) : o.quoi === 'salle' ? { salle: R.assemblee(b.rapports[1], b), voix: R.voix(b.rapports[1], R.contenu(b.rapports[1], b), b) } : o.quoi === 'coefficient' ? R.coefficient(1, b.rapports[1], o.dispo, b) : o.quoi === 'conventions' ? R.conventions(R.contenu(b.rapports[1], b), b.rapports[1], b).map(x => x.nom) : b.dossiers.map(d => R.controles(d, b).map(c => c.code)); })));
 '''
 
+LICENCIES = r'''
+global.R = require(process.argv[2] + '/regles.js'); const A = require(process.argv[2] + '/stats.js'), T = JSON.parse(require('fs').readFileSync(0, 'utf8')), o = {};
+A.TABLES.forEach(n => { const t = T[n] || { id: [] }; o[n] = t.id.map((id, i) => { const x = { id }; Object.keys(t).forEach(c => { if (c !== 'id') x[c] = Array.isArray(t[c][i]) ? t[c][i].slice(1) : t[c][i] === '' ? null : t[c][i]; }); return x; }); });
+const b = A.base(o), S = (ex, f) => A.som(A.sel(b, { ex }).filter(f), d => d.Licencies);
+console.log(JSON.stringify(b.exs.map(ex => [S(ex, d => b.aides[d.Aide].Regle === 'Effectifs'), S(ex, d => 1), A.som(A.disciplines(b, { ex }), x => x.licd), ...['commune', 'canton', 'epci'].map(n => A.agrege(b, n, { ex }).tot.licd)])));
+'''
+
 
 def regles(tmp_path, *cas):
     f = tmp_path / 'r.js'; f.write_text(REGLES, encoding='utf-8')
@@ -73,6 +80,16 @@ def test_regles_de_calcul(tmp_path):
     m, n, c = regles(tmp_path, {'quoi': 'calcul', 'aides': AIDES, 'baremes': BAREME, 'dossiers': [d(Aide=1, Niveau='National 1', Propose=4000), d(Aide=2, Licencies=100)]}, {'quoi': 'calcul', 'aides': AIDES, 'regles': [{'Cle': 'effectif_licencie', 'Valeur': 5}], 'dossiers': [d(Aide=2, Licencies=100)]},
                      {'quoi': 'coefficient', 'dispo': 5700, 'aides': AIDES, 'baremes': BAREME, 'rapports': [{'Exercice': 2027}], 'dossiers': [d(Aide=1, Niveau='National 1', Propose=4000, Rapport=1), d(Aide=1, Niveau='National 2', Propose=2000, Rapport=1, Structure=2)]})
     assert m[1]['montant'] == 150 and n[0]['montant'] == 500 and c == .95
+
+
+@pytest.mark.skipif(not NODE, reason='node absent')
+def test_licencies_comptes_une_fois(tmp_path):
+    """Un comité redéclare les licenciés de ses clubs : par discipline comme par territoire, seuls ceux des clubs se comptent."""
+    f = tmp_path / 'r.js'; f.write_text(LICENCIES, encoding='utf-8')
+    r = subprocess.run([NODE, str(f), str(ICI / 'sources')], input=json.dumps(tables(), default=str), capture_output=True, text=True, encoding='utf-8'); assert r.returncode == 0, r.stderr[-900:]
+    L = json.loads(r.stdout); assert len(L) > 1
+    for clubs, tous, *vus in L:
+        assert set(vus) == {clubs} and (not clubs or tous > clubs), (clubs, tous, vus)
 
 
 @pytest.mark.skipif(not NODE, reason='node absent')
