@@ -15,19 +15,19 @@ Une base tient si elle demande peu. Voici ce qu'elle peut faire seule, et ce qui
 | **Vérifier un texte, signer, décider** | toujours | **une personne, jamais la machine** |
 
 ## Le robot de nuit
-![Page publique fabriquée par le robot : « 18 subventions accordées, 506 200 € », une recherche, des boutons par enveloppe, une carte par subvention](images/robot-page.png)
-*Fabriquée par le robot depuis la base « Subventions ». Données inventées. **[L'ouvrir](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/construire-base-grist/assets/automatique/exemple/sortie/)***
+![Page publique fabriquée par le robot : « 320 subventions votées, 555 474 € », une recherche, des boutons par aide, une carte par subvention](images/robot-page.png)
+*Fabriquée par le robot depuis la base « Subventions sportives ». Données inventées. **[L'ouvrir](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/docs/robot/)***
 
 Chaque nuit :
 1. il lit la base, avec une clé qui peut **seulement lire** ;
 2. il garde les lignes et les colonnes qu'on lui a nommées, rien d'autre ;
 3. il vérifie : contrôles de la base au vert, assez de lignes, pas de baisse brutale, aucun courriel ni téléphone ;
-4. **tout est vert** : il met la page à jour et l'écrit dans [son journal](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/construire-base-grist/assets/automatique/exemple/sortie/journal.html). **Un seul refus** : l'ancienne version reste, et un courriel part.
+4. **tout est vert** : il met la page à jour et l'écrit dans [son journal](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/docs/robot/journal.html). **Un seul refus** : l'ancienne version reste, et un courriel part.
 
 Il n'appelle aucune IA, n'écrit jamais dans la base, et ne demande aucun logiciel à installer.
 
 ### À quoi il peut servir
-- la liste des subventions accordées, à publier pour les habitants ;
+- la liste des subventions votées, à publier pour les habitants ;
 - un annuaire de services, un agenda, une liste d'équipements ouverts au public ;
 - une base interne, seulement surveillée : pas de page, un courriel quand quelque chose cloche.
 

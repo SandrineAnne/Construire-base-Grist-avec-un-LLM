@@ -23,7 +23,7 @@ window.ECRANS = {};
     var db = new S.Database(new Uint8Array(await r.arrayBuffer())), l = db.exec("select id, options from _grist_Views_section where parentKey = 'creator'");
     (l[0] ? l[0].values : []).forEach(function (v) {
       var o = JSON.parse(v[1]), acces = JSON.parse(o.customView || '{}').access || 'none';
-      window.ECRANS[v[0]] = o.html.replace('src="grist-plugin-api.js"', 'src="' + new URL('moteur/grist-plugin-api.js', location.href).href + '"');
+      window.ECRANS[v[0]] = o.html.replace('<head>', '<head><script>window.ESSAI = 1<\/script>').replace('src="grist-plugin-api.js"', 'src="' + new URL('moteur/grist-plugin-api.js', location.href).href + '"');
       delete o.html;
       o.customView = JSON.stringify({ mode: 'url', url: new URL('ecran.html?n=' + v[0], location.href).href, access: acces, pluginId: '', sectionId: '' });
       db.run("update _grist_Views_section set parentKey = 'custom', options = ? where id = ?", [JSON.stringify(o), v[0]]);

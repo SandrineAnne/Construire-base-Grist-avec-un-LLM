@@ -77,14 +77,15 @@ def test_fichier_abime_refuse(tmp_path, abime, message):
 
 
 @pytest.mark.parametrize('abime, message', [
-    (lambda b: b['widgets'].pop(-2), 'Entretenir la base'),
-    (lambda b: b['widgets'][1].update(page='Suivre les dossiers'), 'icône'),
-    (lambda b: b['widgets'][1].update(page='📁 SUIVRE TOUS LES DOSSIERS'), 'icône'),
-    (lambda b: b['widgets'][1].update(ecran='subventions/absent.js'), 'absent.js'),
-    (lambda b: b['widgets'][1].update(ecran='../../../README.md'), 'README.md'),
-    (lambda b: b['widgets'].pop(4), None),                                                         # les organismes restent au guichet : rien n'est perdu
+    (lambda b: b['widgets'].pop(-3), 'Entretenir la base'),
+    (lambda b: b['widgets'].pop(-2), 'Gérer la base'),
+    (lambda b: b['widgets'][5].update(page='Structures'), 'icône'),
+    (lambda b: b['widgets'][5].update(page='📁 TOUTES LES STRUCTURES'), 'icône'),
+    (lambda b: b['widgets'][5].update(ecran='subventions/absent.js'), 'absent.js'),
+    (lambda b: b['widgets'][5].update(ecran='../../../README.md'), 'README.md'),
+    (lambda b: b['widgets'].pop(5), None),                                                         # les structures restent au guichet : rien n'est perdu
     (lambda b: b['tables'].append({'id': 'Orpheline', 'role': 'objet', 'libelle': 'Orpheline', 'colonnes': [{'id': 'Nom', 'libelle': 'Nom', 'type': 'Text', 'cle': True}]}), 'Orpheline'),
-    (lambda b: b['tables'][2]['colonnes'].pop(4), 'Objet'),
+    (lambda b: next(t for t in b['tables'] if t['id'] == 'Structures')['colonnes'].pop(0), 'Nom'),
 ])
 def test_base_sans_tableau_au_menu(tmp_path, abime, message):
     """La règle des écrans se contrôle : « Entretenir la base » présente, une icône et un nom court par page, aucune table sans écran, chaque colonne lue existe."""

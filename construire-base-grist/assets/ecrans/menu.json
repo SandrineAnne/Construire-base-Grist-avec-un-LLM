@@ -7,6 +7,7 @@
   {"nom": "🔸 Ce qui change", "ecran": "changements", "dans": 1},
   {"nom": "🔸 Message du moment", "ecran": "annonces", "dans": 1},
   {"nom": "🔧 ENTRETENIR LA BASE", "ecran": "entretenir"},
+  {"nom": "🔐 GÉRER LA BASE", "ecran": "gerer"},
   {"nom": "▪️ Équipe et réglages", "ecran": "equipe", "dans": 1}
  ]
 }

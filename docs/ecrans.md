@@ -1,6 +1,6 @@
 # Des écrans, pas des tableaux
 
-[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Qui tient la base](gerer.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
 
 ![Avant : la table des équipements telle que Grist l'affiche, seize lignes et des titres de colonnes. Après : la même table en écran, avec le titre « 16 équipements : 2 en retard, 3 bientôt », douze mois d'échéances et une carte par équipement](images/ecran-avant-apres.png)
 *Les deux images montrent les mêmes seize lignes, dans le même Grist. Données inventées.*
@@ -42,6 +42,8 @@ Une base que personne n'entretient se dégrade sans bruit. Cette page est dans t
 - **les exemples à effacer**, d'un coup, avant de commencer pour de vrai ;
 - **les écrans à mettre à jour**, en un clic.
 
+Juste après elle, dès qu'on est plusieurs : **« Gérer la base »**, pour dire qui a accès, poser les droits en deux clics et noter ce qui doit évoluer. [Qui tient la base, qui voit quoi →](gerer.md)
+
 ## Mettre à jour les écrans en un clic
 Le code des écrans vit dans un dépôt : un dossier en ligne qui garde toutes les versions. La page « Entretenir la base » compare, dit ce qui change en une phrase, et remplace les écrans cochés.
 
@@ -75,7 +77,7 @@ Il vous demandera qui ouvre chaque page, et quand. Puis :
 Cet essai compte plus que tous les contrôles automatiques. Dans une base réelle, deux pages annonçaient l'une 9 questions, l'autre 12. Aucun contrôle ne l'avait vu ; une utilisatrice, en dix secondes.
 
 ## Ce qu'un écran ne fait pas
-- **Protéger.** Cacher un tableau ne le ferme pas : il faut poser les [droits d'accès](../construire-base-grist/references/droits.md).
+- **Protéger.** Cacher un tableau ne le ferme pas : il faut poser les [droits d'accès](gerer.md#3-qui-voit-quoi-).
 - **Savoir qui est connecté.** Une fonction choisie dans une liste n'est pas une signature.
 - **Remplacer une IA, ni en avoir besoin.** L'assistant aide à fabriquer l'écran. Ensuite, l'écran tourne sans aucune IA, sans abonnement, et rien ne sort de la base.
 
@@ -87,7 +89,7 @@ Les onze bases prêtes suivent la règle. Aucune n'est la copie d'une autre : po
 
 | Base | Qui l'ouvre en premier | Sa question | L'image |
 |---|---|---|---|
-| [Subventions](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions) | qui instruit, chaque matin | Quel dossier attend un geste ? | le chemin d’une demande, en sept stations |
+| [Subventions](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions) | qui instruit, chaque matin | Que reste-t-il à faire avant la séance ? | cinq dossards, et une piste vers les crédits |
 | [Prêt de salles](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=pret-salles) | l’accueil de la mairie, au téléphone | La salle est-elle libre ce samedi ? | les week-ends, salle par salle |
 | [Bâtiments](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=batiments-maintenance) | qui suit la sécurité, chaque semaine | Quel contrôle arrive ? | douze mois d’échéances |
 | [Ateliers et permanences](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=ateliers-permanences) | qui organise | Où reste-t-il des places ? | un calendrier |
@@ -102,20 +104,24 @@ Les onze bases prêtes suivent la règle. Aucune n'est la copie d'une autre : po
 Un clic sur un nom ouvre la base dans le navigateur : données inventées, rien à installer, rien n'est enregistré.
 
 ## Une base, page par page : « Subventions »
-[![La base des subventions : au menu, guichet unique, suivre les dossiers, commission, versements, organismes, rendre compte, entretenir la base. À l'écran, « 6 dossiers attendent un geste » et le chemin de chaque demande, de l'arrivée au bilan](images/base-subventions-dossiers.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)
+[![La base des subventions : au menu, guichet, séance, cartes, statistiques, évaluation, structures, puis les pages pour tenir la base. À l'écran, cinq dossards disent ce qu'il reste à faire avant la séance, et une piste montre où en est chaque aide](images/base-subventions-guichet.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)
 
-Huit pages, aucun tableau.
+Onze pages, aucun tableau.
 
 | La page | Qui l'ouvre, et quand |
 |---|---|
-| Guichet unique | qui vient de temps en temps : tout se fait depuis cette page |
-| Suivre les dossiers | la personne qui instruit, chaque matin |
-| Commission | le secrétariat, la semaine d'avant, puis le lendemain |
-| Versements | la personne qui tient les comptes, une fois par semaine |
-| Organismes | toute l'équipe, quand un organisme appelle |
-| Rendre compte | la direction et les élus |
-| Entretenir la base | la personne qui la tient, chaque semaine |
-| Listes et réglages | la même personne, quand une fonction ou une liste change |
+| Guichet | la personne qui instruit, chaque jour ; qui prépare la séance, les semaines d'avant |
+| Séance | qui présente le rapport aux élus, le jour même |
+| Cartes, Statistiques | la direction et les élus, pour voir où vont les aides |
+| Évaluation | qui rend compte de la politique, une ou deux fois par an |
+| Structures | toute l'équipe, quand une association appelle |
+| Crédits et barèmes | la personne qui tient les crédits, au budget et à chaque virement |
+| La collectivité | le gestionnaire, une fois au départ, puis à chaque changement d'élus |
+| Entretenir la base | toute l'équipe : chaque geste a sa fonction, chaque semaine |
+| Gérer la base | le gestionnaire, quand quelqu'un arrive ou s'en va |
+| Listes et réglages | le gestionnaire, quand une fonction ou une liste change |
 
-![La page « Commission » : « 6 dossiers prêts, 159 800 € demandés », une barre par enveloppe, et l'enveloppe Culture qui dépasserait de 10 000 € si tout était accordé](images/base-subventions-commission.png)
-*Une question par page. Ici : a-t-on encore de quoi tout accorder ?*
+![Le premier écran de la page « Séance » : « 177 678 € pour 27 structures sportives », trois grands chiffres, et une piste où chaque couloir porte une discipline](images/base-subventions-seance.png)
+*Une question par page. Ici : de quoi parle-t-on ce matin ?*
+
+**[Comment elle a été faite, et comment la refaire →](cas-subventions.md)**

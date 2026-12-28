@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: EUPL-1.2
 """Les droits de poser_droits.py, essayés avec un vrai compte de chaque profil dans un VRAI Grist de test.
-Il faut un Grist qui identifie la personne par un en-tête (GRIST_FORWARD_AUTH_HEADER=X-Forwarded-User) :
+Il faut un Grist qui identifie la personne par un en-tête (GRIST_FORWARD_AUTH_HEADER=X-Forwarded-User et GRIST_IGNORE_SESSION=true) :
     GRIST_DROITS_URL=http://localhost:8485 GRIST_CLE=… GRIST_ESPACE=2 python3 -m pytest tests/test_droits_grist_reel.py
 Sauté sans GRIST_DROITS_URL."""
 import json
@@ -59,7 +59,7 @@ def lire(doc, qui, t):
         assert e.code in (403, 404); return None
 
 
-CAS = {'subventions': ('Dossiers', {'Objet': 'Essai'}, 'Dispositifs', {'Enveloppe': 1}), 
+CAS = {'subventions': ('Dossiers', {'Objet': 'Essai'}, 'Aides', {'Plafond': 1}),
        'planning-equipe': ('Planning', {'Precision': 'Essai'}, 'Agents', {'Quotite': 50}), 'budget-collectivite': ('Propositions', {'Objet': 'Essai', 'Budget': 2, 'Direction': 1, 'Etat': 'Brouillon'}, 'Cles', {'Vote_2027': 1})}
 
 
@@ -97,6 +97,16 @@ def test_budget_par_direction(base):
     assert faire(doc, 'contributeur', 'UpdateRecord', 'Propositions', a, {'Ajustement_retenu': 5}) is None and faire(doc, 'contributeur', 'UpdateRecord', 'Propositions', a, {'Etat': 'Arbitrée'}) is None
     assert faire(doc, 'responsable', 'UpdateRecord', 'Propositions', a, {'Etat': 'Arbitrée', 'Ajustement_retenu': 800})
     assert faire(doc, 'contributeur', 'UpdateRecord', 'Propositions', a, {'Objet': 'après'}) is None and faire(doc, 'contributeur', 'RemoveRecord', 'Propositions', a) is None
+
+
+def test_vote_protege(base):
+    n, doc = base
+    if n != 'subventions':
+        pytest.skip('propre aux subventions')
+    a = faire(doc, 'contributeur', 'AddRecord', 'Dossiers', None, {'Objet': 'Essai', 'Etape': 'À instruire'}); assert a and faire(doc, 'contributeur', 'UpdateRecord', 'Dossiers', a, {'Etape': 'Proposé', 'Propose': 100})
+    assert faire(doc, 'contributeur', 'UpdateRecord', 'Dossiers', a, {'Etape': 'Voté', 'Vote': 100}) is None and faire(doc, 'responsable', 'UpdateRecord', 'Dossiers', a, {'Etape': 'Voté', 'Vote': 100})
+    assert faire(doc, 'contributeur', 'UpdateRecord', 'Dossiers', a, {'Vote': 9999}) is None and faire(doc, 'contributeur', 'AddRecord', 'Credits', None, {'Montant': 1}) is None
+    assert faire(doc, 'contributeur', 'AddRecord', 'Bilans', None, {'Dossier': a}) and faire(doc, 'contributeur', 'AddRecord', 'Imports', None, {'Fichier': 'essai.csv'})
 
 
 def test_reposer_puis_retirer(base):

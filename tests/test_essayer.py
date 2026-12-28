@@ -81,6 +81,13 @@ def test_saisir_et_voir_les_calculs(site, nav):
         n.close()
 
 
+def test_poser_les_droits_en_essai_le_dit(site):
+    """Poser des droits ferait rouvrir la base d'origine par Grist : l'essai l'annonce, au lieu de paraître en panne."""
+    with pw.sync_playwright() as x:
+        n = x.chromium.launch(); p = n.new_page(viewport={'width': 1400, 'height': 900}, locale='fr-FR'); g = ouvrir(p, site, 'subventions'); g.click('.test-treeview-itemHeader:has-text("GÉRER LA BASE")'); f = ecran(p, '[data-droit=poser]')
+        f.click('[data-droit=poser]'); f.click('[data-droit=poser]'); assert re.search(r'Ceci est un essai : rien n’est gardé.*\d+ règles', f.inner_text('#droits')); n.close()
+
+
 def test_base_inconnue_et_moteur_absent(site):
     with pw.sync_playwright() as x:
         n = x.chromium.launch(); p = n.new_page()

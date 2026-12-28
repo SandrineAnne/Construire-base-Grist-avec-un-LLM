@@ -1,7 +1,8 @@
 {
  "base": "Prêt de salles (démo)",
- "version": "1.0.0",
- "nouveautes": [{"version": "1.0.0", "date": "2026-12-27", "dit": ["Première version : réserver, compléter le dossier, remettre la clé, tenir les tarifs."]}],
+ "version": "1.1.0",
+ "nouveautes": [
+  {"version": "1.1.0", "date": "2026-12-28", "dit": ["« Gérer la base » : qui a accès, avec quel profil, et ce qui doit évoluer.", "Les droits se posent en un clic, sans commande ni clé.", "Chacun peut noter un geste d'entretien fait ; seuls les gestionnaires et les responsables changent la liste."]},{"version": "1.0.0", "date": "2026-12-27", "dit": ["Première version : réserver, compléter le dossier, remettre la clé, tenir les tarifs."]}],
  "resume": "Répondre au téléphone sans raccrocher, ne rien oublier avant de donner la clé, et savoir ce que chaque salle rapporte et coûte.",
  "a_essayer": [
   "« Réserver » : cliquer sur un week-end libre, l'option s'ouvre déjà remplie",
@@ -320,7 +321,7 @@
   {
    "geste": "Revoir qui a accès",
    "pourquoi": "Les équipes changent, les accès restent.",
-   "comment": "Dans Grist, icône de partage, puis « Gérer les accès ».",
+   "comment": "« Gérer la base » : fermer l'accès des personnes parties, puis les retirer aussi du partage de Grist.",
    "tous_les": 180,
    "fonction": 1,
    "suppleant": 3,
@@ -367,6 +368,7 @@
    "table": "Controles_base",
    "dit": "Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples"
   },
+  {"page": "🔐 GÉRER LA BASE", "ecran": "gerer.js", "table": "Acces", "dit": "Qui a accès, avec quel profil, et ce qui doit évoluer"},
   {"page": "🔹 Listes et réglages", "ecran": "listes.js", "table": "Equipe", "dans": 1, "dit": "Les listes que les autres pages proposent, et les fonctions du service"}
  ],
  "menu": {"sans_tableaux": true},

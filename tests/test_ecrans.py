@@ -18,7 +18,9 @@ E = SKILL / 'assets' / 'ecrans'
 
 def copie(tmp_path):
     d = tmp_path / 'ecrans'
-    shutil.copytree(E, d, ignore=shutil.ignore_patterns('sortie', '__pycache__'))
+    shutil.copytree(E, d, ignore=shutil.ignore_patterns('sortie', '__pycache__')); (d / 'scripts').mkdir()                                  # comme le demande LISEZMOI.md
+    for f in ('poser_droits.py', 'fabriquer_base.py', 'creer_base_grist.py'):
+        shutil.copy(SKILL / 'scripts' / f, d / 'scripts')
     return d
 
 
@@ -35,6 +37,12 @@ def test_exemples_fabriques(tmp_path):
     """Les écrans d'exemple se fabriquent d'une commande ; ils ne sont pas rangés dans la skill, limitée à 200 fichiers."""
     d = exemples(tmp_path); assert {p.stem for p in (d / 'sortie').glob('*.html')} == {m['ecran'] for m in json.loads((E / 'menu.json').read_text(encoding='utf-8'))['pages']}
     assert not subprocess.run(['git', 'ls-files', str(E / 'sortie')], cwd=RACINE, capture_output=True, text=True).stdout
+
+
+def test_dossier_copie_sans_les_scripts(tmp_path):
+    """Le dossier se copie dans un projet : sans les scripts, il dit quoi ajouter ; sans « Gérer la base », il s'en passe."""
+    d = copie(tmp_path); shutil.rmtree(d / 'scripts'); r = lancer(d, 'assembler.py', '--types', 'exemple/types.json'); assert r.returncode and 'poser_droits.py' in r.stderr and 'Traceback' not in r.stderr, r.stderr
+    m = json.loads((d / 'menu.json').read_text(encoding='utf-8')); m['pages'] = [x for x in m['pages'] if x['ecran'] != 'gerer']; (d / 'menu.json').write_text(json.dumps(m), encoding='utf-8'); assert lancer(d, 'assembler.py', '--types', 'exemple/types.json').returncode == 0
 
 
 @pytest.mark.parametrize('nav', [[], ['--firefox']], ids=['chromium', 'firefox'])
@@ -70,6 +78,16 @@ def test_mise_a_jour_publiee(base):
     for e in v['ecrans']:
         assert hashlib.sha256((d / e['fichier']).read_bytes()).hexdigest() == e['sha256'] and f"<title>{e['titre']}</title>" in (d / e['fichier']).read_text(encoding='utf-8')
     assert len(v['ecrans']) == len({e['titre'] for e in v['ecrans']}) == len(list(d.glob('*.html')))
+
+
+@pytest.mark.parametrize('base', BASES, ids=lambda p: p.stem)
+def test_chaque_ecran_porte_le_nom_de_sa_page(base):
+    """Le titre sert à reconnaître l'écran à la mise à jour : c'est celui de la page, pas celui d'un champ écrit plus haut dans le réglage."""
+    b = json.loads(base.read_text(encoding='utf-8')); D = RACINE / 'bases' / base.stem / 'ecrans'; T = {e['titre'] for e in json.loads((D / 'versions.json').read_text(encoding='utf-8'))['ecrans']}
+    assert {'Entretenir la base', 'Gérer la base', 'Listes et réglages'} <= T, T
+    for w in b['widgets']:
+        if 'ecran' in w:
+            q = (SKILL / 'assets/bases-types' / w['ecran'] if '/' in w['ecran'] else E / 'ecrans' / w['ecran']).read_text(encoding='utf-8'); assert re.search(r"ECRAN\(\{\s*nom: '([^']+)'", q)[1] in T, (w['page'], T)
 
 
 def test_publication_et_empreintes(tmp_path):

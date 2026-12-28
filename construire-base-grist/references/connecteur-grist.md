@@ -25,7 +25,7 @@ Formules utiles (Python Grist) : `DATEADD($Date, months=$Famille.Periodicite_moi
 - **Statuts colorés** : passer la colonne (même calculée) en `Choice` avec `choices` et `choice_styles` ; la formule est conservée.
 - **Filtres** : seulement sur les widgets « table » ; un widget personnalisé ne se filtre pas → filtrer dans son code.
 - **Graphiques et formulaires natifs** : non créables par l'outil → widgets Widget Creator (modèles dans `assets/widgets-modeles/`).
-- **Disposition des pages** (`grist_set_page_layout`) : peut exiger une validation de l'agent ; sans réponse, ne pas insister, expliquer.
+- **Disposition des pages** (`grist_set_page_layout`) : peut exiger une validation de la personne ; sans réponse, ne pas insister, expliquer.
 - **Supprimer le dernier widget d'une page supprime la page** : ajouter le nouveau widget d'abord, retirer les anciens ensuite.
 - **Tableaux de synthèse** (`group_by_column_ids`) : renommer la colonne `count` en clair.
 - **Widget lié à un tableau** : pour respecter « un seul affichage par page », intégrer la sélection au widget (liste déroulante) puis retirer le tableau.

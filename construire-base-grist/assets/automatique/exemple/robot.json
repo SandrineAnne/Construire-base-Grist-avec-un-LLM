@@ -1,5 +1,5 @@
 {
- "dit": "Exemple : la page publique des subventions accordées, tirée de la base « Subventions ». Pour une vraie base : « base » est l'identifiant du document, « serveur » l'adresse du Grist, et « exemples » disparaît.",
+ "dit": "Exemple : la page publique des subventions votées, tirée de la base « Subventions ». Pour une vraie base : « base » est l'identifiant du document, « serveur » l'adresse du Grist, et « exemples » disparaît.",
  "serveur": "",
  "base": "../../bases-types/subventions.grist",
  "site": "sortie",
@@ -7,18 +7,18 @@
  "pages": [
   {
    "fichier": "index.html",
-   "titre": "Les subventions accordées",
+   "titre": "Les subventions votées",
    "role": "Qui a reçu une aide, pour quel projet, et pour quel montant.",
-   "une": "subvention accordée", "des": "subventions accordées",
+   "une": "subvention votée", "des": "subventions votées",
    "table": "Dossiers",
-   "garder": {"Situation": ["En cours", "Bilan à réclamer", "Solde à verser", "Clos"]},
+   "garder": {"Etape": ["Voté"]},
    "colonnes": [
     {"lire": "Objet", "nom": "Projet"},
-    {"lire": "Organisme.Nom", "nom": "Organisme"},
-    {"lire": "Montant_accorde", "nom": "Montant", "unite": "€", "total": true},
-    {"lire": "Commission_le", "nom": "Décidé le"},
-    {"lire": "Commune", "nom": "Commune"},
-    {"lire": "Dispositif.Libelle", "nom": "Enveloppe", "filtre": true}
+    {"lire": "Structure.Nom", "nom": "Structure"},
+    {"lire": "Vote", "nom": "Montant", "unite": "€", "total": true},
+    {"lire": "Rapport.Date_CP", "nom": "Votée le"},
+    {"lire": "Structure.Commune", "nom": "Commune"},
+    {"lire": "Aide.Nom_court", "nom": "Aide", "filtre": true}
    ],
    "trier": "-Montant",
    "au_moins": 5,

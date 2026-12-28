@@ -3,7 +3,7 @@
 (function () {
   const effet = (x, o) => ({ reponse: () => `Une anomalie signalée aujourd’hui : première réponse avant le ${o.dit(o.ouvres(x.Valeur))}.`, rappel: () => `Un contrôle prévu avant le ${o.dit(o.auj() + x.Valeur * o.J)} est annoncé dès aujourd’hui.` }[x.Cle] || (() => ''))(), enCours = (e, o) => o.B.Anomalies.filter(a => a.Confiee_a === e.id && a.Statut === 'Confiée').length;
   ECRAN({
-    nom: 'Équipe et réglages', pour: '🔒 Réservé au service', role: 'Tenir la liste des fonctions, et les délais que toute la base suit.', exemple: () => true,
+    nom: 'Équipe et réglages', pour: '🔒 Réservé à l’équipe', role: 'Tenir la liste des fonctions, et les délais que toute la base suit.', exemple: () => true,
     tables: { Equipe: 'Fonction Ne_sert_plus', Reglages: 'Reglage Valeur Unite Cle', Anomalies: 'Confiee_a Statut' },
     phrase: o => `${o.pl(o.B.Equipe.filter(e => !e.Ne_sert_plus).length, 'fonction', 'fonctions')} en service, ${o.pl(o.B.Reglages.length, 'réglage', 'réglages')}`, sous: () => 'Une fonction, jamais un nom de personne : l’équipe change, la base reste.',
     sections: [{

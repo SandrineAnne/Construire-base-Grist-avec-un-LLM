@@ -1,70 +1,100 @@
 {
- "version": "1.0.0",
- "date": "2026-12-27",
+ "version": "1.1.0",
+ "date": "2026-12-28",
  "dit": [
-  "Première version : préparer la semaine, suivre les heures, organiser l’année.",
-  "Chaque agent a un relevé expliqué ligne par ligne, à imprimer."
+  "« Gérer la base » : qui a accès, avec quel profil, et ce qui doit évoluer.",
+  "Les droits se posent en un clic, sans commande ni clé.",
+  "Chacun peut noter un geste d'entretien fait ; seuls les gestionnaires et les responsables changent la liste."
  ],
  "ecrans": [
   {
    "titre": "Guichet unique",
    "fichier": "guichet-unique.html",
-   "sha256": "2c8cac2e820732921fa9c4258754bf0ce1944d631ae8187f191e8d5a75a5576b",
-   "anciens": []
+   "sha256": "6fa264dbca6b9ba255492ed0010328a79a83a2db959582a273ef3bce887e0583",
+   "anciens": [
+    "2c8cac2e820732921fa9c4258754bf0ce1944d631ae8187f191e8d5a75a5576b"
+   ]
   },
   {
    "titre": "Préparer la semaine",
    "fichier": "preparer-la-semaine.html",
-   "sha256": "b85391b0eb25e85339317849b71a57cb6471548f5b0e494b8b87e9862825c020",
-   "anciens": []
+   "sha256": "af7bb54cda097f7bd8fbc251301ed241fc44ae29cf04e032179bd0a34071e2b3",
+   "anciens": [
+    "b85391b0eb25e85339317849b71a57cb6471548f5b0e494b8b87e9862825c020"
+   ]
   },
   {
    "titre": "Congés et absences",
    "fichier": "conges-et-absences.html",
-   "sha256": "5e4373621461fee3eb2038d7cc1c73b570a78ad2f728976816d78d162f2e6fe6",
-   "anciens": []
+   "sha256": "ca9a8eb0ad4156f062e0df1f20ca4352aae7793af7e3b62e6d244f479af9ec5b",
+   "anciens": [
+    "5e4373621461fee3eb2038d7cc1c73b570a78ad2f728976816d78d162f2e6fe6"
+   ]
   },
   {
    "titre": "Suivre les heures",
    "fichier": "suivre-les-heures.html",
-   "sha256": "bf4dffb08597527ecd6a12b2f1193d3325a756b2fcb8e0819613f92a74574eb7",
-   "anciens": []
+   "sha256": "d972d915478f9caad8c1a561b0b3c5976c1cd7f703ce5a2741edd149df19bae6",
+   "anciens": [
+    "bf4dffb08597527ecd6a12b2f1193d3325a756b2fcb8e0819613f92a74574eb7"
+   ]
   },
   {
    "titre": "Relevé d’un agent",
    "fichier": "releve-dun-agent.html",
-   "sha256": "067d28163ad8eb3d2b95694f51067e6da87d11158044dea05a94e3953e91ac9d",
-   "anciens": []
+   "sha256": "e64e3a034223e36ec3dcd7b3fbe1f3698b4e06983b6b3f63f5a7734ce46fcfc2",
+   "anciens": [
+    "067d28163ad8eb3d2b95694f51067e6da87d11158044dea05a94e3953e91ac9d"
+   ]
   },
   {
    "titre": "Organiser l’année",
    "fichier": "organiser-lannee.html",
-   "sha256": "c8270d47dbe0ffa9e24138d08b162a3fb79f60e41cda91349aaa2a7593cc90f3",
-   "anciens": []
+   "sha256": "e37233571e1baf9276db1c1ac2de5d512928ec8bf239936b67fbb018423bf711",
+   "anciens": [
+    "c8270d47dbe0ffa9e24138d08b162a3fb79f60e41cda91349aaa2a7593cc90f3"
+   ]
   },
   {
-   "titre": "De quand à quand ?",
+   "titre": "Semaines types",
+   "autres": [
+    "De quand à quand ?"
+   ],
    "fichier": "semaines-types.html",
-   "sha256": "fab6c21e8393e45d44b90a25ad30714c2c5d7725c28655c5efe8b3a4010f9a39",
-   "anciens": []
+   "sha256": "605ad57220b3cf89e8789915d8d49631d0ca34e04d8f73f0219e93ea694544ca",
+   "anciens": [
+    "fab6c21e8393e45d44b90a25ad30714c2c5d7725c28655c5efe8b3a4010f9a39"
+   ]
   },
   {
    "titre": "Règles du temps",
    "fichier": "regles-du-temps.html",
-   "sha256": "79f166f0e49b7210283ae14f2de7cbb34e810a51424b2448acf1c265ce8e2a6b",
-   "anciens": []
+   "sha256": "c68bab927671665c270d8e6b71435f899527a07fa9323c1a34340d7a2b612fd3",
+   "anciens": [
+    "79f166f0e49b7210283ae14f2de7cbb34e810a51424b2448acf1c265ce8e2a6b"
+   ]
   },
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "c3ee74f481538e4f7fffda19b536959d7e343d46f2c4d698e5c7880906edfc55",
+   "sha256": "35af25c5c46bd22c65109fe9611e9d0408491a6b2ac9f843affa8db750c4cc20",
+   "anciens": [
+    "c3ee74f481538e4f7fffda19b536959d7e343d46f2c4d698e5c7880906edfc55"
+   ]
+  },
+  {
+   "titre": "Gérer la base",
+   "fichier": "gerer-la-base.html",
+   "sha256": "477bd24c489eacde1990336dcd2844f802d82fbf827196757ac2ae3e929a17a9",
    "anciens": []
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "7b891c490e10bcfd0ca9c69602205988e5a88f2c0758d1fad1ba6c96cb2d484a",
-   "anciens": []
+   "sha256": "43c25606146a0b792a0c54e68ca65286f19c910e9e3403599219ce512e0d005d",
+   "anciens": [
+    "7b891c490e10bcfd0ca9c69602205988e5a88f2c0758d1fad1ba6c96cb2d484a"
+   ]
   }
  ],
  "colonnes": {

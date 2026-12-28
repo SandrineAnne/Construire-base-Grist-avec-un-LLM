@@ -44,6 +44,8 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | Emprunteurs | ce qu'on suit | 4 | 1 |
 | Matériel | ce qu'on suit | 7 | 3 |
 | Prêts | ce qui se passe | 11 | 2 |
+| Accès | ce qu'on suit | 6 | 1 |
+| Demandes d’évolution | ce qui se passe | 7 | – |
 | Fonctions | liste de réglage | 2 | – |
 | Contrôles | suivi | 8 | 4 |
 | Entretien | ce qui se passe | 9 | 2 |
@@ -57,12 +59,15 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | 🔹 Matériel | Ce qui est dehors, réservé, sur l'étagère | [`materiel.html`](ecrans/materiel.html) | [`materiel.js`](../../construire-base-grist/assets/bases-types/pret-materiel/materiel.js) |
 | RENDRE COMPTE | Tableau de bord, territoires et cartes ; se règle tout seul sur la table choisie | [`rendre-compte.html`](ecrans/rendre-compte.html) | [`indicateurs.html`](../../construire-base-grist/assets/widgets-modeles/indicateurs.html) |
 | 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
+| 🔐 GÉRER LA BASE | Qui a accès, avec quel profil, et ce qui doit évoluer | [`gerer-la-base.html`](ecrans/gerer-la-base.html) | [`gerer.js`](../../construire-base-grist/assets/ecrans/ecrans/gerer.js) |
 | 🔹 Listes et réglages | Les listes que les autres pages proposent, et les fonctions du service | [`listes-et-reglages.html`](ecrans/listes-et-reglages.html) | [`listes.js`](../../construire-base-grist/assets/ecrans/ecrans/listes.js) |
 
-Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
+Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Avant d'inviter l'équipe : page « Gérer la base », **« Poser les droits »** ([qui voit quoi, jusqu'à la cellule](../../construire-base-grist/references/droits.md)).
+
+**Les trois fiches à remettre**, tirées de la base : utilisateurs, gestionnaire, service informatique. `python3 scripts/fiches.py assets/bases-types/pret-materiel.json --dossier fiches`. Qui la tient : [« Gérer la base »](../../construire-base-grist/references/gerer-la-base.md) ; côté DSI : [« Maintenance de la base »](../../construire-base-grist/references/maintenance-dsi.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`pret-materiel.json`](../../construire-base-grist/assets/bases-types/pret-materiel.json)** : 6 tables, 41 colonnes dont 12 calculées, 6 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`pret-materiel.json`](../../construire-base-grist/assets/bases-types/pret-materiel.json)** : 8 tables, 54 colonnes dont 13 calculées, 7 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist
@@ -79,6 +84,7 @@ python3 scripts/fabriquer_base.py assets/bases-types/pret-materiel.json --serveu
 
 ## Avant de se lancer
 - La disponibilité tient compte de ce qui est saisi : un prêt fait par téléphone et oublié n'y est pas.
-- **La base livrée ne pose aucun droit d'accès.** Décider qui voit, qui saisit, qui décide, avant d'inviter : [le guide, et la commande qui pose les règles](../../construire-base-grist/references/droits.md).
+- **Aucun droit d'accès n'est posé au départ.** Décider qui voit, qui saisit, qui décide, puis « Poser les droits » dans « Gérer la base », avant d'inviter : [les cinq questions](../../construire-base-grist/references/droits.md).
+- **Nommer un gestionnaire et son remplaçant.** Sans eux, la base se dégrade : [le rôle](../../construire-base-grist/references/gerer-la-base.md).
 
 **La même base peut servir pour** : des clés et badges, des ordinateurs portables, les malles d'une médiathèque.

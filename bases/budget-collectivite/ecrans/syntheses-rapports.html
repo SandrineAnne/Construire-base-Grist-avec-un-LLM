@@ -5,6 +5,10 @@
      thématiques et regroupements viennent des tables. Version 2.7.1. Mode d'emploi : references/base-budget.md -->
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Synthèses, rapports</title>
 <script src="grist-plugin-api.js"></script>
+<script>(function () { var d = window.grist && grist.docApi, lire = d && d.fetchTable, dit = false; if (!lire) return;
+  function dire() { if (dit || !document.body) return; dit = true; var p = document.createElement('p'); p.setAttribute('role', 'note'); p.style.cssText = 'margin:0;padding:8px 16px;background:#fff4c2;color:#5c4a00;font:14px/1.4 Arial,sans-serif'; p.textContent = '\uD83D\uDD12 Ce profil ne voit pas tout. Ici, un vide ou un z\u00e9ro peut \u00eatre une information r\u00e9serv\u00e9e.'; document.body.insertBefore(p, document.body.firstChild); }
+  d.fetchTable = function (t) { return lire.apply(d, arguments).then(function (T) { Object.keys(T).forEach(function (c) { if (c === 'id' || !Array.isArray(T[c])) return; T[c] = T[c].map(function (v) { if (Array.isArray(v) && v[0] === 'C') { dire(); return null; } return v; }); }); return T; }); };
+  lire.call(d, '_grist_Tables_column').then(function (C) { if (C.colId.indexOf('') >= 0) dire(); }, function () {}); })();</script>
 <style>:root{--nuit:#10174a;--bleu:#2d3ab3;--encre:#111633;--doux:#565e7c;--trait:#dfe3ef;--fond:#f1f3fa;--plus:#dd5a1f;--moins:#0f8793;--rec:#5b3fb5;--plus-c:#fdeae0;--moins-c:#dff3f4;--rec-c:#ece7fb;--ok:#157a4b;--att:#8a5200;--att-c:#fff1dc}
 *{box-sizing:border-box}
 html{background:var(--fond)}

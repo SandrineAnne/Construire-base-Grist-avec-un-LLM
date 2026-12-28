@@ -3,7 +3,7 @@
 > Pour l'assistant. Cas : une base existe déjà (Grist ou tableurs), le nouveau modèle a une autre structure (refonte : `refonte-base-existante.md`), et les données doivent passer de l'une à l'autre **dans l'instance locale**, par la personne du service, **sans que l'assistant voie les données**. Livrables : un **outil de conversion** (un fichier HTML autonome qui marche hors ligne), le **modèle .grist** à installer, et un **guide pas à pas** (modèle : `assets/reprise/guide-reprise-modele.md`). Cas réel de référence : « Suivi des participants et ateliers », décembre 2026.
 
 ## Pourquoi un outil local plutôt que des scripts
-- L'agent n'a souvent ni Python ni droits d'installation : un fichier HTML s'ouvre par double-clic dans Edge, Chrome ou Firefox.
+- La personne n'a souvent ni Python ni droits d'installation : un fichier HTML s'ouvre par double-clic dans Edge, Chrome ou Firefox.
 - Il lit le .grist (base SQLite) dans le navigateur avec **sql.js** embarqué (aucun téléchargement), produit un CSV par table et un rapport ; une règle de sécurité de la page interdit toute connexion (`connect-src 'none'`).
 - L'assistant écrit et teste le moteur sur une **ancienne base fictive** construite à partir de la structure : il ne voit jamais les vraies données, seulement, au besoin, les compteurs du rapport.
 
@@ -57,7 +57,7 @@ Le test vérifie : aucune erreur, **aucune requête réseau**, rapport affiché,
 Télécharger le prototype (après ajout des codes de reprise), le contrôler (`inspecter_grist.py`, `verifier_widgets.py`), l'appeler `Modele_NOM_v2.grist`. Il garde ses données fictives : le guide les fait vider (étape 2) dans l'instance, table par table, dans l'ordre inverse de l'import (« Données brutes », Ctrl + A, Ctrl + Suppr).
 
 ## 5. Rédiger le guide pas à pas
-Partir de `assets/reprise/guide-reprise-modele.md` et le livrer comme un **document** que l'agent garde et peut annoter (type « Docs » quand il existe ; sinon Word ou Markdown). Remplacer chaque crochet : noms des fichiers, tables et nombres de démonstration, tableau d'ordre d'import avec les bascules, tableau de remise de l'affichage, colonnes de référence à contrôler, corrections fréquentes tirées des catégories « À corriger » du moteur, annexe de correspondance ancienne → nouvelle. Écrire pour une personne non informaticienne : une action par ligne, le nom exact des boutons, ce qu'on doit voir après.
+Partir de `assets/reprise/guide-reprise-modele.md` et le livrer comme un **document** que la personne garde et peut annoter (type « Docs » quand il existe ; sinon Word ou Markdown). Remplacer chaque crochet : noms des fichiers, tables et nombres de démonstration, tableau d'ordre d'import avec les bascules, tableau de remise de l'affichage, colonnes de référence à contrôler, corrections fréquentes tirées des catégories « À corriger » du moteur, annexe de correspondance ancienne → nouvelle. Écrire pour une personne non informaticienne : une action par ligne, le nom exact des boutons, ce qu'on doit voir après.
 
 ## 6. Accompagner sans voir les données
 - L'assistant ne demande ni le .grist, ni les CSV, ni `anomalies.csv`. Il peut interpréter les **compteurs** du rapport (« 14 participants introuvables, 3 séances sans date ») et dire quoi corriger.

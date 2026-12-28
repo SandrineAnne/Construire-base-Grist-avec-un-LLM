@@ -28,6 +28,7 @@ h1{font-size: clamp(1.55rem, 3.1vw, 2.35rem); line-height: 1.1; font-weight: 750
 #cle span{display: flex; align-items: center; gap: .5rem;}
 #cle span::before{content: ''; width: 20px; height: 4px; border-radius: 4px; background: #e4e9ff;}
 #manque{background: var(--saumon-p); padding: .8rem 1.4rem;}
+#reserve{background: var(--jaune-p); color: var(--ocre); padding: .5rem 1.4rem; font-size: .95rem;}
 main{padding: 1.4rem max(1.4rem, calc(50vw - 620px)) 2rem;}
 input[type=search],input[type=date],main select,dialog select,textarea{font: inherit; color: var(--encre); background: var(--carte); border: 1.5px solid var(--bord); border-radius: 12px; padding: .52rem .8rem;}
 ::placeholder{color: var(--second); opacity: 1;}
@@ -126,7 +127,7 @@ button.ouvre:hover strong{text-decoration: underline; text-underline-offset: .2e
 .suite{margin-top: .9rem;}
 main input:not([type=checkbox]),dialog input:not([type=checkbox]){font: inherit; color: var(--encre); background: var(--carte); border: 1.5px solid var(--bord); border-radius: 12px; padding: .5rem .8rem;}
 .rapide input{font-size: 1.3rem !important; font-weight: 700 !important;}
-#fiche h2{font-size: 1.4rem; letter-spacing: -.02em; line-height: 1.22;}
+#fiche h2{min-width: 0; overflow-wrap: anywhere; font-size: 1.4rem; letter-spacing: -.02em; line-height: 1.22;}
 #fiche-t:focus-visible{outline: none;}
 form{margin-top: 1.1rem; display: flow-root;}
 .ch{margin-top: 1rem;}

@@ -29,7 +29,7 @@ Signes dans la conversation : « c'est compliqué », « je ne sais pas où sais
 
 ## Recueillir le besoin (une question à la fois, avec une proposition par défaut)
 1. **Les actions**, dans les mots de l'utilisateur. *Défaut : une action par objet (« ajouter un site ») et par événement ou alerte du modèle (« enregistrer un contrôle », « signaler une anomalie »), plus les tâches qui demandent aujourd'hui d'ouvrir plusieurs tables (« préparer une commission »).*
-2. **Qui s'en servira, maintenant et plus tard** (ex. deux chargés de suivi aujourd'hui, les techniciens des sites demain). La réponse décide des droits (plus bas).
+2. **Qui s'en servira, maintenant et plus tard** (ex. deux chargés de suivi aujourd'hui, les techniciens des sites demain). La réponse décide des droits (`droits.md`).
 3. **Ce qui doit se créer tout seul** quand on enregistre (ex. les échéances calculées depuis un référentiel quand on ajoute un équipement).
 4. **Ce que devient un signalement** : qui le traite, et l'auteur voit-il la suite donnée ?
 5. **Les pages peu utilisées**, à ranger sous « Pour aller plus loin ».
@@ -166,22 +166,16 @@ Limite à connaître : un widget ne peut pas compter sur une mémoire d'une visi
 ## L'aide intégrée : prise en main et assistant « Une question ? »
 Le modèle embarque le module de prise en main de la fabrique d'outils (`assets/prise-en-main/`, recopié tel quel, aucune bibliothèque extérieure ni appel réseau) :
 - **« ? Prise en main »** dans l'en-tête : une fenêtre d'accueil (ouverte seule à la toute première utilisation, si le navigateur peut s'en souvenir ; jamais à chaque ouverture), une **visite guidée** de l'accueil (encadré du nouvel arrivant, recherche, chiffres du jour, chaque groupe d'actions, « Je faisais ça dans mon tableur », Ctrl+Z) et un **guide** imprimable ;
-- **« Une question ? »** en bas à droite : l'agent tape sa question avec ses mots, l'assistant retrouve la réponse, l'éclaire sur l'écran (« Montre-moi ») et **ouvre l'action au guichet** (bouton « Ouvrir … »), jamais par-dessus une saisie non enregistrée. Ce n'est pas une IA : il cherche dans des réponses écrites à l'avance, tolère fautes et synonymes, et dit « je n'ai pas trouvé » plutôt que de répondre à côté.
+- **« Une question ? »** en bas à droite : la personne tape sa question avec ses mots, l'assistant retrouve la réponse, l'éclaire sur l'écran (« Montre-moi ») et **ouvre l'action au guichet** (bouton « Ouvrir … »), jamais par-dessus une saisie non enregistrée. Ce n'est pas une IA : il cherche dans des réponses écrites à l'avance, tolère fautes et synonymes, et dit « je n'ai pas trouvé » plutôt que de répondre à côté.
 
 Tout est **fabriqué à partir de `CONFIG`** : une question par action, par situation du nouvel arrivant, par geste du tableur, par mot du lexique, plus les questions courantes (annuler, doublon refusé, revenir à l'accueil, chercher dans une liste, droits, imprimer, sécurité de l'import). Bien écrire `debut`, `tableur` et les `intro` suffit donc à le rendre utile dès le premier jour. `CONFIG.aide` ajoute : `appli` (identifiant propre à la base), `referent`, `suppleant`, `lienDoc`, `signalement`, `synonymes` (les mots du service), `questions` (celles qui reviennent vraiment : essais, recette, tickets ; jamais inventées), `nouveautes`. `aide: false` pour s'en passer.
-À tester (`tests/test_guichet.py`) : une liste de questions écrites comme un agent les taperait, dont deux hors sujet qui doivent rester sans réponse (`PriseEnMain.assistant.verifier`).
+À tester (`tests/test_guichet.py`) : une liste de questions écrites comme une personne pressée les taperait, dont deux hors sujet qui doivent rester sans réponse (`PriseEnMain.assistant.verifier`).
 Dans les tests, un bouton de l'encadré replié porte le même repère que la tuile visible : viser la tuile (`.action[data-action="…"]`), sinon le test clique un bouton caché.
 - **Sur un écran de chiffres**, le même bouton répond avec les montants de la base (« combien reste-t-il pour… ? », « qu'est-ce qui dépasse ? ») : modèle dans `assets/bases-types/budget-collectivite/directions.html` (`repondre()`). Trois règles : il ne lit que ce que l'écran a déjà calculé, il dit la date des chiffres, il avoue quand il n'a pas compris. Le contrôler en recalculant chaque réponse d'après la table, pas à l'œil.
 
 ## Les droits des utilisateurs
-Le guide complet, et le script qui pose les règles : `droits.md`. À proposer dès que d'autres personnes que les auteurs utiliseront la base. Profils types (à adapter, à faire valider par l'organisation) :
-| Profil | Rôle Grist | Peut |
-|---|---|---|
-| Mainteneur | propriétaire | tout, y compris la structure et les règles d'accès ; deux personnes au moins |
-| Chargé de suivi | éditeur | saisir et corriger dans toutes les tables métier ; gérer les comptes des contributeurs si c'est décidé |
-| Lecteur | lecteur | consulter ; tables sensibles masquées si besoin (tarifs, vidéoprotection…) |
-| Contributeur occasionnel (ex. technicien d'un site) | éditeur avec règles | créer un signalement pour son site, voir la suite donnée à ses signalements, rien d'autre |
-Points d'attention :
-- **« On ne supprime que ce qu'on a créé soi-même »** : ajouter une colonne « Créé par » remplie à la création (formule de déclenchement `user.Email`, à la création seulement) et une règle d'accès sur la suppression. Cette règle est compatible avec la seconde vérification, qui ne retire que la ligne qu'on vient de créer.
-- **Les règles d'accès s'appliquent aussi aux widgets** : un widget ne lit et n'écrit que ce que la personne connectée a le droit de lire et d'écrire. Un widget à accès complet qui lit plusieurs tables peut donc échouer pour un profil restreint ; certaines fonctions demandent un accès complet en lecture au document. Pour un profil restreint, prévoir une entrée à part (formulaire Grist, ou petit guichet qui ne lit que ce qui est permis) et **tester avec un vrai compte de chaque profil** avant de promettre.
-- Les règles se décident avec l'organisation et vont dans la fiche pour le service informatique ; ne pas les activer par défaut dans un modèle diffusé, mais dire comment les poser.
+Quatre profils, les questions à poser, les règles jusqu'à la cellule, la pose en un clic : `droits.md`. Propre au guichet :
+- **Il ne protège rien.** Il simplifie la saisie ; ce sont les règles de Grist qui ferment.
+- **Il lit et écrit avec les droits de la personne connectée.** Une colonne ou une cellule cachée y paraît vide, et une ligne en haut le dit. Une action refusée s'explique en français.
+- **Quelqu'un ne fait que signaler** (le technicien d'un site) : contributeur, avec un périmètre et `sauf_auteur`, ou une entrée à part, comme un formulaire natif de Grist.
+- Essayer chaque action avec un compte de chaque profil avant de promettre.

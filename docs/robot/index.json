@@ -1,0 +1,2882 @@
+[
+ {
+  "id": 174,
+  "Projet": "Fonctionnement du club, saison 2026 - Élite",
+  "Structure": "Étoile du Prébruy-les-Prés handball",
+  "Montant": 42800,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 13,
+  "Projet": "Fonctionnement du club, saison 2025 - Élite",
+  "Structure": "Étoile du Prébruy-les-Prés handball",
+  "Montant": 42800,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 183,
+  "Projet": "Fonctionnement de la structure de formation, année 2026",
+  "Structure": "Centre d’entraînement de football du Val-Fictif",
+  "Montant": 24500,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Structures de formation"
+ },
+ {
+  "id": 22,
+  "Projet": "Fonctionnement de la structure de formation, année 2025",
+  "Structure": "Centre d’entraînement de football du Val-Fictif",
+  "Montant": 24000,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Structures de formation"
+ },
+ {
+  "id": 163,
+  "Projet": "Fonctionnement du club, saison 2026 - National 1",
+  "Structure": "Entente basket-ball de Chabruac-en-Bocage",
+  "Montant": 21000,
+  "Votée le": "2026-03-20",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 31,
+  "Projet": "Fonctionnement du club, saison 2025 - National 1",
+  "Structure": "Entente basket-ball de Chabruac-en-Bocage",
+  "Montant": 21000,
+  "Votée le": "2025-03-14",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 195,
+  "Projet": "Fonctionnement du club, saison 2026 - Élite",
+  "Structure": "Union canoë-kayak de Chabruac-en-Bocage",
+  "Montant": 13000,
+  "Votée le": "2026-03-20",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 3,
+  "Projet": "Fonctionnement du club, saison 2025 - Élite",
+  "Structure": "Union canoë-kayak de Chabruac-en-Bocage",
+  "Montant": 13000,
+  "Votée le": "2025-03-14",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 7,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de football du Val-Fictif",
+  "Montant": 11523,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 181,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de football du Val-Fictif",
+  "Montant": 11424,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 176,
+  "Projet": "Fonctionnement du club, saison 2026 - National 2",
+  "Structure": "Étoile du Fonlisac rugby",
+  "Montant": 11000,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 168,
+  "Projet": "Fonctionnement du club, saison 2026 - National 2",
+  "Structure": "Union football du Fonlisac",
+  "Montant": 11000,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 12,
+  "Projet": "Fonctionnement du club, saison 2025 - National 2",
+  "Structure": "Union football du Fonlisac",
+  "Montant": 11000,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 1,
+  "Projet": "Fonctionnement du club, saison 2025 - National 2",
+  "Structure": "Étoile du Fonlisac rugby",
+  "Montant": 11000,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 187,
+  "Projet": "Fonctionnement de la structure de formation, année 2026",
+  "Structure": "Pôle espoirs de judo du Val-Fictif",
+  "Montant": 10500,
+  "Votée le": "2026-03-20",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Structures de formation"
+ },
+ {
+  "id": 6,
+  "Projet": "Fonctionnement de la structure de formation, année 2025",
+  "Structure": "Pôle espoirs de judo du Val-Fictif",
+  "Montant": 10500,
+  "Votée le": "2025-03-14",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Structures de formation"
+ },
+ {
+  "id": 192,
+  "Projet": "Fonctionnement du club, saison 2026 - National 1",
+  "Structure": "Amicale athlétisme des Courventières",
+  "Montant": 6500,
+  "Votée le": "2026-03-20",
+  "Commune": "Les Courventières",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 191,
+  "Projet": "Fonctionnement de la structure de formation, année 2026",
+  "Structure": "Section sportive de natation de Chabruac-en-Bocage",
+  "Montant": 6500,
+  "Votée le": "2026-03-20",
+  "Commune": "Préprécourt",
+  "Aide": "Structures de formation"
+ },
+ {
+  "id": 170,
+  "Projet": "Fonctionnement du club, saison 2026 - National 1",
+  "Structure": "Entente escrime de Courlanac",
+  "Montant": 6500,
+  "Votée le": "2026-03-20",
+  "Commune": "Courlanac",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 164,
+  "Projet": "Fonctionnement du club, saison 2026 - National 1",
+  "Structure": "Judo club du Fonlisac",
+  "Montant": 6500,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 36,
+  "Projet": "Fonctionnement du club, saison 2025 - National 1",
+  "Structure": "Judo club du Fonlisac",
+  "Montant": 6500,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 21,
+  "Projet": "Fonctionnement du club, saison 2025 - National 1",
+  "Structure": "Entente escrime de Courlanac",
+  "Montant": 6500,
+  "Votée le": "2025-03-14",
+  "Commune": "Courlanac",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 14,
+  "Projet": "Fonctionnement de la structure de formation, année 2025",
+  "Structure": "Section sportive de natation de Chabruac-en-Bocage",
+  "Montant": 6000,
+  "Votée le": "2025-03-14",
+  "Commune": "Préprécourt",
+  "Aide": "Structures de formation"
+ },
+ {
+  "id": 162,
+  "Projet": "Fonctionnement du club, saison 2026 - National 3",
+  "Structure": "Les Hirondelles des Chalisy-sur-Lièvre volley-ball",
+  "Montant": 5500,
+  "Votée le": "2026-03-20",
+  "Commune": "Les Chalisy-sur-Lièvre",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 8,
+  "Projet": "Fonctionnement du club, saison 2025 - National 3",
+  "Structure": "Les Hirondelles des Chalisy-sur-Lièvre volley-ball",
+  "Montant": 5500,
+  "Votée le": "2025-03-14",
+  "Commune": "Les Chalisy-sur-Lièvre",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 196,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de tennis du Val-Fictif",
+  "Montant": 5049,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 203,
+  "Projet": "Arrivée d’étape du tour du Val-Fictif à Sainte-Ventlancourt-le-Haut, 7 avril 2026",
+  "Structure": "Amicale cyclisme de Sainte-Ventlancourt-le-Haut",
+  "Montant": 5000,
+  "Votée le": "2026-06-26",
+  "Commune": "Sainte-Ventlancourt-le-Haut",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 43,
+  "Projet": "Arrivée d’étape du tour du Val-Fictif à Sainte-Ventlancourt-le-Haut, 14 mai 2025",
+  "Structure": "Amicale cyclisme de Sainte-Ventlancourt-le-Haut",
+  "Montant": 5000,
+  "Votée le": "2025-06-20",
+  "Commune": "Sainte-Ventlancourt-le-Haut",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 19,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de tennis du Val-Fictif",
+  "Montant": 4890,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 37,
+  "Projet": "Championnat de France, athlétisme, 9 mai 2025",
+  "Structure": "Union athlétisme de Chabruac-en-Bocage",
+  "Montant": 4170,
+  "Votée le": "2025-06-20",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 198,
+  "Projet": "Tournoi international, judo, 18 septembre 2026",
+  "Structure": "Entente judo de Préprécourt",
+  "Montant": 4110,
+  "Votée le": "2026-06-26",
+  "Commune": "Préprécourt",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 177,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de équitation du Val-Fictif",
+  "Montant": 4077,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 29,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de équitation du Val-Fictif",
+  "Montant": 3921,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 51,
+  "Projet": "Championnat de France, judo, 26 mai 2025",
+  "Structure": "Judo club du Fonlisac",
+  "Montant": 3865,
+  "Votée le": "2025-06-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 165,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de handball du Val-Fictif",
+  "Montant": 3678,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 188,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de basket-ball du Val-Fictif",
+  "Montant": 3657,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 26,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de basket-ball du Val-Fictif",
+  "Montant": 3636,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 35,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de handball du Val-Fictif",
+  "Montant": 3435,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 184,
+  "Projet": "Fonctionnement du club, saison 2026 - National 2",
+  "Structure": "Entente natation des Morcour",
+  "Montant": 3200,
+  "Votée le": "2026-03-20",
+  "Commune": "Les Morcour",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 180,
+  "Projet": "Fonctionnement du club, saison 2026 - National 2",
+  "Structure": "Entente gymnastique de Chabruac-en-Bocage",
+  "Montant": 3200,
+  "Votée le": "2026-03-20",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 161,
+  "Projet": "Fonctionnement du club, saison 2026 - National 2",
+  "Structure": "Aviron club de Préprécourt",
+  "Montant": 3200,
+  "Votée le": "2026-03-20",
+  "Commune": "Préprécourt",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 17,
+  "Projet": "Fonctionnement du club, saison 2025 - National 2",
+  "Structure": "Amicale athlétisme des Courventières",
+  "Montant": 3200,
+  "Votée le": "2025-03-14",
+  "Commune": "Les Courventières",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 10,
+  "Projet": "Fonctionnement du club, saison 2025 - National 2",
+  "Structure": "Aviron club de Préprécourt",
+  "Montant": 3200,
+  "Votée le": "2025-03-14",
+  "Commune": "Préprécourt",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 9,
+  "Projet": "Fonctionnement du club, saison 2025 - National 2",
+  "Structure": "Entente natation des Morcour",
+  "Montant": 3200,
+  "Votée le": "2025-03-14",
+  "Commune": "Les Morcour",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 2,
+  "Projet": "Fonctionnement du club, saison 2025 - National 2",
+  "Structure": "Entente gymnastique de Chabruac-en-Bocage",
+  "Montant": 3200,
+  "Votée le": "2025-03-14",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 33,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de gymnastique du Val-Fictif",
+  "Montant": 2982,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 173,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de gymnastique du Val-Fictif",
+  "Montant": 2904,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 216,
+  "Projet": "Championnat de France, pétanque, 12 septembre 2026",
+  "Structure": "Pétanque club de la Lisval-en-Bocage",
+  "Montant": 2875,
+  "Votée le": "2026-06-26",
+  "Commune": "La Lisval-en-Bocage",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 38,
+  "Projet": "Tournoi international, judo, 6 avril 2025",
+  "Structure": "Entente judo de Préprécourt",
+  "Montant": 2825,
+  "Votée le": "2025-06-20",
+  "Commune": "Préprécourt",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 49,
+  "Projet": "Tournoi international, badminton, 24 septembre 2025",
+  "Structure": "Les Hirondelles de la Naytery-sur-Lièvre badminton",
+  "Montant": 2755,
+  "Votée le": "2025-06-20",
+  "Commune": "La Naytery-sur-Lièvre",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 197,
+  "Projet": "Championnat de France, basket-ball, 4 juin 2026",
+  "Structure": "Entente basket-ball de Chabruac-en-Bocage",
+  "Montant": 2645,
+  "Votée le": "2026-06-26",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 220,
+  "Projet": "Championnat de France, randonnée, 22 mai 2026",
+  "Structure": "Amicale randonnée de Chavent",
+  "Montant": 2630,
+  "Votée le": "2026-06-26",
+  "Commune": "Chavent",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 229,
+  "Projet": "Rampe et cible sonore",
+  "Structure": "Étoile de la Lisval-en-Bocage badminton",
+  "Montant": 2500,
+  "Votée le": "2026-06-26",
+  "Commune": "La Lisval-en-Bocage",
+  "Aide": "Matériel handisport"
+ },
+ {
+  "id": 71,
+  "Projet": "Tandem adapté",
+  "Structure": "Football club de Morcha-sur-Lièvre",
+  "Montant": 2500,
+  "Votée le": "2025-06-20",
+  "Commune": "Morcha-sur-Lièvre",
+  "Aide": "Matériel handisport"
+ },
+ {
+  "id": 232,
+  "Projet": "Joëlette",
+  "Structure": "Les Hirondelles de Chavent rugby",
+  "Montant": 2145,
+  "Votée le": "2026-06-26",
+  "Commune": "Chavent",
+  "Aide": "Matériel handisport"
+ },
+ {
+  "id": 11,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de natation du Val-Fictif",
+  "Montant": 2106,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 32,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de athlétisme du Val-Fictif",
+  "Montant": 2052,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 171,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de natation du Val-Fictif",
+  "Montant": 2031,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 186,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de athlétisme du Val-Fictif",
+  "Montant": 1941,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 70,
+  "Projet": "Potence et harnais",
+  "Structure": "Étoile de Montnayac-la-Forêt escrime",
+  "Montant": 1770,
+  "Votée le": "2025-06-20",
+  "Commune": "Montnayac-la-Forêt",
+  "Aide": "Matériel handisport"
+ },
+ {
+  "id": 69,
+  "Projet": "Joëlette",
+  "Structure": "Amicale judo de Montnayac-la-Forêt",
+  "Montant": 1745,
+  "Votée le": "2025-06-20",
+  "Commune": "Montnayac-la-Forêt",
+  "Aide": "Matériel handisport"
+ },
+ {
+  "id": 189,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de rugby du Val-Fictif",
+  "Montant": 1701,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 34,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de rugby du Val-Fictif",
+  "Montant": 1668,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 175,
+  "Projet": "Fonctionnement du club, saison 2026 - National 3",
+  "Structure": "Étoile de la Lisval-en-Bocage badminton",
+  "Montant": 1600,
+  "Votée le": "2026-03-20",
+  "Commune": "La Lisval-en-Bocage",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 169,
+  "Projet": "Fonctionnement du club, saison 2026 - National 3",
+  "Structure": "Union tennis de table de Saint-Belterville-la-Forêt",
+  "Montant": 1600,
+  "Votée le": "2026-03-20",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 30,
+  "Projet": "Fonctionnement du club, saison 2025 - National 3",
+  "Structure": "Étoile de la Lisval-en-Bocage badminton",
+  "Montant": 1600,
+  "Votée le": "2025-03-14",
+  "Commune": "La Lisval-en-Bocage",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 16,
+  "Projet": "Fonctionnement du club, saison 2025 - National 3",
+  "Structure": "Union tennis de table de Saint-Belterville-la-Forêt",
+  "Montant": 1600,
+  "Votée le": "2025-03-14",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Clubs de haut niveau"
+ },
+ {
+  "id": 72,
+  "Projet": "Potence et harnais",
+  "Structure": "Union badminton de Saint-Belterville-la-Forêt",
+  "Montant": 1435,
+  "Votée le": "2025-06-20",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Matériel handisport"
+ },
+ {
+  "id": 172,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de cyclisme du Val-Fictif",
+  "Montant": 1272,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 4,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de pétanque du Val-Fictif",
+  "Montant": 1270,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 20,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de cyclisme du Val-Fictif",
+  "Montant": 1245,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 193,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de pétanque du Val-Fictif",
+  "Montant": 1244,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 179,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de randonnée du Val-Fictif",
+  "Montant": 1202,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 23,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de tennis de table du Val-Fictif",
+  "Montant": 1200,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 15,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de randonnée du Val-Fictif",
+  "Montant": 1194,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 230,
+  "Projet": "Potence et harnais",
+  "Structure": "Tennis club de la Lisval-en-Bocage",
+  "Montant": 1150,
+  "Votée le": "2026-06-26",
+  "Commune": "La Lisval-en-Bocage",
+  "Aide": "Matériel handisport"
+ },
+ {
+  "id": 190,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de tennis de table du Val-Fictif",
+  "Montant": 1125,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 231,
+  "Projet": "Rampe et cible sonore",
+  "Structure": "Union tennis de Saint-Morventières-la-Forêt",
+  "Montant": 1065,
+  "Votée le": "2026-06-26",
+  "Commune": "Saint-Morventières-la-Forêt",
+  "Aide": "Matériel handisport"
+ },
+ {
+  "id": 28,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de volley-ball du Val-Fictif",
+  "Montant": 1053,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 194,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de volley-ball du Val-Fictif",
+  "Montant": 1038,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 290,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Équitation club du Fonlisac",
+  "Montant": 873,
+  "Votée le": "2026-10-23",
+  "Commune": "Le Fonlisac",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 294,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Union football de Chabruac-en-Bocage",
+  "Montant": 852,
+  "Votée le": "2026-10-23",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 228,
+  "Projet": "Séances de sport santé pour les patients adressés par leur médecin",
+  "Structure": "Étoile de Solcha basket-ball",
+  "Montant": 800,
+  "Votée le": "2026-06-26",
+  "Commune": "Solcha",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 227,
+  "Projet": "Séances en horaires décalés pour les salariés de nuit",
+  "Structure": "Étoile de Chabruac-en-Bocage pétanque",
+  "Montant": 800,
+  "Votée le": "2026-06-26",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 226,
+  "Projet": "École du sport pour les familles",
+  "Structure": "Amicale karaté de la Belbrucourt-le-Haut",
+  "Montant": 800,
+  "Votée le": "2026-06-26",
+  "Commune": "La Belbrucourt-le-Haut",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 225,
+  "Projet": "Prêt de matériel adapté le mercredi",
+  "Structure": "Amicale volley-ball de Romorcourt-en-Bocage",
+  "Montant": 800,
+  "Votée le": "2026-06-26",
+  "Commune": "Romorcourt-en-Bocage",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 224,
+  "Projet": "Séances en pied d’immeuble pendant les vacances",
+  "Structure": "Entente pétanque du Fonlisac",
+  "Montant": 800,
+  "Votée le": "2026-06-26",
+  "Commune": "Le Fonlisac",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 223,
+  "Projet": "Atelier d’équilibre pour les plus de 70 ans",
+  "Structure": "Les Hirondelles de Saint-Belterville-la-Forêt tennis",
+  "Montant": 800,
+  "Votée le": "2026-06-26",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 222,
+  "Projet": "Découverte de la pratique en fauteuil dans les collèges",
+  "Structure": "Union canoë-kayak de Chabruac-en-Bocage",
+  "Montant": 800,
+  "Votée le": "2026-06-26",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 221,
+  "Projet": "Créneau mixte pour les personnes en situation de handicap",
+  "Structure": "Rugby club du Prébruy-les-Prés",
+  "Montant": 800,
+  "Votée le": "2026-06-26",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 68,
+  "Projet": "Séances en horaires décalés pour les salariés de nuit",
+  "Structure": "Pétanque club de la Lisval-en-Bocage",
+  "Montant": 800,
+  "Votée le": "2025-06-20",
+  "Commune": "La Lisval-en-Bocage",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 67,
+  "Projet": "École du sport pour les familles",
+  "Structure": "Tennis club de la Naypréville",
+  "Montant": 800,
+  "Votée le": "2025-06-20",
+  "Commune": "La Naypréville",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 66,
+  "Projet": "Prêt de matériel adapté le mercredi",
+  "Structure": "Équitation club du Fonlisac",
+  "Montant": 800,
+  "Votée le": "2025-06-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 65,
+  "Projet": "Séances en pied d’immeuble pendant les vacances",
+  "Structure": "Étoile de Vilfony cyclisme",
+  "Montant": 800,
+  "Votée le": "2025-06-20",
+  "Commune": "Vilfony",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 64,
+  "Projet": "Atelier d’équilibre pour les plus de 70 ans",
+  "Structure": "Amicale tennis de Sainte-Morfonville",
+  "Montant": 800,
+  "Votée le": "2025-06-20",
+  "Commune": "Sainte-Morfonville",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 63,
+  "Projet": "Découverte de la pratique en fauteuil dans les collèges",
+  "Structure": "Entente tennis des Villis-le-Haut",
+  "Montant": 800,
+  "Votée le": "2025-06-20",
+  "Commune": "Les Villis-le-Haut",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 62,
+  "Projet": "Créneau mixte pour les personnes en situation de handicap",
+  "Structure": "Les Hirondelles des Chalisy-sur-Lièvre volley-ball",
+  "Montant": 800,
+  "Votée le": "2025-06-20",
+  "Commune": "Les Chalisy-sur-Lièvre",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 61,
+  "Projet": "Séances de sport santé pour les patients adressés par leur médecin",
+  "Structure": "Union football du Fonlisac",
+  "Montant": 800,
+  "Votée le": "2025-06-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Projets innovants"
+ },
+ {
+  "id": 182,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de danse du Val-Fictif",
+  "Montant": 788,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 130,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Équitation club du Fonlisac",
+  "Montant": 783,
+  "Votée le": "2025-10-17",
+  "Commune": "Le Fonlisac",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 25,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de danse du Val-Fictif",
+  "Montant": 776,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 134,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Union football de Chabruac-en-Bocage",
+  "Montant": 768,
+  "Votée le": "2025-10-17",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 210,
+  "Projet": "Championnat régional, athlétisme, 12 mai 2026",
+  "Structure": "Entente athlétisme de Lanlisières-sur-Lièvre",
+  "Montant": 700,
+  "Votée le": "2026-06-26",
+  "Commune": "Lanlisières-sur-Lièvre",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 199,
+  "Projet": "Championnat régional, tennis, 4 mai 2026",
+  "Structure": "Union tennis de Saint-Morventières-la-Forêt",
+  "Montant": 700,
+  "Votée le": "2026-06-26",
+  "Commune": "Saint-Morventières-la-Forêt",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 58,
+  "Projet": "Championnat régional, canoë-kayak, 10 avril 2025",
+  "Structure": "Union canoë-kayak de Chabruac-en-Bocage",
+  "Montant": 700,
+  "Votée le": "2025-06-20",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 53,
+  "Projet": "Championnat régional, judo, 6 septembre 2025",
+  "Structure": "Amicale judo des Lanlanville-le-Haut",
+  "Montant": 700,
+  "Votée le": "2025-06-20",
+  "Commune": "Les Lanlanville-le-Haut",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 46,
+  "Projet": "Championnat régional, aviron, 20 septembre 2025",
+  "Structure": "Aviron club de Préprécourt",
+  "Montant": 700,
+  "Votée le": "2025-06-20",
+  "Commune": "Préprécourt",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 45,
+  "Projet": "Championnat régional, karaté, 18 mai 2025",
+  "Structure": "Les Hirondelles de Chavent karaté",
+  "Montant": 700,
+  "Votée le": "2025-06-20",
+  "Commune": "Chavent",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 44,
+  "Projet": "Championnat régional, pétanque, 12 juin 2025",
+  "Structure": "Entente pétanque du Prébruy-les-Prés",
+  "Montant": 700,
+  "Votée le": "2025-06-20",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 39,
+  "Projet": "Championnat régional, tennis de table, 12 septembre 2025",
+  "Structure": "Union tennis de table de Saint-Belterville-la-Forêt",
+  "Montant": 700,
+  "Votée le": "2025-06-20",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 185,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de aviron du Val-Fictif",
+  "Montant": 657,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 5,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de aviron du Val-Fictif",
+  "Montant": 609,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 219,
+  "Projet": "Journée découverte sport santé, tennis, 16 mai 2026",
+  "Structure": "Les Hirondelles de Saint-Belterville-la-Forêt tennis",
+  "Montant": 600,
+  "Votée le": "2026-06-26",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 217,
+  "Projet": "Journée découverte sport santé, danse, 28 juin 2026",
+  "Structure": "Les Hirondelles du Fonlisac danse",
+  "Montant": 600,
+  "Votée le": "2026-06-26",
+  "Commune": "Le Fonlisac",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 209,
+  "Projet": "Journée découverte sport santé, aviron, 15 juin 2026",
+  "Structure": "Aviron club de Préprécourt",
+  "Montant": 600,
+  "Votée le": "2026-06-26",
+  "Commune": "Préprécourt",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 207,
+  "Projet": "Journée découverte sport santé, basket-ball, 16 avril 2026",
+  "Structure": "Entente basket-ball de Sainte-Préfony-les-Prés",
+  "Montant": 600,
+  "Votée le": "2026-06-26",
+  "Commune": "Sainte-Préfony-les-Prés",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 204,
+  "Projet": "Journée découverte sport santé, karaté, 20 avril 2026",
+  "Structure": "Les Hirondelles de Chabruac-en-Bocage karaté",
+  "Montant": 600,
+  "Votée le": "2026-06-26",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 202,
+  "Projet": "Journée découverte sport santé, athlétisme, 19 avril 2026",
+  "Structure": "Union athlétisme de Chabruac-en-Bocage",
+  "Montant": 600,
+  "Votée le": "2026-06-26",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 59,
+  "Projet": "Journée découverte sport santé, athlétisme, 19 mai 2025",
+  "Structure": "Entente athlétisme de Lanlisières-sur-Lièvre",
+  "Montant": 600,
+  "Votée le": "2025-06-20",
+  "Commune": "Lanlisières-sur-Lièvre",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 55,
+  "Projet": "Journée découverte sport santé, handball, 23 septembre 2025",
+  "Structure": "Union handball des Courlis",
+  "Montant": 600,
+  "Votée le": "2025-06-20",
+  "Commune": "Les Courlis",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 54,
+  "Projet": "Journée découverte sport santé, randonnée, 14 juin 2025",
+  "Structure": "Amicale randonnée des Chalisy-sur-Lièvre",
+  "Montant": 600,
+  "Votée le": "2025-06-20",
+  "Commune": "Les Chalisy-sur-Lièvre",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 52,
+  "Projet": "Journée découverte sport santé, pétanque, 23 mai 2025",
+  "Structure": "Étoile de Morsolac-sur-Lièvre pétanque",
+  "Montant": 600,
+  "Votée le": "2025-06-20",
+  "Commune": "Morsolac-sur-Lièvre",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 48,
+  "Projet": "Journée découverte sport santé, rugby, 11 mai 2025",
+  "Structure": "Rugby club du Prébruy-les-Prés",
+  "Montant": 600,
+  "Votée le": "2025-06-20",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 42,
+  "Projet": "Journée découverte sport santé, handball, 10 juin 2025",
+  "Structure": "Union handball des Courlis",
+  "Montant": 600,
+  "Votée le": "2025-06-20",
+  "Commune": "Les Courlis",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 24,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de tir à l’arc du Val-Fictif",
+  "Montant": 600,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 245,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Tennis club de Chabruac-en-Bocage",
+  "Montant": 531,
+  "Votée le": "2026-10-23",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 215,
+  "Projet": "Les foulées de Chabruac-en-Bocage, 27 mai 2026",
+  "Structure": "Union athlétisme de Chabruac-en-Bocage",
+  "Montant": 500,
+  "Votée le": "2026-06-26",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 212,
+  "Projet": "Les foulées de Chavent, 26 juin 2026",
+  "Structure": "Amicale randonnée de Chavent",
+  "Montant": 500,
+  "Votée le": "2026-06-26",
+  "Commune": "Chavent",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 211,
+  "Projet": "Les foulées des Courventières, 19 mai 2026",
+  "Structure": "Amicale athlétisme des Courventières",
+  "Montant": 500,
+  "Votée le": "2026-06-26",
+  "Commune": "Les Courventières",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 206,
+  "Projet": "Les foulées de Fonroville-le-Haut, 26 mai 2026",
+  "Structure": "Amicale athlétisme de Fonroville-le-Haut",
+  "Montant": 500,
+  "Votée le": "2026-06-26",
+  "Commune": "Fonroville-le-Haut",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 205,
+  "Projet": "Les foulées des Chalisy-sur-Lièvre, 19 septembre 2026",
+  "Structure": "Amicale randonnée des Chalisy-sur-Lièvre",
+  "Montant": 500,
+  "Votée le": "2026-06-26",
+  "Commune": "Les Chalisy-sur-Lièvre",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 201,
+  "Projet": "Les foulées du Fonlisac, 17 mai 2026",
+  "Structure": "Étoile du Fonlisac randonnée",
+  "Montant": 500,
+  "Votée le": "2026-06-26",
+  "Commune": "Le Fonlisac",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 57,
+  "Projet": "Les foulées des Courventières, 14 avril 2025",
+  "Structure": "Amicale athlétisme des Courventières",
+  "Montant": 500,
+  "Votée le": "2025-06-20",
+  "Commune": "Les Courventières",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 50,
+  "Projet": "Les foulées de Lanlisières-sur-Lièvre, 18 septembre 2025",
+  "Structure": "Entente athlétisme de Lanlisières-sur-Lièvre",
+  "Montant": 500,
+  "Votée le": "2025-06-20",
+  "Commune": "Lanlisières-sur-Lièvre",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 47,
+  "Projet": "Les foulées de Saint-Belterville-la-Forêt, 9 mai 2025",
+  "Structure": "Les Hirondelles de Saint-Belterville-la-Forêt randonnée",
+  "Montant": 500,
+  "Votée le": "2025-06-20",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 41,
+  "Projet": "Les foulées du Fonlisac, 10 juin 2025",
+  "Structure": "Étoile du Fonlisac randonnée",
+  "Montant": 500,
+  "Votée le": "2025-06-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 244,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Union football du Fonlisac",
+  "Montant": 490.5,
+  "Votée le": "2026-10-23",
+  "Commune": "Le Fonlisac",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 213,
+  "Projet": "Journée découverte sport santé, tennis, 9 juin 2026",
+  "Structure": "Tennis club de la Naypréville",
+  "Montant": 480,
+  "Votée le": "2026-06-26",
+  "Commune": "La Naypréville",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 84,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Union football du Fonlisac",
+  "Montant": 474,
+  "Votée le": "2025-10-17",
+  "Commune": "Le Fonlisac",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 85,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Tennis club de Chabruac-en-Bocage",
+  "Montant": 444,
+  "Votée le": "2025-10-17",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 128,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Entente tennis du Fonlisac",
+  "Montant": 411,
+  "Votée le": "2025-10-17",
+  "Commune": "Le Fonlisac",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 118,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Entente pétanque du Fonlisac",
+  "Montant": 408,
+  "Votée le": "2025-10-17",
+  "Commune": "Le Fonlisac",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 243,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Étoile du Fonlisac rugby",
+  "Montant": 400,
+  "Votée le": "2026-06-26",
+  "Commune": "Le Fonlisac",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 242,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Union football du Fonlisac",
+  "Montant": 400,
+  "Votée le": "2026-06-26",
+  "Commune": "Le Fonlisac",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 241,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Union canoë-kayak de Chabruac-en-Bocage",
+  "Montant": 400,
+  "Votée le": "2026-06-26",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 240,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Amicale athlétisme des Courventières",
+  "Montant": 400,
+  "Votée le": "2026-06-26",
+  "Commune": "Les Courventières",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 239,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Judo club du Fonlisac",
+  "Montant": 400,
+  "Votée le": "2026-06-26",
+  "Commune": "Le Fonlisac",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 238,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Étoile du Prébruy-les-Prés handball",
+  "Montant": 400,
+  "Votée le": "2026-06-26",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 237,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Entente escrime de Courlanac",
+  "Montant": 400,
+  "Votée le": "2026-06-26",
+  "Commune": "Courlanac",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 236,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Union tennis de table de Saint-Belterville-la-Forêt",
+  "Montant": 400,
+  "Votée le": "2026-06-26",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 235,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Étoile de la Lisval-en-Bocage badminton",
+  "Montant": 400,
+  "Votée le": "2026-06-26",
+  "Commune": "La Lisval-en-Bocage",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 234,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Les Hirondelles des Chalisy-sur-Lièvre volley-ball",
+  "Montant": 400,
+  "Votée le": "2026-06-26",
+  "Commune": "Les Chalisy-sur-Lièvre",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 233,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Entente basket-ball de Chabruac-en-Bocage",
+  "Montant": 400,
+  "Votée le": "2026-06-26",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 218,
+  "Projet": "Tournoi des jeunes, gymnastique, 13 juin 2026",
+  "Structure": "Entente gymnastique de Chabruac-en-Bocage",
+  "Montant": 400,
+  "Votée le": "2026-06-26",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 214,
+  "Projet": "Tournoi des jeunes, karaté, 15 mai 2026",
+  "Structure": "Les Hirondelles de Chabruac-en-Bocage karaté",
+  "Montant": 400,
+  "Votée le": "2026-06-26",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 208,
+  "Projet": "Tournoi des jeunes, volley-ball, 12 avril 2026",
+  "Structure": "Amicale volley-ball de Romorcourt-en-Bocage",
+  "Montant": 400,
+  "Votée le": "2026-06-26",
+  "Commune": "Romorcourt-en-Bocage",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 83,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Étoile du Prébruy-les-Prés handball",
+  "Montant": 400,
+  "Votée le": "2025-06-20",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 82,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Entente escrime de Courlanac",
+  "Montant": 400,
+  "Votée le": "2025-06-20",
+  "Commune": "Courlanac",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 81,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Union tennis de table de Saint-Belterville-la-Forêt",
+  "Montant": 400,
+  "Votée le": "2025-06-20",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 80,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Étoile de la Lisval-en-Bocage badminton",
+  "Montant": 400,
+  "Votée le": "2025-06-20",
+  "Commune": "La Lisval-en-Bocage",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 79,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Les Hirondelles des Chalisy-sur-Lièvre volley-ball",
+  "Montant": 400,
+  "Votée le": "2025-06-20",
+  "Commune": "Les Chalisy-sur-Lièvre",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 78,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Entente basket-ball de Chabruac-en-Bocage",
+  "Montant": 400,
+  "Votée le": "2025-06-20",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 77,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Aviron club de Préprécourt",
+  "Montant": 400,
+  "Votée le": "2025-06-20",
+  "Commune": "Préprécourt",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 76,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Entente natation des Morcour",
+  "Montant": 400,
+  "Votée le": "2025-06-20",
+  "Commune": "Les Morcour",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 75,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Entente gymnastique de Chabruac-en-Bocage",
+  "Montant": 400,
+  "Votée le": "2025-06-20",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 74,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Étoile du Fonlisac rugby",
+  "Montant": 400,
+  "Votée le": "2025-06-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 73,
+  "Projet": "Au titre de l’aide « Jeunes espoirs »",
+  "Structure": "Union football du Fonlisac",
+  "Montant": 400,
+  "Votée le": "2025-06-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Jeunes espoirs"
+ },
+ {
+  "id": 60,
+  "Projet": "Tournoi des jeunes, athlétisme, 20 mai 2025",
+  "Structure": "Amicale athlétisme de Saint-Belterville-la-Forêt",
+  "Montant": 400,
+  "Votée le": "2025-06-20",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 56,
+  "Projet": "Tournoi des jeunes, handball, 13 mai 2025",
+  "Structure": "Étoile du Prébruy-les-Prés handball",
+  "Montant": 400,
+  "Votée le": "2025-06-20",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 40,
+  "Projet": "Tournoi des jeunes, pétanque, 17 avril 2025",
+  "Structure": "Étoile de Chabruac-en-Bocage pétanque",
+  "Montant": 400,
+  "Votée le": "2025-06-20",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 300,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile de Montnayac-la-Forêt football",
+  "Montant": 393,
+  "Votée le": "2026-10-23",
+  "Commune": "Montnayac-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 140,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Étoile de Montnayac-la-Forêt football",
+  "Montant": 360,
+  "Votée le": "2025-10-17",
+  "Commune": "Montnayac-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 264,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Union football du Prébruy-les-Prés",
+  "Montant": 351,
+  "Votée le": "2026-10-23",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 200,
+  "Projet": "Tournoi des jeunes, équitation, 10 septembre 2026",
+  "Structure": "Étoile de Fonroville-le-Haut équitation",
+  "Montant": 320,
+  "Votée le": "2026-06-26",
+  "Commune": "Fonroville-le-Haut",
+  "Aide": "Manifestations sportives"
+ },
+ {
+  "id": 285,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Judo club du Fonlisac",
+  "Montant": 309,
+  "Votée le": "2026-10-23",
+  "Commune": "Le Fonlisac",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 178,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de escrime du Val-Fictif",
+  "Montant": 300,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 167,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de handisport du Val-Fictif",
+  "Montant": 300,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 166,
+  "Projet": "Fonctionnement du comité, année 2026",
+  "Structure": "Comité de tir à l’arc du Val-Fictif",
+  "Montant": 300,
+  "Votée le": "2026-03-20",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 27,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de escrime du Val-Fictif",
+  "Montant": 300,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 18,
+  "Projet": "Fonctionnement du comité, année 2025",
+  "Structure": "Comité de handisport du Val-Fictif",
+  "Montant": 300,
+  "Votée le": "2025-03-14",
+  "Commune": "Le Fonlisac",
+  "Aide": "Comités sportifs"
+ },
+ {
+  "id": 104,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Union football du Prébruy-les-Prés",
+  "Montant": 297,
+  "Votée le": "2025-10-17",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 125,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Judo club du Fonlisac",
+  "Montant": 276,
+  "Votée le": "2025-10-17",
+  "Commune": "Le Fonlisac",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 258,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Les Hirondelles du Fonlisac danse",
+  "Montant": 270,
+  "Votée le": "2026-10-23",
+  "Commune": "Le Fonlisac",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 246,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile de Préprécourt équitation",
+  "Montant": 264,
+  "Votée le": "2026-10-23",
+  "Commune": "Préprécourt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 86,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Étoile de Préprécourt équitation",
+  "Montant": 255,
+  "Votée le": "2025-10-17",
+  "Commune": "Préprécourt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 268,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Les Hirondelles de Saint-Belterville-la-Forêt tennis",
+  "Montant": 237,
+  "Votée le": "2026-10-23",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 142,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Entente judo de Préprécourt",
+  "Montant": 231,
+  "Votée le": "2025-10-17",
+  "Commune": "Préprécourt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 291,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile du Fonlisac randonnée",
+  "Montant": 228,
+  "Votée le": "2026-10-23",
+  "Commune": "Le Fonlisac",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 88,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Entente basket-ball de Sainte-Préfony-les-Prés",
+  "Montant": 228,
+  "Votée le": "2025-10-17",
+  "Commune": "Sainte-Préfony-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 272,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale tennis de Sainte-Morfonville",
+  "Montant": 225,
+  "Votée le": "2026-10-23",
+  "Commune": "Sainte-Morfonville",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 131,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Étoile du Fonlisac randonnée",
+  "Montant": 220,
+  "Votée le": "2025-10-17",
+  "Commune": "Le Fonlisac",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 309,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile de Saint-Belterville-la-Forêt football",
+  "Montant": 213,
+  "Votée le": "2026-10-23",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 149,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Étoile de Saint-Belterville-la-Forêt football",
+  "Montant": 204,
+  "Votée le": "2025-10-17",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 286,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile du Fonlisac rugby",
+  "Montant": 183,
+  "Votée le": "2026-10-23",
+  "Commune": "Le Fonlisac",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 271,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile de Sainte-Ventlancourt-le-Haut football",
+  "Montant": 177,
+  "Votée le": "2026-10-23",
+  "Commune": "Sainte-Ventlancourt-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 147,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Entente basket-ball de Chabruac-en-Bocage",
+  "Montant": 177,
+  "Votée le": "2025-10-17",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 126,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Étoile du Fonlisac rugby",
+  "Montant": 171,
+  "Votée le": "2025-10-17",
+  "Commune": "Le Fonlisac",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 313,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Tennis club de Sainte-Belgreville-les-Prés",
+  "Montant": 165,
+  "Votée le": "2026-10-23",
+  "Commune": "Sainte-Belgreville-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 302,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Entente judo de Préprécourt",
+  "Montant": 165,
+  "Votée le": "2026-10-23",
+  "Commune": "Préprécourt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 249,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Union gymnastique de Chavent",
+  "Montant": 162,
+  "Votée le": "2026-10-23",
+  "Commune": "Chavent",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 283,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Les Hirondelles du Ventlis-le-Haut karaté",
+  "Montant": 156,
+  "Votée le": "2026-10-23",
+  "Commune": "Le Ventlis-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 307,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Entente basket-ball de Chabruac-en-Bocage",
+  "Montant": 153,
+  "Votée le": "2026-10-23",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 287,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale volley-ball de Romorcourt-en-Bocage",
+  "Montant": 153,
+  "Votée le": "2026-10-23",
+  "Commune": "Romorcourt-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 248,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Les Hirondelles des Villis-le-Haut handball",
+  "Montant": 153,
+  "Votée le": "2026-10-23",
+  "Commune": "Les Villis-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 247,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale judo de Montnayac-la-Forêt",
+  "Montant": 150,
+  "Votée le": "2026-10-23",
+  "Commune": "Montnayac-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 158,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Union handball des Courlis",
+  "Montant": 150,
+  "Votée le": "2025-10-17",
+  "Commune": "Les Courlis",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 135,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Étoile des Lanlanville-le-Haut football",
+  "Montant": 150,
+  "Votée le": "2025-10-17",
+  "Commune": "Les Lanlanville-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 90,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Rugby club du Prébruy-les-Prés",
+  "Montant": 150,
+  "Votée le": "2025-10-17",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 111,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Étoile de Sainte-Ventlancourt-le-Haut football",
+  "Montant": 147,
+  "Votée le": "2025-10-17",
+  "Commune": "Sainte-Ventlancourt-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 314,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile de Solcha basket-ball",
+  "Montant": 144,
+  "Votée le": "2026-10-23",
+  "Commune": "Solcha",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 150,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale athlétisme de Fonroville-le-Haut",
+  "Montant": 144,
+  "Votée le": "2025-10-17",
+  "Commune": "Fonroville-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 112,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale tennis de Sainte-Morfonville",
+  "Montant": 144,
+  "Votée le": "2025-10-17",
+  "Commune": "Sainte-Morfonville",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 267,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale tennis de table des Morcour",
+  "Montant": 141,
+  "Votée le": "2026-10-23",
+  "Commune": "Les Morcour",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 102,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale tir à l’arc de Sainte-Préfony-les-Prés",
+  "Montant": 138,
+  "Votée le": "2025-10-17",
+  "Commune": "Sainte-Préfony-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 269,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Union tennis du Naylisières",
+  "Montant": 135,
+  "Votée le": "2026-10-23",
+  "Commune": "Le Naylisières",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 277,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale athlétisme de Saint-Belterville-la-Forêt",
+  "Montant": 126,
+  "Votée le": "2026-10-23",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 87,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale judo de Montnayac-la-Forêt",
+  "Montant": 126,
+  "Votée le": "2025-10-17",
+  "Commune": "Montnayac-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 295,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile des Lanlanville-le-Haut football",
+  "Montant": 123,
+  "Votée le": "2026-10-23",
+  "Commune": "Les Lanlanville-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 105,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Tennis club de la Lisval-en-Bocage",
+  "Montant": 123,
+  "Votée le": "2025-10-17",
+  "Commune": "La Lisval-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 318,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile de Fonroville-le-Haut équitation",
+  "Montant": 117,
+  "Votée le": "2026-10-23",
+  "Commune": "Fonroville-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 301,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale tennis de Grebel-en-Bocage",
+  "Montant": 114,
+  "Votée le": "2026-10-23",
+  "Commune": "Grebel-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 316,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Entente gymnastique de Chabruac-en-Bocage",
+  "Montant": 108,
+  "Votée le": "2026-10-23",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 293,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Les Hirondelles de Chavent rugby",
+  "Montant": 105,
+  "Votée le": "2026-10-23",
+  "Commune": "Chavent",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 109,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Union tennis du Naylisières",
+  "Montant": 105,
+  "Votée le": "2025-10-17",
+  "Commune": "Le Naylisières",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 155,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale basket-ball des Chalisy-sur-Lièvre",
+  "Montant": 102,
+  "Votée le": "2025-10-17",
+  "Commune": "Les Chalisy-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 101,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Étoile de Montnayac-la-Forêt escrime",
+  "Montant": 102,
+  "Votée le": "2025-10-17",
+  "Commune": "Montnayac-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 298,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Union football du Ventlany",
+  "Montant": 99,
+  "Votée le": "2026-10-23",
+  "Commune": "Le Ventlany",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 296,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale karaté de la Belbrucourt-le-Haut",
+  "Montant": 99,
+  "Votée le": "2026-10-23",
+  "Commune": "La Belbrucourt-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 253,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Les Hirondelles des Chalisy-sur-Lièvre volley-ball",
+  "Montant": 97.5,
+  "Votée le": "2026-10-23",
+  "Commune": "Les Chalisy-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 306,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale volley-ball de Tercourac-la-Forêt",
+  "Montant": 96,
+  "Votée le": "2026-10-23",
+  "Commune": "Tercourac-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 154,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Étoile de Solcha basket-ball",
+  "Montant": 96,
+  "Votée le": "2025-10-17",
+  "Commune": "Solcha",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 144,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Natation club de Solvilville-les-Prés",
+  "Montant": 96,
+  "Votée le": "2025-10-17",
+  "Commune": "Solvilville-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 129,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Union badminton de Saint-Belterville-la-Forêt",
+  "Montant": 96,
+  "Votée le": "2025-10-17",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 113,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Entente athlétisme de Lanlisières-sur-Lièvre",
+  "Montant": 96,
+  "Votée le": "2025-10-17",
+  "Commune": "Lanlisières-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 103,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Entente tennis des Villis-le-Haut",
+  "Montant": 96,
+  "Votée le": "2025-10-17",
+  "Commune": "Les Villis-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 280,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Athlétisme club des Naynay-sur-Lièvre",
+  "Montant": 93,
+  "Votée le": "2026-10-23",
+  "Commune": "Les Naynay-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 275,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Football club de Morcha-sur-Lièvre",
+  "Montant": 93,
+  "Votée le": "2026-10-23",
+  "Commune": "Morcha-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 265,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Tennis club de la Lisval-en-Bocage",
+  "Montant": 93,
+  "Votée le": "2026-10-23",
+  "Commune": "La Lisval-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 115,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Football club de Morcha-sur-Lièvre",
+  "Montant": 93,
+  "Votée le": "2025-10-17",
+  "Commune": "Morcha-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 315,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale basket-ball des Chalisy-sur-Lièvre",
+  "Montant": 90,
+  "Votée le": "2026-10-23",
+  "Commune": "Les Chalisy-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 263,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Les Hirondelles de Chavent karaté",
+  "Montant": 90,
+  "Votée le": "2026-10-23",
+  "Commune": "Chavent",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 152,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Les Hirondelles de Saint-Morventières-la-Forêt football",
+  "Montant": 90,
+  "Votée le": "2025-10-17",
+  "Commune": "Saint-Morventières-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 138,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Les Hirondelles de Lisbruières-le-Haut tennis",
+  "Montant": 90,
+  "Votée le": "2025-10-17",
+  "Commune": "Lisbruières-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 121,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Étoile de Vilfony cyclisme",
+  "Montant": 90,
+  "Votée le": "2025-10-17",
+  "Commune": "Vilfony",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 114,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Union équitation de Morcha-sur-Lièvre",
+  "Montant": 90,
+  "Votée le": "2025-10-17",
+  "Commune": "Morcha-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 288,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Les Hirondelles de Chabruac-en-Bocage karaté",
+  "Montant": 84,
+  "Votée le": "2026-10-23",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 123,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Entente rugby de Saint-Belchay-en-Bocage",
+  "Montant": 84,
+  "Votée le": "2025-10-17",
+  "Commune": "Saint-Belchay-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 156,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Entente gymnastique de Chabruac-en-Bocage",
+  "Montant": 82.5,
+  "Votée le": "2025-10-17",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 304,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Natation club de Solvilville-les-Prés",
+  "Montant": 81,
+  "Votée le": "2026-10-23",
+  "Commune": "Solvilville-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 145,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Étoile de Chabruac-en-Bocage pétanque",
+  "Montant": 81,
+  "Votée le": "2025-10-17",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 160,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Les Hirondelles de Prémorières-le-Haut judo",
+  "Montant": 78,
+  "Votée le": "2025-10-17",
+  "Commune": "Prémorières-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 141,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale tennis de Grebel-en-Bocage",
+  "Montant": 78,
+  "Votée le": "2025-10-17",
+  "Commune": "Grebel-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 132,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale randonnée des Chalisy-sur-Lièvre",
+  "Montant": 78,
+  "Votée le": "2025-10-17",
+  "Commune": "Les Chalisy-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 133,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Entente escrime de Courlanac",
+  "Montant": 76.5,
+  "Votée le": "2025-10-17",
+  "Commune": "Courlanac",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 308,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Pétanque club de la Lisval-en-Bocage",
+  "Montant": 75,
+  "Votée le": "2026-10-23",
+  "Commune": "La Lisval-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 89,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Union gymnastique de Chavent",
+  "Montant": 75,
+  "Votée le": "2025-10-17",
+  "Commune": "Chavent",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 278,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Les Hirondelles de la Naytery-sur-Lièvre badminton",
+  "Montant": 72,
+  "Votée le": "2026-10-23",
+  "Commune": "La Naytery-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 276,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile du Prébruy-les-Prés handball",
+  "Montant": 72,
+  "Votée le": "2026-10-23",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 148,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Union handball de Saint-Belchay-en-Bocage",
+  "Montant": 72,
+  "Votée le": "2025-10-17",
+  "Commune": "Saint-Belchay-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 108,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Entente natation des Chalisy-sur-Lièvre",
+  "Montant": 72,
+  "Votée le": "2025-10-17",
+  "Commune": "Les Chalisy-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 95,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Karaté club du Naylisières",
+  "Montant": 72,
+  "Votée le": "2025-10-17",
+  "Commune": "Le Naylisières",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 254,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Union tennis de table de Saint-Belterville-la-Forêt",
+  "Montant": 70.5,
+  "Votée le": "2026-10-23",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 255,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Karaté club du Naylisières",
+  "Montant": 69,
+  "Votée le": "2026-10-23",
+  "Commune": "Le Naylisières",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 116,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Étoile du Prébruy-les-Prés handball",
+  "Montant": 67.5,
+  "Votée le": "2025-10-17",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 312,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Les Hirondelles de Saint-Morventières-la-Forêt football",
+  "Montant": 66,
+  "Votée le": "2026-10-23",
+  "Commune": "Saint-Morventières-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 124,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Union aviron de Sainte-Préfony-les-Prés",
+  "Montant": 66,
+  "Votée le": "2025-10-17",
+  "Commune": "Sainte-Préfony-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 117,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale athlétisme de Saint-Belterville-la-Forêt",
+  "Montant": 66,
+  "Votée le": "2025-10-17",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 305,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile de Chabruac-en-Bocage pétanque",
+  "Montant": 63,
+  "Votée le": "2026-10-23",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 303,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Union handball de Morsolac-sur-Lièvre",
+  "Montant": 63,
+  "Votée le": "2026-10-23",
+  "Commune": "Morsolac-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 282,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale judo des Lanlanville-le-Haut",
+  "Montant": 63,
+  "Votée le": "2026-10-23",
+  "Commune": "Les Lanlanville-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 281,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile de Vilfony cyclisme",
+  "Montant": 63,
+  "Votée le": "2026-10-23",
+  "Commune": "Vilfony",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 262,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale tir à l’arc de Sainte-Préfony-les-Prés",
+  "Montant": 63,
+  "Votée le": "2026-10-23",
+  "Commune": "Sainte-Préfony-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 261,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile de Montnayac-la-Forêt escrime",
+  "Montant": 60,
+  "Votée le": "2026-10-23",
+  "Commune": "Montnayac-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 120,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Athlétisme club des Naynay-sur-Lièvre",
+  "Montant": 60,
+  "Votée le": "2025-10-17",
+  "Commune": "Les Naynay-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 98,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Entente randonnée de Sainte-Morfonville",
+  "Montant": 60,
+  "Votée le": "2025-10-17",
+  "Commune": "Sainte-Morfonville",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 320,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Les Hirondelles de Prémorières-le-Haut judo",
+  "Montant": 57,
+  "Votée le": "2026-10-23",
+  "Commune": "Prémorières-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 317,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Les Hirondelles de la Belbrucourt-le-Haut équitation",
+  "Montant": 57,
+  "Votée le": "2026-10-23",
+  "Commune": "La Belbrucourt-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 310,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale athlétisme de Fonroville-le-Haut",
+  "Montant": 57,
+  "Votée le": "2026-10-23",
+  "Commune": "Fonroville-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 299,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Tennis club de la Naypréville",
+  "Montant": 57,
+  "Votée le": "2026-10-23",
+  "Commune": "La Naypréville",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 297,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Entente pétanque du Prébruy-les-Prés",
+  "Montant": 57,
+  "Votée le": "2026-10-23",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 284,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Union aviron de Sainte-Préfony-les-Prés",
+  "Montant": 57,
+  "Votée le": "2026-10-23",
+  "Commune": "Sainte-Préfony-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 279,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Union tennis de Saint-Morventières-la-Forêt",
+  "Montant": 57,
+  "Votée le": "2026-10-23",
+  "Commune": "Saint-Morventières-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 274,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Union équitation de Morcha-sur-Lièvre",
+  "Montant": 57,
+  "Votée le": "2026-10-23",
+  "Commune": "Morcha-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 270,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Karaté club de Morsolac-sur-Lièvre",
+  "Montant": 57,
+  "Votée le": "2026-10-23",
+  "Commune": "Morsolac-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 256,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile de Morsolac-sur-Lièvre pétanque",
+  "Montant": 57,
+  "Votée le": "2026-10-23",
+  "Commune": "Morsolac-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 250,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Rugby club du Prébruy-les-Prés",
+  "Montant": 57,
+  "Votée le": "2026-10-23",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 292,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale randonnée des Chalisy-sur-Lièvre",
+  "Montant": 56,
+  "Votée le": "2026-10-23",
+  "Commune": "Les Chalisy-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 273,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Les Hirondelles de Saint-Belterville-la-Forêt randonnée",
+  "Montant": 56,
+  "Votée le": "2026-10-23",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 311,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Entente basket-ball de Saint-Morventières-la-Forêt",
+  "Montant": 54,
+  "Votée le": "2026-10-23",
+  "Commune": "Saint-Morventières-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 289,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Union badminton de Saint-Belterville-la-Forêt",
+  "Montant": 54,
+  "Votée le": "2026-10-23",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 257,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale cyclisme de Sainte-Ventlancourt-le-Haut",
+  "Montant": 54,
+  "Votée le": "2026-10-23",
+  "Commune": "Sainte-Ventlancourt-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 157,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Les Hirondelles de la Belbrucourt-le-Haut équitation",
+  "Montant": 54,
+  "Votée le": "2025-10-17",
+  "Commune": "La Belbrucourt-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 153,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Union athlétisme de Chabruac-en-Bocage",
+  "Montant": 54,
+  "Votée le": "2025-10-17",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 151,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Entente basket-ball de Saint-Morventières-la-Forêt",
+  "Montant": 54,
+  "Votée le": "2025-10-17",
+  "Commune": "Saint-Morventières-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 143,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Les Hirondelles de Préprécourt natation",
+  "Montant": 54,
+  "Votée le": "2025-10-17",
+  "Commune": "Préprécourt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 137,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Entente pétanque du Prébruy-les-Prés",
+  "Montant": 54,
+  "Votée le": "2025-10-17",
+  "Commune": "Le Prébruy-les-Prés",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 136,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale karaté de la Belbrucourt-le-Haut",
+  "Montant": 54,
+  "Votée le": "2025-10-17",
+  "Commune": "La Belbrucourt-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 127,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale volley-ball de Romorcourt-en-Bocage",
+  "Montant": 54,
+  "Votée le": "2025-10-17",
+  "Commune": "Romorcourt-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 122,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale judo des Lanlanville-le-Haut",
+  "Montant": 54,
+  "Votée le": "2025-10-17",
+  "Commune": "Les Lanlanville-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 119,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Union tennis de Saint-Morventières-la-Forêt",
+  "Montant": 54,
+  "Votée le": "2025-10-17",
+  "Commune": "Saint-Morventières-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 110,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Karaté club de Morsolac-sur-Lièvre",
+  "Montant": 54,
+  "Votée le": "2025-10-17",
+  "Commune": "Morsolac-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 107,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale tennis de table des Morcour",
+  "Montant": 54,
+  "Votée le": "2025-10-17",
+  "Commune": "Les Morcour",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 97,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale cyclisme de Sainte-Ventlancourt-le-Haut",
+  "Montant": 54,
+  "Votée le": "2025-10-17",
+  "Commune": "Sainte-Ventlancourt-le-Haut",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 146,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale volley-ball de Tercourac-la-Forêt",
+  "Montant": 51,
+  "Votée le": "2025-10-17",
+  "Commune": "Tercourac-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 139,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Tennis club de la Naypréville",
+  "Montant": 51,
+  "Votée le": "2025-10-17",
+  "Commune": "La Naypréville",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 96,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Étoile de Morsolac-sur-Lièvre pétanque",
+  "Montant": 51,
+  "Votée le": "2025-10-17",
+  "Commune": "Morsolac-sur-Lièvre",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 266,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile des Courventières randonnée",
+  "Montant": 44,
+  "Votée le": "2026-10-23",
+  "Commune": "Les Courventières",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 259,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Union canoë-kayak de Chabruac-en-Bocage",
+  "Montant": 43.5,
+  "Votée le": "2026-10-23",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 99,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Union canoë-kayak de Chabruac-en-Bocage",
+  "Montant": 42,
+  "Votée le": "2025-10-17",
+  "Commune": "Chabruac-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 319,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale randonnée de Chavent",
+  "Montant": 36,
+  "Votée le": "2026-10-23",
+  "Commune": "Chavent",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 159,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale randonnée de Chavent",
+  "Montant": 36,
+  "Votée le": "2025-10-17",
+  "Commune": "Chavent",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 106,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Étoile des Courventières randonnée",
+  "Montant": 36,
+  "Votée le": "2025-10-17",
+  "Commune": "Les Courventières",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 94,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Union tennis de table de Saint-Belterville-la-Forêt",
+  "Montant": 34.5,
+  "Votée le": "2025-10-17",
+  "Commune": "Saint-Belterville-la-Forêt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 251,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Étoile de la Lisval-en-Bocage badminton",
+  "Montant": 31.5,
+  "Votée le": "2026-10-23",
+  "Commune": "La Lisval-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 260,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Aviron club de Préprécourt",
+  "Montant": 28.5,
+  "Votée le": "2026-10-23",
+  "Commune": "Préprécourt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 252,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2026",
+  "Structure": "Amicale athlétisme des Courventières",
+  "Montant": 28.5,
+  "Votée le": "2026-10-23",
+  "Commune": "Les Courventières",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 100,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Aviron club de Préprécourt",
+  "Montant": 27,
+  "Votée le": "2025-10-17",
+  "Commune": "Préprécourt",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 93,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Entente natation des Morcour",
+  "Montant": 27,
+  "Votée le": "2025-10-17",
+  "Commune": "Les Morcour",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 92,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Amicale athlétisme des Courventières",
+  "Montant": 27,
+  "Votée le": "2025-10-17",
+  "Commune": "Les Courventières",
+  "Aide": "Effectifs des clubs"
+ },
+ {
+  "id": 91,
+  "Projet": "Fonctionnement du club selon ses effectifs, année 2025",
+  "Structure": "Étoile de la Lisval-en-Bocage badminton",
+  "Montant": 27,
+  "Votée le": "2025-10-17",
+  "Commune": "La Lisval-en-Bocage",
+  "Aide": "Effectifs des clubs"
+ }
+]

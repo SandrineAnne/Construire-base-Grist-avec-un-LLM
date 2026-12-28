@@ -1,0 +1,31 @@
+{
+ "base": "Commandes de l'atelier de poterie (essai)", "version": "1.0.0", "taille": "equipe",
+ "resume": "Trois personnes, des commandes promises à une date.",
+ "a_essayer": ["« Commandes » : cliquer « Étape suivante »"], "mots_cles": ["artisan"],
+ "equipe": ["Tournage", "Boutique"],
+ "tables": [
+  {"id": "Clients", "role": "objet", "libelle": "Clients", "description": "", "colonnes": [
+   {"id": "Nom", "libelle": "Nom", "type": "Text", "cle": true}, {"id": "Telephone", "libelle": "Téléphone", "type": "Text"}, {"id": "Remarque", "libelle": "À savoir", "type": "Text"}]},
+  {"id": "Commandes", "role": "evenement", "libelle": "Commandes", "description": "", "colonnes": [
+   {"id": "Piece", "libelle": "Pièce", "type": "Text", "cle": true}, {"id": "Client", "libelle": "Client", "type": "Ref:Clients"}, {"id": "Promise_le", "libelle": "Promise le", "type": "Date"}, {"id": "Prix", "libelle": "Prix", "type": "Numeric", "unite": "€"},
+   {"id": "Etape", "libelle": "Étape", "type": "Choice", "choix": ["À tourner", "Au four", "Prête", "Remise"]},
+   {"id": "Situation", "libelle": "Situation", "type": "Choice", "choix": ["En retard", "En cours", "Finie"], "couleurs": {"En retard": "rouge", "En cours": "bleu", "Finie": "vert"},
+    "formule": "\"Finie\" if $Etape == \"Remise\" else \"En retard\" if $Promise_le and $Promise_le < TODAY() else \"En cours\""}]}
+ ],
+ "controles": [{"cle": "sans_client", "controle": "Chaque commande a un client et une date", "que_faire": "« Commandes » : compléter.", "gravite": "À corriger", "formule": "return [x.Piece for x in Commandes.all if not (x.Client and x.Promise_le)]"}],
+ "entretien": [
+  {"geste": "Lire les contrôles et corriger", "pourquoi": "Une promesse oubliée, c'est un client perdu.", "comment": "En haut de cette page.", "tous_les": 7, "fonction": 2, "suppleant": 1, "fait_le": "J-3"},
+  {"geste": "Garder une copie", "pourquoi": "Pour ne rien perdre.", "comment": "Partage, « Télécharger » le document.", "tous_les": 30, "fonction": 2, "suppleant": 1, "fait_le": "J-20"},
+  {"geste": "Revoir qui a accès", "pourquoi": "Un stagiaire part, son accès reste.", "comment": "« Gérer la base ».", "tous_les": 180, "fonction": 2, "suppleant": 1, "fait_le": "J-90"}],
+ "widgets": [
+  {"page": "🏺 COMMANDES", "ecran": "poterie/commandes.js", "table": "Commandes"},
+  {"page": "👤 CLIENTS", "ecran": "poterie/clients.js", "table": "Clients"},
+  {"page": "🔧 ENTRETENIR LA BASE", "ecran": "entretenir.js", "table": "Controles_base"},
+  {"page": "🔐 GÉRER LA BASE", "ecran": "gerer.js", "table": "Acces"},
+  {"page": "🔹 Listes et réglages", "ecran": "listes.js", "table": "Equipe", "dans": 1}],
+ "menu": {"sans_tableaux": true},
+ "droits": {"cache": [{"table": "Clients", "colonnes": ["Telephone", "Remarque"], "a": ["Lecteur"]}, {"table": "Commandes", "colonnes": ["Prix"], "a": ["Contributeur", "Lecteur"]}]},
+ "donnees_fictives": {
+  "Clients": [{"Nom": "Client Un", "Telephone": "01 23 45 67 89", "Remarque": "Préfère le matin"}, {"Nom": "Client Deux"}],
+  "Commandes": [{"Piece": "Six bols bleus", "Client": 1, "Promise_le": "J-4", "Prix": 90, "Etape": "Au four"}, {"Piece": "Un vase", "Client": 2, "Promise_le": "J+9", "Prix": 60, "Etape": "À tourner"}, {"Piece": "Une théière", "Client": 1, "Promise_le": "J-30", "Prix": 75, "Etape": "Remise"}]}
+}

@@ -17,12 +17,20 @@
 | Écran | Qui l'ouvre, et quand | Le geste | L'image | Tables |
 |---|---|---|---|---|
 | … | … | … | … | … |
-| Entretenir la base | la personne qui la tient, chaque semaine | lire les contrôles, noter les gestes | jauges | Controles_base, Entretien |
+| Entretenir la base | la fonction chargée de chaque geste, chaque semaine | lire les contrôles, noter les gestes | jauges | Controles_base, Entretien |
+| Gérer la base | le gestionnaire, quand quelqu'un arrive, part, ou demande autre chose | accès, droits, évolutions | une carte par personne | Acces, Evolutions |
 
 **Le premier écran à faire essayer :** … ; **par qui** (3 à 5 personnes) : … ; **le :** …
 - Guichet, s'il est justifié (trois gestes ou plus par personne, usage rare, autres services) : actions … ; clé de chaque action (ce qui désigne « la même chose ») : … ; pages rangées sous « Pour aller plus loin » : …
 
-**Qui utilise la base :** maintenant … ; plus tard … ; profils et droits proposés : mainteneur / chargé / lecteur / contributeur
+**Taille :** une personne seule / une petite équipe / une organisation
+**Qui utilise la base :** maintenant … ; plus tard …
+**Qui la tient :** gestionnaire … ; remplaçant … ; en cas de panne : DSI, hébergeur ou … (rien à remplir pour une personne seule)
+
+**Qui voit quoi, qui change quoi** (`droits.md` ; « rien de particulier » est une réponse)
+| L'information | Cachée à qui | Dans quel cas | Qui peut la changer |
+|---|---|---|---|
+| … | personne / lecteurs / contributeurs et lecteurs | toujours / quand … / hors de sa direction | contributeurs / responsables |
 
 **Parcours :** où se construit le prototype, où vivra la base, comment les données réelles seront importées (interface ou API) — une phrase
 **Reprise de l'existant :** quoi, depuis quand, sous quelle forme (liste, grille calendrier, fichiers multiples, formulaires), qui la fait

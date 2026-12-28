@@ -41,8 +41,10 @@ Même commande, avec `--serveur https://… --espace 12345`. Le script crée la 
 ### 5. Vérifier, puis ouvrir
 1. La personne compare `controle.md` aux totaux de son logiciel (mouvements réels), direction par direction.
 2. Elle ouvre deux ou trois lignes qu'elle connaît bien.
-3. Poser les **droits** : `scripts/poser_droits.py --base assets/bases-types/budget-collectivite.json …` (finances, correspondants de direction, lecteurs ; personne absente : rien), puis les essayer avec un compte de chaque profil (`references/droits.md`). La base livrée n'en pose aucun, et un formulaire de saisie ne protège rien.
-4. Commencer par une ou deux directions volontaires.
+3. **Décider qui voit quoi**, avec les cinq questions de `references/droits.md`. Dans cette base, une direction ne modifie que ses propositions, et une personne absente de la liste ne voit rien.
+4. Page « Gérer la base » : **« Poser les droits »**, puis inscrire les personnes (gestionnaire, responsables aux finances, correspondants de direction, lecteurs). Essayer avec un compte de chaque profil. Rien n'est posé au départ, et un formulaire de saisie ne protège rien.
+5. Nommer **le gestionnaire et son remplaçant** (`references/gerer-la-base.md`), remettre les trois fiches : `python3 scripts/fiches.py assets/bases-types/budget-collectivite.json --dossier fiches`. Celle de la DSI renvoie à `references/maintenance-dsi.md`.
+6. Commencer par une ou deux directions volontaires.
 
 ### 6. Mettre à jour les chiffres
 Nouvelle extraction, même commande avec `--doc IDENTIFIANT` au lieu de `--espace` ; d'abord `--simulation`. Seuls les montants changent : propositions, commissions et intitulés corrigés dans la base sont gardés. Le script refuse une extraction plus ancienne, d'une autre année ou nettement plus courte.

@@ -2,6 +2,7 @@
 """Cartographie la structure d'une base Grist existante (.grist) avant une refonte.
 
 Usage : python3 cartographier_grist.py <ancienne_base.grist> [--sortie carte.md]
+        python3 cartographier_grist.py <fichier reçu.grist> --vide      AVANT TOUTE LECTURE : le fichier est-il vraiment sans données ?
 
 Lit uniquement la structure (tables, colonnes, formules, références, pages, widgets) et
 compte les lignes : aucune valeur saisie n'est affichée. Repère les structures à refondre :
@@ -29,6 +30,31 @@ COURRIEL = re.compile(r'[\w.+-]+@[\w-]+\.[\w.-]+')
 TELEPHONE = re.compile(r'\b0[1-9](?:[ .]?\d{2}){4}\b')
 
 
+PERSONNE = re.compile(r'(^|_)(nom|noms|prenom|prenoms|mail|mel|courriel|email|tel|telephone|portable|mobile|adresse|naissance|commentaires?|remarques?|observations?|message|suivi|notes?)(_|$)', re.I)
+COMMENT_VIDER = ('Pour une copie vraiment vide : dans Grist, menu de partage, « Dupliquer le document », cocher « Comme modèle », puis télécharger cette copie. '
+                 'Un fichier nommé « structure » peut être rempli : seul ce contrôle le dit.')
+
+
+def est_vide(c) -> int:
+    """Compte les lignes et les cases remplies, sans lire ni afficher une valeur. 0 : vide ; 3 : le fichier porte des données."""
+    T = [(i, t) for i, t, s in c.execute('select id, tableId, summarySourceTable from _grist_Tables') if not s and t != 'GristDocTour']
+    n = {t: c.execute(f'select count(*) from "{t}"').fetchone()[0] for _, t in T}; pleines = {t: k for t, k in n.items() if k}
+    h = sum(c.execute(f'select count(*) from "{t}"').fetchone()[0] for (t,) in c.execute("select name from sqlite_master where name = '_gristsys_ActionHistory'"))
+    if not pleines:
+        print('VIDE : aucune ligne dans aucune table. La structure peut être lue.' + (f' Il reste {h} actions d\'historique : retélécharger sans l\'historique (scripts/nettoyer_modele.py).' if h > 1 else '')); return 0
+    print(f'PAS VIDE : {sum(pleines.values())} lignes dans {len(pleines)} table(s) : ' + ', '.join(f'{t} ({k})' for t, k in sorted(pleines.items(), key=lambda x: -x[1])[:8]) + '.')
+    P = []
+    for i, t in T:
+        for (col,) in c.execute("select colId from _grist_Tables_column where parentId = ? and isFormula = 0 and colId not like 'gristHelper%'", (i,)).fetchall():
+            if n[t] and PERSONNE.search(col):
+                k = c.execute(f'select count(*) from "{t}" where "{col}" is not null and "{col}" not in (\'\', 0)').fetchone()[0]
+                if k:
+                    P.append(f'{t}.{col} ({k})')
+    if P:
+        print('Des personnes y sont probablement citées, cases remplies : ' + ', '.join(P[:14]) + (f' et {len(P) - 14} autres colonnes' if len(P) > 14 else '') + '.')
+    print('S\'arrêter ici : ne rien lire d\'autre, ne rien copier, le dire tout de suite à la personne. ' + COMMENT_VIDER); return 3
+
+
 def motif(col_id: str) -> str:
     """Remplace les numéros et codes d'un identifiant de colonne par « # »."""
     return re.sub(r'(?<=_)(\d+[A-Za-z]?\d*)(?=_|$)', '#', re.sub(r'^c(\d+)_', 'c#_', col_id))
@@ -38,12 +64,15 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('fichier')
     ap.add_argument('--sortie', help='fichier Markdown à écrire (sinon affichage)')
+    ap.add_argument('--vide', action='store_true', help='dit seulement si le fichier est sans données, puis s\'arrête')
     a = ap.parse_args()
     chemin = pathlib.Path(a.fichier)
     if chemin.read_bytes()[:15] != b'SQLite format 3':
         print("Ce fichier n'est pas un document Grist.")
         return 2
     c = sqlite3.connect(f'file:{chemin}?mode=ro', uri=True)
+    if a.vide:
+        return est_vide(c)
     tables = {i: t for i, t, s in c.execute('select id, tableId, summarySourceTable from _grist_Tables') if not s}
     cols = {}
     for cid, parent, col, typ, isf, form, label, wo, vis in c.execute(

@@ -9,6 +9,10 @@
      si la bibliothèque de carte ne se charge pas (réseau filtré), les sites s’affichent en liste. -->
 <title>Carte des sites</title>
 <script src="grist-plugin-api.js"></script>
+<script>(function () { var d = window.grist && grist.docApi, lire = d && d.fetchTable, dit = false; if (!lire) return;
+  function dire() { if (dit || !document.body) return; dit = true; var p = document.createElement('p'); p.setAttribute('role', 'note'); p.style.cssText = 'margin:0;padding:8px 16px;background:#fff4c2;color:#5c4a00;font:14px/1.4 Arial,sans-serif'; p.textContent = '\uD83D\uDD12 Ce profil ne voit pas tout. Ici, un vide ou un z\u00e9ro peut \u00eatre une information r\u00e9serv\u00e9e.'; document.body.insertBefore(p, document.body.firstChild); }
+  d.fetchTable = function (t) { return lire.apply(d, arguments).then(function (T) { Object.keys(T).forEach(function (c) { if (c === 'id' || !Array.isArray(T[c])) return; T[c] = T[c].map(function (v) { if (Array.isArray(v) && v[0] === 'C') { dire(); return null; } return v; }); }); return T; }); };
+  lire.call(d, '_grist_Tables_column').then(function (C) { if (C.colId.indexOf('') >= 0) dire(); }, function () {}); })();</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous" referrerpolicy="no-referrer">
 <!-- Empreinte (SRI) : le navigateur refuse la bibliothèque si son contenu a été modifié sur le serveur. À garder en cas d'hébergement interne. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous" referrerpolicy="no-referrer"></script>

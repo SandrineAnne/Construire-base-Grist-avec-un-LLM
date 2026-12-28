@@ -1,6 +1,6 @@
 # La skill `construire-base-grist`
 
-Ce dossier contient tout ce qu'il faut à un assistant IA pour aider un agent **non informaticien** à construire une base [Grist](https://www.getgrist.com/), puis à y mettre ses données sans les lui montrer. Il se suffit à lui-même : c'est lui qui est livré dans le fichier `.skill`.
+Ce dossier contient tout ce qu'il faut à un assistant IA pour aider une personne **non informaticienne** à construire une base [Grist](https://www.getgrist.com/), puis à y mettre ses données sans les lui montrer. Il se suffit à lui-même : c'est lui qui est livré dans le fichier `.skill`.
 
 **Vous découvrez le projet ?** La présentation illustrée est sur la [page d'accueil du dépôt](https://github.com/SandrineAnne/construire-base-grist-avec-un-llm) : [découvrir](https://github.com/SandrineAnne/construire-base-grist-avec-un-llm/blob/main/docs/decouvrir.md), [construire sa base](https://github.com/SandrineAnne/construire-base-grist-avec-un-llm/blob/main/docs/construire.md), [technique](https://github.com/SandrineAnne/construire-base-grist-avec-un-llm/blob/main/docs/technique.md).
 

@@ -93,7 +93,7 @@ def fiche(base, adresse, contact):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('base'); ap.add_argument('-o', '--sortie', required=True)
-    ap.add_argument('--adresse', default='[adresse de la base à compléter]'); ap.add_argument('--contact', default='[nom et téléphone du référent à compléter]')
+    ap.add_argument('--adresse', default='[adresse de la base à compléter]'); ap.add_argument('--contact', default='[nom et téléphone du gestionnaire à compléter]')
     a = ap.parse_args()
     pathlib.Path(a.sortie).write_text(fiche(json.loads(pathlib.Path(a.base).read_text(encoding='utf-8')), a.adresse, a.contact), encoding='utf-8')
     print(f'{a.sortie} : à ouvrir dans le navigateur, corriger, imprimer.')

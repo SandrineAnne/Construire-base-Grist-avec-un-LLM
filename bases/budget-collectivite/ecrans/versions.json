@@ -1,11 +1,10 @@
 {
- "version": "2.0.0",
- "date": "2026-12-27",
+ "version": "2.1.0",
+ "date": "2026-12-28",
  "dit": [
-  "« Calendrier des votes » : ouvrir une décision modificative, la fermer, la dire votée, sans passer par un tableau.",
-  "« Préparer la lecture » : les plus grosses lignes, expliquées ou non, avant que la question ne soit posée.",
-  "« Entretenir la base » : contrôles, gestes, exemples à effacer.",
-  "Le menu dit ce que chaque page permet de faire."
+  "« Gérer la base » : qui a accès, avec quel profil, et ce qui doit évoluer.",
+  "Les droits se posent en un clic, sans commande ni clé.",
+  "Chacun peut noter un geste d'entretien fait ; seuls les gestionnaires et les responsables changent la liste."
  ],
  "ecrans": [
   {
@@ -14,28 +13,35 @@
     "Budget  · directions"
    ],
    "fichier": "suivre-le-budget.html",
-   "sha256": "12fcb3c086e175d65531ff4620972072bcf698286dbd2ad0fc9c6d72d669d054",
+   "sha256": "5b40380252d9acf4865aa5834f1b17f1ff82959df2679352048b93e6869bea52",
    "anciens": [
-    "97d928f9e64f2cc22e90d7a868129690325caf680e51ae8dcea45a3c38a02c48"
+    "97d928f9e64f2cc22e90d7a868129690325caf680e51ae8dcea45a3c38a02c48",
+    "12fcb3c086e175d65531ff4620972072bcf698286dbd2ad0fc9c6d72d669d054"
    ]
   },
   {
    "titre": "Chercher une ligne",
    "fichier": "chercher-une-ligne.html",
-   "sha256": "913f7be25a7f3402d5efab10dcc2c65c3cb3f3d133dc9f24d4f5d59af3617c9d",
-   "anciens": []
+   "sha256": "97e9000c9c18d9fab6d183e0a1e78d341e594911fb7b1619fe37870a7d7f3e45",
+   "anciens": [
+    "913f7be25a7f3402d5efab10dcc2c65c3cb3f3d133dc9f24d4f5d59af3617c9d"
+   ]
   },
   {
    "titre": "Arbitrer",
    "fichier": "arbitrer.html",
-   "sha256": "0cd68f6485a112ba5b62051210a5d72722ea681c2dfdeabe9b6758bbaa089ecc",
-   "anciens": []
+   "sha256": "f3a92e0e0de38675c13a886460bffd40b30b6f84131446e7848fef193905a781",
+   "anciens": [
+    "0cd68f6485a112ba5b62051210a5d72722ea681c2dfdeabe9b6758bbaa089ecc"
+   ]
   },
   {
    "titre": "Calendrier des votes",
    "fichier": "calendrier-des-votes.html",
-   "sha256": "b2e1e639c80e0b954cd8b47939b9c184563694c44dcc304c1913e3ea12f4de3c",
-   "anciens": []
+   "sha256": "26493a587c6f1795881cf76e3ac3aac28102a12c0c32cc92b1851b34daed4853",
+   "anciens": [
+    "b2e1e639c80e0b954cd8b47939b9c184563694c44dcc304c1913e3ea12f4de3c"
+   ]
   },
   {
    "titre": "Bilan des propositions",
@@ -43,8 +49,10 @@
     "Indicateurs et cartes"
    ],
    "fichier": "bilan-des-propositions.html",
-   "sha256": "7a650dd4dad6a76fdbff5ebb042ffe2bec1f99312b196e34a4ed15568101bd20",
-   "anciens": []
+   "sha256": "1c31bae0dfef079359935bce8a7f2fc220ae9c31ad997546c6c9e7360bc5a2e5",
+   "anciens": [
+    "7a650dd4dad6a76fdbff5ebb042ffe2bec1f99312b196e34a4ed15568101bd20"
+   ]
   },
   {
    "titre": "Synthèses, rapports",
@@ -52,26 +60,40 @@
     "Synthèses et rapports"
    ],
    "fichier": "syntheses-rapports.html",
-   "sha256": "c80b11bec41a1388a29f0942f26dc44b99a606b7dc0c19cd03b36f5dc45bd8c5",
-   "anciens": []
+   "sha256": "30e8c054fc7e903125b851f70a2efa8369b5491fa4c032cdc842bdec8dae799e",
+   "anciens": [
+    "c80b11bec41a1388a29f0942f26dc44b99a606b7dc0c19cd03b36f5dc45bd8c5"
+   ]
   },
   {
    "titre": "Préparer la lecture",
    "fichier": "preparer-la-lecture.html",
-   "sha256": "fc1dd5a68b2dc40b18475ad79dce1d87b809db586d789421c02d041db1529e21",
-   "anciens": []
+   "sha256": "779d693ef622cba174371ba2e047e8fe050e1cf63dff4d6ef0dea790949e900d",
+   "anciens": [
+    "fc1dd5a68b2dc40b18475ad79dce1d87b809db586d789421c02d041db1529e21"
+   ]
   },
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "effef6723f01aa7727738075abd16cb99efded0dd90c46da588fe9df86380c78",
+   "sha256": "5773e8afa5bbdea34844d8a50077a8e5f7ff93dad9829224e82e4dd102244709",
+   "anciens": [
+    "effef6723f01aa7727738075abd16cb99efded0dd90c46da588fe9df86380c78"
+   ]
+  },
+  {
+   "titre": "Gérer la base",
+   "fichier": "gerer-la-base.html",
+   "sha256": "6263c8f511783886174bcb66c426d6ece66a62b4b956039d82c36f6943a498b4",
    "anciens": []
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "1b99a260fa551a55f51c1d8c9ac67d830f912ef246f908c827a77936000088eb",
-   "anciens": []
+   "sha256": "61f1e0b0d9a637903d08bb11237aedb87e581468e143bd71543865bb940dc012",
+   "anciens": [
+    "1b99a260fa551a55f51c1d8c9ac67d830f912ef246f908c827a77936000088eb"
+   ]
   }
  ],
  "colonnes": {

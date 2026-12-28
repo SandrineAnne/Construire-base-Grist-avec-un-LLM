@@ -31,8 +31,8 @@ rapport.txt
 # Exception : un écran d'exemple, jamais des données
 !construire-base-grist/assets/ecrans/ecrans/anomalies.js
 # Exception : la page et le journal d'exemple du robot de nuit, données inventées (assets/automatique/robot.py)
-!construire-base-grist/assets/automatique/exemple/sortie/
-!construire-base-grist/assets/automatique/exemple/sortie/index.csv
+!docs/robot/
+!docs/robot/index.csv
 # Exception : la page « Anomalies » d'une base, un écran, jamais des données (bases/assembler.py)
 !bases/*/ecrans/anomalies.html
 !construire-base-grist/assets/bases-types/*/anomalies.js
