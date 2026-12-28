@@ -496,7 +496,7 @@ class TestDepot:
         interdits = ['loi' + 'ret', 'cd' + '45', 'mi' + 'pres']   # mots écrits en morceaux pour ne pas se détecter eux-mêmes
         for f in racine.rglob('*'):
             if f.is_file() and f.suffix in ('.md', '.py', '.html', '.json', '.yml', '.js', '.txt') and 'moteur' not in f.relative_to(racine).parts:      # le moteur de Grist Labs a ses propres empreintes
-                texte = f.read_text(encoding='utf-8', errors='ignore').lower()
+                texte = re.sub(r'\b[0-9a-f]{64}\b', '', f.read_text(encoding='utf-8', errors='ignore').lower())     # une empreinte SHA-256 peut contenir ces lettres par hasard
                 trouve = [mot for mot in interdits if mot in texte]
                 assert not trouve, f'{trouve} dans {f}'
 
