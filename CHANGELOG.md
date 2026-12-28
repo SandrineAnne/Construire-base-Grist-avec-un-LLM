@@ -18,7 +18,7 @@
 - **Maintenance pour la DSI**, et cinq gestes pour qui n'a pas de service informatique.
 - **Pour tout projet** : seul, en petite équipe, dans une organisation. La taille décide des pages, des droits et des fiches.
 - **Un fichier « structure » rempli de vraies données est repéré avant d'être lu.**
-- Corrigé : la page « Semaines types » s'appelait « De quand à quand ? » dans la mise à jour en un clic ; les bases déjà installées sont reconnues.
+- Corrigé : la page « Semaines types » s'appelait « De quand à quand ? » dans la mise à jour en un clic ; les bases déjà installées sont reconnues. Le moteur d'écrans copié dans un projet dit quels scripts lui ajouter.
 - Tests : `test_gerer.py`, sur deux projets sans rapport avec une collectivité ; `test_gerer_grist_reel.py`, cinq comptes dans un vrai Grist.
 - **Connu** : pas encore essayé par une équipe qui ne connaît pas le projet, ni sur une base en service. Une base installée avant cette version reçoit la page par une évolution, pas par la mise à jour en un clic.
 

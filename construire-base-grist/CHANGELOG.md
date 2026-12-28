@@ -19,7 +19,7 @@
 - **`scripts/poser_droits.py`** : clé `cache` (table, colonne, lignes, cellules, périmètre, auteur) ; profil « Gestionnaire » ; un tableau « qui voit quoi » ; **les formules qui répètent ce qu'on cache**, suivies de proche en proche. Un contributeur peut noter un geste d'entretien fait.
 - **`scripts/fiches.py`** : utilisateurs, gestionnaire, DSI, tirées de la base.
 - **`scripts/cartographier_grist.py --vide`** : ce fichier contient-il des données ? Il compte, sans lire une valeur.
-- **Le moteur d'écrans** reconnaît une colonne, une cellule ou une table cachée, le dit, et ne l'envoie jamais à l'enregistrement. Ses textes ne supposent plus un service public.
+- **Le moteur d'écrans** reconnaît une colonne, une cellule ou une table cachée, le dit, et ne l'envoie jamais à l'enregistrement : ni « NaN jours » pour une date cachée, ni carte sans titre pour un nom caché. Ses textes ne supposent plus un service public.
 - **Limites** : rien ne vérifie les droits d'une base modifiée à la main dans Grist ; après une évolution, « Refaire les droits ». Un lecteur voit encore le bouton « Ajouter » : son enregistrement est refusé, avec une explication. « Planning d'équipe » et « Prêt de salles » n'ont pas l'aide intégrée des autres guichets.
 
 ## 1.21.1 — 2026-12-27

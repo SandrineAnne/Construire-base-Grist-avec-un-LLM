@@ -18,7 +18,7 @@ pw = pytest.importorskip('playwright.sync_api')
 URL, CLE, ESPACE, ETAT = os.environ.get('GRIST_URL', '').rstrip('/'), os.environ.get('GRIST_CLE'), os.environ.get('GRIST_ESPACE'), os.environ.get('GRIST_ETAT')
 pytestmark = pytest.mark.skipif(not (URL and CLE and ESPACE and ETAT), reason='GRIST_URL, GRIST_CLE, GRIST_ESPACE et GRIST_ETAT absents : test réservé à un Grist de test')
 SKILL = pathlib.Path(__file__).resolve().parent.parent / 'construire-base-grist'
-PAGES = ['guichet', 'semaine', 'absences', 'heures', 'releve', 'annee', 'types', 'regles', 'entretenir', 'listes']
+PAGES = ['guichet', 'semaine', 'absences', 'heures', 'releve', 'annee', 'types', 'regles', 'entretenir', 'gerer', 'listes']
 TABLES = ('Services', 'Postes', 'Horaires', 'Semaines_types', 'Agents', 'Grille', 'Besoins', 'Calendrier', 'Fermetures', 'Absences', 'Changements')
 
 
@@ -103,8 +103,16 @@ def manques(essai):
     return sum(c['Nb_manques'] for c in essai.lignes('Calendrier'))
 
 
+def semaine_a_pourvoir(f, dit=dit):
+    """La semaine des exemples où quelqu'un peut remplacer : selon le jour de l'essai, c'est celle-ci ou la suivante."""
+    for s in f.eval_on_selector_all('.sem-b div [data-sem]', 'L => L.map(x => x.dataset.sem)'):
+        f.click(f'.sem-b div [data-sem="{s}"]'); f.wait_for_timeout(250)
+        if '2 créneaux à pourvoir' in dit(f, 'h1'):
+            return
+
+
 def test_trouver_qui_remplace(essai):
-    f = essai.page('semaine'); avant = manques(essai); assert '2 créneaux à pourvoir' in dit(f, 'h1'), dit(f, 'h1'); assert 'agent 5' in dit(f, '.regle .gestes').lower()
+    f = essai.page('semaine'); semaine_a_pourvoir(f); avant = manques(essai); assert '2 créneaux à pourvoir' in dit(f, 'h1'), dit(f, 'h1'); assert 'agent 5' in dit(f, '.regle .gestes').lower()
     f.click('.regle summary'); assert 'en congé' in dit(f, '.regle details') and 'travaille déjà' in dit(f, '.regle details')                # les autres sont écartés avec leur raison
     f.locator('.regle .gestes .b').first.click(); assert f.input_value('[data-c=Horaire]') and f.input_value('[data-c=Agent]'); envoyer(f)
     attendre(f, lambda: '1 créneau à pourvoir' in dit(f, 'h1'), 'le premier manque disparaît'); assert manques(essai) == avant - 1
@@ -147,7 +155,7 @@ def test_agents_sans_nom_de_famille(essai):
 def test_releve(essai):
     f = essai.page('releve')
     for a in essai.lignes('Agents')[:9]:
-        f.select_option('#agent', str(a['id'])); f.wait_for_timeout(120); t = dit(f, '.releve'); assert a['Nom'] in t and len(f.query_selector_all('.mois-r')) == 12
+        f.select_option('#agent', str(a['id'])); f.wait_for_timeout(120); t = dit(f, '.releve'); assert a['Nom'] in t and len(f.query_selector_all('.mois-r')) in (12, 13)                    # treize quand l'année commence en cours de mois
         L = [l.split(' | ') for l in a['Explication'].split('\n')]; assert abs(sum(float(l[2]) for l in L if l[0] == 'À faire') - a['A_faire']) < 0.02 and abs(sum(float(l[2]) for l in L if l[0] != 'À faire') - a['Prevues']) < 0.02
 
 
