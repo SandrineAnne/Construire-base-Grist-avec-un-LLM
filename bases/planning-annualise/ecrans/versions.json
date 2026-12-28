@@ -18,7 +18,7 @@
   {
    "titre": "Préparer la semaine",
    "fichier": "preparer-la-semaine.html",
-   "sha256": "f12ea3d145ecb3e8a6a49f2a1dabfda754e6d1be9847afb7529813ecc63e667c",
+   "sha256": "af7bb54cda097f7bd8fbc251301ed241fc44ae29cf04e032179bd0a34071e2b3",
    "anciens": [
     "b85391b0eb25e85339317849b71a57cb6471548f5b0e494b8b87e9862825c020"
    ]
@@ -26,7 +26,7 @@
   {
    "titre": "Congés et absences",
    "fichier": "conges-et-absences.html",
-   "sha256": "36485fc9fa0633276edc8f7bba0d4e9127aa4cdcee3442c6da737ea3c1de8174",
+   "sha256": "ca9a8eb0ad4156f062e0df1f20ca4352aae7793af7e3b62e6d244f479af9ec5b",
    "anciens": [
     "5e4373621461fee3eb2038d7cc1c73b570a78ad2f728976816d78d162f2e6fe6"
    ]
@@ -34,7 +34,7 @@
   {
    "titre": "Suivre les heures",
    "fichier": "suivre-les-heures.html",
-   "sha256": "8aac6f879986bbc568ef739e7f80f1cd8ee95662328cebf46ad3322e28c1f917",
+   "sha256": "d972d915478f9caad8c1a561b0b3c5976c1cd7f703ce5a2741edd149df19bae6",
    "anciens": [
     "bf4dffb08597527ecd6a12b2f1193d3325a756b2fcb8e0819613f92a74574eb7"
    ]
@@ -42,7 +42,7 @@
   {
    "titre": "Relevé d’un agent",
    "fichier": "releve-dun-agent.html",
-   "sha256": "9eadb933071167295cc10abee139ffb209e20af9a287469fb0a326185341e624",
+   "sha256": "e64e3a034223e36ec3dcd7b3fbe1f3698b4e06983b6b3f63f5a7734ce46fcfc2",
    "anciens": [
     "067d28163ad8eb3d2b95694f51067e6da87d11158044dea05a94e3953e91ac9d"
    ]
@@ -50,7 +50,7 @@
   {
    "titre": "Organiser l’année",
    "fichier": "organiser-lannee.html",
-   "sha256": "88933331780c66bec140a7143970794995933e438956d041980eb9f797070115",
+   "sha256": "e37233571e1baf9276db1c1ac2de5d512928ec8bf239936b67fbb018423bf711",
    "anciens": [
     "c8270d47dbe0ffa9e24138d08b162a3fb79f60e41cda91349aaa2a7593cc90f3"
    ]
@@ -61,7 +61,7 @@
     "De quand à quand ?"
    ],
    "fichier": "semaines-types.html",
-   "sha256": "0aa19d5e97cbe42a381121d903425d4bdd28225431c3e760b416d0fb9b7d5297",
+   "sha256": "605ad57220b3cf89e8789915d8d49631d0ca34e04d8f73f0219e93ea694544ca",
    "anciens": [
     "fab6c21e8393e45d44b90a25ad30714c2c5d7725c28655c5efe8b3a4010f9a39"
    ]
@@ -69,7 +69,7 @@
   {
    "titre": "Règles du temps",
    "fichier": "regles-du-temps.html",
-   "sha256": "01cfb59094c700282bc23ca49f365efa7560bde89a4d1e16aa7a0d0ccb3d482b",
+   "sha256": "c68bab927671665c270d8e6b71435f899527a07fa9323c1a34340d7a2b612fd3",
    "anciens": [
     "79f166f0e49b7210283ae14f2de7cbb34e810a51424b2448acf1c265ce8e2a6b"
    ]
@@ -77,7 +77,7 @@
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "d66fad0f2b6e2cb4ba0585a994263b0d1a7a2872da1a7fbacba5829fd121bae7",
+   "sha256": "35af25c5c46bd22c65109fe9611e9d0408491a6b2ac9f843affa8db750c4cc20",
    "anciens": [
     "c3ee74f481538e4f7fffda19b536959d7e343d46f2c4d698e5c7880906edfc55"
    ]
@@ -85,13 +85,13 @@
   {
    "titre": "Gérer la base",
    "fichier": "gerer-la-base.html",
-   "sha256": "d69aaa9892e7601246b449f89b7f53c7c9ab54d7cebacefe020e377d13a13650",
+   "sha256": "477bd24c489eacde1990336dcd2844f802d82fbf827196757ac2ae3e929a17a9",
    "anciens": []
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "f05680591bdfe8d505d6b2cdbe4d16dc223405b3d5614e97f7b6f094cb28b7c3",
+   "sha256": "43c25606146a0b792a0c54e68ca65286f19c910e9e3403599219ce512e0d005d",
    "anciens": [
     "7b891c490e10bcfd0ca9c69602205988e5a88f2c0758d1fad1ba6c96cb2d484a"
    ]

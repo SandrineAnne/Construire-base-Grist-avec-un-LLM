@@ -19,7 +19,7 @@
   {
    "titre": "Suivre les dossiers",
    "fichier": "suivre-les-dossiers.html",
-   "sha256": "7b7fad72e5619f713579558cba4af7160728268499f57541d3cd1469ea7cb6f9",
+   "sha256": "658b6a6bcc6d4494306c865cdf92e221ee3fe389e4d4c29a900fe8dab6dbed7c",
    "anciens": [
     "5253e10225103b3d8a97ab582a75a3ceb5184471cd642131b5cc28942b572669",
     "2e434e81642e73766b390c403572312a8c996bd6d631a5d4d8e3dcb11588fcfe",
@@ -30,7 +30,7 @@
   {
    "titre": "Commission",
    "fichier": "commission.html",
-   "sha256": "7e4d742c2fdd6f55b29871d5eb6af6b4f1f2f51dc42239bfb1c41f09caa053ef",
+   "sha256": "2acb9efb47349f4189a85a6a3fca54b40c7c532f1bf1c043b17937b1e262bad6",
    "anciens": [
     "0939efde5faca378c389da1d448ab68ca6f44b35866ed59f567375969e71dfc0",
     "caeae107780b8faf85efb390ce296431961c54d47469c40a2ccdf9d17ceb069c",
@@ -41,7 +41,7 @@
   {
    "titre": "Versements",
    "fichier": "versements.html",
-   "sha256": "5bb8c73d04084ffb9a345ac95bd42f50d63ce22976fb77648715d298d0aa5cfd",
+   "sha256": "aec3721d09b30fdadf454e9e8a6b6ed96409d8b6d048ec23538ea3871000037e",
    "anciens": [
     "e74d407b4f5eed20cadd84820be785797cf4683387408ecd71d47ccd16f38563",
     "832ad1a7e0b57ec854a40bb5b24d3eda1214caa6f31626e67b57dc36383f4e92",
@@ -52,7 +52,7 @@
   {
    "titre": "Organismes",
    "fichier": "organismes.html",
-   "sha256": "7cfdadc252702ea7aef5d982205ca8c921e53ffae00487a9753d82f9c5c2df78",
+   "sha256": "d7e27f1c8c3d354f35cdac15eb5c6d359f489e07bf24ae88f7a6a8daf564b1d3",
    "anciens": [
     "cfbeab02a9e645e0eeb1ba1bca8ee170703f51a9a0ca020988ac6e778b6d26de",
     "514e2e3a8ee19f9554ec688ce0aef0be380677b5ed06c1c7ae828f5fe8442d18",
@@ -76,7 +76,7 @@
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "819c6e764e7d83dcec17d25c32325bf35c5f4d564f28f5cb86c2e0c3f700a8e5",
+   "sha256": "ec3b7db08f365f26cb41d160d096401e2749371c30177e29352c997b82915aaa",
    "anciens": [
     "25ffcc9bfc00dee26ed35be23462bcbe9cded4f57e23a17652d03fda57097667",
     "3ebebc81498d4043c29413b3060b3ed21a6fefef519a05134ffa639196457018",
@@ -87,13 +87,13 @@
   {
    "titre": "Gérer la base",
    "fichier": "gerer-la-base.html",
-   "sha256": "f8f732d7f565f686959e4a4ca1e0fd70c70004073d5e4fb93ed7e6e1d61366fa",
+   "sha256": "8800592fefc5aca12f9f958d97071d7fcb01c664f512f4a560a4bf42522546a5",
    "anciens": []
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "fb7c995c3349a4f670b914572daccc47beed948801892a8f933826bb438a78c5",
+   "sha256": "f71461565f01aafd3766a3201a9359e336e8e731a2a8ef49f50da5c8fe8ff40c",
    "anciens": [
     "7804b77a88f88a9a76b27a65f3668d0e1a586f2f46ce9e03ac54ea78b80fab6f"
    ]

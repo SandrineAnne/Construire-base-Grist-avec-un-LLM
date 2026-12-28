@@ -10,7 +10,7 @@
   {
    "titre": "Réserver",
    "fichier": "reserver.html",
-   "sha256": "5e033d678e799b2f68b71c758043a2764093c000b9652270c4ea11163f399426",
+   "sha256": "f9ace5eacecacf07ec93d8ceecc5919045014a0bed3c69273e4c31d33bd34a5e",
    "anciens": [
     "93a3d90881a2fc9a4320d4e08237f0d834a28519200456810be9a7c8c79c4417"
    ]
@@ -18,7 +18,7 @@
   {
    "titre": "Chaque semaine",
    "fichier": "chaque-semaine.html",
-   "sha256": "56b64f24790015ef03a23a42c7ec65b85200a849a74815dda6234f6a1dcf7089",
+   "sha256": "d5c9b8351d6a1d08025d0b55948883f6b3d21a26ad74545c478e69f3aa65c906",
    "anciens": [
     "2f83abd6bd4e68d8abcfdcd4983ad39ad2784f055cd442c76c64fb562b2e60b6"
    ]
@@ -26,7 +26,7 @@
   {
    "titre": "Dossiers en cours",
    "fichier": "dossiers-en-cours.html",
-   "sha256": "962022f867802dcad24956bdb1fbbaad3f56f73d4e846acda8b116b9c8f4a9eb",
+   "sha256": "6f5e38c116b512c5aba6b91c09cf22b4d4e49383edafcacf357e08c0beb64443",
    "anciens": [
     "d425e51377234b4ad4a0026a72f6836b2f4740303af112d9fad08a9a5fc80bd7"
    ]
@@ -34,7 +34,7 @@
   {
    "titre": "Remettre les clés",
    "fichier": "remettre-les-cles.html",
-   "sha256": "a40b0d68a23e3546665abb484988ed610a64373e6d995cf85a7ff818a3f173ec",
+   "sha256": "31c5b5ffa38124ffc202d132a21feb43cd07d3b4a6b70715c0ea15081c1d37aa",
    "anciens": [
     "2ce0bf04b6c265e1d945148cf9c4279cc165a7d5cd7d8af0bc3fc7213ce208e5"
    ]
@@ -42,7 +42,7 @@
   {
    "titre": "Salles et tarifs",
    "fichier": "salles-et-tarifs.html",
-   "sha256": "091f31185b46c24586c31572c9998711d583f516e462c4d7ccfd1a03d85ed4a1",
+   "sha256": "933834a13619ce72e7f555a59c40fcc53add9ce3365ff702a52dfd86a79d0d7a",
    "anciens": [
     "80cc00e6c04f9346909311bf221255d35c60cf6990e4f5dfbd83d03202d040eb"
    ]
@@ -61,7 +61,7 @@
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "c4ddd5c60209e4052a4e2e65f31c546abcca0266408ae55449d623d51b1ef7d8",
+   "sha256": "3963df6008068ce13517e24aa10e4f9183393db4e3a787d958d68c26559dc31f",
    "anciens": [
     "e4956e48c48a7f977f1f9c8cf5e3a9d1b6fc7469110c09457ee5630a4e5438a1"
    ]
@@ -69,13 +69,13 @@
   {
    "titre": "Gérer la base",
    "fichier": "gerer-la-base.html",
-   "sha256": "f84f82fe3d4aa30cf02ef7f846535f4c91fcfe5ad685fc305a51985419e44a54",
+   "sha256": "044eb9092319da3247c7c36a6ab082064b3f8e65267778a7db57fd66b6ff1d93",
    "anciens": []
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "27bb7c4297e14b3a65251cc080d4b5417dc6cb0822f8ac021cd0975b04572f1f",
+   "sha256": "32a0593efe17917faa6d503981b5232bb829663d106a617b887530e4c3c4d379",
    "anciens": [
     "7bbaf2a58ebfa793163ad98c1c646addcf79aa1f4377f6fedc1a62c8df24be49"
    ]

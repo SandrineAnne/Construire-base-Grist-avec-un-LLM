@@ -127,7 +127,7 @@ button.ouvre:hover strong{text-decoration: underline; text-underline-offset: .2e
 .suite{margin-top: .9rem;}
 main input:not([type=checkbox]),dialog input:not([type=checkbox]){font: inherit; color: var(--encre); background: var(--carte); border: 1.5px solid var(--bord); border-radius: 12px; padding: .5rem .8rem;}
 .rapide input{font-size: 1.3rem !important; font-weight: 700 !important;}
-#fiche h2{font-size: 1.4rem; letter-spacing: -.02em; line-height: 1.22;}
+#fiche h2{min-width: 0; overflow-wrap: anywhere; font-size: 1.4rem; letter-spacing: -.02em; line-height: 1.22;}
 #fiche-t:focus-visible{outline: none;}
 form{margin-top: 1.1rem; display: flow-root;}
 .ch{margin-top: 1rem;}

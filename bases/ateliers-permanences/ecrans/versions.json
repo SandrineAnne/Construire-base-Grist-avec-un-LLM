@@ -18,7 +18,7 @@
   {
    "titre": "Séances",
    "fichier": "seances.html",
-   "sha256": "b8a70e802e6eba1a3e62172b8d392a1ef680902d3e766739bf1d3ce93fdafc37",
+   "sha256": "e22bdf9ecc59024f51ad418cb2657ebdae0ef3aa296d3cd6191fc78c409232c4",
    "anciens": [
     "8f2ddb9466a619074d1656befd65e7693c60e41d7731e97573c343711c4645ae"
    ]
@@ -26,7 +26,7 @@
   {
    "titre": "Inscrire",
    "fichier": "inscrire.html",
-   "sha256": "fb38c67c29c9c3b45c51368ad753ad32e47d7249c48d2895a33e4069104c11c1",
+   "sha256": "96a8c86873594349b613ab8a4ab768acb5b7332de17d7ca16f1c7c2e456dff87",
    "anciens": [
     "7ec46d288bae8727e918aa371dd91ee8fc0cccb4d8803138e2aaf866b60ca3d9"
    ]
@@ -34,7 +34,7 @@
   {
    "titre": "Faire l’appel",
    "fichier": "faire-lappel.html",
-   "sha256": "273a441d22b266cb453d9296ee56f4276c431cc77f2427b1f08771796db25b2b",
+   "sha256": "4665ffe3178499b4d41d6ef318b0a0b98cc16818cead10c20e683c6298227b4b",
    "anciens": [
     "2294988a2f9ac31209e651f2d276e1d22ff9438d57dee798cdc59d413e08ff61"
    ]
@@ -42,7 +42,7 @@
   {
    "titre": "Préparer",
    "fichier": "preparer.html",
-   "sha256": "ab9ad2641db6857041cb9d2094a0386961544d98f837bc0568c2bd397b9d68d0",
+   "sha256": "8b006d6af86a1ef62e53c81601a816452a3a2aef2fdc717598fadf14b1e8279c",
    "anciens": [
     "ce339bed9953b7ed633e22fca6a6ad37ae0c8a54a3dc3d01768963abf494a800"
    ]
@@ -69,7 +69,7 @@
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "7af3f8dd53eabbce36b5e645bb9942fea675ddd6d58dfd49096cb41a29692027",
+   "sha256": "87f4aecebe5354c1340c4eec520017e8909176784f75f18418d97731a1f1cce1",
    "anciens": [
     "08d28d87a67da514cda8a9058006daf77c84a78c0565c582843a16ea8683f0b7"
    ]
@@ -77,13 +77,13 @@
   {
    "titre": "Gérer la base",
    "fichier": "gerer-la-base.html",
-   "sha256": "8f21dd6a1a29a4558ada5c170b23cd40762484069af3e41cc5a97594d4e40862",
+   "sha256": "0f1915bb96dddf6dd30041faef4319411ef45a04d858f485b14d9efca2af9ae7",
    "anciens": []
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "72ccb0c260c0beb0d9ce34bd0412a11dc86572ff08c85cede7f7c82740a577a5",
+   "sha256": "0efd4aa8a7c29617e79671e60aaf1264bc90f8a2e34ccfe02b8b039e8228a31e",
    "anciens": [
     "8340733e609bca9aa96c42aefd7842baf1a628530de4c44ac5194f73d165acc7"
    ]

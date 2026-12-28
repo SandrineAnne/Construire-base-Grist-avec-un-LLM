@@ -18,7 +18,7 @@
   {
    "titre": "Sortir et rendre",
    "fichier": "sortir-et-rendre.html",
-   "sha256": "0ad839636c9c0b1a9cee5654774c6745e33ba514e25a37d225743a6db342ad64",
+   "sha256": "44a0e1fea6f02b3702cbb6ac6f4b3946c4645ba75285d3e9e980065bf3a6ccb6",
    "anciens": [
     "0b425fafbe636fed72f28fa9dfeafb5b8655303250deebb765e28d1a5e451889"
    ]
@@ -26,7 +26,7 @@
   {
    "titre": "Matériel",
    "fichier": "materiel.html",
-   "sha256": "9e2670b28311d517457b2cbb03c6ee87eea1ab9855805493736ae47aaa222ab1",
+   "sha256": "c9e47725c542abfcaf15cb4fd5b91467ad24152e01c0a0d7149f099feaf94219",
    "anciens": [
     "5cbb21ba9c8ebb2b88c0ed81cbcdef62c844a0e7956310b81c60ddceabf0fe18"
    ]
@@ -45,7 +45,7 @@
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "695ededdd7f4bc9aac6098291d2bce4e7e31a0f098e23213b8738516254047eb",
+   "sha256": "ed8170633537c73f40856ac8ba7f0f06f46ad5f9caa95ec8190d355f2458fbce",
    "anciens": [
     "42aeb336a612be50510a80a738dedf57098b65297371ab4299335769db06643f"
    ]
@@ -53,13 +53,13 @@
   {
    "titre": "Gérer la base",
    "fichier": "gerer-la-base.html",
-   "sha256": "de3620d40ef254ea2a61f1c6b9949cd6d4c19187da5d84415eb6ebb1b0487690",
+   "sha256": "7e2a3a23bcb7a1be0f8e19df322205212024cffe620fcc2d7f126587be4356fc",
    "anciens": []
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "abb188e7c43723c0caa2364fc3a9c1720dd6d19b0e8dfb187b8911d2aae4e026",
+   "sha256": "aa06fe94e01ef329ee747640021a1b60af23d3eef89ac55a882f93fba0fbf0de",
    "anciens": [
     "b6c6e5bdda95cf22c20e911e8c9518989505879f35c7f10cbeb46725649eb793"
    ]

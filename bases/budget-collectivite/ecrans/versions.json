@@ -38,7 +38,7 @@
   {
    "titre": "Calendrier des votes",
    "fichier": "calendrier-des-votes.html",
-   "sha256": "b17add9c22f653915ae0cbf26933b10538d36de7bd11e57585351e488362f302",
+   "sha256": "26493a587c6f1795881cf76e3ac3aac28102a12c0c32cc92b1851b34daed4853",
    "anciens": [
     "b2e1e639c80e0b954cd8b47939b9c184563694c44dcc304c1913e3ea12f4de3c"
    ]
@@ -68,7 +68,7 @@
   {
    "titre": "Préparer la lecture",
    "fichier": "preparer-la-lecture.html",
-   "sha256": "0d39436197ebf37e467d855cb9e4ae877e8cf4361524a9f4ab4cc91e454b5f1a",
+   "sha256": "779d693ef622cba174371ba2e047e8fe050e1cf63dff4d6ef0dea790949e900d",
    "anciens": [
     "fc1dd5a68b2dc40b18475ad79dce1d87b809db586d789421c02d041db1529e21"
    ]
@@ -76,7 +76,7 @@
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "7d4022c41bf5810bab66c16437d4c39808e5ccafc60d94554965df1833867582",
+   "sha256": "5773e8afa5bbdea34844d8a50077a8e5f7ff93dad9829224e82e4dd102244709",
    "anciens": [
     "effef6723f01aa7727738075abd16cb99efded0dd90c46da588fe9df86380c78"
    ]
@@ -84,13 +84,13 @@
   {
    "titre": "Gérer la base",
    "fichier": "gerer-la-base.html",
-   "sha256": "f239de3c677b5f5a43bd6c8b56205b15bab440a92a9f1dd6b901d930a9711727",
+   "sha256": "6263c8f511783886174bcb66c426d6ece66a62b4b956039d82c36f6943a498b4",
    "anciens": []
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "41cc5b5e6c9a8bce96e0b54babd13f083e0bd1b786153278c20b3260eb1229e2",
+   "sha256": "61f1e0b0d9a637903d08bb11237aedb87e581468e143bd71543865bb940dc012",
    "anciens": [
     "1b99a260fa551a55f51c1d8c9ac67d830f912ef246f908c827a77936000088eb"
    ]

@@ -84,8 +84,10 @@ with sync_playwright() as pw:
             c = LU[t].split(' ')[0]; X = copy.deepcopy(D); X[t].pop(c); k = next(i for i, (q, y) in enumerate(zip(X['_grist_Tables_column']['colId'], X['_grist_Tables_column']['parentId'])) if q == c and X['_grist_Tables']['tableId'][y - 1] == t); X['_grist_Tables_column']['colId'][k] = ''; X['_grist_Tables_column']['parentId'][k] = 0
             p = ouvrir(b, f, X); ok(not p.err and not p.is_visible('#manque') and p.is_visible('#reserve') and not re.search(LAID, net(p.inner_text('body'))), f'{e} : une colonne cachée par les droits {p.err[:1]}')
             if premier(p) and ouverte(p): ok(not p.err and not re.search(LAID, net(p.inner_text('#corps'))), f'{e} : fiche avec une colonne cachée {p.err[:1]}')
-            p.context.close(); X = copy.deepcopy(D); X[t] = {q: L if q == 'id' else [['C'] for _ in L] for q, L in X[t].items()}; p = ouvrir(b, f, X); ok(not p.err and p.is_visible('#reserve') and not re.search(LAID, net(p.inner_text('body'))), f'{e} : des cellules cachées par les droits {p.err[:1]}')
-            if premier(p) and ouverte(p): ok(not p.err and '🔒 réservé' in p.inner_text('#corps'), f'{e} : la fiche dit ce qui est réservé {p.err[:1]}')
+            p.context.close(); X = copy.deepcopy(D); X[t] = {q: L if q == 'id' else [['C'] for _ in L] for q, L in X[t].items()}; p = ouvrir(b, f, X); ok(not p.err and p.is_visible('#reserve') and not re.search(LAID, net(p.inner_text('body'))), f'{e} : des cellules cachées par les droits {p.err[:1]}'); ok(p.evaluate("[...document.querySelectorAll('.fic strong:first-child')].every(x => x.textContent.trim())"), f'{e} : une carte sans titre quand son nom est caché')
+            i = p.evaluate('t => ECRAN.reglage.sections.findIndex(s => s.champs && s.table === t)', t); x = p.query_selector(f'main .fic button[data-o^="{i}:"]') or p.query_selector(f'main .pnt[data-o^="{i}:"]')          # une fiche de cette table, pas la première venue
+            if x: x.click()
+            if x and ouverte(p): ok(not p.err and '🔒 réservé' in p.text_content('#corps') and net(p.inner_text('#fiche-t')), f'{e} : la fiche dit ce qui est réservé {p.err[:1]}')
             p.context.close()
         for nom, change in (('une ligne vide', lambda L, q: L and L.__setitem__(0, None)), ('tables vides', lambda L, q: L.clear())):
             X = copy.deepcopy(D)

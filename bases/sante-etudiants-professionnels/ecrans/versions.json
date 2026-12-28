@@ -18,7 +18,7 @@
   {
    "titre": "Instruire les aides",
    "fichier": "instruire-les-aides.html",
-   "sha256": "9efd9cadb8992a75565cb1887b20d78bdcf888a401f7ed97ff85c70edc7b92e8",
+   "sha256": "30cb03ff9ce9c7f94628dee4541fcbd7dd63d7c1f94b5082831d077dd0e2edf6",
    "anciens": [
     "8b9c09a1d35385bf6d37e494e3b943a284787aa046b7f100d76cd2917b7a5478"
    ]
@@ -26,7 +26,7 @@
   {
    "titre": "Versements",
    "fichier": "versements.html",
-   "sha256": "0a30c1cf0040ff1be98237d562d92db430a45858e92cc3abf606e9bcc4193fb8",
+   "sha256": "28204ae559b6c935496726ac54c2d1891b8ced38eddbe036f6cc47c96f466ec5",
    "anciens": [
     "146c6ca67f6e564e1448613844d58e9ac98e7db161660525a061e82db313fced"
    ]
@@ -34,7 +34,7 @@
   {
    "titre": "Accompagner",
    "fichier": "accompagner.html",
-   "sha256": "d3644854ea60e05e17b2c30fc3cfb2452b184fd07cedbca662a4203db4b4c9bc",
+   "sha256": "7943c7b323d5255963e0efea216814914e3352d8836cd59bb23dc78c64fc4d29",
    "anciens": [
     "41993747d1a94f8a7e5b60045d17a4dd01087003e8661f3dfb64d63101d53182"
    ]
@@ -53,7 +53,7 @@
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "0c99aa4bf4519ae870045636562abb572f2405cbc5c41fa56336ef0fbd2f0f7d",
+   "sha256": "eace2bac5a66db7632a1e53d09e67b750a096123e51018a1b69b0ac02c71d23f",
    "anciens": [
     "3b4d1f992dfb3430aa75b9a5257748147f3dc60d768ea5ccd7b91adbe0ba162c"
    ]
@@ -61,13 +61,13 @@
   {
    "titre": "Gérer la base",
    "fichier": "gerer-la-base.html",
-   "sha256": "b01f11b634efc65f4b312d825a4aab2d709c76fe4e24f0473fc6709834e82432",
+   "sha256": "e29b53b7dabd4b04646ad0a14eb77375f3477bf4b3198020d12cf24a4b993f79",
    "anciens": []
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "a1acf45e1eed7d185ca90801ee49746df31d9430507624653c7d583b786b3ae9",
+   "sha256": "c91f92b37b1a9728886a4857fdc1110c1b30e9b1fb3baeab416bd394a0f37044",
    "anciens": [
     "87540240e59c7a91a351eff05181658a0c123832d92ade752b80378919c69c17"
    ]

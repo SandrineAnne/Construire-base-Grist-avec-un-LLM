@@ -10,7 +10,7 @@
   {
    "titre": "Décider à temps",
    "fichier": "decider-a-temps.html",
-   "sha256": "4fb34dd4c9b7c7f23da8a06ad78edf1fb160bef511a540accee642a6487a9fda",
+   "sha256": "9a0dac25c592ba8fb63f18a8964cf2092a11c8a039745a1061b4f925754ba5ee",
    "anciens": [
     "b5c6ca985724cb8d1fd5929a21160a5cc1c8560aa142cd4844ed42842cdd79cb"
    ]
@@ -18,7 +18,7 @@
   {
    "titre": "Rendez-vous de suivi",
    "fichier": "rendez-vous-de-suivi.html",
-   "sha256": "eeb02d3051d22d6d9fabf630fc5d25175550fe4e8af6c964a4a3a1ee6662f272",
+   "sha256": "c1a14a97a724577a636da34ecf35ee423a226a11f49e94b4d6aa3a8d14d97e93",
    "anciens": [
     "02a3ed0467c7b33b6acd810b2108f455575015e761936abf44c4ca4432b300ce"
    ]
@@ -26,7 +26,7 @@
   {
    "titre": "Partenaires",
    "fichier": "partenaires.html",
-   "sha256": "d39fb76c0edba242151603ee458fd2da1ad461ed40f872a048d33a850ad12b01",
+   "sha256": "3b160aa90b5221830ccd45d82760fb1b0c1a098de1cd019bc0274c1736dcc609",
    "anciens": [
     "338e426f2159ea647f4b268c9b56d58fb42f0ca0eeea4bee5830e78fce0db934"
    ]
@@ -45,7 +45,7 @@
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "ab74b8f2e1fa42c143d33d38f200bc6688bc1a330ce69bfb1100f78735bc35b2",
+   "sha256": "ae2c315991b6c127facd2370b81b09e1d614b374cba7cb8b816c9310178ff843",
    "anciens": [
     "2eb247e80b05b1b2756f8df7e8ac49465d43d60a4e686611a56bd1c899d9ebb9"
    ]
@@ -53,13 +53,13 @@
   {
    "titre": "Gérer la base",
    "fichier": "gerer-la-base.html",
-   "sha256": "12e3ca9d8829a7e1f5c806ee0dcaa0b0b1dc0896e3f53fc33f67f598714d72ab",
+   "sha256": "a99a2809751d34759c4dc7eb930abcfbabbfe8a68eab0a52865dec78ba4e83c4",
    "anciens": []
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "abb188e7c43723c0caa2364fc3a9c1720dd6d19b0e8dfb187b8911d2aae4e026",
+   "sha256": "aa06fe94e01ef329ee747640021a1b60af23d3eef89ac55a882f93fba0fbf0de",
    "anciens": [
     "b6c6e5bdda95cf22c20e911e8c9518989505879f35c7f10cbeb46725649eb793"
    ]
