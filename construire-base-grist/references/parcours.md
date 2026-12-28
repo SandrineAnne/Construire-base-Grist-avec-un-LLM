@@ -18,7 +18,7 @@
 | **D. Assistant local** (modèle installé dans l'organisation : Open WebUI, Ollama, LibreChat…) + Grist de l'organisation | Directement dans l'instance, dans un document de test | Simple copie du document de test vers un document propre | Selon les règles de l'organisation : l'assistant local peut accompagner l'import et lire les rapports, voire les fichiers si c'est autorisé |
 | **E. Assistant sans exécution de code ni connecteur** (simple discussion) | L'utilisateur crée les tables à la main, guidé table par table, ou lance `creer_base_grist.py` | Idem B ou C | L'utilisateur lance les lanceurs ; il rapporte les messages affichés (sans noms) |
 
-Si l'utilisateur ne sait pas : parcours B (le plus courant dans les collectivités), en vérifiant au moment de la phase 2.
+Si l'utilisateur ne sait pas : parcours A pour une personne seule ou une petite équipe sans service informatique ; parcours B dans une organisation qui a, ou aura, son propre Grist, en vérifiant au moment de la phase 2.
 
 ## Ce qu'il faut vérifier sur l'instance cible (phase 2)
 À demander au service informatique ou à l'administrateur de l'instance (questions prêtes dans `fiche-service-informatique.md`) :

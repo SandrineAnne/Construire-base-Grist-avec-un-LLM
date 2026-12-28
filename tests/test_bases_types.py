@@ -77,7 +77,8 @@ def test_fichier_abime_refuse(tmp_path, abime, message):
 
 
 @pytest.mark.parametrize('abime, message', [
-    (lambda b: b['widgets'].pop(-1), 'Entretenir la base'),
+    (lambda b: b['widgets'].pop(-3), 'Entretenir la base'),
+    (lambda b: b['widgets'].pop(-2), 'Gérer la base'),
     (lambda b: b['widgets'][5].update(page='Structures'), 'icône'),
     (lambda b: b['widgets'][5].update(page='📁 TOUTES LES STRUCTURES'), 'icône'),
     (lambda b: b['widgets'][5].update(ecran='subventions/absent.js'), 'absent.js'),

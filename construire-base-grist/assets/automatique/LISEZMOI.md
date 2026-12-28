@@ -2,7 +2,7 @@
 
 **Le service travaille dans Grist la journée. Au matin, la page publique est à jour.** Personne ne touche à un fichier.
 
-[➜ La page fabriquée par le robot, avec des données inventées](exemple/sortie/index.html) · [➜ Son journal](exemple/sortie/journal.html)
+[➜ La page fabriquée par le robot, avec des données inventées](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/docs/robot/) · [➜ Son journal](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/docs/robot/journal.html)
 
 ## Ce qu'il sait faire
 
@@ -63,5 +63,5 @@ page.html           l'allure de la page publique
 journal.html        l'allure du journal
 tache-github.yml    la tâche de nuit, GitHub
 gitlab-ci.yml       la même, GitLab
-exemple/            la page des subventions votées, données inventées
+exemple/            les réglages de la page des subventions votées ; le résultat est dans « docs/robot » du dépôt
 ```

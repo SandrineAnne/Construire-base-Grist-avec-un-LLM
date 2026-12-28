@@ -40,7 +40,7 @@ Une seule barre de recherche, les gestes dits avec les mots du métier, ce qui p
 ## C. Ce que contient chaque écran
 
 De haut en bas, toujours dans cet ordre :
-1. **Le nom et qui le lit** : « 🔒 Réservé au service », « 👀 Visible par les mairies ». Jamais une étiquette qu'il faut deviner : « Lu par… » n'a pas été compris, « Visible par… » l'est.
+1. **Le nom et qui le lit** : « 🔒 Réservé à l’équipe », « 👀 Visible par les clients ». Jamais une étiquette qu'il faut deviner : « Lu par… » n'a pas été compris, « Visible par… » l'est.
 2. **Le rôle**, une phrase courte qui commence par un verbe : ce qu'on vient y faire.
 3. **Où on en est**, en grand : « 16 équipements : 2 en retard, 3 bientôt ». Jamais un titre vide comme « Gestion des équipements ».
 4. **Une image faite pour cette table** (D).
@@ -105,17 +105,21 @@ Vécu : deux pages annonçaient 9 et 12 questions, « mettre à jour » sans dir
 - **Tout ouvert à l'arrivée.** Cliquer sur un titre ouvre sa page mais ne déplie rien : seule une petite flèche déplie, et un débutant ne la voit pas.
 - **Des noms de 22 signes au plus** pour une page en retrait, sinon la fin est coupée.
 - **Dix-huit pages sont déjà beaucoup.** Regrouper avant d'ajouter.
-- **« Entretenir la base » est dans le menu de toutes les bases** (G).
+- **« Entretenir la base » est dans le menu de toutes les bases** (G), à la fin ; « Gérer la base » la suit dès qu'on est plusieurs.
 
-## G. « Entretenir la base », toujours
+## G. « Entretenir la base », toujours ; « Gérer la base », à plusieurs
 
-Une base sans entretien se dégrade sans que personne ne le voie. La page réunit :
+Une base sans entretien se dégrade sans que personne ne le voie. Deux pages, deux lecteurs : l'équipe entretient, le gestionnaire gère.
+
+**« 🔧 Entretenir la base »** réunit :
 1. **Ce qui cloche** : des contrôles, écrits en formules dans la base, qui se refont tout seuls. Un par lien, un par oubli possible. Chacun dit le défaut, la liste, et la page où le corriger.
 2. **Les gestes à refaire** : lire les contrôles, garder une copie, rouvrir une copie, revoir les accès. Pour chacun : pourquoi, comment, tous les combien, qui, et **qui remplace**.
 3. **La mise à jour des écrans en un clic** (H).
 4. **Effacer les exemples** d'un coup, avant l'usage réel.
 
 Deux tables suffisent : `Controles_base` et `Entretien` (colonnes et formules : `assets/ecrans/LISEZMOI.md`).
+
+**« 🔐 Gérer la base »** réunit : les droits, posés en un clic ; qui a accès, avec quel profil ; ce qui doit évoluer. « Listes et réglages » est rangée dessous. Deux tables, `Acces` et `Evolutions`. Rôle, premier jour, départ : `gerer-la-base.md`. Ce que la DSI fait de son côté : `maintenance-dsi.md`.
 
 ## H. Tenir les écrans à jour
 
@@ -132,7 +136,7 @@ Le code des écrans vit dans un dépôt, GitHub ou GitLab, avec ses versions. La
 ## I. Les règles vivent dans Grist, pas dans l'écran
 
 Un import, un tableau ou un autre outil contourne l'écran. Donc :
-- **Les droits** sont des règles d'accès. Cacher une table ne la protège pas.
+- **Les droits** sont des règles d'accès, jusqu'à la cellule (`droits.md`). Cacher une table, ou la laisser dans « Données source », ne la protège pas. Un écran dit « 🔒 réservé » là où une règle cache quelque chose : un zéro ne ment pas.
 - **Les calculs et les états** sont des formules. L'écran les lit, il ne les refait pas.
 - **Les oublis** sont signalés par des contrôles, même quand l'écran les empêche déjà.
 - **Une fonction choisie dans une liste n'est pas une preuve d'identité.** Le dire. Pour une vraie preuve : les comptes de Grist et son historique.
@@ -151,7 +155,9 @@ python3 assembler.py --types types.json
 python3 tester.py --donnees donnees.json --types types.json      # puis --firefox
 ```
 - [ ] pour chaque page : qui l'ouvre, et quand ;
-- [ ] aucun tableau dans le menu, « Entretenir la base » présente ;
+- [ ] aucun tableau dans le menu, « Entretenir la base » et « Gérer la base » présentes ;
+- [ ] les droits ont été demandés, relus en français avec la personne, posés, et essayés avec un compte de chaque profil ;
+- [ ] un gestionnaire et un remplaçant sont nommés, la DSI a sa fiche ;
 - [ ] chaque nombre est le même partout où il apparaît ;
 - [ ] chaque page a été regardée à 990 × 475, 1280 × 640 et 1920 × 1080 ;
 - [ ] la même charte partout : bandeau, titre, boutons, cartes, étiquettes ;

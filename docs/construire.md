@@ -1,6 +1,6 @@
 # Construire sa base
 
-[Accueil](../README.md) · [Découvrir](decouvrir.md) · **Construire sa base** · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · **Construire sa base** · [Qui tient la base](gerer.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
 
 Vous avez ouvert une base ou deux, vous vous servez parfois d'un assistant IA, et vous avez un vrai besoin. Voici le chemin complet.
 
@@ -15,6 +15,8 @@ Vous avez ouvert une base ou deux, vous vous servez parfois d'un assistant IA, e
 
 **À préparer** : la ligne de titres de vos fichiers, ou une capture avec les noms masqués ; ce qui doit alerter ; ce que votre responsable demande chaque année. Pas les données.
 
+**Deux questions viennent tôt** : qui s'en servira (vous seul, une petite équipe, une organisation), et qui la tiendra dans un an. [Pourquoi elles changent tout](gerer.md).
+
 ## 2. Donner la méthode à l'assistant
 | Assistant | Comment |
 |---|---|
@@ -28,7 +30,7 @@ Vous avez ouvert une base ou deux, vous vous servez parfois d'un assistant IA, e
 |---|---|---|
 | **Dire** | Répondez à une question à la fois ; chacune vient avec une proposition | Résume le tout sur une page et **attend votre accord** |
 | **Essayer** | Cliquez, saisissez, critiquez | Construit la base avec des données inventées, puis corrige |
-| **Installer** | Transmettez la fiche au service informatique | Prépare la base, sa notice et cette fiche |
+| **Installer** | Transmettez la fiche au service informatique, s'il y en a un | Prépare la base, sa notice et cette fiche |
 | **Remplir** | Préparez vos fichiers sur votre poste (étape 4) | Vous guide d'après les rapports, sans voir vos données |
 | **Faire vivre** | Dites ce qui manque ou ce qui coince (étape 6) | Prépare le changement sur une copie sans données |
 
@@ -52,7 +54,8 @@ Ce qui est sûr est corrigé seul ; ce qui est douteux vous est demandé **une 
 
 ## 5. Avant d'ouvrir à toute l'équipe
 - [ ] Trois dossiers pris au hasard sont identiques à l'ancien fichier.
-- [ ] Les **droits** sont posés : qui voit, qui saisit, qui décide ([le guide](../construire-base-grist/references/droits.md)). Un formulaire ou une page masquée ne protège rien.
+- [ ] Les **droits** sont posés, depuis la page « Gérer la base » : qui voit, qui saisit, qui décide ([cinq questions](gerer.md#3-qui-voit-quoi-)). Un formulaire ou une page masquée ne protège rien.
+- [ ] **Deux gestionnaires** sont inscrits, et chacun a sa fiche.
 - [ ] Chaque profil (responsable, contributeur, lecteur) a été essayé avec un vrai compte, et une personne non prévue ne voit rien.
 - [ ] Le délégué à la protection des données a donné son avis, si la base parle de personnes.
 - [ ] Chacun a reçu la **fiche d'une page** : ce qui arrive et où cliquer, ce que disent les couleurs, qui appeler.
@@ -65,7 +68,7 @@ Ce qui est sûr est corrigé seul ; ce qui est douteux vous est demandé **une 
 </details>
 
 ## 6. La faire vivre
-Les listes, les personnes et les accès se changent directement dans Grist. Pour le reste, une règle : **l'assistant n'est jamais branché sur la base en service**.
+Les accès se règlent dans « Gérer la base », les listes juste en dessous. Pour le reste, une règle : **l'assistant n'est jamais branché sur la base en service**.
 1. Dans Grist, **Dupliquer le document** en cochant **« Comme modèle »** : la copie garde tout, sauf les données.
 2. L'assistant fait et teste le changement sur cette copie.
 3. La personne habilitée le reporte avec un outil qui compare, simule, sauvegarde, puis vérifie qu'aucune ligne ne manque.

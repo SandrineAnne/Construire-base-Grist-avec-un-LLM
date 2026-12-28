@@ -47,7 +47,7 @@ def test_exemple_a_jour(lieu):
     assert lieu.lancer()[0] == 0
     sans_date = lambda t: re.sub(r'À jour au [^.]+\.', '', t)
     for f in ('index.html', 'index.json', 'index.csv'):
-        assert sans_date(lieu.lu(f)) == sans_date((A / 'exemple/sortie' / f).read_text(encoding='utf-8')), f + ' : effacer exemple/sortie et relancer robot.py exemple/robot.json'
+        assert sans_date(lieu.lu(f)) == sans_date((RACINE / 'docs/robot' / f).read_text(encoding='utf-8')), f + ' : effacer docs/robot et relancer le robot (AGENTS.md)'
 
 
 def test_rien_de_neuf_puis_un_changement(lieu):

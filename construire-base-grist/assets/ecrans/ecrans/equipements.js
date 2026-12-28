@@ -4,7 +4,7 @@
   const mois = s => new Date(s * 1000).toISOString().slice(0, 7), retard = (x, o) => x.Prochain_controle && x.Prochain_controle < o.auj(), bientot = (x, o) => x.Prochain_controle >= o.auj() && x.Prochain_controle - o.auj() <= 60 * o.J;
   const M = Array.from({ length: 12 }, (_, i) => { const d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth() + i, 1)).toISOString().slice(0, 7); }), nomMois = (m, f) => new Date(m + '-01T00:00:00Z').toLocaleDateString('fr-FR', { month: f, timeZone: 'UTC' });
   ECRAN({
-    nom: 'Suivre le matériel', pour: '🔒 Réservé au service', role: 'Voir ce qui est à contrôler, et noter un contrôle fait.', chercher: 'Un site, un repère, un type', exemple: () => true,
+    nom: 'Suivre le matériel', pour: '🔒 Réservé à l’équipe', role: 'Voir ce qui est à contrôler, et noter un contrôle fait.', chercher: 'Un site, un repère, un type', exemple: () => true,
     tables: { Equipements: 'Repere Site Famille Prochain_controle Dernier_controle Tous_les Etat', Sites: 'Nom Commune', Anomalies: 'Equipement Statut' }, calculees: ['Prochain_controle'],
     phrase: o => { const r = o.B.Equipements.filter(x => retard(x, o)).length, b = o.B.Equipements.filter(x => bientot(x, o)).length; return o.pl(o.B.Equipements.length, 'équipement', 'équipements') + (r || b ? ' : ' + [r && r + ' en retard', b && b + ' bientôt'].filter(Boolean).join(', ') : ', tout est à jour'); },
     sous: () => 'Le prochain contrôle se calcule tout seul, à partir du dernier.',

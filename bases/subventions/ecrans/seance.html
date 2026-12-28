@@ -8,6 +8,10 @@
      Subventions, du dépôt au vote. Widget Grist, licence EUPL-1.2. Aucune bibliothèque. Aucun appel extérieur.
      Page assemblée : modifier les « sources » de la base et relancer assembler.py, jamais ce fichier. -->
 <script src="grist-plugin-api.js"></script>
+<script>(function () { var d = window.grist && grist.docApi, lire = d && d.fetchTable, dit = false; if (!lire) return;
+  function dire() { if (dit || !document.body) return; dit = true; var p = document.createElement('p'); p.setAttribute('role', 'note'); p.style.cssText = 'margin:0;padding:8px 16px;background:#fff4c2;color:#5c4a00;font:14px/1.4 Arial,sans-serif'; p.textContent = '\uD83D\uDD12 Ce profil ne voit pas tout. Ici, un vide ou un z\u00e9ro peut \u00eatre une information r\u00e9serv\u00e9e.'; document.body.insertBefore(p, document.body.firstChild); }
+  d.fetchTable = function (t) { return lire.apply(d, arguments).then(function (T) { Object.keys(T).forEach(function (c) { if (c === 'id' || !Array.isArray(T[c])) return; T[c] = T[c].map(function (v) { if (Array.isArray(v) && v[0] === 'C') { dire(); return null; } return v; }); }); return T; }); };
+  lire.call(d, '_grist_Tables_column').then(function (C) { if (C.colId.indexOf('') >= 0) dire(); }, function () {}); })();</script>
 <style>:root{--bleu:#283583;--bleu2:#1d2765;--turq:#44bdd0;--turqf:#0f6b7a;--saum:#ed6e6c;--jaune:#fab40a;--encre:#1c2140;--gris:#5b6079;--trait:#d9dce8}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{font:15px/1.4 Arial,Helvetica,sans-serif;color:var(--encre);background:#fff;display:flex;flex-direction:column;color-scheme:light}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}

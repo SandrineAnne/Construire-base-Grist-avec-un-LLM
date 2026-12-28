@@ -1,0 +1,11 @@
+{
+ "base": "Lectures (essai)", "version": "1.0.0", "taille": "seul",
+ "resume": "Une personne seule, ses livres.", "a_essayer": ["« Lectures » : ajouter un livre"], "mots_cles": ["livres"],
+ "tables": [{"id": "Livres", "role": "objet", "libelle": "Livres", "description": "", "colonnes": [
+   {"id": "Titre", "libelle": "Titre", "type": "Text", "cle": true}, {"id": "Etat", "libelle": "État", "type": "Choice", "choix": ["À lire", "En cours", "Lu"]}, {"id": "Prete_a", "libelle": "Prêté à", "type": "Text"}]}],
+ "controles": [{"cle": "etat", "controle": "Chaque livre a un état", "que_faire": "« Lectures » : compléter.", "gravite": "À suivre", "formule": "return [x.Titre for x in Livres.all if not x.Etat]"}],
+ "entretien": [{"geste": "Garder une copie", "pourquoi": "Pour ne rien perdre.", "comment": "Partage, « Télécharger » le document.", "tous_les": 30, "fonction": 1, "fait_le": "J-12"}],
+ "widgets": [{"page": "📚 LECTURES", "ecran": "lectures/livres.js", "table": "Livres"}, {"page": "🔧 ENTRETENIR LA BASE", "ecran": "entretenir.js", "table": "Controles_base"}],
+ "menu": {"sans_tableaux": true},
+ "donnees_fictives": {"Livres": [{"Titre": "Le premier livre", "Etat": "Lu"}, {"Titre": "Le deuxième", "Etat": "À lire", "Prete_a": "Une amie"}]}
+}

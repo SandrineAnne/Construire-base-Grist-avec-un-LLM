@@ -6,7 +6,7 @@
   const inventes = o => o.libres(EX, y => y.Exemple), combien = o => inventes(o).reduce((n, [, l]) => n + l.length, 0);  // un exemple dont une vraie ligne se sert n'en fait pas partie
   const A = { 'En retard': 0, 'Première fois': 1, 'Bientôt': 2, 'À jour': 3, 'À la demande': 4 };
   ECRAN({
-    nom: 'Entretenir la base', pour: '🔒 Réservé au service', role: 'Voir ce qui cloche, faire les gestes du mois, mettre à jour les écrans.',
+    nom: 'Entretenir la base', pour: '🔒 Réservé à l’équipe', role: 'Voir ce qui cloche, faire les gestes du mois, mettre à jour les écrans.', facultatives: EX,  // une base plus ancienne n'a pas toutes ces tables
     tables: { Controles_base: 'Cle Controle Que_faire Nombre Detail Etat', Entretien: 'Geste Pourquoi Comment Tous_les Fonction Suppleant Fait_le Prochaine_fois Etat', Equipe: 'Fonction Ne_sert_plus', ...Object.fromEntries(EX.map(t => [t, 'Exemple'])) }, calculees: ['Nombre', 'Detail', 'Etat', 'Prochaine_fois'],
     phrase: o => { const m = o.B.Controles_base.filter(x => x.Etat === 'À corriger').length, s = o.B.Controles_base.filter(x => x.Etat === 'À suivre').length; return m ? o.pl(m, 'point', 'points') + ' à corriger' : 'La base est saine' + (s ? ', ' + o.pl(s, 'point', 'points') + ' à suivre' : ''); },
     sous: o => `${o.pl(o.B.Controles_base.length, 'contrôle se refait tout seul', 'contrôles se refont tout seuls')}, à chaque changement.`,

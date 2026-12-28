@@ -49,6 +49,8 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | Inscriptions et présences | ce qui se passe | 18 | 13 |
 | Demandes de salle | ce qui se passe | 7 | 1 |
 | Notes entre intervenants | ce qui se passe | 6 | – |
+| Accès | ce qu'on suit | 6 | 1 |
+| Demandes d’évolution | ce qui se passe | 7 | – |
 | Fonctions | liste de réglage | 2 | – |
 | Contrôles | suivi | 8 | 4 |
 | Entretien | ce qui se passe | 9 | 2 |
@@ -65,12 +67,15 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | RENDRE COMPTE | Statistiques, zones blanches et cartes | [`rendre-compte.html`](ecrans/rendre-compte.html) | [`statistiques.html`](../../construire-base-grist/assets/widgets-modeles/statistiques.html) |
 | Carte des séances | Où ont lieu les séances | [`carte-des-seances.html`](ecrans/carte-des-seances.html) | [`carte-seances.html`](../../construire-base-grist/assets/widgets-modeles/carte-seances.html) |
 | 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
+| 🔐 GÉRER LA BASE | Qui a accès, avec quel profil, et ce qui doit évoluer | [`gerer-la-base.html`](ecrans/gerer-la-base.html) | [`gerer.js`](../../construire-base-grist/assets/ecrans/ecrans/gerer.js) |
 | 🔹 Listes et réglages | Les listes que les autres pages proposent, et les fonctions du service | [`listes-et-reglages.html`](ecrans/listes-et-reglages.html) | [`listes.js`](../../construire-base-grist/assets/ecrans/ecrans/listes.js) |
 
-Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
+Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Avant d'inviter l'équipe : page « Gérer la base », **« Poser les droits »** ([qui voit quoi, jusqu'à la cellule](../../construire-base-grist/references/droits.md)).
+
+**Les trois fiches à remettre**, tirées de la base : utilisateurs, gestionnaire, service informatique. `python3 scripts/fiches.py assets/bases-types/ateliers-permanences.json --dossier fiches`. Qui la tient : [« Gérer la base »](../../construire-base-grist/references/gerer-la-base.md) ; côté DSI : [« Maintenance de la base »](../../construire-base-grist/references/maintenance-dsi.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`ateliers-permanences.json`](../../construire-base-grist/assets/bases-types/ateliers-permanences.json)** : 10 tables, 76 colonnes dont 26 calculées, 9 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`ateliers-permanences.json`](../../construire-base-grist/assets/bases-types/ateliers-permanences.json)** : 12 tables, 89 colonnes dont 27 calculées, 10 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist
@@ -88,6 +93,7 @@ python3 scripts/fabriquer_base.py assets/bases-types/ateliers-permanences.json -
 ## Avant de se lancer
 - Des habitants y figurent : prévenir votre délégué à la protection des données et fixer une durée de conservation.
 - Les cartes masquent les petits nombres : garder ce réglage.
-- **La base livrée ne pose aucun droit d'accès.** Décider qui voit, qui saisit, qui décide, avant d'inviter : [le guide, et la commande qui pose les règles](../../construire-base-grist/references/droits.md).
+- **Aucun droit d'accès n'est posé au départ.** Décider qui voit, qui saisit, qui décide, puis « Poser les droits » dans « Gérer la base », avant d'inviter : [les cinq questions](../../construire-base-grist/references/droits.md).
+- **Nommer un gestionnaire et son remplaçant.** Sans eux, la base se dégrade : [le rôle](../../construire-base-grist/references/gerer-la-base.md).
 
 **La même base peut servir pour** : des permanences sociales, des formations internes, des animations en médiathèque.

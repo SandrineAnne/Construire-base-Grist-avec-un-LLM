@@ -70,6 +70,8 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | Pratique sportive | liste de réglage | 7 | – |
 | Fédérations | liste de réglage | 9 | – |
 | Communes | liste de réglage | 10 | – |
+| Accès | ce qu'on suit | 6 | 1 |
+| Demandes d’évolution | ce qui se passe | 7 | – |
 | Fonctions | liste de réglage | 2 | – |
 | Contrôles | suivi | 8 | 4 |
 | Entretien | ce qui se passe | 9 | 2 |
@@ -83,16 +85,19 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | CARTES | Les aides, les licences et les équipements, par canton, commune ou intercommunalité | [`cartes.html`](ecrans/cartes.html) | [`cartes.html`](../../construire-base-grist/assets/bases-types/subventions/cartes.html) |
 | STATISTIQUES | Les aides par discipline, par territoire, par taille, et les autres financeurs | [`statistiques.html`](ecrans/statistiques.html) | [`statistiques.html`](../../construire-base-grist/assets/bases-types/subventions/statistiques.html) |
 | ÉVALUATION | Six objectifs, vingt indicateurs, et les questions sans réponse | [`evaluation.html`](ecrans/evaluation.html) | [`evaluation.html`](../../construire-base-grist/assets/bases-types/subventions/evaluation.html) |
-| 📁 Structures | Une fiche par association, avec toutes ses demandes | [`structures.html`](ecrans/structures.html) | [`structures.js`](../../construire-base-grist/assets/bases-types/subventions/structures.js) |
+| 📁 STRUCTURES | Une fiche par association, avec toutes ses demandes | [`structures.html`](ecrans/structures.html) | [`structures.js`](../../construire-base-grist/assets/bases-types/subventions/structures.js) |
 | 💶 Crédits et barèmes | Crédits, virements, aides, barèmes et nombres du règlement | [`credits-et-baremes.html`](ecrans/credits-et-baremes.html) | [`credits.js`](../../construire-base-grist/assets/bases-types/subventions/credits.js) |
 | 📝 La collectivité | Le nom, les élus, le modèle de convention | [`la-collectivite.html`](ecrans/la-collectivite.html) | [`collectivite.js`](../../construire-base-grist/assets/bases-types/subventions/collectivite.js) |
-| 🔹 Listes et réglages | Les autres listes de référence | [`listes-et-reglages.html`](ecrans/listes-et-reglages.html) | [`listes.js`](../../construire-base-grist/assets/ecrans/ecrans/listes.js) |
 | 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
+| 🔐 GÉRER LA BASE | Qui a accès, avec quel profil, et ce qui doit évoluer | [`gerer-la-base.html`](ecrans/gerer-la-base.html) | [`gerer.js`](../../construire-base-grist/assets/ecrans/ecrans/gerer.js) |
+| 🔹 Listes et réglages | Les autres listes de référence | [`listes-et-reglages.html`](ecrans/listes-et-reglages.html) | [`listes.js`](../../construire-base-grist/assets/ecrans/ecrans/listes.js) |
 
-Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
+Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Avant d'inviter l'équipe : page « Gérer la base », **« Poser les droits »** ([qui voit quoi, jusqu'à la cellule](../../construire-base-grist/references/droits.md)).
+
+**Les trois fiches à remettre**, tirées de la base : utilisateurs, gestionnaire, service informatique. `python3 scripts/fiches.py assets/bases-types/subventions.json --dossier fiches`. Qui la tient : [« Gérer la base »](../../construire-base-grist/references/gerer-la-base.md) ; côté DSI : [« Maintenance de la base »](../../construire-base-grist/references/maintenance-dsi.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`subventions.json`](../../construire-base-grist/assets/bases-types/subventions.json)** : 27 tables, 263 colonnes dont 7 calculées, 10 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`subventions.json`](../../construire-base-grist/assets/bases-types/subventions.json)** : 29 tables, 276 colonnes dont 8 calculées, 11 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist
@@ -114,6 +119,7 @@ python3 scripts/fabriquer_base.py assets/bases-types/subventions.json --serveur 
 - Les noms et coordonnées des responsables d'associations sont des données personnelles : l'import les laisse de côté. Pour les aides à de jeunes sportifs, seul le club est repris.
 - Le modèle de convention est un exemple : le service juridique l'approuve avant tout envoi.
 - La base prépare, contrôle et suit ; le paiement reste dans le logiciel financier.
-- **La base livrée ne pose aucun droit d'accès.** Décider qui voit, qui saisit, qui décide, avant d'inviter : [le guide, et la commande qui pose les règles](../../construire-base-grist/references/droits.md).
+- **Aucun droit d'accès n'est posé au départ.** Décider qui voit, qui saisit, qui décide, puis « Poser les droits » dans « Gérer la base », avant d'inviter : [les cinq questions](../../construire-base-grist/references/droits.md).
+- **Nommer un gestionnaire et son remplaçant.** Sans eux, la base se dégrade : [le rôle](../../construire-base-grist/references/gerer-la-base.md).
 
 **La même base peut servir pour** : des aides à la culture, des aides à la vie associative, des appels à projets, toute demande qui finit par une délibération.

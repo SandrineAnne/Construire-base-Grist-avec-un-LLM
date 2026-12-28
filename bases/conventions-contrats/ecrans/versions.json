@@ -1,29 +1,35 @@
 {
- "version": "2.0.0",
- "date": "2026-12-27",
+ "version": "2.1.0",
+ "date": "2026-12-28",
  "dit": [
-  "La première page répond à la seule question qui compte : quelle décision ne peut plus attendre ?",
-  "Renouveler, ou ne pas renouveler, en deux clics : les nouvelles dates se calculent.",
-  "« Entretenir la base » : contrôles, gestes, exemples à effacer."
+  "« Gérer la base » : qui a accès, avec quel profil, et ce qui doit évoluer.",
+  "Les droits se posent en un clic, sans commande ni clé.",
+  "Chacun peut noter un geste d'entretien fait ; seuls les gestionnaires et les responsables changent la liste."
  ],
  "ecrans": [
   {
    "titre": "Décider à temps",
    "fichier": "decider-a-temps.html",
-   "sha256": "b5c6ca985724cb8d1fd5929a21160a5cc1c8560aa142cd4844ed42842cdd79cb",
-   "anciens": []
+   "sha256": "9a0dac25c592ba8fb63f18a8964cf2092a11c8a039745a1061b4f925754ba5ee",
+   "anciens": [
+    "b5c6ca985724cb8d1fd5929a21160a5cc1c8560aa142cd4844ed42842cdd79cb"
+   ]
   },
   {
    "titre": "Rendez-vous de suivi",
    "fichier": "rendez-vous-de-suivi.html",
-   "sha256": "02a3ed0467c7b33b6acd810b2108f455575015e761936abf44c4ca4432b300ce",
-   "anciens": []
+   "sha256": "c1a14a97a724577a636da34ecf35ee423a226a11f49e94b4d6aa3a8d14d97e93",
+   "anciens": [
+    "02a3ed0467c7b33b6acd810b2108f455575015e761936abf44c4ca4432b300ce"
+   ]
   },
   {
    "titre": "Partenaires",
    "fichier": "partenaires.html",
-   "sha256": "338e426f2159ea647f4b268c9b56d58fb42f0ca0eeea4bee5830e78fce0db934",
-   "anciens": []
+   "sha256": "3b160aa90b5221830ccd45d82760fb1b0c1a098de1cd019bc0274c1736dcc609",
+   "anciens": [
+    "338e426f2159ea647f4b268c9b56d58fb42f0ca0eeea4bee5830e78fce0db934"
+   ]
   },
   {
    "titre": "Rendre compte",
@@ -31,26 +37,40 @@
     "Indicateurs et cartes"
    ],
    "fichier": "rendre-compte.html",
-   "sha256": "7c1fd8e36a121a75fd20400a8658295954f8ec6275df70d340038d98668c6d6c",
-   "anciens": []
+   "sha256": "47f9383387aa406f85f949190f59aa2bcc7ee71c57460707a26815a963aaabc8",
+   "anciens": [
+    "7c1fd8e36a121a75fd20400a8658295954f8ec6275df70d340038d98668c6d6c"
+   ]
   },
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "2eb247e80b05b1b2756f8df7e8ac49465d43d60a4e686611a56bd1c899d9ebb9",
+   "sha256": "ae2c315991b6c127facd2370b81b09e1d614b374cba7cb8b816c9310178ff843",
+   "anciens": [
+    "2eb247e80b05b1b2756f8df7e8ac49465d43d60a4e686611a56bd1c899d9ebb9"
+   ]
+  },
+  {
+   "titre": "Gérer la base",
+   "fichier": "gerer-la-base.html",
+   "sha256": "a99a2809751d34759c4dc7eb930abcfbabbfe8a68eab0a52865dec78ba4e83c4",
    "anciens": []
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "b6c6e5bdda95cf22c20e911e8c9518989505879f35c7f10cbeb46725649eb793",
-   "anciens": []
+   "sha256": "aa06fe94e01ef329ee747640021a1b60af23d3eef89ac55a882f93fba0fbf0de",
+   "anciens": [
+    "b6c6e5bdda95cf22c20e911e8c9518989505879f35c7f10cbeb46725649eb793"
+   ]
   },
   {
    "titre": "Reprendre un Excel",
    "fichier": "reprendre-un-excel.html",
-   "sha256": "2b12c7097c45ce7a12b1f86a368ea6d9a0f7cb49bd2e47837d5a384b49666783",
-   "anciens": []
+   "sha256": "f9261e8857c534123c423fc30016ecc2943c07010eed47a06ee2484799914054",
+   "anciens": [
+    "2b12c7097c45ce7a12b1f86a368ea6d9a0f7cb49bd2e47837d5a384b49666783"
+   ]
   }
  ],
  "colonnes": {

@@ -1,30 +1,35 @@
 {
- "version": "2.0.0",
- "date": "2026-12-27",
+ "version": "2.1.0",
+ "date": "2026-12-28",
  "dit": [
-  "« Sortir et rendre » : ce qui part et ce qui revient, jour par jour.",
-  "Une réservation est refusée quand il n'en reste pas assez ces jours-là, et la page dit combien il en reste.",
-  "« Matériel » : ce qui est dehors, réservé, sur l'étagère.",
-  "« Entretenir la base » : contrôles, gestes, exemples à effacer."
+  "« Gérer la base » : qui a accès, avec quel profil, et ce qui doit évoluer.",
+  "Les droits se posent en un clic, sans commande ni clé.",
+  "Chacun peut noter un geste d'entretien fait ; seuls les gestionnaires et les responsables changent la liste."
  ],
  "ecrans": [
   {
    "titre": "Guichet unique",
    "fichier": "guichet-unique.html",
-   "sha256": "2459ab09932960fce604fb71ad49c87b9ae7e72dbfa129e36373abd5cbbe4b00",
-   "anciens": []
+   "sha256": "23648b07585afc0d8883401babc2f7e81fb54c6c5af34536d6c1b2a33fc26244",
+   "anciens": [
+    "2459ab09932960fce604fb71ad49c87b9ae7e72dbfa129e36373abd5cbbe4b00"
+   ]
   },
   {
    "titre": "Sortir et rendre",
    "fichier": "sortir-et-rendre.html",
-   "sha256": "0b425fafbe636fed72f28fa9dfeafb5b8655303250deebb765e28d1a5e451889",
-   "anciens": []
+   "sha256": "44a0e1fea6f02b3702cbb6ac6f4b3946c4645ba75285d3e9e980065bf3a6ccb6",
+   "anciens": [
+    "0b425fafbe636fed72f28fa9dfeafb5b8655303250deebb765e28d1a5e451889"
+   ]
   },
   {
    "titre": "Matériel",
    "fichier": "materiel.html",
-   "sha256": "5cbb21ba9c8ebb2b88c0ed81cbcdef62c844a0e7956310b81c60ddceabf0fe18",
-   "anciens": []
+   "sha256": "c9e47725c542abfcaf15cb4fd5b91467ad24152e01c0a0d7149f099feaf94219",
+   "anciens": [
+    "5cbb21ba9c8ebb2b88c0ed81cbcdef62c844a0e7956310b81c60ddceabf0fe18"
+   ]
   },
   {
    "titre": "Rendre compte",
@@ -32,20 +37,32 @@
     "Indicateurs et cartes"
    ],
    "fichier": "rendre-compte.html",
-   "sha256": "65de73ff776431b54b0cc5d07c22fb2a5bb94e1e7c95ce712bc0b7adc2051951",
-   "anciens": []
+   "sha256": "d08942d07ea8dc881052838d91ac5a4ac6f0a7a6fad4131c69b1a5bd355ea862",
+   "anciens": [
+    "65de73ff776431b54b0cc5d07c22fb2a5bb94e1e7c95ce712bc0b7adc2051951"
+   ]
   },
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "42aeb336a612be50510a80a738dedf57098b65297371ab4299335769db06643f",
+   "sha256": "ed8170633537c73f40856ac8ba7f0f06f46ad5f9caa95ec8190d355f2458fbce",
+   "anciens": [
+    "42aeb336a612be50510a80a738dedf57098b65297371ab4299335769db06643f"
+   ]
+  },
+  {
+   "titre": "Gérer la base",
+   "fichier": "gerer-la-base.html",
+   "sha256": "7e2a3a23bcb7a1be0f8e19df322205212024cffe620fcc2d7f126587be4356fc",
    "anciens": []
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "b6c6e5bdda95cf22c20e911e8c9518989505879f35c7f10cbeb46725649eb793",
-   "anciens": []
+   "sha256": "aa06fe94e01ef329ee747640021a1b60af23d3eef89ac55a882f93fba0fbf0de",
+   "anciens": [
+    "b6c6e5bdda95cf22c20e911e8c9518989505879f35c7f10cbeb46725649eb793"
+   ]
   }
  ],
  "colonnes": {

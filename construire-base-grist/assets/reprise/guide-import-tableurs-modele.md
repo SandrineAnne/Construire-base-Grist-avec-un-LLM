@@ -58,7 +58,7 @@ Deux sortes de points :
 - La proposition est juste : recopiez-la dans « valeur retenue ».
 - Elle est fausse, ou absente : écrivez la bonne valeur, exactement comme dans la base.
 - Vous ne savez pas : laissez vide. La ligne passera telle quelle, en rouge dans Grist, et vous la reprendrez plus tard.
-- C'est un vrai cas nouveau (une catégorie qui manque) : demandez au référent de l'ajouter à la liste de la base, puis relancez.
+- C'est un vrai cas nouveau (une catégorie qui manque) : demandez au gestionnaire de l'ajouter à la liste de la base, puis relancez.
 
 **Un problème dans une ligne** (date impossible comme le 31/02, nombre avec du texte, même équipement saisi deux fois avec des détails différents) : corrigez **dans votre fichier d'origine**, à la ligne indiquée. Le détail des valeurs est dans `import_pret\a_corriger.csv`.
 

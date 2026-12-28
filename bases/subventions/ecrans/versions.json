@@ -14,11 +14,8 @@
     "Guichet des subventions sportives"
    ],
    "fichier": "guichet.html",
-   "sha256": "b16db490054c3715db0715ab1b7f0c223b8778e1786344d5315415225985bf3d",
-   "anciens": [
-    "b4c0a54e57d49cb7e4a82e968eb3629d88852b477c87152a83de1f4fdf49065a",
-    "1583e80e88102ec014c7171e369a04779351022aca439156922f6e44527d8164"
-   ]
+   "sha256": "5ad6d3640df60b3c2c2f17918e926704e497b7ca075870d8eafb29ab9d73c445",
+   "anciens": []
   },
   {
    "titre": "Séance",
@@ -26,10 +23,8 @@
     "Séance : présenter un rapport"
    ],
    "fichier": "seance.html",
-   "sha256": "66477eca1a1d6b05ade4f80f15f2171b9279c8a36669c37621ff83d8119306ef",
-   "anciens": [
-    "f34477685d7b43a6375d57702ddc77ecb96ab9995d8265f490701dc61ddabf3e"
-   ]
+   "sha256": "6d244cc92d4a86b826d0fd8eb9ae55055585f4248729d6a8158cd1cd8e97979b",
+   "anciens": []
   },
   {
    "titre": "Cartes",
@@ -37,10 +32,8 @@
     "Cartes : le sport et les aides"
    ],
    "fichier": "cartes.html",
-   "sha256": "1f5a209d16f2a0896468a0b16790e503a85f14b0d7b7b550ca04d4000c944f54",
-   "anciens": [
-    "2bd9c78d176fcf2ab0be8cf05bf528e56b6d092526a6f1d2e0ce958b15208838"
-   ]
+   "sha256": "21aefa2e069085b90b3dd8b73ac5433a3303664f137abc26d590df39cf3924b6",
+   "anciens": []
   },
   {
    "titre": "Statistiques",
@@ -48,11 +41,8 @@
     "Statistiques : les aides au sport en chiffres"
    ],
    "fichier": "statistiques.html",
-   "sha256": "2022bb013ff59b54d108f2289859b4a8e8a5c61337faf858074cf06b8402bad7",
-   "anciens": [
-    "9e80c7a8e866eecb4ffc128eacf57b8e2b654aacd7d0ca0fe392e686411fbf3e",
-    "88bb6a9bc29475be7e55730ca3a1de20dd1d739f29bcfabb33c02fda97d01c97"
-   ]
+   "sha256": "c41c70c2165f23868a6aae372772806da5d8170de8d69263f5c483c253df5b4d",
+   "anciens": []
   },
   {
    "titre": "Évaluation",
@@ -60,51 +50,54 @@
     "Évaluation de la politique sportive"
    ],
    "fichier": "evaluation.html",
-   "sha256": "00ac8ed7a345f4cf5fc83e80f1160e78842f106bfb86c023fdf0705b7934b4b4",
-   "anciens": [
-    "bf59e5453e264ec7a0bef78a408afe83c843b1a75a068aa61937e8ff31c1185a"
-   ]
+   "sha256": "126726c133b161cb8ff2fe924bb16572a1c56dfc2163b6d8ae680c41bca195ed",
+   "anciens": []
   },
   {
    "titre": "Structures",
    "fichier": "structures.html",
-   "sha256": "5a2b145bf13bcd3933c41382cb9dc2cbe8f209fe41af5f17e750db981e236d1a",
+   "sha256": "976a0f783e0add577e600ac828311b882398f91d0b7afec25c900b2bc908755f",
    "anciens": []
   },
   {
    "titre": "Crédits et barèmes",
    "fichier": "credits-et-baremes.html",
-   "sha256": "0a051ac2c877baa75a1123ee08389737d7731dfd8505f766e00b686e9d554f2a",
-   "anciens": [
-    "bcf4b3c03ac8db2fb6c56f48f81c0685cd2053f87f5d08e205ebb5026c491488",
-    "0b2efc91c372e28ea6e8f188f05aac2ce6cb80bdb2484773e17cc11e874d9934"
-   ]
+   "sha256": "355d853811824f5d732af4f7289088e0b2eb52c83aac1253739ae7f80b51286f",
+   "anciens": []
   },
   {
    "titre": "La collectivité",
    "fichier": "la-collectivite.html",
-   "sha256": "e50bb70bc70ad8b6dfeb499eeccb54f129f4c109b7c0b3f88f9612722b390622",
+   "sha256": "e102bfdc7f7f1882ea4a0323c1860fe522c14723662bc40d4801a7fe0a4b774c",
+   "anciens": []
+  },
+  {
+   "titre": "Entretenir la base",
+   "fichier": "entretenir-la-base.html",
+   "sha256": "967b3dc821249ee5ad9960bd817bc1f88b4ee99ed9d0960a3d685147937ad2e5",
    "anciens": [
-    "6544c48524f642dca3fed838f8ae7a7ee1ad4ffc6c58aec429bee7d32378fdf2"
+    "25ffcc9bfc00dee26ed35be23462bcbe9cded4f57e23a17652d03fda57097667",
+    "3ebebc81498d4043c29413b3060b3ed21a6fefef519a05134ffa639196457018",
+    "3bf55add219028cd112b13408124334fa25ba07c7f030fd2875a8c8f76357d67",
+    "80dd360887c7280348e50b8c8c0e6e340e47620e5ddd517fe8836ab6098c958e",
+    "ec3b7db08f365f26cb41d160d096401e2749371c30177e29352c997b82915aaa"
+   ]
+  },
+  {
+   "titre": "Gérer la base",
+   "fichier": "gerer-la-base.html",
+   "sha256": "02e16b4176426e61d97abbb3d8d31794b769666df876e2a0252b4ec9387c709c",
+   "anciens": [
+    "8800592fefc5aca12f9f958d97071d7fcb01c664f512f4a560a4bf42522546a5"
    ]
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "9ffca5fde0b4826d3f9a3eece44435de23b8402c81ac6b0f1c3d8bec3335f83a",
+   "sha256": "c7420bdeda105ed2952ae4386186da19a40b5fb858e5e7bbf0510e59a9b2423d",
    "anciens": [
-    "7804b77a88f88a9a76b27a65f3668d0e1a586f2f46ce9e03ac54ea78b80fab6f"
-   ]
-  },
-  {
-   "titre": "Entretenir la base",
-   "fichier": "entretenir-la-base.html",
-   "sha256": "f1adcec6297a3a073639aaaaf07e01d1b51c0cce252ec2df959aceaf8f883aff",
-   "anciens": [
-    "25ffcc9bfc00dee26ed35be23462bcbe9cded4f57e23a17652d03fda57097667",
-    "3ebebc81498d4043c29413b3060b3ed21a6fefef519a05134ffa639196457018",
-    "3bf55add219028cd112b13408124334fa25ba07c7f030fd2875a8c8f76357d67",
-    "80dd360887c7280348e50b8c8c0e6e340e47620e5ddd517fe8836ab6098c958e"
+    "7804b77a88f88a9a76b27a65f3668d0e1a586f2f46ce9e03ac54ea78b80fab6f",
+    "f71461565f01aafd3766a3201a9359e336e8e731a2a8ef49f50da5c8fe8ff40c"
    ]
   }
  ],

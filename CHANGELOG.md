@@ -1,14 +1,26 @@
 # Journal des versions
 
-## 2.24.0 — 2026-12-28
-- **« Subventions » laisse la place à « Subventions sportives, du dépôt au vote »** (skill 1.22.0), née du besoin d'un vrai service. Les écrans, les règles de calcul et les documents sont ceux de l'outil ; le département, les clubs et les montants sont inventés. [L'essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions).
+## 2.25.0 — 2026-12-28
+- **« Subventions » laisse la place à « Subventions sportives, du dépôt au vote »** (skill 1.23.0), née du besoin d'un vrai service. Les écrans, les règles de calcul et les documents sont ceux de l'outil ; le département, les clubs et les montants sont inventés. [L'essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions).
 - **La chaîne entière** : l'export de la plateforme arrive au guichet, le montant se calcule d'après le barème, la base signale ce qui cloche, une personne décide. Le rapport, l'annexe, la délibération et les conventions sortent en Word. Puis la séance, les cartes, les statistiques et l'évaluation.
 - **Tout pour la refaire** : [`docs/cas-subventions.md`](docs/cas-subventions.md) donne la méthode en sept étapes, ce qu'il faut réunir, les phrases à dire à l'assistant, et la commande qui prépare la base avec les communes, les licences et les équipements de votre territoire (données publiques).
 - **Les sources des écrans** sont dans `bases/subventions/sources/`, et dans la skill de la base.
-- **Droits** : dans cette base, un vote enregistré ne se modifie plus que par un responsable. Corrigé : `poser_droits.py` écrivait deux fois les règles d'une table « Imports » décrite par la base.
+- **L'exemple du robot de nuit** est rangé dans `docs/robot/`, hors de la skill, limitée à 200 fichiers.
+- **Droits** : dans cette base, un vote enregistré ne se modifie plus que par un responsable ou un gestionnaire. Corrigé : `poser_droits.py` écrivait deux fois les règles d'une table « Imports » décrite par la base.
 - **L'ancienne base** (enveloppes, versements, aides de toutes sortes, plus simple pour une petite commune) reste dans [la version 2.23.1](https://github.com/SandrineAnne/construire-base-grist-avec-un-llm/tree/8ed4b937751ff6e477bebfe75d438727a45eb73f/bases/subventions). Une base déjà installée continue de marcher ; ses écrans ne se mettent plus à jour depuis ce dépôt.
 - Tests : `test_subventions.py` (règles, import, documents, effacement, injection), `test_subventions_grist_reel.py` (de l'export au vote, dans un vrai Grist), droits essayés avec cinq comptes.
 - **Connu** : pas encore employée en production. Le modèle de convention est à faire approuver par un juriste. Le titre des colonnes varie d'une plateforme à l'autre : essayer l'import avec les vôtres.
+
+## 2.24.0 — 2026-12-28
+- **Qui tient la base, qui voit quoi** (skill 1.22.0). Page illustrée : `docs/gerer.md`.
+- **« Gérer la base », dans les onze bases** : une carte par personne, les droits posés en deux clics sans clé, les demandes d'évolution. Un gestionnaire, un remplaçant.
+- **Droits jusqu'à la cellule** : l'assistant pose cinq questions, en tire les règles et les relit en français. Il signale les formules qui répéteraient ce qu'on cache. Les écrans disent « 🔒 réservé » au lieu de paraître vides.
+- **Maintenance pour la DSI**, et cinq gestes pour qui n'a pas de service informatique.
+- **Pour tout projet** : seul, en petite équipe, dans une organisation. La taille décide des pages, des droits et des fiches.
+- **Un fichier « structure » rempli de vraies données est repéré avant d'être lu.**
+- Corrigé : la page « Semaines types » s'appelait « De quand à quand ? » dans la mise à jour en un clic ; les bases déjà installées sont reconnues.
+- Tests : `test_gerer.py`, sur deux projets sans rapport avec une collectivité ; `test_gerer_grist_reel.py`, cinq comptes dans un vrai Grist.
+- **Connu** : pas encore essayé par une équipe qui ne connaît pas le projet, ni sur une base en service. Une base installée avant cette version reçoit la page par une évolution, pas par la mise à jour en un clic.
 
 ## 2.23.1 — 2026-12-27
 - **« Planning en temps annualisé »** : la date de relecture des textes est une vraie date, le 27 décembre 2026. Elle était calculée le jour de la fabrication : refabriquer la base faisait croire à une relecture.

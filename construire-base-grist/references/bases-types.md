@@ -9,16 +9,16 @@ Les communes, organismes, personnes et montants sont inventés.
 **À savoir avant d'en partir** : les onze suivent la règle « des écrans, pas des tableaux » (`ecrans.md`), et **aucune n'est la copie d'une autre**. En partant de l'une d'elles, refaire le chemin : qui ouvre, quand, avec quelle question. Un écran qui ne répond plus à une question du service se retire ; ne pas garder une page parce qu'elle était là.
 
 ## Laquelle
-| Base | Pour | Mots de l'agent |
+| Base | Pour | Mots de la personne |
 |---|---|---|
 | `sante-etudiants-professionnels` | bourses, aides à l'installation, forfaits, projets santé ; versements, engagement de service, enveloppes | étudiant, médecin, bourse, démographie médicale |
 | `subventions` | **les subventions sportives, du dépôt au vote** : import de la plateforme, montant calculé d'après le barème, points à vérifier, rapport, annexe, délibération et conventions en Word, séance, cartes, statistiques, évaluation. Son territoire se prépare avec `scripts/preparer_subventions.py` | association, sport, barème, délibération, commission permanente |
 | `budget-collectivite` | **le budget d'une collectivité** : suivi ligne à ligne, tendances, décisions modificatives, budget suivant, synthèses pour les élus, rapports en Word ; se remplit depuis une extraction financière (`base-budget.md`) | BP, DM, crédits, engagé, finances, direction |
 | `pret-salles` | **les salles de la commune** : qui est libre quand, tarifs votés, options, pièces à recevoir, clés et état des lieux, créneaux des associations | salle des fêtes, location, réservation, clé |
-| `batiments-maintenance` | la plus complète : sites, équipements, contrôles, anomalies ; onze pages, dont carte, visite de sécurité, relevé sur place et lecture d'un rapport PDF | contrôle, sécurité, patrimoine, mainteneur |
+| `batiments-maintenance` | la plus complète : sites, équipements, contrôles, anomalies ; douze pages, dont carte, visite de sécurité, relevé sur place et lecture d'un rapport PDF | contrôle, sécurité, patrimoine, mainteneur |
 | `ateliers-permanences` | séances, inscriptions, présences, salles ; statistiques, cartes et PDF pour les élus | atelier, médiation, permanence |
 | `planning-equipe` | qui est là quand, effectif minimum, soldes | congés, télétravail, planning |
-| `planning-annualise` | **équipes au temps annualisé** : semaines types, 1 607 heures, repos obligatoires, qui peut remplacer, relevé expliqué à chacun ; dix pages, calculs longs dans les formules | piscine, office de tourisme, ATSEM, annualisation, compteur d'heures |
+| `planning-annualise` | **équipes au temps annualisé** : semaines types, 1 607 heures, repos obligatoires, qui peut remplacer, relevé expliqué à chacun ; onze pages, calculs longs dans les formules | piscine, office de tourisme, ATSEM, annualisation, compteur d'heures |
 | `conventions-contrats` | préavis à décider, échéances, rendez-vous de suivi | convention, bail, tacite reconduction |
 | `pret-materiel` | réservations, sorties, retours en retard, disponibilité | barnum, prêt, association |
 | `parc-vehicules` | contrôles techniques, entretiens, coûts, problèmes signalés | flotte, garage |
@@ -46,8 +46,8 @@ L'espace est le numéro qui suit `/ws/` dans l'adresse de l'espace de travail. `
 5. **Écran propre à la base** : si aucun modèle ne convient, `"modele": "ma-base/ecran.html"` (rangé à côté du `.json`) et `"icone"`. Il se règle par les tables et passe les mêmes tests d'injection que les modèles. Exemple : `subventions`, dont cinq pages partagent les mêmes règles de calcul ; leurs sources et leur assembleur sont dans le dépôt (`bases/subventions/`), pas dans cette skill.
 6. **Données fictives** : dates relatives (`"J-12"`, `"S+1.3"` pour le mercredi de la semaine prochaine), sauf la date de lecture d'un texte de loi, toujours écrite en entier (`"2026-12-27"`), références par numéro de ligne ou par libellé. Prévoir au moins un cas en retard, un manquant, un dépassé, un à jour.
 7. **Contrôler**, sans réseau ni clé : `python3 scripts/fabriquer_base.py ma-base.json --controle`. Il dit quelle action vise une colonne absente, quel choix n'existe pas, quelle date est illisible.
-8. **Fabriquer, essayer**, puis poursuivre à l'étape 6 du déroulé (`SKILL.md`). La fiche des utilisateurs sort du même fichier : `python3 scripts/fiche_utilisateur.py ma-base.json -o fiche.html`.
-9. **Poser les droits** avant d'inviter qui que ce soit : `python3 scripts/poser_droits.py --base ma-base.json --simulation` dit ce que chacun pourra faire, puis la même commande les pose (`droits.md`). Cas particuliers dans la clé `"droits"` du fichier.
+8. **Fabriquer, essayer**, puis poursuivre à l'étape 6 du déroulé (`SKILL.md`). Les trois fiches (utilisateurs, gestionnaire, DSI) sortent du même fichier : `python3 scripts/fiches.py ma-base.json --dossier fiches`.
+9. **Poser les droits** avant d'inviter qui que ce soit : `python3 scripts/poser_droits.py --base ma-base.json --simulation` dit ce que chacun pourra faire et ce qu'une formule répéterait, puis la page « Gérer la base » les pose en deux clics (`droits.md`). Cas particuliers dans la clé `"droits"` du fichier.
 
 ## Des écrans à la place des tableaux
 Exemples complets : les onze bases. Partir de celle dont **la question** ressemble, pas de celle dont les tables ressemblent : une échéance (`conventions-contrats/decider.js`, `batiments-maintenance/echeances.js`), un chemin (`batiments-maintenance/a-reparer.js`), une enveloppe (`sante-etudiants-professionnels/aides.js`), des jours (`pret-materiel/comptoir.js`, `planning-equipe/valider.js`), ce qui est libre (`pret-salles/reserver.js`), un calendrier (`ateliers-permanences/seances.js`), une semaine à couvrir (`planning-annualise/semaine.js`), un total à expliquer (`planning-annualise/releve.js`).
@@ -56,13 +56,13 @@ Exemples complets : les onze bases. Partir de celle dont **la question** ressemb
 2. **Un réglage par écran**, dans un dossier au nom de la base, à côté du `.json` : `conventions-contrats/decider.js`. Mode d'emploi : `assets/ecrans/LISEZMOI.md`.
 3. **Le menu** : une ligne par page dans `widgets`, dans l'ordre du menu.
    ```json
-   {"page": "📁 Structures", "ecran": "subventions/structures.js", "table": "Structures", "dit": "Une fiche par association"},
+   {"page": "📁 STRUCTURES", "ecran": "subventions/structures.js", "table": "Structures", "dit": "Une fiche par association"},
    {"page": "💶 Crédits et barèmes", "ecran": "subventions/credits.js", "table": "Credits", "dans": 1},
    {"page": "🔧 ENTRETENIR LA BASE", "ecran": "entretenir.js", "table": "Controles_base"}
    ```
    `dans: 1` range la page sous la précédente. Puis `"menu": {"sans_tableaux": true}` : les tableaux restent dans « Données source », le guichet et le tableau de bord prennent la charte des écrans.
 4. **« Entretenir la base »**, en trois clés : `equipe` (des fonctions, jamais des noms), `controles` (`cle`, `controle`, `que_faire`, `gravite`, `formule` : une formule Python qui rend la liste de ce qui cloche) et `entretien` (`geste`, `pourquoi`, `comment`, `tous_les`, `fonction`, `suppleant`, `fait_le`). Le script fabrique les tables, et une colonne « Exemple » qui permet d'effacer toutes les lignes inventées d'un clic.
-5. **« Listes et réglages »** : `{"page": "🔹 Listes et réglages", "ecran": "listes.js", "table": "Equipe", "dans": 1}`. La page se fabrique toute seule : chaque table `referentiel` qui n'a pas son écran, puis les fonctions. Clé `ajouter` d'une table : le texte de son bouton (`false` : pas de bouton, pour une table d'une seule ligne).
+5. **« Gérer la base »** : `{"page": "🔐 GÉRER LA BASE", "ecran": "gerer.js", "table": "Acces"}`. Le script fabrique les tables `Acces` et `Evolutions`, et écrit dans la page les règles tirées de la clé `droits` (`droits.md`). **« Listes et réglages »**, dessous : `{"page": "🔹 Listes et réglages", "ecran": "listes.js", "table": "Equipe", "dans": 1}`. La page se fabrique toute seule : chaque table `referentiel` qui n'a pas son écran, puis les fonctions. Clé `ajouter` d'une table : le texte de son bouton (`false` : pas de bouton, pour une table d'une seule ligne).
 6. **Contrôler** (`--controle`) : icône et longueur des noms, colonnes lues qui n'existent pas, table sans écran, page d'entretien oubliée.
 7. **Fabriquer, puis essayer** : `assets/ecrans/tester.py` avec les données du prototype, et le parcours complet dans un vrai Grist.
 

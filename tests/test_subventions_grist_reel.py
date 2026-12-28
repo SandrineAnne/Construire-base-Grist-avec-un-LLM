@@ -84,7 +84,7 @@ def test_le_robot_de_nuit_lit_la_base(essai, tmp_path):
     """Par l'interface de Grist, avec une clé : la même page que depuis le fichier .grist livré."""
     A = SKILL / 'assets/automatique'; r = json.loads((A / 'exemple/robot.json').read_text(encoding='utf-8')); r.update(serveur=URL, base=essai.doc, site='site'); (tmp_path / 'robot.json').write_text(json.dumps(r), encoding='utf-8')
     x = subprocess.run([sys.executable, str(A / 'robot.py'), str(tmp_path / 'robot.json')], capture_output=True, text=True, encoding='utf-8', env=dict(os.environ, GRIST_SERVEUR='', GRIST_BASE='', PYTHONIOENCODING='utf-8'), timeout=120); assert x.returncode == 0 and CLE not in x.stdout, x.stdout + x.stderr
-    lu = lambda f: json.loads(f.read_text(encoding='utf-8')); assert lu(tmp_path / 'site/index.json') == lu(A / 'exemple/sortie/index.json')
+    lu = lambda f: json.loads(f.read_text(encoding='utf-8')); assert lu(tmp_path / 'site/index.json') == lu(RACINE / 'docs/robot/index.json')
 
 
 def test_chaque_page_s_ouvre(essai):

@@ -1,6 +1,6 @@
 # Découvrir
 
-[Accueil](../README.md) · **Découvrir** · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+[Accueil](../README.md) · **Découvrir** · [Construire sa base](construire.md) · [Qui tient la base](gerer.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
 
 Aucune connaissance n'est nécessaire. Cinq minutes suffisent pour savoir si c'est fait pour vous.
 
@@ -75,7 +75,7 @@ Non, si vous suivez la méthode. Elle construit la base avec des données invent
 
 <details><summary><b>Que se passe-t-il si la personne qui a fait la base s'en va ?</b></summary>
 
-C'est souvent le vrai problème des fichiers Excel. Ici, la base se lit, sa description tient dans un document, et la méthode prévoit une fiche pour les utilisateurs et une autre pour les gestionnaires.
+C'est souvent le vrai problème des fichiers Excel. Ici, la base se lit, sa description tient dans un document, et la méthode nomme dès le départ la personne qui la tient, et celle qui la remplace. Chacune reçoit sa fiche. [Comment](gerer.md).
 </details>
 
 <details><summary><b>Est-ce que ça remplace notre logiciel métier ?</b></summary>

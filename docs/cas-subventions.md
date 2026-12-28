@@ -100,7 +100,7 @@ Culture, vie associative, environnement : le chemin est le même. Dans « Crédi
 ## Le code source
 | Fichier | Rôle |
 |---|---|
-| [`subventions.json`](../construire-base-grist/assets/bases-types/subventions.json) | la base entière : 27 tables, contrôles, gestes d'entretien, menu, données inventées |
+| [`subventions.json`](../construire-base-grist/assets/bases-types/subventions.json) | la base entière : 29 tables, contrôles, gestes d'entretien, menu, données inventées |
 | [`regles.js`](../bases/subventions/sources/regles.js) | **le cœur** : les calculs, les points à vérifier, les crédits, le quorum et les voix. Commun aux cinq écrans : une règle n'est écrite qu'une fois |
 | [`lecture.js`](../bases/subventions/sources/lecture.js) | lire un fichier Excel ou CSV dans le navigateur, reconnaître les colonnes, écarter les données personnelles |
 | [`documents.js`](../bases/subventions/sources/documents.js) | fabriquer les Word, sans logiciel ni serveur |
@@ -126,7 +126,7 @@ Aucune bibliothèque, aucun appel extérieur, sauf le fond de plan de l'IGN si o
 - **La base ne remplace pas le logiciel financier.** Le paiement y reste. La base prépare la saisie, puis compare les deux montants.
 - **Le modèle de convention est un exemple.** Il cite les textes en vigueur, mais c'est votre service juridique qui l'approuve.
 - **Les noms et coordonnées des responsables d'associations sont des données personnelles.** L'import les laisse de côté. Pour les aides aux jeunes sportifs, seul le club est repris, jamais l'enfant. Prévenir la personne chargée de la protection des données.
-- **Aucun droit n'est posé dans le modèle.** Les règles sont prêtes, à poser avant d'inviter quelqu'un : [comment](../construire-base-grist/references/droits.md).
+- **Aucun droit n'est posé dans le modèle.** Avant d'inviter quelqu'un, page « Gérer la base », « Poser les droits ». Un vote enregistré n'est alors modifié que par un responsable ou le gestionnaire : [ce que chacun peut faire](../construire-base-grist/references/droits.md).
 - **La taille compte.** Essayée avec 1 100 dossiers, elle reste rapide. La formule gratuite de Grist en ligne s'arrête à 5 000 lignes.
 
 **Vous aviez l'ancienne base « Subventions, de la demande au bilan » ?** Elle continue de marcher chez vous, avec ses enveloppes et ses versements. Ses écrans ne se mettent plus à jour d'ici. Son code reste dans [l'historique, version 2.23.1](https://github.com/SandrineAnne/Construire-base-Grist-avec-un-LLM/tree/8ed4b93/construire-base-grist/assets/bases-types).

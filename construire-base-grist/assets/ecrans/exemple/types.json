@@ -68,6 +68,23 @@
   "Montrer_jusqu_au": "Date",
   "Exemple": "Bool"
  },
+ "Acces": {
+  "Courriel": "Text",
+  "Profil": "Choice",
+  "Fonction": "Ref:Equipe",
+  "Invite_le": "Date",
+  "Situation": "Choice",
+  "Exemple": "Bool"
+ },
+ "Evolutions": {
+  "Demande": "Text",
+  "Precision": "Text",
+  "Fonction": "Ref:Equipe",
+  "Demandee_le": "Date",
+  "Etat": "Choice",
+  "Suite": "Text",
+  "Exemple": "Bool"
+ },
  "Reglages": {
   "Reglage": "Text",
   "Valeur": "Int",

@@ -23,6 +23,21 @@
    "dit": [ "Une nouvelle base : elle reprend celle d’un vrai service des sports, avec des données inventées.", "Elle va du fichier de la plateforme jusqu’au rapport, à la délibération et à la convention dans Word.", "Quatre pages de plus : la séance, les cartes, les statistiques, l’évaluation de la politique.", "L’ancienne base reste dans l’historique du dépôt, version 2.1.0." ]
   },
   {
+   "version": "3.0.0",
+   "date": "2026-12-28",
+   "dit": [ "Une nouvelle base : elle reprend celle d’un vrai service des sports, avec des données inventées.", "Elle va du fichier de la plateforme jusqu’au rapport, à la délibération et à la convention dans Word.", "Quatre pages de plus : la séance, les cartes, les statistiques, l’évaluation de la politique.", "L’ancienne base reste dans l’historique du dépôt, version 2.1.0." ]
+  },
+  {
+   "version": "3.0.0",
+   "date": "2026-12-28",
+   "dit": [ "Une nouvelle base : elle reprend celle d’un vrai service des sports, avec des données inventées.", "Elle va du fichier de la plateforme jusqu’au rapport, à la délibération et à la convention dans Word.", "Quatre pages de plus : la séance, les cartes, les statistiques, l’évaluation de la politique.", "L’ancienne base reste dans l’historique du dépôt, version 2.1.0." ]
+  },
+  {
+   "version": "3.0.0",
+   "date": "2026-12-28",
+   "dit": [ "Une nouvelle base : elle reprend celle d’un vrai service des sports, avec des données inventées.", "Elle va du fichier de la plateforme jusqu’au rapport, à la délibération et à la convention dans Word.", "Quatre pages de plus : la séance, les cartes, les statistiques, l’évaluation de la politique.", "L’ancienne base reste dans l’historique du dépôt, version 2.1.0." ]
+  },
+  {
    "version": "2.1.0",
    "date": "2026-12-27",
    "dit": [ "« Listes et réglages » : les fonctions du service se changent dans un écran.", "Un clic sur un point mène toujours à sa carte." ]
@@ -33,7 +48,7 @@
    "dit": [ "Des écrans à la place des tableaux : dossiers, commission, versements, organismes.", "« Entretenir la base » : neuf contrôles, six gestes, les exemples s'effacent d'un clic.", "« Importer un dossier entier », au guichet, s'ouvre enfin." ]
   }
  ],
- "resume": "Import des dossiers déposés en ligne, calcul et contrôle, rapport, annexe, délibération et convention dans Word, séance, cartes, statistiques et évaluation. Dix pages, aucun tableau à déchiffrer.",
+ "resume": "Import des dossiers déposés en ligne, calcul et contrôle, rapport, annexe, délibération et convention dans Word, séance, cartes, statistiques et évaluation. Onze pages, aucun tableau à déchiffrer.",
  "a_essayer": [
   "« Guichet », onglet « Importer » : « Essayer avec un export inventé », six dossiers arrivent avec leurs points à vérifier",
   "« Guichet », onglet « Rapports » : télécharger le rapport, l’annexe et la délibération dans Word",
@@ -374,7 +389,7 @@
   {
    "geste": "Revoir qui a accès",
    "pourquoi": "Les équipes changent, les accès restent.",
-   "comment": "Dans Grist, icône de partage, puis « Gérer les accès ».",
+   "comment": "« Gérer la base » : fermer l’accès des personnes parties, puis les retirer aussi du partage de Grist.",
    "tous_les": 180,
    "fonction": 4,
    "suppleant": 1,
@@ -418,10 +433,9 @@
    "dit": "Six objectifs, vingt indicateurs, et les questions sans réponse"
   },
   {
-   "page": "📁 Structures",
+   "page": "📁 STRUCTURES",
    "ecran": "subventions/structures.js",
    "table": "Structures",
-   "dans": 1,
    "dit": "Une fiche par association, avec toutes ses demandes"
   },
   {
@@ -439,17 +453,23 @@
    "dit": "Le nom, les élus, le modèle de convention"
   },
   {
+   "page": "🔧 ENTRETENIR LA BASE",
+   "ecran": "entretenir.js",
+   "table": "Controles_base",
+   "dit": "Ce qui cloche, les gestes à refaire, effacer les exemples"
+  },
+  {
+   "page": "🔐 GÉRER LA BASE",
+   "ecran": "gerer.js",
+   "table": "Acces",
+   "dit": "Qui a accès, avec quel profil, et ce qui doit évoluer"
+  },
+  {
    "page": "🔹 Listes et réglages",
    "ecran": "listes.js",
    "table": "Equipe",
    "dans": 1,
    "dit": "Les autres listes de référence"
-  },
-  {
-   "page": "🔧 ENTRETENIR LA BASE",
-   "ecran": "entretenir.js",
-   "table": "Controles_base",
-   "dit": "Ce qui cloche, les gestes à refaire, effacer les exemples"
   }
  ],
  "menu": {
@@ -459,7 +479,10 @@
   "lecture": [
    "Credits",
    "Moyens",
-   "Elus"
+   "Elus",
+   "Elus_associations",
+   "Aides_publiques",
+   "Mesures"
   ],
   "fige": {
    "Dossiers": { "colonne": "Etape", "valeurs": [ "Voté" ] }

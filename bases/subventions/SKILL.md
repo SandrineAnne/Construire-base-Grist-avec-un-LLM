@@ -1,6 +1,6 @@
 ---
 name: subventions-grist
-description: "Refait et adapte la base Grist « Subventions sportives, du dépôt au vote » pour une collectivité ou une association : Import des dossiers déposés en ligne, calcul et contrôle, rapport, annexe, délibération et convention dans Word, séance, cartes, statistiques et évaluation. Dix pages, aucun tableau à déchiffrer. Utiliser dès que quelqu'un veut remplacer le tableau d'instruction, la calculette du barème, le rapport et la délibération refaits à la main, et le diaporama de la séance, refaire cette base avec ses propres mots et ses propres données, l'adapter à des aides à la culture, ou parle de : subvention, sport, association, commission permanente, délibération, convention, barème, évaluation."
+description: "Refait et adapte la base Grist « Subventions sportives, du dépôt au vote » pour une collectivité ou une association : Import des dossiers déposés en ligne, calcul et contrôle, rapport, annexe, délibération et convention dans Word, séance, cartes, statistiques et évaluation. Onze pages, aucun tableau à déchiffrer. Utiliser dès que quelqu'un veut remplacer le tableau d'instruction, la calculette du barème, le rapport et la délibération refaits à la main, et le diaporama de la séance, refaire cette base avec ses propres mots et ses propres données, l'adapter à des aides à la culture, ou parle de : subvention, sport, association, commission permanente, délibération, convention, barème, évaluation."
 license: EUPL-1.2
 ---
 
@@ -44,11 +44,13 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 | Pratique sportive | liste de réglage | 7 | – |
 | Fédérations | liste de réglage | 9 | – |
 | Communes | liste de réglage | 10 | – |
+| Accès | ce qu'on suit | 6 | 1 |
+| Demandes d’évolution | ce qui se passe | 7 | – |
 | Fonctions | liste de réglage | 2 | – |
 | Contrôles | suivi | 8 | 4 |
 | Entretien | ce qui se passe | 9 | 2 |
 
-Écrans : « GUICHET » (`ecrans/guichet.html`) ; « SÉANCE » (`ecrans/seance.html`) ; « CARTES » (`ecrans/cartes.html`) ; « STATISTIQUES » (`ecrans/statistiques.html`) ; « ÉVALUATION » (`ecrans/evaluation.html`) ; « 📁 Structures » (`ecrans/structures.html`) ; « 💶 Crédits et barèmes » (`ecrans/credits-et-baremes.html`) ; « 📝 La collectivité » (`ecrans/la-collectivite.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`).
+Écrans : « GUICHET » (`ecrans/guichet.html`) ; « SÉANCE » (`ecrans/seance.html`) ; « CARTES » (`ecrans/cartes.html`) ; « STATISTIQUES » (`ecrans/statistiques.html`) ; « ÉVALUATION » (`ecrans/evaluation.html`) ; « 📁 STRUCTURES » (`ecrans/structures.html`) ; « 💶 Crédits et barèmes » (`ecrans/credits-et-baremes.html`) ; « 📝 La collectivité » (`ecrans/la-collectivite.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔐 GÉRER LA BASE » (`ecrans/gerer-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
 
 ## Déroulé
 ### 1. Montrer
@@ -69,7 +71,8 @@ Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qu
 4. Qui vote : commission permanente, conseil municipal, bureau ?
 5. À partir de quel montant versez-vous en deux fois ?
 6. Avez-vous déjà un tableau ? Quels sont ses titres de colonnes ?
-7. Qui saisira, qui regardera seulement ?
+7. Qui saisira, qui regardera seulement ? Y a-t-il une information que quelqu'un, ici, ne devrait pas voir ? Laquelle, qui, dans quel cas ? (`references/droits.md`)
+8. Qui tiendra la base dans un an, et qui remplacera cette personne ? (`references/gerer-la-base.md`)
 
 Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écrans, qui fait quoi. Attendre l'accord. Pour creuser : `references/questionnaire.md`.
 
@@ -109,20 +112,21 @@ Sans `--territoire`, la carte est celle du territoire inventé. Le fichier s'obt
 ### 4. Fabriquer et faire essayer
 ```bash
 python3 scripts/fabriquer_base.py assets/bases-types/ma-base.json --serveur https://… --espace 12345
-python3 scripts/fiche_utilisateur.py assets/bases-types/ma-base.json -o fiche.html
+python3 scripts/fiches.py assets/bases-types/ma-base.json --dossier fiches
 ```
-Sans clé d'API : garder la base importée et la modifier dans Grist (listes, libellés), puis coller les écrans modifiés (menu ⋯ de la vue, « Edit source »). Donner à la personne trois choses à essayer et le résultat attendu.
+Sans clé d'API : garder la base importée et la modifier dans Grist (listes, libellés), puis coller les écrans modifiés (menu ⋯ de la vue, « Edit source »). Donner à la personne trois choses à essayer et le résultat attendu. Trois fiches sortent du même fichier : utilisateurs, gestionnaire, DSI.
 
 ### 5. Reprendre les vraies données
 Sur le poste de la personne, dans l'instance de son organisation, base fabriquée avec `--sans-donnees` : `references/reprise-donnees.md`. `scripts/modeles_import.py` donne un fichier vide par table ; `scripts/preparer_import.py` contrôle avant tout import, et son `rapport.md`, sans donnée, est le seul fichier à lire.
 
 ### 6. Ouvrir à l'équipe
-Aucun droit n'est posé dans la base livrée. Montrer à la personne ce que chacun pourra faire, en discuter, puis poser les règles :
+Aucun droit n'est posé dans la base livrée. Écrire les réponses de l'étape 2 dans la clé `droits`, puis montrer à la personne ce que chacun pourra faire, et ce qu'une formule laisserait voir :
 ```bash
 python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --simulation
-python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --serveur https://… --doc IDENTIFIANT --responsable prenom.nom@exemple.fr
 ```
-Un formulaire ou une page masquée simplifie, mais ne protège pas. Essayer avec un compte de chaque profil avant d'inviter (`references/droits.md`). Informatique interne : `references/fiche-service-informatique.md`.
+Dans la base, page « Gérer la base » : **« Poser les droits »**, en deux clics, sans clé. Un formulaire, une page masquée ou un tableau rangé dans « Données source » simplifie, mais ne protège pas. Essayer avec un compte de chaque profil avant d'inviter (`references/droits.md`).
+
+Le premier jour du gestionnaire se fait avec lui (`references/gerer-la-base.md`). La DSI reçoit sa fiche et `references/maintenance-dsi.md` ; avant l'installation, `references/fiche-service-informatique.md`.
 
 ## À dire avant de se lancer
 - Les noms et coordonnées des responsables d'associations sont des données personnelles : l'import les laisse de côté. Pour les aides à de jeunes sportifs, seul le club est repris.

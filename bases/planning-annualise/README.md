@@ -55,6 +55,8 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | Jours fermés | ce qui se passe | 4 | – |
 | Congés et absences | ce qui se passe | 7 | 2 |
 | Journées changées | ce qui se passe | 8 | 3 |
+| Accès | ce qu'on suit | 6 | 1 |
+| Demandes d’évolution | ce qui se passe | 7 | – |
 | Fonctions | liste de réglage | 2 | – |
 | Contrôles | suivi | 8 | 4 |
 | Entretien | ce qui se passe | 9 | 2 |
@@ -72,12 +74,15 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | ▪ Semaines types | Qui fait quoi chaque jour, les horaires, l’effectif minimum | [`semaines-types.html`](ecrans/semaines-types.html) | [`types.js`](../../construire-base-grist/assets/bases-types/planning-annualise/types.js) |
 | ▪ Règles du temps | Les seuils contrôlés, avec leur texte, et ce qui change selon le statut | [`regles-du-temps.html`](ecrans/regles-du-temps.html) | [`regles.js`](../../construire-base-grist/assets/bases-types/planning-annualise/regles.js) |
 | 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
+| 🔐 GÉRER LA BASE | Qui a accès, avec quel profil, et ce qui doit évoluer | [`gerer-la-base.html`](ecrans/gerer-la-base.html) | [`gerer.js`](../../construire-base-grist/assets/ecrans/ecrans/gerer.js) |
 | 🔹 Listes et réglages | Les fonctions du service. Les seuils sont dans « Règles du temps » | [`listes-et-reglages.html`](ecrans/listes-et-reglages.html) | [`listes.js`](../../construire-base-grist/assets/ecrans/ecrans/listes.js) |
 
-Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
+Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Avant d'inviter l'équipe : page « Gérer la base », **« Poser les droits »** ([qui voit quoi, jusqu'à la cellule](../../construire-base-grist/references/droits.md)).
+
+**Les trois fiches à remettre**, tirées de la base : utilisateurs, gestionnaire, service informatique. `python3 scripts/fiches.py assets/bases-types/planning-annualise.json --dossier fiches`. Qui la tient : [« Gérer la base »](../../construire-base-grist/references/gerer-la-base.md) ; côté DSI : [« Maintenance de la base »](../../construire-base-grist/references/maintenance-dsi.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`planning-annualise.json`](../../construire-base-grist/assets/bases-types/planning-annualise.json)** : 15 tables, 121 colonnes dont 41 calculées, 10 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`planning-annualise.json`](../../construire-base-grist/assets/bases-types/planning-annualise.json)** : 17 tables, 134 colonnes dont 42 calculées, 11 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist
@@ -98,6 +103,7 @@ python3 scripts/fabriquer_base.py assets/bases-types/planning-annualise.json --s
 - Jamais de motif d'absence, jamais de nom de famille : la base refuse le second et ne demande pas le premier.
 - Les seuils viennent des textes en vigueur le 27 décembre 2026. La délibération, ou l'accord en droit privé, fixe le reste : tout relire chaque année.
 - Elle prépare et explique. Elle ne remplace ni la paie, ni le logiciel des ressources humaines, ni les heures réellement pointées.
-- **La base livrée ne pose aucun droit d'accès.** Décider qui voit, qui saisit, qui décide, avant d'inviter : [le guide, et la commande qui pose les règles](../../construire-base-grist/references/droits.md).
+- **Aucun droit d'accès n'est posé au départ.** Décider qui voit, qui saisit, qui décide, puis « Poser les droits » dans « Gérer la base », avant d'inviter : [les cinq questions](../../construire-base-grist/references/droits.md).
+- **Nommer un gestionnaire et son remplaçant.** Sans eux, la base se dégrade : [le rôle](../../construire-base-grist/references/gerer-la-base.md).
 
 **La même base peut servir pour** : des équipes périscolaires et des ATSEM, des gymnases et des équipements sportifs, des espaces verts, un musée ou une médiathèque ouverts le week-end.

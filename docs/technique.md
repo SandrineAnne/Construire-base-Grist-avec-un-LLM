@@ -1,6 +1,6 @@
 # Technique
 
-[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · **Technique**
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Qui tient la base](gerer.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · **Technique**
 
 Pour qui veut lire, vérifier, déployer, étendre ou auditer. Sommaire : [Démarrer](#démarrer) · [Architecture](#architecture) · [Une base dans un fichier](#une-base-dans-un-fichier) · [Choix de conception](#choix-de-conception) · [Pièges de Grist](#pièges-de-grist-mesurés) · [Outils](#outils) · [Tests](#tests) · [Sécurité](#sécurité) · [Limites](#limites-et-ce-qui-nest-pas-éprouvé) · [Contribuer](#contribuer)
 
@@ -91,6 +91,9 @@ Relevés sur Grist 1.7.23, utiles même sans ce projet :
 - **Un widget ne sait pas qui est connecté**, et masquer une page ou une colonne ne ferme pas la table. Restreindre relève des règles d'accès : [`droits.md`](../construire-base-grist/references/droits.md).
 - **L'accès d'un widget** est rangé dans `options.customView`, un texte JSON (`{"access":"full"}`), pas à côté de son code.
 - **Le menu affiche une lettre** devant une page dont le nom n'a pas d'emoji, et coupe un nom de plus de 22 signes.
+- **Une formule lit toute la base**, quels que soient les droits : cacher une colonne ne sert à rien si une autre la recopie.
+- **Une colonne cachée disparaît** des données envoyées à un widget ; une cellule cachée y vaut `["C"]`. Un écran qui l'ignore annonce un zéro faux, ou une panne.
+- **Une colonne n'accepte qu'un seul jeu de règles** : rassembler « cachée » et « réservée ». Les règles générales visent la ressource `*:*`, à créer.
 - **Un `.grist` téléchargé garde son historique** : anciennes valeurs, adresses des auteurs. Utiliser `?nohistory=true`, vérifier avec `inspecter_grist.py`.
 
 ## Outils
@@ -102,8 +105,8 @@ Relevés sur Grist 1.7.23, utiles même sans ce projet :
 | `analyser_formats.py` | JSON, XML, structure SQL, ODS |
 | `valider_schema.py` | contrôles du modèle et plan de création |
 | `fabriquer_base.py` | base complète à partir d'un seul fichier : tables, formules, couleurs, guichet, tableaux de bord, menu, données fictives ; `--controle` sans réseau |
-| `poser_droits.py` | règles d'accès d'après la description de la base : propriétaire, responsable, contributeur, lecteur ; personne absente de la table « Accès » : rien. Périmètre, étape figée, colonnes réservées ; `--simulation`, `--retirer` |
-| `fiche_utilisateur.py` | fiche d'une page pour les utilisateurs de la base, modifiable et imprimable |
+| `poser_droits.py` | règles d'accès d'après la description de la base, jusqu'à la cellule : gestionnaire, responsable, contributeur, lecteur ; personne absente : rien. **Signale les formules qui répètent ce qu'on cache.** Périmètre, étape figée, colonnes réservées ; `--simulation`, `--retirer`. La page « Gérer la base » pose les mêmes règles, sans clé |
+| `fiches.py`, `fiche_utilisateur.py` | fiches tirées de la base, modifiables et imprimables : utilisateurs, gestionnaire, DSI, selon la taille du projet |
 | `creer_base_grist.py` | construction des tables par l'API (simulation, certificat interne, fuseau) |
 | `tester_widget.py` | test d'un widget dans un Grist simulé qui garde les écritures ; plusieurs navigateurs |
 | `verifier_liens.py` | carte des liens d'une base : liens cassés, erreurs, valeurs hors liste, doublons, textes à transformer en liens |
@@ -113,7 +116,7 @@ Relevés sur Grist 1.7.23, utiles même sans ce projet :
 | `convertir_grille.py` | grille « personnes × jours » (avec ou sans matin / après-midi), comme un planning → une ligne par personne et par jour |
 | `preparer_import.py` | contrôle et remise en forme des CSV avant l'import, sur le poste et sans clé : corrige ce qui est sûr, propose une valeur pour chaque valeur douteuse, rapport sans données |
 | `importer_grist.py` | import de CSV par l'API, contrôles avant écriture, références résolues, comptes vérifiés |
-| `cartographier_grist.py` | structure d'une base existante et défauts repérés avant une refonte, sans lire les valeurs |
+| `cartographier_grist.py` | structure d'une base existante et défauts repérés avant une refonte, sans lire les valeurs ; `--vide` : ce fichier contient-il des données ? |
 | `exporter_donnees_test.py`, `banc_widget.py` | banc d'essai d'un widget réécrit sur les données fictives (fiche, `fetchTable`, écritures ; `--bloquer` pour simuler un réseau filtré) |
 | `compacter_widget.js`, `verifier_widgets.py` | réduire un gros widget avant de l'envoyer par le connecteur, puis vérifier le code enregistré |
 | `assembler_outil_reprise.py`, `tester_outil_reprise.py` | fabriquer et tester l'outil local de reprise (HTML hors ligne, aucune requête réseau) |
@@ -130,10 +133,11 @@ Relevés sur Grist 1.7.23, utiles même sans ce projet :
 |---|---|---|
 | `python3 -m pytest tests/ -q` | plus de deux cents tests hors ligne (Chromium et Firefox) : doublons, saisies simultanées, relances, valeurs piégées, reprise de données mal tenues, bases cohérentes, documentation à jour | environ 6 min |
 | `python3 tests/verifier.py` | le parcours complet et les widgets, WebKit compris | environ 1 min |
-| les tests `*_grist_reel.py`, avec `GRIST_URL`, `GRIST_CLE`, `GRIST_ESPACE` et `GRIST_ETAT` | contre un vrai Grist : onze bases fabriquées et essayées comme par un visiteur, import d'un classeur, report d'une évolution sans perte | environ 2 min |
+| `test_droits_grist_reel.py` et `test_gerer_grist_reel.py`, avec `GRIST_DROITS_URL` | cinq comptes : chaque profil ouvre chaque page ; aucun nom caché ne se lit, ni à l'écran ni par l'API | environ 4 min |
+| les autres tests `*_grist_reel.py`, avec `GRIST_URL`, `GRIST_CLE`, `GRIST_ESPACE` et `GRIST_ETAT` | contre un vrai Grist : onze bases fabriquées et essayées comme par un visiteur, import d'un classeur, report d'une évolution sans perte | environ 2 min |
 | tâche `windows` de l'intégration continue | le lanceur dans une vraie console, chemins avec espaces et accents | |
 
-Un Grist simulé ne prouve que ce qu'il imite : deux défauts sont passés au travers jusqu'à ce que les simulateurs reprennent les formes de données relevées sur un vrai Grist. D'où les tests `*_grist_reel.py`, à lancer avant chaque version. Dernier passage : 23/12/2026.
+Un Grist simulé ne prouve que ce qu'il imite : deux défauts sont passés au travers jusqu'à ce que les simulateurs reprennent les formes de données relevées sur un vrai Grist. D'où les tests `*_grist_reel.py`, à lancer avant chaque version. Dernier passage : 28/12/2026.
 
 ## Sécurité
 - Les widgets échappent toutes les valeurs affichées, y compris les nombres (Grist accepte du texte dans une colonne numérique) ; une couleur venant des données n'est acceptée qu'en code hexadécimal.

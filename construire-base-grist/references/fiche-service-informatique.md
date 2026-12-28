@@ -1,6 +1,6 @@
 # Fiche pour le service informatique
 
-> À remettre par l'agent au service informatique (ou à l'administrateur de l'instance Grist). Elle résume ce qui relève de l'infrastructure ; le reste du projet est porté par l'agent et son service.
+> À remettre au service informatique (ou à l'administrateur de l'instance Grist). Elle résume ce qui relève de l'infrastructure ; le reste du projet est porté par l'agent et son service.
 
 ## Le projet en bref
 Une base Grist conçue avec un assistant IA à partir des besoins d'un service, construite avec des données fictives, puis installée dans votre instance et alimentée avec les données réelles par l'agent, sur son poste. Les données réelles ne transitent pas par l'assistant en ligne.
@@ -10,11 +10,11 @@ Une base Grist conçue avec un assistant IA à partir des besoins d'un service, 
 |---|---|---|
 | Version de Grist | L'instance accepte-t-elle un document créé sur getgrist.com (version de schéma indiquée par l'inspection du .grist) ? | Sinon l'import du modèle est refusé |
 | Widgets personnalisés | Les widgets « Widget Creator » (code HTML / JavaScript enregistré dans le document) sont-ils autorisés ? Peuvent-ils charger des bibliothèques depuis un CDN, ou faut-il les héberger en interne ? | Formulaire de saisie, tableaux de bord, cartes |
-| Clé d'API | L'agent peut-il générer une clé d'API personnelle et l'utiliser depuis son poste ? | Import par script (facultatif : l'import par l'interface reste possible) |
+| Clé d'API | La personne peut-elle générer une clé d'API personnelle et l'utiliser depuis son poste ? | Import par script (facultatif : l'import par l'interface reste possible) |
 | Certificat | L'instance utilise-t-elle une autorité de certification interne ? Si oui, fournir le fichier .pem | Option `--cafile` des scripts |
 | Python | Python 3.9 ou plus et la bibliothèque `openpyxl` sont-ils disponibles sur le poste ? | Scripts de conversion et d'import, lancés en local |
 | Comptes | Qui crée les comptes des utilisateurs de la base ? | Ouverture aux équipes |
-| Règles d'accès | Faut-il restreindre la modification (chacun ses lignes, gestionnaires) ou la lecture de certaines colonnes ? Profils proposés : mainteneur (propriétaire), chargé (éditeur), lecteur, contributeur occasionnel (création de signalements seulement) ; « on ne supprime que ce qu'on a créé » par une colonne « Créé par » (`user.Email` à la création) | Données de personnes, ouverture à d'autres équipes |
+| Règles d'accès | Faut-il restreindre la modification (chacun ses lignes, gestionnaires) ou la lecture de certaines colonnes ? Quatre profils : gestionnaire (« propriétaire » dans Grist, deux au moins), responsable, contributeur, lecteur ; une personne hors de la liste ne voit rien ; « on ne supprime que ce qu'on a créé » par une colonne « Créé par ». La page « Gérer la base » pose les règles, jusqu'à la cellule (`droits.md`) | Données de personnes, ouverture à d'autres équipes |
 | Sauvegarde | Le document est-il couvert par la sauvegarde de l'instance ? | Remplacement d'un fichier partagé |
 
 ## Points de vigilance
@@ -25,4 +25,4 @@ Une base Grist conçue avec un assistant IA à partir des besoins d'un service, 
 - **Données sensibles** : le DPO peut avoir à se prononcer (absences pour raison de santé, données sociales…).
 
 ## Après la mise en service
-Prévoir un référent métier et un suppléant ; les évolutions se font dans l'instance (le prototype en ligne peut être supprimé).
+Le prototype en ligne peut être supprimé. La suite, pour la DSI : **`maintenance-dsi.md`** (sauvegarde, restauration, versions, incidents, données de personnes, fin de vie), et la fiche propre à la base : `python3 scripts/fiches.py ma-base.json --pour dsi`. Côté service : un gestionnaire et son remplaçant (`gerer-la-base.md`).
