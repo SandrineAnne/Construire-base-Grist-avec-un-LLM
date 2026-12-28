@@ -2,11 +2,11 @@
 
 ![Avant : trois fichiers Excel de suivi qui se contredisent, avec des couleurs que personne n'explique. Après : une seule page où l'on cherche, où l'on saisit et où l'on suit](docs/images/accueil-avant-apres.png)
 
-**Sans être informaticien.** Vous dites ce que vous suivez, avec vos mots. Un assistant IA construit la base avec des données inventées. Vous l'essayez, vous la faites corriger, puis vous y mettez vos vraies données **sans jamais les lui montrer**.
+**Sans être informaticien, et pour n'importe quel projet** : seul, dans un club, un commerce, une école ou une collectivité. Vous dites ce que vous suivez, avec vos mots. Un assistant IA construit la base avec des données inventées. Vous l'essayez, vous la faites corriger, puis vous y mettez vos vraies données **sans jamais les lui montrer**.
 
 La base est faite avec [Grist](https://www.getgrist.com/), un logiciel libre qui ressemble à un tableur, mais où les tableaux se parlent : le nom d'une commune s'écrit une fois, et tous ses dossiers le retrouvent.
 
-> 🟢 **Utilisable dès maintenant.** Les onze bases ont été essayées sur un vrai Grist. Les serrures d'abord, les invités ensuite : poser les [droits d'accès](construire-base-grist/references/droits.md) avant d'ouvrir à une équipe.
+> 🟢 **Utilisable dès maintenant.** Les onze bases ont été essayées sur un vrai Grist. Les serrures d'abord, les invités ensuite : poser les [droits d'accès](docs/gerer.md) avant d'ouvrir à une équipe.
 >
 > Un défaut, une idée ? [Écrire une carte postale](https://sandrineanne.github.io/ecrire/?outil=grist-ia), sans compte, ou [ouvrir un ticket](../../issues) (compte GitHub gratuit nécessaire) : une correction peut arriver le jour même.
 >
@@ -36,6 +36,11 @@ Personne ne devrait avoir à comprendre la base pour faire son travail. Chaque p
 
 **[Comment, et ce que cela change →](docs/ecrans.md)** · **[Douze images qui remplacent un tableau →](docs/trouvailles.md)** · **[Ce qui se fait tout seul, la nuit →](docs/automatiser.md)**
 
+## Qui la tient, et qui voit quoi
+Vous répondez à quelques questions ; les droits s'écrivent seuls, jusqu'à la case, et se posent en deux clics.
+
+**[Trois tailles, quatre rôles, cinq questions →](docs/gerer.md)**
+
 ## Onze bases à ouvrir tout de suite
 
 **[Les essayer dans le navigateur, sans compte ni installation →](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)**
@@ -48,12 +53,12 @@ Personne ne devrait avoir à comprendre la base pour faire son travail. Chaque p
 
 **[Le modèle, le code, et comment la refaire avec les chiffres de votre collectivité →](docs/cas-budget.md)**
 
-Et aussi : subventions, prêt de salles, aides en santé, bâtiments, ateliers, planning, temps annualisé, conventions, prêt de matériel, véhicules. Aucune n'est la copie d'une autre : chacune part de [qui l'ouvre, et de sa question](docs/ecrans.md#onze-bases-onze-questions). Tout y est inventé, vous ne pouvez rien casser. **[Chacune a sa page, pour la refaire chez vous : débutant, un peu à l'aise, ou développeur →](bases/README.md)**
+Dix autres vont du planning au prêt de matériel. Chacune part de [qui l'ouvre, et de sa question](docs/ecrans.md#onze-bases-onze-questions). Tout y est inventé, vous ne pouvez rien casser. **[Chacune a sa page, pour la refaire chez vous →](bases/README.md)**
 
 ## Ce que ça change
 - **Pour l'équipe** : une page d'entrée dans les mots du métier, une aide intégrée, et la même chose saisie deux fois est refusée.
 - **Pour le responsable** : les retards remontent seuls, les tableaux de bord et les cartes sont à jour.
-- **Pour l'organisation** : un logiciel libre, une base documentée, que d'autres que son auteur peuvent reprendre.
+- **Pour l'organisation** : un logiciel libre, un gestionnaire nommé et son remplaçant, une fiche pour l'informatique.
 
 ## Ce qu'il faut savoir avant
 - **Vos données restent chez vous.** L'assistant travaille sur des données inventées et lit des rapports qui ne contiennent aucun nom.

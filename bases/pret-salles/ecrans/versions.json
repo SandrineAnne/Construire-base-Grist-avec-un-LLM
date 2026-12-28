@@ -1,39 +1,51 @@
 {
- "version": "1.0.0",
- "date": "2026-12-27",
+ "version": "1.1.0",
+ "date": "2026-12-28",
  "dit": [
-  "Première version : réserver, compléter le dossier, remettre la clé, tenir les tarifs."
+  "« Gérer la base » : qui a accès, avec quel profil, et ce qui doit évoluer.",
+  "Les droits se posent en un clic, sans commande ni clé.",
+  "Chacun peut noter un geste d'entretien fait ; seuls les gestionnaires et les responsables changent la liste."
  ],
  "ecrans": [
   {
    "titre": "Réserver",
    "fichier": "reserver.html",
-   "sha256": "93a3d90881a2fc9a4320d4e08237f0d834a28519200456810be9a7c8c79c4417",
-   "anciens": []
+   "sha256": "5e033d678e799b2f68b71c758043a2764093c000b9652270c4ea11163f399426",
+   "anciens": [
+    "93a3d90881a2fc9a4320d4e08237f0d834a28519200456810be9a7c8c79c4417"
+   ]
   },
   {
    "titre": "Chaque semaine",
    "fichier": "chaque-semaine.html",
-   "sha256": "2f83abd6bd4e68d8abcfdcd4983ad39ad2784f055cd442c76c64fb562b2e60b6",
-   "anciens": []
+   "sha256": "56b64f24790015ef03a23a42c7ec65b85200a849a74815dda6234f6a1dcf7089",
+   "anciens": [
+    "2f83abd6bd4e68d8abcfdcd4983ad39ad2784f055cd442c76c64fb562b2e60b6"
+   ]
   },
   {
    "titre": "Dossiers en cours",
    "fichier": "dossiers-en-cours.html",
-   "sha256": "d425e51377234b4ad4a0026a72f6836b2f4740303af112d9fad08a9a5fc80bd7",
-   "anciens": []
+   "sha256": "962022f867802dcad24956bdb1fbbaad3f56f73d4e846acda8b116b9c8f4a9eb",
+   "anciens": [
+    "d425e51377234b4ad4a0026a72f6836b2f4740303af112d9fad08a9a5fc80bd7"
+   ]
   },
   {
    "titre": "Remettre les clés",
    "fichier": "remettre-les-cles.html",
-   "sha256": "2ce0bf04b6c265e1d945148cf9c4279cc165a7d5cd7d8af0bc3fc7213ce208e5",
-   "anciens": []
+   "sha256": "a40b0d68a23e3546665abb484988ed610a64373e6d995cf85a7ff818a3f173ec",
+   "anciens": [
+    "2ce0bf04b6c265e1d945148cf9c4279cc165a7d5cd7d8af0bc3fc7213ce208e5"
+   ]
   },
   {
    "titre": "Salles et tarifs",
    "fichier": "salles-et-tarifs.html",
-   "sha256": "80cc00e6c04f9346909311bf221255d35c60cf6990e4f5dfbd83d03202d040eb",
-   "anciens": []
+   "sha256": "091f31185b46c24586c31572c9998711d583f516e462c4d7ccfd1a03d85ed4a1",
+   "anciens": [
+    "80cc00e6c04f9346909311bf221255d35c60cf6990e4f5dfbd83d03202d040eb"
+   ]
   },
   {
    "titre": "Rendre compte",
@@ -41,20 +53,32 @@
     "Indicateurs et cartes"
    ],
    "fichier": "rendre-compte.html",
-   "sha256": "f5f40df80829b47aadec89847e1ef5929b659e9c81e48109a25a3d346d185cf7",
-   "anciens": []
+   "sha256": "be06430db8b778e853acd9cb66ec28a2950b4607017fa1aa8beb526c783dc6b9",
+   "anciens": [
+    "f5f40df80829b47aadec89847e1ef5929b659e9c81e48109a25a3d346d185cf7"
+   ]
   },
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "e4956e48c48a7f977f1f9c8cf5e3a9d1b6fc7469110c09457ee5630a4e5438a1",
+   "sha256": "c4ddd5c60209e4052a4e2e65f31c546abcca0266408ae55449d623d51b1ef7d8",
+   "anciens": [
+    "e4956e48c48a7f977f1f9c8cf5e3a9d1b6fc7469110c09457ee5630a4e5438a1"
+   ]
+  },
+  {
+   "titre": "Gérer la base",
+   "fichier": "gerer-la-base.html",
+   "sha256": "f84f82fe3d4aa30cf02ef7f846535f4c91fcfe5ad685fc305a51985419e44a54",
    "anciens": []
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "7bbaf2a58ebfa793163ad98c1c646addcf79aa1f4377f6fedc1a62c8df24be49",
-   "anciens": []
+   "sha256": "27bb7c4297e14b3a65251cc080d4b5417dc6cb0822f8ac021cd0975b04572f1f",
+   "anciens": [
+    "7bbaf2a58ebfa793163ad98c1c646addcf79aa1f4377f6fedc1a62c8df24be49"
+   ]
   }
  ],
  "colonnes": {

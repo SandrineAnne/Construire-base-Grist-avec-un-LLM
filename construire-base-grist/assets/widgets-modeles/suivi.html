@@ -221,7 +221,7 @@ const CONFIG = {
   }
   function montrer() {
     const q = $('#qui'); q.innerHTML = '<option value="0">Toutes</option>' + equipe().map(([v, t]) => `<option value="${esc(v)}"${v === qui ? ' selected' : ''}>${esc(t)}</option>`).join(''); $('.ex').hidden = !B.Demandes.some(d => d.Exemple);
-    $('#manque').hidden = !manques.length; $('#manque').innerHTML = manques.length ? '<strong>La structure de la base a changé.</strong> Il manque ' + manques.slice(0, 3).map(esc).join(', ') + '. Annuler le dernier changement (bouton retour, en haut), ou prévenir la personne qui tient la base.' : '';
+    $('#manque').hidden = !manques.length; $('#manque').innerHTML = manques.length ? '<strong>La structure de la base a changé.</strong> Il manque ' + manques.slice(0, 3).map(esc).join(', ') + '. Annuler le dernier changement (bouton retour, en haut), ou prévenir un gestionnaire de la base.' : '';
     const ou = document.activeElement && document.activeElement.closest('[data-d]'), id = ou && ou.dataset.d, bloc = ou && (ou.closest('#fil') ? '#fil' : '#tableau'); $('main').hidden = false; phrase(); fil(); tableau(); sujets(); if (id) { const r = $(`${bloc} [data-d="${id}"]`); if (r) r.focus({ preventScroll: true }); }
     $('#version').textContent = 'Cette page lit et écrit la table « ' + CONFIG.table + ' ». Rien ne part ailleurs.';
   }

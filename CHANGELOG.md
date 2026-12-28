@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 2.24.0 — 2026-12-28
+- **Qui tient la base, qui voit quoi** (skill 1.22.0). Page illustrée : `docs/gerer.md`.
+- **« Gérer la base », dans les onze bases** : une carte par personne, les droits posés en deux clics sans clé, les demandes d'évolution. Un gestionnaire, un remplaçant.
+- **Droits jusqu'à la cellule** : l'assistant pose cinq questions, en tire les règles et les relit en français. Il signale les formules qui répéteraient ce qu'on cache. Les écrans disent « 🔒 réservé » au lieu de paraître vides.
+- **Maintenance pour la DSI**, et cinq gestes pour qui n'a pas de service informatique.
+- **Pour tout projet** : seul, en petite équipe, dans une organisation. La taille décide des pages, des droits et des fiches.
+- **Un fichier « structure » rempli de vraies données est repéré avant d'être lu.**
+- Corrigé : la page « Semaines types » s'appelait « De quand à quand ? » dans la mise à jour en un clic ; les bases déjà installées sont reconnues.
+- Tests : `test_gerer.py`, sur deux projets sans rapport avec une collectivité ; `test_gerer_grist_reel.py`, cinq comptes dans un vrai Grist.
+- **Connu** : pas encore essayé par une équipe qui ne connaît pas le projet, ni sur une base en service. Une base installée avant cette version reçoit la page par une évolution, pas par la mise à jour en un clic.
+
 ## 2.23.1 — 2026-12-27
 - **« Planning en temps annualisé »** : la date de relecture des textes est une vraie date, le 27 décembre 2026. Elle était calculée le jour de la fabrication : refabriquer la base faisait croire à une relecture.
 - Au bout d'un an, « Entretenir la base » demande de relire les textes.

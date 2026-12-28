@@ -3,7 +3,11 @@
 > Pour l'assistant. Cas : l'utilisateur fournit une base Grist existante (fichier .grist, de préférence sa **structure seule**) et demande une base « structurée logiquement », plus simple à utiliser, avec des menus et sous-menus, en **gardant les widgets**. Cas réel de référence : « Suivi des participants et ateliers » (décembre 2026), 7 tables dont une de 135 colonnes, 4 widgets de 85 à 160 Ko → 10 tables, 15 pages en 4 rubriques, 4 widgets réécrits + une carte, reprise des données par l'outil local (`reprise-ancienne-base.md`).
 
 ## 0. Ce qu'il faut recevoir
-- **Le fichier .grist de la structure** : menu de partage > Télécharger, en choisissant si possible la structure sans les données (par l'API : `template=true`). Si le fichier contient des données réelles, ne jamais afficher de valeurs : les scripts ci-dessous ne lisent que la structure et des nombres de lignes.
+- **Le fichier .grist de la structure** : menu de partage > Télécharger, en choisissant si possible la structure sans les données (par l'API : `template=true`). **Le vérifier avant toute lecture**, quel que soit son nom :
+  ```bash
+  python3 scripts/cartographier_grist.py recu.grist --vide        # VIDE, ou PAS VIDE et ce qui est rempli, sans aucune valeur
+  ```
+  **PAS VIDE ?** S'arrêter là : ne rien lire d'autre, ne rien copier. Le dire tout de suite à la personne, avec les nombres : « Ce fichier contient les coordonnées de 300 personnes. » Lui demander de prévenir son délégué à la protection des données, de ne pas partager la conversation, et de renvoyer une copie vide : « Dupliquer le document », case « Comme modèle ». Vécu : un fichier nommé « structure » portait des centaines de noms, de courriels et de téléphones.
 - La confirmation demandée par l'organisation (« aucune donnée personnelle ») si elle l'impose.
 - Une seule question de cadrage si la demande ne le dit pas : comment la base doit-elle être construite (connecteur, API, à la main) ? et faut-il **réécrire les widgets** pour la nouvelle structure (recommandé) ou seulement les garder en l'état ?
 
@@ -54,7 +58,7 @@ python3 scripts/banc_widget.py widget.html Seances --donnees test/donnees.json -
         --etapes "#btn-edit" "js:document.getElementById('e-Horaires').value='14h-16h'" "#btn-save" --capture fiche.png
 ```
 Le banc envoie l'enregistrement complet (comme Grist pour une fiche), simule `fetchTable`, `setCursorPos` et `applyUserActions`, et affiche ce qui aurait été écrit.
-Tester aussi les cas de la base **après reprise** et du poste de l'agent : données toutes passées, sans coordonnées, colonnes masquées, et `--bloquer cdnjs.cloudflare.com` (réseau filtré). Une carte ou une page vide doit dire pourquoi.
+Tester aussi les cas de la base **après reprise** et du poste de la personne : données toutes passées, sans coordonnées, colonnes masquées, et `--bloquer cdnjs.cloudflare.com` (réseau filtré). Une carte ou une page vide doit dire pourquoi.
 
 ## 6. Envoyer de gros widgets par le connecteur
 L'outil qui enregistre le code d'un widget reçoit la page entière en un seul appel ; l'assistant doit la recopier sans faute.

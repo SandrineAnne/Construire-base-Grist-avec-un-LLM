@@ -1,5 +1,6 @@
 {
  "version": "1.0.0",
  "adresse": "https://exemple.fr/ma-base/ecrans/",
- "exemples": ["Anomalies", "Equipements", "Sites", "Reunions", "Annonces", "Changements"]
+ "exemples": ["Anomalies", "Equipements", "Sites", "Reunions", "Annonces", "Changements", "Evolutions", "Acces"],
+ "saisies": ["Anomalies", "Equipements", "Reunions", "Evolutions"]
 }

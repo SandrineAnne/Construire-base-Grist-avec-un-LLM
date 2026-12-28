@@ -61,6 +61,8 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | Rapports de l’an dernier | textes et documents | 6 | – |
 | Mises à jour des chiffres | suivi | 9 | – |
 | Fil de l’année | suivi | 8 | 1 |
+| Accès | ce qu'on suit | 7 | 1 |
+| Demandes d’évolution | ce qui se passe | 7 | – |
 | Fonctions | liste de réglage | 2 | – |
 | Contrôles | suivi | 8 | 4 |
 | Entretien | ce qui se passe | 9 | 2 |
@@ -77,12 +79,15 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | SYNTHÈSES, RAPPORTS | La feuille des élus et les rapports en Word | [`syntheses-rapports.html`](ecrans/syntheses-rapports.html) | [`syntheses.html`](../../construire-base-grist/assets/bases-types/budget-collectivite/syntheses.html) |
 | 🔹 Préparer la lecture | Expliquer les grosses lignes, réunir celles qui se lisent ensemble | [`preparer-la-lecture.html`](ecrans/preparer-la-lecture.html) | [`lecture.js`](../../construire-base-grist/assets/bases-types/budget-collectivite/lecture.js) |
 | 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
+| 🔐 GÉRER LA BASE | Qui a accès, avec quel profil, et ce qui doit évoluer | [`gerer-la-base.html`](ecrans/gerer-la-base.html) | [`gerer.js`](../../construire-base-grist/assets/ecrans/ecrans/gerer.js) |
 | 🔹 Listes et réglages | Les listes que les autres pages proposent, et les fonctions du service | [`listes-et-reglages.html`](ecrans/listes-et-reglages.html) | [`listes.js`](../../construire-base-grist/assets/ecrans/ecrans/listes.js) |
 
-Partir de votre extraction plutôt que des données inventées : [mode d’emploi](../../construire-base-grist/references/base-budget.md). Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
+Partir de votre extraction plutôt que des données inventées : [mode d’emploi](../../construire-base-grist/references/base-budget.md). Avant d'inviter l'équipe : page « Gérer la base », **« Poser les droits »** ([qui voit quoi, jusqu'à la cellule](../../construire-base-grist/references/droits.md)).
+
+**Les trois fiches à remettre**, tirées de la base : utilisateurs, gestionnaire, service informatique. `python3 scripts/fiches.py assets/bases-types/budget-collectivite.json --dossier fiches`. Qui la tient : [« Gérer la base »](../../construire-base-grist/references/gerer-la-base.md) ; côté DSI : [« Maintenance de la base »](../../construire-base-grist/references/maintenance-dsi.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`budget-collectivite.json`](../../construire-base-grist/assets/bases-types/budget-collectivite.json)** : 20 tables, 159 colonnes dont 19 calculées, 9 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`budget-collectivite.json`](../../construire-base-grist/assets/bases-types/budget-collectivite.json)** : 22 tables, 173 colonnes dont 20 calculées, 10 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist
@@ -100,6 +105,7 @@ python3 scripts/fabriquer_base.py assets/bases-types/budget-collectivite.json --
 ## Avant de se lancer
 - Un budget non voté est un document préparatoire : choisir l'hébergement et les invités avant d'y mettre de vrais chiffres.
 - La base lit une extraction du logiciel financier ; elle ne le remplace pas et n'y renvoie rien.
-- **La base livrée ne pose aucun droit d'accès.** Décider qui voit, qui saisit, qui décide, avant d'inviter : [le guide, et la commande qui pose les règles](../../construire-base-grist/references/droits.md).
+- **Aucun droit d'accès n'est posé au départ.** Décider qui voit, qui saisit, qui décide, puis « Poser les droits » dans « Gérer la base », avant d'inviter : [les cinq questions](../../construire-base-grist/references/droits.md).
+- **Nommer un gestionnaire et son remplaçant.** Sans eux, la base se dégrade : [le rôle](../../construire-base-grist/references/gerer-la-base.md).
 
 **La même base peut servir pour** : le budget d'un établissement ou d'un syndicat, un plan pluriannuel d'investissement.

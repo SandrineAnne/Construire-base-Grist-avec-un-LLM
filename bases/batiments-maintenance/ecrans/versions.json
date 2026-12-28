@@ -1,59 +1,75 @@
 {
- "version": "2.0.0",
- "date": "2026-12-27",
+ "version": "2.1.0",
+ "date": "2026-12-28",
  "dit": [
-  "Deux portes : « Ce qui arrive », pour qui planifie ; « Connaître un site », pour qui part sur place.",
-  "Un contrôle se note depuis la ligne en retard, la prochaine échéance se calcule.",
-  "« Entretenir la base » : contrôles, gestes, exemples à effacer."
+  "« Gérer la base » : qui a accès, avec quel profil, et ce qui doit évoluer.",
+  "Les droits se posent en un clic, sans commande ni clé.",
+  "Chacun peut noter un geste d'entretien fait ; seuls les gestionnaires et les responsables changent la liste."
  ],
  "ecrans": [
   {
    "titre": "Guichet unique",
    "fichier": "guichet-unique.html",
-   "sha256": "43af646bacc434f5cd26657dcbc393960c52dfde9e08d6d8e58a0323be7a0779",
-   "anciens": []
+   "sha256": "f1b33de48a4ba7c106a7949d40af4b3a62d7c61684f4fee7766e403980ccca6e",
+   "anciens": [
+    "43af646bacc434f5cd26657dcbc393960c52dfde9e08d6d8e58a0323be7a0779"
+   ]
   },
   {
    "titre": "Ce qui arrive",
    "fichier": "ce-qui-arrive.html",
-   "sha256": "4a23da3e3e988bc8ff9917ccf5f47600df6f7787f358586a53e025fe4c5af495",
-   "anciens": []
+   "sha256": "13493421ea545f94c1ba28870114042100dc608092f008ec2b2a87a565948c05",
+   "anciens": [
+    "4a23da3e3e988bc8ff9917ccf5f47600df6f7787f358586a53e025fe4c5af495"
+   ]
   },
   {
    "titre": "Anomalies",
    "fichier": "anomalies.html",
-   "sha256": "e6f2dc0b4840ad7d50f4380e30088fd882332bcc96dc9bff2a23e1949ba41365",
-   "anciens": []
+   "sha256": "edf234170e45f19342a2df07013c2fb6a420bd70054ed30dc9d9b6e5674991eb",
+   "anciens": [
+    "e6f2dc0b4840ad7d50f4380e30088fd882332bcc96dc9bff2a23e1949ba41365"
+   ]
   },
   {
    "titre": "Lire un rapport PDF",
    "fichier": "lire-un-rapport-pdf.html",
-   "sha256": "b8172f1bce050bf3fe4f3d4e4fe6ea701c3997255b0f6c56d33d6ebfd68d4de4",
-   "anciens": []
+   "sha256": "ef389befdf03ef4503f18b7a819d10730b528fc67cbacec4c785bbb8e2735962",
+   "anciens": [
+    "b8172f1bce050bf3fe4f3d4e4fe6ea701c3997255b0f6c56d33d6ebfd68d4de4"
+   ]
   },
   {
    "titre": "Connaître un site",
    "fichier": "connaitre-un-site.html",
-   "sha256": "adf588cf3074a9de150d3497211085156392993062bbdae33ba4cc214e6c7972",
-   "anciens": []
+   "sha256": "357cabb03a9fea5daef65f8ca73ae94b6e9ea0b2c77d5b6a4e51c1180b2d9847",
+   "anciens": [
+    "adf588cf3074a9de150d3497211085156392993062bbdae33ba4cc214e6c7972"
+   ]
   },
   {
    "titre": "Visite de sécurité",
    "fichier": "visite-de-securite.html",
-   "sha256": "0c1953efac9b46db18b1fca64e5e074a71aff316d6ddf030d9825f1a0a458110",
-   "anciens": []
+   "sha256": "94d3f0d46e1e201bf68f52f0c92fb43ead66113510e87b0e453241e647ebbfbf",
+   "anciens": [
+    "0c1953efac9b46db18b1fca64e5e074a71aff316d6ddf030d9825f1a0a458110"
+   ]
   },
   {
    "titre": "Relevé sur place",
    "fichier": "releve-sur-place.html",
-   "sha256": "1bfd7366363306e02be00b90615d89c6acf24e270282889048cd7c71bd0169e9",
-   "anciens": []
+   "sha256": "c2f47a97623c7a937502775211b3c60b2efa648d7c9366695c2434767da0acb5",
+   "anciens": [
+    "1bfd7366363306e02be00b90615d89c6acf24e270282889048cd7c71bd0169e9"
+   ]
   },
   {
    "titre": "Carte des sites",
    "fichier": "carte-des-sites.html",
-   "sha256": "4d4952130380b3db5386e76eb7f9dbe689128f92bc423e5c8b36c48a05d6bcbe",
-   "anciens": []
+   "sha256": "9db195d028812b64a2b37df2fb65afe04141f344c229e3e2c0747bba712b41f5",
+   "anciens": [
+    "4d4952130380b3db5386e76eb7f9dbe689128f92bc423e5c8b36c48a05d6bcbe"
+   ]
   },
   {
    "titre": "Rendre compte",
@@ -61,20 +77,32 @@
     "Indicateurs et cartes"
    ],
    "fichier": "rendre-compte.html",
-   "sha256": "810c6de58eb85edb25ecf50bf5623a2f17f1f849afa9eb65918a43bd34fbb30d",
-   "anciens": []
+   "sha256": "bb06579efabfd503459bf0420ec794cfeed77014c90e8880fe46fa4d3a2cd0f9",
+   "anciens": [
+    "810c6de58eb85edb25ecf50bf5623a2f17f1f849afa9eb65918a43bd34fbb30d"
+   ]
   },
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "b59f74a9a9479fb496796af2d9c57df4800772507851395db8db28f826412de1",
+   "sha256": "efa220a3ca9badedae074e2145e37fdd6bc4420ac916634427f4b86b9ee76ceb",
+   "anciens": [
+    "b59f74a9a9479fb496796af2d9c57df4800772507851395db8db28f826412de1"
+   ]
+  },
+  {
+   "titre": "Gérer la base",
+   "fichier": "gerer-la-base.html",
+   "sha256": "bd54c7d039fd7059b08a64e86bb059e1a4a95f1a1f99780f94bb947fe426f360",
    "anciens": []
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "b1c18704a1d8f99bd78830f4a69ec7bcf15b62fdb09ecb065951bb9035ec7cd5",
-   "anciens": []
+   "sha256": "2cf7cb465235fcc0f7051c45bec573d1b96fe46c2ca6069d1a0bf88464d7c4b2",
+   "anciens": [
+    "b1c18704a1d8f99bd78830f4a69ec7bcf15b62fdb09ecb065951bb9035ec7cd5"
+   ]
   }
  ],
  "colonnes": {

@@ -4,7 +4,7 @@ Un seul moteur, un court réglage par page. La règle et le choix des écrans : 
 
 ```
 menu.json          le menu : les pages, leur ordre, l'écran de chacune
-ecrans/            un réglage par page, huit exemples (voir plus bas)
+ecrans/            un réglage par page, neuf exemples (voir plus bas)
 charte.css         les couleurs, une seule fois pour toute la base
 moteur.js, .css    lit, cherche, affiche, enregistre, annule. Ne pas y toucher
 maj.js             la mise à jour des écrans en un clic
@@ -17,7 +17,7 @@ exemple/           des données inventées
 
 ## Faire les écrans d'une base
 
-1. Copier ce dossier dans le projet. Vider `ecrans/` et `menu.json`, garder `entretenir.js`.
+1. Copier ce dossier dans le projet. Vider `ecrans/` et `menu.json`, garder `entretenir.js` et, dès qu'on est plusieurs, `gerer.js`. Pour ce dernier, y ajouter un dossier `scripts/` avec `poser_droits.py`, `fabriquer_base.py` et `creer_base_grist.py` : la page en tire ses règles.
 2. Sortir la structure et les données **inventées** du prototype : `python3 scripts/exporter_donnees_test.py prototype.grist --dossier test`.
 3. Écrire un réglage par page, en partant de l'exemple le plus proche (tableau ci-dessous).
 4. `python3 assembler.py --types test/types.json`, puis `python3 tester.py --donnees test/donnees.json --types test/types.json --captures vues`.
@@ -37,6 +37,7 @@ Un widget pèse 64 Ko au plus ; un écran en pèse environ 45.
 | `annonces.js` | ce que verra le destinataire, pendant la frappe | messages |
 | `equipe.js` | un point par tâche ; un réglage qui dit ce qu'il change | équipe et délais |
 | `entretenir.js` | contrôles et gestes d'entretien | **toutes les bases** |
+| `gerer.js` | une carte par personne ; les droits posés en un clic ; les demandes d'évolution | **toutes les bases** utilisées à plusieurs |
 | `listes.js` | les listes de référence et les fonctions ; `fabriquer_base.py` la remplit d'après les tables | **toutes les bases** qui ont des listes |
 
 ## Un réglage
@@ -44,7 +45,7 @@ Un widget pèse 64 Ko au plus ; un écran en pèse environ 45.
 ```js
 ECRAN({
   nom: 'Anomalies',                                  // comme dans le menu
-  pour: '🔒 Réservé au service',                      // qui voit ces lignes
+  pour: '🔒 Réservé à l’équipe',                      // qui voit ces lignes
   role: 'Signaler un problème, le confier, puis confirmer qu’il est réparé.',
   chercher: 'Un mot, un équipement',                 // facultatif
   signe: { table: 'Equipe', colonne: 'Fonction' },   // facultatif : la fonction qui signe
@@ -71,6 +72,7 @@ Une section est une liste de cartes et sa fiche :
 | `gestes` | `[{ nom, si, faire(x, o) → actions Grist, dit, copie, signe, plein }]`. `ouvre: (x, o) => [n, { … }]` : ouvre la saisie de la section n, déjà remplie. `sur: x => '…'` : demande un second clic |
 | `outils` | `[{ nom, si(o), copie(o), dit }]` : un bouton pour toute la section, par exemple « Copier l'ordre du jour » |
 | `garder` | `(x, o)` : ne montrer que certaines lignes de la table |
+| `lecture` | `(o)` : vrai, la section se lit sans se modifier ; ni bouton, ni geste, ni fiche |
 | `relecture` | `{ par, le, auteur, champs, si, perime }` : une personne écrit, une autre signe. Corriger efface la signature |
 | `supprimer` | `true`, ou une fonction |
 | `rapide` | un nombre qui se change sur la carte, `{ c, min, max, unite }` |
@@ -129,6 +131,16 @@ return "En retard" if j < 0 else "Bientôt" if j <= 10 else "À jour"
 
 **Une base décrite dans un `.json`** n'a rien à faire de tout cela à la main : `scripts/fabriquer_base.py` fabrique ces tables, ces formules et cette colonne (`references/bases-types.md`, « Des écrans à la place des tableaux »).
 
+## Les deux tables de « Gérer la base »
+
+**Acces** : `Courriel`, `Profil` (Gestionnaire, Responsable, Contributeur, Lecteur), `Fonction` (référence à l'équipe), `Invite_le` (date), et une formule, `Situation` : `"Sans profil" if not $Profil else "À jour" if $Invite_le else "À inviter"`.
+**Evolutions** : `Demande`, `Precision`, `Fonction`, `Demandee_le`, `Etat` (À étudier, Retenue, Faite, Écartée), `Suite`.
+Les règles posées par la page viennent de `scripts/poser_droits.py`. Pour une base sans description `.json`, écrire dans `reglages.json` les tables où l'on saisit : `"saisies": ["Anomalies", …]`.
+
+## Ce qu'un écran fait d'une information cachée
+
+Grist retire une colonne cachée, et remplace une cellule cachée par `['C']`. Le moteur en fait un vide, écrit « 🔒 réservé » dans la fiche et prévient en haut de page. Il ne l'envoie jamais à l'enregistrement. `tester.py` l'essaie sur chaque écran.
+
 ## Publier, pour la mise à jour en un clic
 
 1. Augmenter `version` dans `reglages.json`, dire ce qui change dans `nouveautes.json`.
@@ -148,5 +160,5 @@ La page compare des empreintes (SHA-256). Elles prouvent qu'un fichier est arriv
 
 ## Ce qu'un écran ne peut pas faire, dans Grist
 
-- Savoir qui est connecté, retenir quelque chose d'une fois sur l'autre, ouvrir un onglet, aller à une autre page du menu.
+- Savoir qui est connecté (« Gérer la base » le déduit des lignes que Grist lui laisse voir), retenir quelque chose d'une fois sur l'autre, ouvrir un onglet, aller à une autre page du menu.
 - Protéger une donnée : seules les règles d'accès le font.

@@ -1,6 +1,6 @@
 # Des écrans, pas des tableaux
 
-[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Qui tient la base](gerer.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
 
 ![Avant : la table des équipements telle que Grist l'affiche, seize lignes et des titres de colonnes. Après : la même table en écran, avec le titre « 16 équipements : 2 en retard, 3 bientôt », douze mois d'échéances et une carte par équipement](images/ecran-avant-apres.png)
 *Les deux images montrent les mêmes seize lignes, dans le même Grist. Données inventées.*
@@ -42,6 +42,8 @@ Une base que personne n'entretient se dégrade sans bruit. Cette page est dans t
 - **les exemples à effacer**, d'un coup, avant de commencer pour de vrai ;
 - **les écrans à mettre à jour**, en un clic.
 
+Juste après elle, dès qu'on est plusieurs : **« Gérer la base »**, pour dire qui a accès, poser les droits en deux clics et noter ce qui doit évoluer. [Qui tient la base, qui voit quoi →](gerer.md)
+
 ## Mettre à jour les écrans en un clic
 Le code des écrans vit dans un dépôt : un dossier en ligne qui garde toutes les versions. La page « Entretenir la base » compare, dit ce qui change en une phrase, et remplace les écrans cochés.
 
@@ -75,7 +77,7 @@ Il vous demandera qui ouvre chaque page, et quand. Puis :
 Cet essai compte plus que tous les contrôles automatiques. Dans une base réelle, deux pages annonçaient l'une 9 questions, l'autre 12. Aucun contrôle ne l'avait vu ; une utilisatrice, en dix secondes.
 
 ## Ce qu'un écran ne fait pas
-- **Protéger.** Cacher un tableau ne le ferme pas : il faut poser les [droits d'accès](../construire-base-grist/references/droits.md).
+- **Protéger.** Cacher un tableau ne le ferme pas : il faut poser les [droits d'accès](gerer.md#3-qui-voit-quoi-).
 - **Savoir qui est connecté.** Une fonction choisie dans une liste n'est pas une signature.
 - **Remplacer une IA, ni en avoir besoin.** L'assistant aide à fabriquer l'écran. Ensuite, l'écran tourne sans aucune IA, sans abonnement, et rien ne sort de la base.
 
@@ -104,7 +106,7 @@ Un clic sur un nom ouvre la base dans le navigateur : données inventées, rien 
 ## Une base, page par page : « Subventions »
 [![La base des subventions : au menu, guichet unique, suivre les dossiers, commission, versements, organismes, rendre compte, entretenir la base. À l'écran, « 6 dossiers attendent un geste » et le chemin de chaque demande, de l'arrivée au bilan](images/base-subventions-dossiers.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)
 
-Huit pages, aucun tableau.
+Neuf pages, aucun tableau.
 
 | La page | Qui l'ouvre, et quand |
 |---|---|
@@ -114,8 +116,9 @@ Huit pages, aucun tableau.
 | Versements | la personne qui tient les comptes, une fois par semaine |
 | Organismes | toute l'équipe, quand un organisme appelle |
 | Rendre compte | la direction et les élus |
-| Entretenir la base | la personne qui la tient, chaque semaine |
-| Listes et réglages | la même personne, quand une fonction ou une liste change |
+| Entretenir la base | toute l'équipe : chaque geste a sa fonction, chaque semaine |
+| Gérer la base | le gestionnaire, quand quelqu'un arrive ou s'en va |
+| Listes et réglages | le gestionnaire, quand une fonction ou une liste change |
 
 ![La page « Commission » : « 6 dossiers prêts, 159 800 € demandés », une barre par enveloppe, et l'enveloppe Culture qui dépasserait de 10 000 € si tout était accordé](images/base-subventions-commission.png)
 *Une question par page. Ici : a-t-on encore de quoi tout accorder ?*

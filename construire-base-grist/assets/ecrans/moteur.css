@@ -28,6 +28,7 @@ h1{font-size: clamp(1.55rem, 3.1vw, 2.35rem); line-height: 1.1; font-weight: 750
 #cle span{display: flex; align-items: center; gap: .5rem;}
 #cle span::before{content: ''; width: 20px; height: 4px; border-radius: 4px; background: #e4e9ff;}
 #manque{background: var(--saumon-p); padding: .8rem 1.4rem;}
+#reserve{background: var(--jaune-p); color: var(--ocre); padding: .5rem 1.4rem; font-size: .95rem;}
 main{padding: 1.4rem max(1.4rem, calc(50vw - 620px)) 2rem;}
 input[type=search],input[type=date],main select,dialog select,textarea{font: inherit; color: var(--encre); background: var(--carte); border: 1.5px solid var(--bord); border-radius: 12px; padding: .52rem .8rem;}
 ::placeholder{color: var(--second); opacity: 1;}

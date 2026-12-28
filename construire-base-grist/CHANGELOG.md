@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 1.22.0 — 2026-12-28
+**Quatre rôles, trois tailles, des droits jusqu'à la cellule.**
+- **La taille d'abord** (`"taille"` : `seul`, `equipe`, `organisation`) : posée à l'étape 0, elle décide des droits, de la page « Gérer la base », des contrôles et des fiches. Une personne seule n'a ni profils, ni remplaçant.
+- **`references/gerer-la-base.md`** : utilisateur, responsable, gestionnaire, DSI ou hébergeur. Un seul mot par rôle, partout. Premier jour, départ.
+- **`references/maintenance-dsi.md`** : sauvegarder, restaurer, tenir Grist à jour, incidents, données de personnes, fin de vie. Première section : « Sans service informatique ».
+- **`references/droits.md`** réécrit autour de cinq questions, avec un tableau « de la réponse à la règle » et trois niveaux pour toute information sur une personne.
+- **`assets/ecrans/ecrans/gerer.js`** : accès, droits en un clic, demandes d'évolution. Tables `Acces` et `Evolutions`, fabriquées par `fabriquer_base.py`.
+- **`scripts/poser_droits.py`** : clé `cache` (table, colonne, lignes, cellules, périmètre, auteur) ; profil « Gestionnaire » ; un tableau « qui voit quoi » ; **les formules qui répètent ce qu'on cache**, suivies de proche en proche. Un contributeur peut noter un geste d'entretien fait.
+- **`scripts/fiches.py`** : utilisateurs, gestionnaire, DSI, tirées de la base.
+- **`scripts/cartographier_grist.py --vide`** : ce fichier contient-il des données ? Il compte, sans lire une valeur.
+- **Le moteur d'écrans** reconnaît une colonne, une cellule ou une table cachée, le dit, et ne l'envoie jamais à l'enregistrement. Ses textes ne supposent plus un service public.
+- **Limites** : rien ne vérifie les droits d'une base modifiée à la main dans Grist ; après une évolution, « Refaire les droits ». Un lecteur voit encore le bouton « Ajouter » : son enregistrement est refusé, avec une explication. « Planning d'équipe » et « Prêt de salles » n'ont pas l'aide intégrée des autres guichets.
+
 ## 1.21.1 — 2026-12-27
 - **« Planning en temps annualisé »** : « Relu le » porte la vraie date de lecture des textes, et non la veille de la fabrication. À retenir pour toute base qui cite un texte : une date de relecture ne s'écrit jamais en date relative (`J-1`).
 

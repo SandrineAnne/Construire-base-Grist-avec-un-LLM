@@ -38,6 +38,6 @@ Bibliothèques : `npm install pdfjs-dist@6.5.438 leaflet@1.9.4` puis copier `pdf
 Elle est plus ancienne que le cloud (version de schéma trop récente). Noter le message et la version de l'instance pour le service informatique ; ne pas tenter de modifier le fichier .grist à la main.
 
 ## 5. Après l'import
-- Faire tester chaque page par l'agent, captures à l'appui.
+- Faire tester chaque page par la personne, captures à l'appui.
 - Les corrections ultérieures se font dans l'instance de l'organisation (remplacer le code du widget) et, si le prototype cloud sert encore, dans le cloud aussi : le dire clairement.
-- Pour un outil durable partagé : prévoir un référent et un suppléant, une documentation, et la relecture du service informatique.
+- Pour un outil durable partagé : un gestionnaire et son remplaçant (`gerer-la-base.md`), les trois fiches (`scripts/fiches.py`), et la relecture du service informatique (`maintenance-dsi.md`).

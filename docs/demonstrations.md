@@ -1,6 +1,6 @@
 # Démonstrations : tout ce qu'on peut faire avec Grist, à essayer soi-même
 
-[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · **Onze bases à ouvrir** · [Technique](technique.md)
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Qui tient la base](gerer.md) · [Exemples](exemples.md) · **Onze bases à ouvrir** · [Technique](technique.md)
 
 Onze bases complètes, pensées pour des collectivités. Communes, organismes, personnes et montants sont **inventés**. Chaque base s'essaie dans le navigateur, se télécharge et se manipule sans risque ; son code complet est fourni pour la reproduire ou en faire la vôtre.
 
@@ -101,7 +101,7 @@ La même règle partout, « [des écrans, pas des tableaux](ecrans.md) », et un
 ## Ce qu'il ne faut pas lui demander
 Dit avant de commencer, pour éviter les déceptions :
 - **pas de comptabilité, de paie ni de facture à valeur légale**, pas de signature électronique ni de télétransmission. La base prépare et suit ; le logiciel financier reste le logiciel financier ;
-- **un statut n'est pas un visa** : qui peut le changer se règle par les droits d'accès de Grist, à poser et à tester ;
+- **un statut n'est pas un visa** : qui peut le changer se règle par les [droits d'accès](gerer.md), à poser et à tester ;
 - **les courriels automatiques** demandent un outil à côté ou les automatisations de Grist, selon la version ;
 - **le volume** : à l'aise jusqu'à quelques dizaines de milliers de lignes par base ; la formule gratuite de Grist en ligne s'arrête à 5 000 ;
 - **les données sensibles** passent d'abord par le délégué à la protection des données.
@@ -160,7 +160,9 @@ Dit avant de commencer, pour éviter les déceptions :
 | **Faire vivre** | | |
 | Refondre une base existante sans perdre une fonction | méthode | [`refonte-base-existante.md`](../construire-base-grist/references/refonte-base-existante.md) |
 | Reporter une évolution sans perdre une ligne | méthode et outil | [`maintenance-base-en-service.md`](../construire-base-grist/references/maintenance-base-en-service.md) |
-| Fiche d'une page pour les utilisateurs | toutes | `fiche_utilisateur.py` |
+| Fiches pour les utilisateurs, le gestionnaire et l'informatique | toutes | `fiches.py` |
+| Accès ouverts et fermés, droits posés en deux clics, jusqu'à la case ; demandes d'évolution | toutes | « Gérer la base » |
+| Une information cachée à certains, et l'écran qui le dit | `sante-etudiants-professionnels` | clé `droits`, `cache` |
 
 ![Carte de sites fictifs : la couleur dit si un contrôle est en retard, un rapport manquant, ou si tout est à jour](images/base-batiments-carte.png)
 

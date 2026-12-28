@@ -1,6 +1,6 @@
 # Cas d'usage : le budget d'une collectivité, suivi et préparé avec ses directions
 
-[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
+[Accueil](../README.md) · [Découvrir](decouvrir.md) · [Construire sa base](construire.md) · [Qui tient la base](gerer.md) · [Exemples](exemples.md) · [Onze bases à ouvrir](demonstrations.md) · [Technique](technique.md)
 
 **Le problème.** Le logiciel financier sait tout, mais seules les finances l'ouvrent. Les directions suivent leurs crédits dans des tableaux, redemandent les chiffres, découvrent en novembre une ligne dépassée. À chaque décision modificative, les demandes arrivent dans dix fichiers, et la synthèse pour les élus se refait à la main.
 
@@ -66,6 +66,6 @@ Les écrans n'ont aucun réglage dans le code et n'utilisent aucune bibliothèqu
 ## Avant de se lancer
 - **La base ne remplace pas le logiciel financier.** Elle lit une extraction et n'y renvoie rien.
 - **Un budget non voté est un document préparatoire.** Choisir où héberger la base et qui y inviter avant d'y mettre de vrais chiffres.
-- **Aucun droit n'est posé dans le modèle**, mais les règles sont prêtes : finances, correspondants de direction, lecteurs. À poser d'une commande et à essayer avant d'ouvrir ([comment](../construire-base-grist/references/droits.md)).
+- **Aucun droit n'est posé dans le modèle**, mais les règles sont prêtes : finances, correspondants de direction, lecteurs. À poser en deux clics, page « Gérer la base », et à essayer avant d'ouvrir ([comment](gerer.md)).
 - **Les rapports Word** suivent la forme d'un conseil départemental. Une commune garde les synthèses et adapte les rapports.
 - Essayé sur Grist 1.7.23 auto-hébergé. Pas encore éprouvé avec les extractions de tous les logiciels financiers : si une colonne n'est pas reconnue, [le dire ici](../../../issues) (compte GitHub gratuit nécessaire), sans joindre de vraies données.

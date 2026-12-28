@@ -5,7 +5,7 @@
 ## Règles constantes
 - **Sur le poste ou dans l'instance cible uniquement.** L'assistant en ligne ne demande jamais les fichiers de données ; il lit seulement les messages des scripts, conçus pour ne contenir aucun nom.
 - **Toujours dans cet ordre** : diagnostic (rien n'est écrit) → essai sur quelques lignes → conversion complète → **contrôle et remise en forme (`preparer_import.py`)** → import en simulation → import → contrôles.
-- **Partir du principe que les données sont de mauvaise qualité.** Ce n'est pas à l'agent de tout nettoyer avant de commencer : le contrôle corrige ce qui est sûr et ne lui pose qu'une question par valeur douteuse.
+- **Partir du principe que les données sont de mauvaise qualité.** Ce n'est pas à la personne de tout nettoyer avant de commencer : le contrôle corrige ce qui est sûr et ne lui pose qu'une question par valeur douteuse.
 - **Données sensibles** (santé, social, mineurs, sanctions…) : signaler à l'utilisateur d'en parler au délégué à la protection des données (DPO) avant l'ouverture de la base à tous ; par exemple, des codes d'absence pour raison de santé visibles de tous les collègues.
 - **Après l'import** : supprimer les fichiers intermédiaires (CSV, rapports détaillés, anomalies).
 - **Corriger à la source** (fichier d'origine, table de référence) puis relancer, plutôt que de retoucher dans Grist ligne par ligne.
@@ -40,7 +40,7 @@ Les codes et valeurs non reconnus ne sont jamais perdus : ils sont gardés en «
 | Nombres avec unité ou séparateurs (« 1 234,50 € », 1.234,50) | Remis au format ; « environ 300 » : signalé |
 | Cases à cocher (Oui, x, O, 1, vrai…) | vrai / faux ; « peut-être » : signalé |
 | Valeur de liste ou nom de référence écrit autrement (casse, accents, espaces) | Réécrit exactement comme dans la base |
-| Valeur inconnue ou proche (« extincteur » pour « Extincteurs ») | Proposition dans `correspondances.csv` ; l'agent décide une fois par valeur, la décision est gardée aux passages suivants |
+| Valeur inconnue ou proche (« extincteur » pour « Extincteurs ») | Proposition dans `correspondances.csv` ; la personne décide une fois par valeur, la décision est gardée aux passages suivants |
 | Accents abîmés (CollÃ¨ge), espaces insécables ou invisibles | Réparés |
 | Lignes identiques | Une seule gardée |
 | Même chose deux fois avec des détails différents (`--cle`), deux lignes de même nom dans une table de référence | Signalé : à trancher dans la source (sinon les références seraient ambiguës) |
@@ -49,11 +49,11 @@ Les codes et valeurs non reconnus ne sont jamais perdus : ils sont gardés en «
 
 Sorties, dans `import_pret/` : un CSV propre par table (dans l'ordre d'import), `rapport.md` **sans aucune valeur des données** (comptes, colonnes, numéros de ligne, quoi faire), `a_corriger.csv` et `correspondances.csv` (avec les valeurs, à garder sur le poste). Code de sortie 0 = prêt à importer.
 
-Accompagner l'agent (guide `assets/reprise/guide-import-tableurs-modele.md`) :
+Accompagner la personne (guide `assets/reprise/guide-import-tableurs-modele.md`) :
 - lui faire lire le rapport, pas le détail ; l'assistant ne commente que le rapport ;
 - trancher **par valeur** dans `correspondances.csv` (copier la proposition si elle est juste ; laisser vide si on ne sait pas), corriger **à la source** ce qui touche une ligne, relancer jusqu'à « Prêt à importer » ;
 - ne pas viser zéro à tout prix : une valeur laissée sans réponse sera rouge dans Grist, facile à retrouver ; l'important est qu'aucune ne passe par inattention ;
-- faire trancher les vrais cas nouveaux (une catégorie qui manque) par le référent, qui l'ajoute à la base avant de relancer.
+- faire trancher les vrais cas nouveaux (une catégorie qui manque) par le gestionnaire, qui l'ajoute à la base avant de relancer.
 
 ## 2 ter. Sans Python : les trois outils du navigateur
 Quand Python ne peut pas être installé sur le poste, ou pour **verser un classeur Excel dans une table qui existe déjà** (reprise d'un historique, fichier tenu en parallèle) : trois pages HTML autonomes, dans `assets/outils-navigateur/`. Elles s'ouvrent par un double-clic, fonctionnent sans connexion (la page interdit toute requête réseau) et ne modifient jamais les fichiers d'origine.
@@ -61,7 +61,7 @@ Quand Python ne peut pas être installé sur le poste, ou pour **verser un class
 **1. Préparer le classeur : `atelier-excel.html`**
 Six outils dans une page. Aucun ne modifie l'original ; aucun ne connaît la base Grist (c'est le rôle du Comparateur).
 
-| Ce que dit l'agent | Outil | À savoir |
+| Ce que dit la personne | Outil | À savoir |
 |---|---|---|
 | « Excel le répare », « il y a des doublons, des dates bizarres » | **Diagnostic** | Analyse, propositions, correction, deuxième vérification, comparaison avant / après, liste à faire dans Excel, export. Seules les corrections « sûres » (une seule lecture possible) sont cochées d'office ; doublons et écritures différentes se valident un par un ; le total des nombres est rapproché |
 | « Est-ce qu'il manque quelque chose ? » | **Avant envoi** | Cases obligatoires vides, courriels et SIRET mal formés, erreurs de formule ; copie annotée ou liste. Contrôle la forme, pas l'existence |
@@ -79,7 +79,7 @@ Mêmes règles que `preparer_import.py` (un test compare les deux, valeur par va
 Il ne regarde pas les lignes déjà dans la base : pour compléter une table remplie, prendre le Comparateur.
 
 **3. Compléter une table déjà remplie : `comparateur-grist-excel.html`**
-| Étape | Ce que fait l'agent | Ce que fait l'outil |
+| Étape | Ce que fait la personne | Ce que fait l'outil |
 |---|---|---|
 | Fichiers | Télécharge le document depuis Grist (« Télécharger le document », fichier .grist) et dépose le classeur ; coche les onglets ; indique la ligne des titres | Propose la table dont les colonnes ressemblent le plus aux titres d'Excel |
 | Réglage | Choisit « Générique » ou un réglage métier ; peut charger le sien (.json) | Applique alias de titres, correspondance des colonnes, clé, contrôles |
@@ -91,7 +91,7 @@ Le classeur produit contient la feuille `Import_<table>` (titres de Grist, sans 
 
 **Le réglage** (fichier .json enregistré par l'outil) ne contient que des noms de tables et de colonnes et des règles, jamais de données : on peut le partager et le ranger avec la base. Règles disponibles : `obligatoire` (colonnes à remplir), `perime` (valeur à clôturer quand la date est passée, ligne excluable), `serie` (« Participant 1 … 10 » et leur information associée : trous, doublons, plafond, nom suspect ; comparée comme un ensemble), `couple` (deux colonnes qui doivent exister ensemble dans une table, par exemple salle × commune). Format commenté en tête de `outils-navigateur/comparateur-grist-excel/src/profils.js` dans le dépôt.
 
-**Accompagner sans voir** : l'agent donne les nombres des cartes de synthèse et les intitulés des alertes (« 3 lignes en double », « 15 valeurs introuvables dans Habitants ») ; l'assistant explique quoi faire, sans demander les valeurs. Les fichiers exportés contiennent les données : à ranger puis supprimer comme les sources.
+**Accompagner sans voir** : la personne donne les nombres des cartes de synthèse et les intitulés des alertes (« 3 lignes en double », « 15 valeurs introuvables dans Habitants ») ; l'assistant explique quoi faire, sans demander les valeurs. Les fichiers exportés contiennent les données : à ranger puis supprimer comme les sources.
 
 **Adapter l'apparence à une organisation** : un fichier d'identité (nom, référent, contact, couleurs) et la commande d'assemblage, dans `outils-navigateur/README.md` du dépôt.
 

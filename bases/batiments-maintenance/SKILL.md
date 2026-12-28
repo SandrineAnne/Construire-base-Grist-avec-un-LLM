@@ -27,11 +27,13 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 | Contrôles | ce qui se passe | 13 | 2 |
 | Échéances de contrôle | suivi | 12 | 9 |
 | Anomalies | alertes | 11 | – |
+| Accès | ce qu'on suit | 6 | 1 |
+| Demandes d’évolution | ce qui se passe | 7 | – |
 | Fonctions | liste de réglage | 2 | – |
 | Contrôles | suivi | 8 | 4 |
 | Entretien | ce qui se passe | 9 | 2 |
 
-Écrans : « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 📅 CE QUI ARRIVE » (`ecrans/ce-qui-arrive.html`) ; « 🔹 Anomalies » (`ecrans/anomalies.html`) ; « Lire un rapport PDF » (`ecrans/lire-un-rapport-pdf.html`) ; « 🏫 CONNAÎTRE UN SITE » (`ecrans/connaitre-un-site.html`) ; « Visite de sécurité » (`ecrans/visite-de-securite.html`) ; « Relevé sur place » (`ecrans/releve-sur-place.html`) ; « Carte des sites » (`ecrans/carte-des-sites.html`) ; « RENDRE COMPTE » (`ecrans/rendre-compte.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
+Écrans : « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 📅 CE QUI ARRIVE » (`ecrans/ce-qui-arrive.html`) ; « 🔹 Anomalies » (`ecrans/anomalies.html`) ; « Lire un rapport PDF » (`ecrans/lire-un-rapport-pdf.html`) ; « 🏫 CONNAÎTRE UN SITE » (`ecrans/connaitre-un-site.html`) ; « Visite de sécurité » (`ecrans/visite-de-securite.html`) ; « Relevé sur place » (`ecrans/releve-sur-place.html`) ; « Carte des sites » (`ecrans/carte-des-sites.html`) ; « RENDRE COMPTE » (`ecrans/rendre-compte.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔐 GÉRER LA BASE » (`ecrans/gerer-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
 Actions du guichet : « voir », « controle », « anomalie », « equipement », « site », « suivre », « importer », « dossier ».
 
 ## Déroulé
@@ -52,7 +54,8 @@ Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qu
 3. Vos sites ont-ils un code et des coordonnées ?
 4. Que se passe-t-il quand une anomalie est signalée ?
 5. Avez-vous déjà un tableau ? Quels sont ses titres de colonnes ?
-6. Qui saisira, qui regardera seulement ?
+6. Qui saisira, qui regardera seulement ? Y a-t-il une information que quelqu'un, ici, ne devrait pas voir ? Laquelle, qui, dans quel cas ? (`references/droits.md`)
+7. Qui tiendra la base dans un an, et qui remplacera cette personne ? (`references/gerer-la-base.md`)
 
 Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écrans, qui fait quoi. Attendre l'accord. Pour creuser : `references/questionnaire.md`.
 
@@ -72,20 +75,21 @@ Le format complet et les pièges : `references/bases-types.md`.
 ### 4. Fabriquer et faire essayer
 ```bash
 python3 scripts/fabriquer_base.py assets/bases-types/ma-base.json --serveur https://… --espace 12345
-python3 scripts/fiche_utilisateur.py assets/bases-types/ma-base.json -o fiche.html
+python3 scripts/fiches.py assets/bases-types/ma-base.json --dossier fiches
 ```
-Sans clé d'API : garder la base importée et la modifier dans Grist (listes, libellés), puis coller les écrans modifiés (menu ⋯ de la vue, « Edit source »). Donner à la personne trois choses à essayer et le résultat attendu.
+Sans clé d'API : garder la base importée et la modifier dans Grist (listes, libellés), puis coller les écrans modifiés (menu ⋯ de la vue, « Edit source »). Donner à la personne trois choses à essayer et le résultat attendu. Trois fiches sortent du même fichier : utilisateurs, gestionnaire, DSI.
 
 ### 5. Reprendre les vraies données
 Sur le poste de la personne, dans l'instance de son organisation, base fabriquée avec `--sans-donnees` : `references/reprise-donnees.md`. `scripts/modeles_import.py` donne un fichier vide par table ; `scripts/preparer_import.py` contrôle avant tout import, et son `rapport.md`, sans donnée, est le seul fichier à lire.
 
 ### 6. Ouvrir à l'équipe
-Aucun droit n'est posé dans la base livrée. Montrer à la personne ce que chacun pourra faire, en discuter, puis poser les règles :
+Aucun droit n'est posé dans la base livrée. Écrire les réponses de l'étape 2 dans la clé `droits`, puis montrer à la personne ce que chacun pourra faire, et ce qu'une formule laisserait voir :
 ```bash
 python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --simulation
-python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --serveur https://… --doc IDENTIFIANT --responsable prenom.nom@exemple.fr
 ```
-Un formulaire ou une page masquée simplifie, mais ne protège pas. Essayer avec un compte de chaque profil avant d'inviter (`references/droits.md`). Informatique interne : `references/fiche-service-informatique.md`.
+Dans la base, page « Gérer la base » : **« Poser les droits »**, en deux clics, sans clé. Un formulaire, une page masquée ou un tableau rangé dans « Données source » simplifie, mais ne protège pas. Essayer avec un compte de chaque profil avant d'inviter (`references/droits.md`).
+
+Le premier jour du gestionnaire se fait avec lui (`references/gerer-la-base.md`). La DSI reçoit sa fiche et `references/maintenance-dsi.md` ; avant l'installation, `references/fiche-service-informatique.md`.
 
 ## À dire avant de se lancer
 - La base rappelle les échéances ; la liste des contrôles obligatoires reste à établir avec votre préventeur.

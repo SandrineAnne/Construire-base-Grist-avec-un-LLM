@@ -1,7 +1,8 @@
 {
  "base": "Subventions, de la demande au bilan (démo)",
- "version": "2.1.0",
+ "version": "2.2.0",
  "nouveautes": [
+  {"version": "2.2.0", "date": "2026-12-28", "dit": ["« Gérer la base » : qui a accès, avec quel profil, et ce qui doit évoluer.", "Les droits se posent en un clic, sans commande ni clé.", "Chacun peut noter un geste d'entretien fait ; seuls les gestionnaires et les responsables changent la liste."]},
   {
    "version": "2.1.0",
    "date": "2026-12-27",
@@ -264,7 +265,7 @@
   {
    "geste": "Revoir qui a accès",
    "pourquoi": "Les équipes changent, les accès restent.",
-   "comment": "Dans Grist, icône de partage, puis « Gérer les accès ».",
+   "comment": "« Gérer la base » : fermer l'accès des personnes parties, puis les retirer aussi du partage de Grist.",
    "tous_les": 180,
    "fonction": 4,
    "suppleant": 1,
@@ -291,7 +292,7 @@
     "alias": {},
     "aide": {
      "appli": "guichet-subventions",
-     "referent": "le référent de la base",
+     "referent": "le gestionnaire de la base",
      "confidentialite": "Le guichet lit et écrit dans cette base Grist avec le compte et les droits de la personne connectée. L’aide et l’assistant ne lisent aucune donnée et n’envoient rien.",
      "synonymes": [["dossier", "demande", "subvention"], ["bilan", "compte rendu", "justificatif"], ["verser", "payer", "mandater"]],
      "questions": [
@@ -531,6 +532,12 @@
    "ecran": "entretenir.js",
    "table": "Controles_base",
    "dit": "Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples"
+  },
+  {
+   "page": "🔐 GÉRER LA BASE",
+   "ecran": "gerer.js",
+   "table": "Acces",
+   "dit": "Qui a accès, avec quel profil, et ce qui doit évoluer"
   },
   {
    "page": "🔹 Listes et réglages",

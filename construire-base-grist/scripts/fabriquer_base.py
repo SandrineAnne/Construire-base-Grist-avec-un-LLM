@@ -23,7 +23,9 @@ puis --controle. Le fichier contient :
                      du .json, ou « entretenir.js », commun à toutes les bases) ; « dans: 1 » range la page sous la précédente
   menu.sans_tableaux true : aucun tableau dans le menu, chaque geste a son écran (la règle : references/ecrans.md)
   menu.premier       sinon : les tables laissées au premier niveau ; les autres sont rangées sous « Pour aller plus loin »
-  equipe             les fonctions du service, jamais des noms : ["Instruction", …]
+  taille             qui s'en sert : "seul" (une personne : ni profils, ni page « Gérer la base »), "equipe" (quelques personnes, sans service informatique)
+                     ou "organisation" (par défaut). Elle décide des pages, des contrôles et des fiches (references/gerer-la-base.md)
+  equipe             les fonctions de l'équipe, jamais des noms : ["Instruction", …] ; pour une personne seule, ["Moi"] suffit
   controles          ce qui doit rester vrai : { cle, controle, que_faire, gravite, formule } ; la formule rend la liste de ce qui cloche
   entretien          les gestes à refaire : { geste, pourquoi, comment, tous_les, fonction, suppleant, fait_le }
                      Ces trois clés fabriquent les tables de « Entretenir la base », et une colonne « Exemple » qui permet de tout effacer d'un clic
@@ -44,6 +46,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -64,24 +67,57 @@ TECHNIQUES = {'Modeles_import': [('Titres', 'Text'), ('Cible', 'Text'), ('Corres
               'Imports': [('Date_import', 'Date'), ('Fichier', 'Text'), ('Dossier', 'Text'), ('Empreinte', 'Text'), ('Bilan', 'Text'), ('Verifie', 'Bool')]}
 
 
+TAILLES = ('seul', 'equipe', 'organisation')
+PROFILS = {'Gestionnaire': 'orange', 'Responsable': 'bleu', 'Contributeur': 'vert', 'Lecteur': 'gris'}     # les mêmes que dans poser_droits.py
+# Deux contrôles de plus dans chaque base. Ils comptent, sans jamais citer une adresse : tout le monde lit cette page.
+GESTION = [
+    {'cle': 'gestion', 'controle': 'Deux personnes au moins tiennent la base', 'que_faire': '« Gérer la base » : donner le profil « Gestionnaire » à une seconde personne.', 'gravite': 'À suivre',
+     'formule': 'n = len(Acces.lookupRecords(Profil="Gestionnaire"))\nreturn [] if n > 1 else ["une seule personne, et personne pour la remplacer"] if n else ["personne"]'},
+    {'cle': 'acces', 'controle': "Chaque personne n'est inscrite qu'une fois, avec un profil", 'que_faire': '« Gérer la base » : compléter le profil, fermer l\'accès en double.', 'gravite': 'À corriger',
+     'formule': 'L = [(a.Courriel or "").strip().lower() for a in Acces.all]\nn, d = len([a for a in Acces.all if not a.Profil]), len(L) - len(set(L))\nreturn (["sans profil : %d" % n] if n else []) + (["en double : %d" % d] if d else [])'}]
+
+
+def gerer(b, D):
+    """Les deux tables de « Gérer la base » : qui a accès, et ce qui doit évoluer. Leurs lignes d'exemple viennent des fonctions de l'équipe."""
+    propre = lambda v: v.replace("'", '’'); court = lambda t: re.sub(r'[^a-z]+', '-', unicodedata.normalize('NFKD', t.replace('’', "'").lower()).encode('ascii', 'ignore').decode()).strip('-')
+    per = ((b.get('droits') or {}).get('perimetre') or {}).get('table'); situation = {'Sans profil': 'rouge', 'À inviter': 'orange', 'À jour': 'vert'}; etat = {'À étudier': 'orange', 'Retenue': 'bleu', 'Faite': 'vert', 'Écartée': 'gris'}
+    b['tables'] += [
+        {'id': 'Acces', 'role': 'objet', 'libelle': 'Accès', 'description': 'Qui a accès, et avec quel profil. Une personne absente de cette liste ne voit rien, une fois les droits posés.', 'colonnes': [
+            {'id': 'Courriel', 'libelle': 'Adresse de connexion', 'type': 'Text', 'cle': True}, {'id': 'Profil', 'libelle': 'Profil', 'type': 'Choice', 'choix': list(PROFILS), 'couleurs': PROFILS},
+            *([{'id': 'Perimetre', 'libelle': 'Périmètre', 'type': 'Ref:' + per}] if per else []), {'id': 'Fonction', 'libelle': 'Fonction', 'type': 'Ref:Equipe'}, {'id': 'Invite_le', 'libelle': 'Invitée dans Grist le', 'type': 'Date'},
+            {'id': 'Situation', 'libelle': 'Situation', 'type': 'Choice', 'choix': list(situation), 'couleurs': situation, 'formule': '"Sans profil" if not $Profil else "À jour" if $Invite_le else "À inviter"'}]},
+        {'id': 'Evolutions', 'role': 'evenement', 'libelle': 'Demandes d’évolution', 'description': 'Ce que l’équipe voudrait voir changer dans la base, et ce qui a été décidé.', 'colonnes': [
+            {'id': 'Demande', 'libelle': 'La demande', 'type': 'Text', 'cle': True}, {'id': 'Precision', 'libelle': 'Un exemple, inventé', 'type': 'Text'}, {'id': 'Fonction', 'libelle': 'Qui le demande', 'type': 'Ref:Equipe'},
+            {'id': 'Demandee_le', 'libelle': 'Demandée le', 'type': 'Date'}, {'id': 'Etat', 'libelle': 'État', 'type': 'Choice', 'choix': list(etat), 'couleurs': etat}, {'id': 'Suite', 'libelle': 'Ce qui a été décidé', 'type': 'Text'}]}]
+    revoir = next((e for e in b['entretien'] if 'accès' in e['geste']), b['entretien'][0]); tiennent = [b['equipe'][f - 1] if isinstance(f, int) else f for f in (revoir.get('fonction'), revoir.get('suppleant')) if f]
+    D['Acces'] = [{'Courriel': court(f) + '@exemple.fr', 'Profil': 'Gestionnaire' if f in tiennent else 'Responsable' if f.startswith('Responsable') else 'Contributeur', 'Fonction': propre(f), 'Invite_le': 'J-60', **({'Perimetre': 1} if per and f not in tiennent and not f.startswith('Responsable') else {})} for f in b['equipe']] \
+        + [{'Courriel': 'direction@exemple.fr', 'Profil': 'Lecteur'}]
+    D['Evolutions'] = [{'Demande': 'Voir les retards site par site', 'Precision': 'Site A : 3 retards. Site B : aucun.', 'Fonction': propre(b['equipe'][0]), 'Demandee_le': 'J-12', 'Etat': 'Retenue', 'Suite': 'À faire avec la prochaine mise à jour.'},
+                       {'Demande': 'Ajouter le numéro de téléphone', 'Fonction': propre(b['equipe'][-1]), 'Demandee_le': 'J-3', 'Etat': 'À étudier'}]
+
+
 def etendre(base):
-    """Ajoute à la description ce que « equipe », « controles » et « entretien » résument : trois tables remplies et la colonne « Exemple »."""
+    """Ajoute à la description ce que « equipe », « controles » et « entretien » résument : les tables d'« Entretenir la base » et de « Gérer la base », et la colonne « Exemple »."""
     if 'controles' not in base:
         return base
-    b = json.loads(json.dumps(base)); D = b.setdefault('donnees_fictives', {}); exemples = [t for t in b['tables'] if t.get('role') != 'referentiel']
+    b = json.loads(json.dumps(base)); D = b.setdefault('donnees_fictives', {}); seul = b.get('taille') == 'seul'
+    b.setdefault('equipe', ['Moi'] if seul else ['À nommer'])               # « À nommer » : le contrôle le refuse
+    if not seul:
+        gerer(b, D)
+    exemples = [t for t in b['tables'] if t.get('role') != 'referentiel']
     for t in exemples:
         t['colonnes'].append({'id': 'Exemple', 'libelle': 'Exemple inventé', 'type': 'Bool'})
         for l in D.get(t['id'], []):
             l['Exemple'] = True
     texte = lambda i, l: {'id': i, 'libelle': l, 'type': 'Text'}; corps = []
     noms = [(t['id'], next((c['id'] for c in t['colonnes'] if c.get('cle')), t['colonnes'][0]['id'])) for t in exemples]
-    C = b['controles'] + [{'cle': 'exemples', 'controle': "Il ne reste aucune ligne d'exemple", 'que_faire': 'Quand on commence pour de vrai : « Effacer tous les exemples ». Un exemple dont une vraie ligne se sert reste.', 'gravite': 'À suivre',
+    C = b['controles'] + ([] if seul else GESTION) + [{'cle': 'exemples', 'controle': "Il ne reste aucune ligne d'exemple", 'que_faire': 'Quand on commence pour de vrai : « Effacer tous les exemples ». Un exemple dont une vraie ligne se sert reste.', 'gravite': 'À suivre',
                            'formule': 'return ' + ' + '.join(f'["%s" % x.{c} for x in {t}.lookupRecords(Exemple=True)]' for t, c in noms)}]
     for c in C:
         corps.append(f'if $Cle == "{c["cle"]}":\n' + '\n'.join('  ' + l for l in c['formule'].split('\n')))
     etat = {'À corriger': 'rouge', 'À suivre': 'orange', 'Tout va bien': 'vert'}; rythme = {'En retard': 'rouge', 'Première fois': 'orange', 'Bientôt': 'orange', 'À jour': 'vert', 'À la demande': 'gris'}
     b['tables'] += [
-        {'id': 'Equipe', 'role': 'referentiel', 'libelle': 'Fonctions', 'ajouter': 'Ajouter une fonction', 'description': 'Les fonctions du service, jamais des noms.', 'colonnes': [dict(texte('Fonction', 'Fonction'), cle=True), {'id': 'Ne_sert_plus', 'libelle': 'Ne sert plus', 'type': 'Bool'}]},
+        {'id': 'Equipe', 'role': 'referentiel', 'libelle': 'Fonctions', 'ajouter': 'Ajouter une fonction', 'description': 'Les fonctions de l’équipe, jamais des noms.', 'colonnes': [dict(texte('Fonction', 'Fonction'), cle=True), {'id': 'Ne_sert_plus', 'libelle': 'Ne sert plus', 'type': 'Bool'}]},
         {'id': 'Controles_base', 'role': 'suivi', 'libelle': 'Contrôles', 'description': 'Ce qui doit rester vrai. Rempli de formules : ne rien y écrire.', 'colonnes': [
             dict(texte('Controle', 'Ce qui doit être vrai'), cle=True), texte('Cle', 'Clé'), texte('Que_faire', 'Que faire'), {'id': 'Gravite', 'libelle': 'Gravité', 'type': 'Choice', 'choix': ['À corriger', 'À suivre']},
             {'id': 'Constat', 'libelle': 'Constat', 'type': 'Any', 'formule': '\n'.join(corps) + '\nreturn []'}, {'id': 'Nombre', 'libelle': 'Nombre', 'type': 'Int', 'formule': 'len($Constat or [])'},
@@ -126,7 +162,7 @@ def tables_des_ecrans(base, dossier):
 
 
 def listes(base, dossier):
-    """La page « Listes et réglages » : chaque liste de référence sans écran à elle, puis les fonctions du service. Tout vient de la description."""
+    """La page « Listes et réglages » : chaque liste de référence sans écran à elle, puis les fonctions de l'équipe. Tout vient de la description."""
     a_part, T, L = tables_des_ecrans(base, dossier), {t['id']: t for t in base['tables']}, []; cle = lambda t: next((c['id'] for c in t['colonnes'] if c.get('cle')), t['colonnes'][0]['id']); propre = lambda s: s.replace("'", '’')
     genre = {'Text': 'texte', 'Int': 'nombre', 'Numeric': 'nombre', 'Bool': 'case', 'Date': 'date', 'Choice': 'choix', 'ChoiceList': 'puces', 'Ref': 'choix'}
     for t in base['tables']:
@@ -144,17 +180,24 @@ def listes(base, dossier):
     return L
 
 
+def gestion(base):
+    """La page « Gérer la base » : les règles de poser_droits.py, tirées de la même description."""
+    import poser_droits                                                    # ici seulement : poser_droits.py se sert aussi de ce fichier
+    return poser_droits.pour_ecran(base)
+
+
 def code_ecran(w, base, dossier, ident):
     """Le fichier d'un écran : le réglage de la base, dans le moteur commun. « base » est la description étendue."""
     types = {t['id']: {c['id']: c['type'].split(':')[0] for c in t['colonnes']} for t in base['tables']}; q = reglage_ecran(w['ecran'], dossier).read_text(encoding='utf-8')
-    return moteur().une_page(q, w['ecran'], {'version': base.get('version', '1.0.0'), 'adresse': base.get('adresse', f'{SITE}{ident}/ecrans/')}, types, exemples(base), listes=listes(base, dossier) if '__LISTES__' in q else ())
+    return moteur().une_page(q, w['ecran'], {'version': base.get('version', '1.0.0'), 'adresse': base.get('adresse', f'{SITE}{ident}/ecrans/')}, types, exemples(base), listes=listes(base, dossier) if '__LISTES__' in q else (), gestion=gestion(base) if '__GESTION__' in q else None)
 
 
 def code_page(w, base, dossier, ident):
     """Le code d'une page, tel qu'il est posé dans la base : un écran, ou un modèle réglé, dans la charte des écrans si la base n'a pas de tableau au menu."""
     if 'ecran' in w:
         return code_ecran(w, base, dossier, ident)
-    h = code_widget(w['modele'], w.get('config'), dossier)
+    h = code_widget(w['modele'], w.get('config'), dossier); api = '<script src="grist-plugin-api.js"></script>'; assert api in h, w['modele']
+    h = h.replace(api, api + '\n' + RESERVE, 1)
     return habiller(h, w['modele'], w['page'], w.get('dit', '')) if base.get('menu', {}).get('sans_tableaux') else h
 
 
@@ -196,6 +239,12 @@ def code_widget(modele, config, dossier=None):
     return html[:m.start()] + bloc + html[m.end():]
 
 
+# Une cellule que les droits cachent arrive sous la forme ['C'], une colonne cachée n'arrive pas, et son nom est effacé de la structure.
+# Les modèles la liraient comme un texte ou une panne : ces lignes en font une case vide, et le disent à la personne.
+RESERVE = """<script>(function () { var d = window.grist && grist.docApi, lire = d && d.fetchTable, dit = false; if (!lire) return;
+  function dire() { if (dit || !document.body) return; dit = true; var p = document.createElement('p'); p.setAttribute('role', 'note'); p.style.cssText = 'margin:0;padding:8px 16px;background:#fff4c2;color:#5c4a00;font:14px/1.4 Arial,sans-serif'; p.textContent = '\\uD83D\\uDD12 Ce profil ne voit pas tout. Ici, un vide ou un z\\u00e9ro peut \\u00eatre une information r\\u00e9serv\\u00e9e.'; document.body.insertBefore(p, document.body.firstChild); }
+  d.fetchTable = function (t) { return lire.apply(d, arguments).then(function (T) { Object.keys(T).forEach(function (c) { if (c === 'id' || !Array.isArray(T[c])) return; T[c] = T[c].map(function (v) { if (Array.isArray(v) && v[0] === 'C') { dire(); return null; } return v; }); }); return T; }); };
+  lire.call(d, '_grist_Tables_column').then(function (C) { if (C.colId.indexOf('') >= 0) dire(); }, function () {}); })();</script>"""
 MEME_HABIT = {'statistiques.html': 'indicateurs.html', 'carte-seances.html': 'carte-etiquettes.html'}
 SANS_TITRE = {'analyseur-pdf.html'}                                       # ces modèles n'ont pas de bandeau : la page en reçoit un
 
@@ -225,7 +274,7 @@ def controler(base, dossier):
     """Ce que valider_schema.py ne voit pas : widgets, guichet et données fictives. Renvoie la liste des erreurs."""
     err, tables = [], {t['id']: {c['id']: c for c in t['colonnes']} for t in base['tables']}
     a_col = lambda t, c, ou: err.append(f'{ou} : colonne « {t}.{c} » inconnue.') if t in tables and c not in tables[t] else None
-    a_table = lambda t, ou: t in tables or t in TECHNIQUES or err.append(f'{ou} : table « {t} » inconnue.')
+    a_table = lambda t, ou: t in tables or t in TECHNIQUES or t.startswith('_grist_') or err.append(f'{ou} : table « {t} » inconnue.')
     for w in base.get('widgets', []):
         ou = f'Page « {w.get("page")} »'
         if 'ecran' in w:
@@ -300,9 +349,15 @@ def controler(base, dossier):
                 err.append(f'Guichet : action « {x} » inconnue dans les groupes.')
         for t, c in g['affichage'].items():
             a_table(t, 'Guichet, affichage'); a_col(t, c, 'Guichet, affichage')
+    if base.get('equipe') == ['À nommer']:
+        err.append('« equipe » manque : écrire les fonctions des personnes, comme "Accueil" ou "Trésorier", jamais des noms.')
+    if base.get('taille', 'organisation') not in TAILLES:
+        err.append(f'« taille » : {" ou ".join(TAILLES)}, pas « {base["taille"]} ».')
     if base.get('menu', {}).get('sans_tableaux'):
         if not any(w.get('ecran') == 'entretenir.js' for w in base['widgets']):
             err.append('Menu : la page « Entretenir la base » manque.')
+        if any(w.get('ecran') == 'gerer.js' for w in base['widgets']) == (base.get('taille') == 'seul'):
+            err.append('Menu : la page « Gérer la base » manque (ou écrire "taille": "seul" si une seule personne s\'en sert).' if base.get('taille') != 'seul' else 'Menu : base pour une personne seule, retirer la page « Gérer la base » ; ou retirer "taille" si d\'autres s\'en servent.')
         vus = {w['table'] for w in base['widgets']} | {t for w in base['widgets'] if w.get('modele') == 'guichet.html' for a in w['config']['actions'] for t in [a.get('table')] if t}
         vus |= tables_des_ecrans(base, dossier) | ({t['id'] for t in base['tables'] if t.get('role') == 'referentiel'} if any(w.get('ecran') == 'listes.js' for w in base['widgets']) else set())
         propres = ''.join(chemin_widget(w['modele'], dossier).read_text(encoding='utf-8') for w in base['widgets'] if '/' in w.get('modele', '')); vus |= {t for t in tables if re.search(rf'["\']{t}["\']', propres)}   # les tables lues par un écran propre à la base

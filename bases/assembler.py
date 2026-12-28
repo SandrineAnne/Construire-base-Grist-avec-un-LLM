@@ -35,9 +35,13 @@ ECRANS = {'guichet.html': 'La page d\'entrée : chercher, voir une fiche, saisir
           'carte-seances.html': 'Carte des séances, filtrée par dates, thème et intervenant', 'planning-equipe.html': 'La grille du mois, la pose des jours et les soldes',
           }
 COMMUNS = ['LICENSE', 'references/bases-types.md', 'references/guichet.md', 'references/widgets.md', 'references/questionnaire.md', 'references/reprise-donnees.md', 'references/rapatriement-local.md',
-           'references/fiche-service-informatique.md', 'references/droits.md', 'scripts/poser_droits.py', 'scripts/fabriquer_base.py', 'scripts/creer_base_grist.py', 'scripts/valider_schema.py', 'scripts/modeles_import.py',
-           'scripts/preparer_import.py', 'scripts/importer_grist.py', 'scripts/inspecter_grist.py', 'scripts/fiche_utilisateur.py', 'scripts/analyser_tableurs.py']
-BUDGET = ['LICENSE', 'references/base-budget.md', 'references/droits.md', 'scripts/poser_droits.py', 'scripts/preparer_budget.py', 'scripts/fabriquer_base.py', 'scripts/creer_base_grist.py', 'scripts/valider_schema.py', 'assets/exemples/extraction-budget-fictive.csv']
+           'references/fiche-service-informatique.md', 'references/droits.md', 'references/gerer-la-base.md', 'references/maintenance-dsi.md', 'scripts/poser_droits.py', 'scripts/fabriquer_base.py', 'scripts/creer_base_grist.py', 'scripts/valider_schema.py', 'scripts/modeles_import.py',
+           'scripts/preparer_import.py', 'scripts/importer_grist.py', 'scripts/inspecter_grist.py', 'scripts/fiche_utilisateur.py', 'scripts/fiches.py', 'scripts/analyser_tableurs.py']
+BUDGET = ['LICENSE', 'references/base-budget.md', 'references/droits.md', 'references/gerer-la-base.md', 'references/maintenance-dsi.md', 'scripts/poser_droits.py', 'scripts/fiches.py', 'scripts/fiche_utilisateur.py', 'scripts/preparer_budget.py', 'scripts/fabriquer_base.py', 'scripts/creer_base_grist.py', 'scripts/valider_schema.py', 'assets/exemples/extraction-budget-fictive.csv']
+
+
+RENOMMES = {'Semaines types': 'De quand à quand ?'}          # titre d'une version publiée par erreur : les bases déjà installées sont reconnues
+GERER = ('Acces', 'Evolutions')          # la page « Gérer la base » arrive par une évolution : son absence ne doit pas bloquer la mise à jour des autres écrans
 
 
 def lire(i):
@@ -75,11 +79,11 @@ def versions(i, E):
     origine = lambda m: (re.search(r'<title>([^<]*)</title>', fabriquer_base.chemin_widget(m).read_text(encoding='utf-8')) or [0, ''])[1] if m.endswith('.html') else ''
     tous = [re.search(r'<title>([^<]*)</title>', h)[1] for _, _, h, _ in E] + [origine(m) for *_, m in E]; assert len(set(tous[:len(E)])) == len(E), f'{i} : deux écrans portent le même titre'
     for _, nom, h, m in E:
-        t, s = re.search(r'<title>([^<]*)</title>', h)[1], hashlib.sha256(h.encode()).hexdigest(); o = origine(m); autres = [o] if o and o != t and tous.count(o) == 1 else []   # le titre du modèle, porté par les bases plus anciennes
+        t, s = re.search(r'<title>([^<]*)</title>', h)[1], hashlib.sha256(h.encode()).hexdigest(); o = origine(m); autres = [o] if o and o != t and tous.count(o) == 1 else [RENOMMES[t]] if t in RENOMMES else []   # le titre du modèle, porté par les bases plus anciennes
         a = avant.get(t) or next((avant[x] for x in autres if x in avant), {})
         L.append({'titre': t, **({'autres': autres} if autres else {}), 'fichier': nom, 'sha256': s, 'anciens': [x for x in dict.fromkeys(a.get('anciens', []) + ([a['sha256']] if a else [])) if x != s][-40:]})
     n = b['nouveautes'][0]; assert n['version'] == b['version'], f'{i} : dire dans « nouveautes » ce que change la version {b["version"]}'
-    return json.dumps({'version': n['version'], 'date': n['date'], 'dit': n['dit'], 'ecrans': L, 'colonnes': {t['id']: [c['id'] for c in t['colonnes']] for t in b['tables']}}, ensure_ascii=False, indent=1) + '\n'
+    return json.dumps({'version': n['version'], 'date': n['date'], 'dit': n['dit'], 'ecrans': L, 'colonnes': {t['id']: [c['id'] for c in t['colonnes']] for t in b['tables'] if t['id'] not in GERER}}, ensure_ascii=False, indent=1) + '\n'
 
 
 def pieces(i):
@@ -166,7 +170,9 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 
 {tableau_ecrans(i, E)}
 
-{'Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous.' if not budget else 'Partir de votre extraction plutôt que des données inventées : [mode d’emploi](../../construire-base-grist/references/base-budget.md).'} Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
+{'Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous.' if not budget else 'Partir de votre extraction plutôt que des données inventées : [mode d’emploi](../../construire-base-grist/references/base-budget.md).'} Avant d'inviter l'équipe : page « Gérer la base », **« Poser les droits »** ([qui voit quoi, jusqu'à la cellule](../../construire-base-grist/references/droits.md)).
+
+**Les trois fiches à remettre**, tirées de la base : utilisateurs, gestionnaire, service informatique. `python3 scripts/fiches.py assets/bases-types/{i}.json --dossier fiches`. Qui la tient : [« Gérer la base »](../../construire-base-grist/references/gerer-la-base.md) ; côté DSI : [« Maintenance de la base »](../../construire-base-grist/references/maintenance-dsi.md).
 
 ## Je développe : le code et les outils
 **La base entière tient dans [`{i}.json`](../../construire-base-grist/assets/bases-types/{i}.json)** : {len(b['tables'])} tables, {sum(len(t['colonnes']) for t in b['tables'])} colonnes dont {sum('formule' in x for t in b['tables'] for x in t['colonnes'])} calculées, {len(E)} écran{'s' if len(E) > 1 else ''}, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
@@ -186,7 +192,8 @@ python3 scripts/fabriquer_base.py assets/bases-types/{i}.json --serveur https://
 
 ## Avant de se lancer
 {puces(c['vigilance'])}
-- **La base livrée ne pose aucun droit d'accès.** Décider qui voit, qui saisit, qui décide, avant d'inviter : [le guide, et la commande qui pose les règles](../../construire-base-grist/references/droits.md).
+- **Aucun droit d'accès n'est posé au départ.** Décider qui voit, qui saisit, qui décide, puis « Poser les droits » dans « Gérer la base », avant d'inviter : [les cinq questions](../../construire-base-grist/references/droits.md).
+- **Nommer un gestionnaire et son remplaçant.** Sans eux, la base se dégrade : [le rôle](../../construire-base-grist/references/gerer-la-base.md).
 
 **La même base peut servir pour** : {', '.join(c['aussi'])}.
 """
@@ -264,7 +271,8 @@ Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qu
 ### 2. Questionner
 {chr(10).join(f'{n}. {q}' for n, q in enumerate(c['questions'], 1))}
 {len(c['questions']) + 1}. Avez-vous déjà un tableau ? Quels sont ses titres de colonnes ?
-{len(c['questions']) + 2}. Qui saisira, qui regardera seulement ?
+{len(c['questions']) + 2}. Qui saisira, qui regardera seulement ? Y a-t-il une information que quelqu'un, ici, ne devrait pas voir ? Laquelle, qui, dans quel cas ? (`references/droits.md`)
+{len(c['questions']) + 3}. Qui tiendra la base dans un an, et qui remplacera cette personne ? (`references/gerer-la-base.md`)
 
 Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écrans, qui fait quoi. Attendre l'accord. Pour creuser : `references/questionnaire.md`.
 
@@ -284,20 +292,21 @@ Le format complet et les pièges : `references/bases-types.md`.
 ### 4. Fabriquer et faire essayer
 ```bash
 python3 scripts/fabriquer_base.py assets/bases-types/ma-base.json --serveur https://… --espace 12345
-python3 scripts/fiche_utilisateur.py assets/bases-types/ma-base.json -o fiche.html
+python3 scripts/fiches.py assets/bases-types/ma-base.json --dossier fiches
 ```
-Sans clé d'API : garder la base importée et la modifier dans Grist (listes, libellés), puis coller les écrans modifiés (menu ⋯ de la vue, « Edit source »). Donner à la personne trois choses à essayer et le résultat attendu.
+Sans clé d'API : garder la base importée et la modifier dans Grist (listes, libellés), puis coller les écrans modifiés (menu ⋯ de la vue, « Edit source »). Donner à la personne trois choses à essayer et le résultat attendu. Trois fiches sortent du même fichier : utilisateurs, gestionnaire, DSI.
 
 ### 5. Reprendre les vraies données
 Sur le poste de la personne, dans l'instance de son organisation, base fabriquée avec `--sans-donnees` : `references/reprise-donnees.md`. `scripts/modeles_import.py` donne un fichier vide par table ; `scripts/preparer_import.py` contrôle avant tout import, et son `rapport.md`, sans donnée, est le seul fichier à lire.
 
 ### 6. Ouvrir à l'équipe
-Aucun droit n'est posé dans la base livrée. Montrer à la personne ce que chacun pourra faire, en discuter, puis poser les règles :
+Aucun droit n'est posé dans la base livrée. Écrire les réponses de l'étape 2 dans la clé `droits`, puis montrer à la personne ce que chacun pourra faire, et ce qu'une formule laisserait voir :
 ```bash
 python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --simulation
-python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --serveur https://… --doc IDENTIFIANT --responsable prenom.nom@exemple.fr
 ```
-Un formulaire ou une page masquée simplifie, mais ne protège pas. Essayer avec un compte de chaque profil avant d'inviter (`references/droits.md`). Informatique interne : `references/fiche-service-informatique.md`.
+Dans la base, page « Gérer la base » : **« Poser les droits »**, en deux clics, sans clé. Un formulaire, une page masquée ou un tableau rangé dans « Données source » simplifie, mais ne protège pas. Essayer avec un compte de chaque profil avant d'inviter (`references/droits.md`).
+
+Le premier jour du gestionnaire se fait avec lui (`references/gerer-la-base.md`). La DSI reçoit sa fiche et `references/maintenance-dsi.md` ; avant l'installation, `references/fiche-service-informatique.md`.
 
 ## À dire avant de se lancer
 {puces(c['vigilance'])}

@@ -3,7 +3,7 @@
 (function () {
   const PAS = ['Signalée', 'Confiée', 'Réparée'], TON = { Critique: 'r', Majeure: 'j', Mineure: 'n' };
   ECRAN({
-    nom: 'Anomalies', pour: '🔒 Réservé au service', role: 'Signaler un problème, le confier, puis confirmer qu’il est réparé.', chercher: 'Un mot, un équipement', signe: { table: 'Equipe', colonne: 'Fonction' }, exemple: () => true,
+    nom: 'Anomalies', pour: '🔒 Réservé à l’équipe', role: 'Signaler un problème, le confier, puis confirmer qu’il est réparé.', chercher: 'Un mot, un équipement', signe: { table: 'Equipe', colonne: 'Fonction' }, exemple: () => true,
     tables: { Anomalies: 'Description Equipement Gravite Statut Confiee_a Constatee_le Relu_par Relu_le', Equipements: 'Repere Site', Sites: 'Nom', Equipe: 'Fonction Ne_sert_plus' },
     phrase: o => { const n = o.B.Anomalies.filter(x => x.Statut !== 'Réparée'), c = n.filter(x => x.Gravite === 'Critique').length; return n.length ? o.pl(n.length, 'anomalie ouverte', 'anomalies ouvertes') + (c ? ', dont ' + o.pl(c, 'critique', 'critiques') : '') : 'Aucune anomalie ouverte'; },
     haut: o => o.parcours(0, PAS.map(p => { const L = o.B.Anomalies.filter(x => x.Statut === p); return { nom: p, filtre: p, n: L.length, points: L.map(x => o.rond(0, x, p === 'Réparée' ? 'v' : TON[x.Gravite], x.Description, x.Gravite === 'Critique' ? 22 : 14)) }; })) + o.legende([['r', 'critique'], ['j', 'majeure'], ['n', 'mineure'], ['v', 'réparée']]),

@@ -46,6 +46,8 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | Agents | ce qu'on suit | 6 | – |
 | Calendrier (fermetures et vacances) | liste de réglage | 5 | – |
 | Planning (une ligne par agent et par jour) | ce qui se passe | 10 | 3 |
+| Accès | ce qu'on suit | 6 | 1 |
+| Demandes d’évolution | ce qui se passe | 7 | – |
 | Fonctions | liste de réglage | 2 | – |
 | Contrôles | suivi | 8 | 4 |
 | Entretien | ce qui se passe | 9 | 2 |
@@ -58,12 +60,15 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | 🔹 Valider les absences | Dire oui ou non, en voyant qui reste | [`valider-les-absences.html`](ecrans/valider-les-absences.html) | [`valider.js`](../../construire-base-grist/assets/bases-types/planning-equipe/valider.js) |
 | 🔹 Agents | L'équipe, et les congés qui restent à poser | [`agents.html`](ecrans/agents.html) | [`agents.js`](../../construire-base-grist/assets/bases-types/planning-equipe/agents.js) |
 | 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
+| 🔐 GÉRER LA BASE | Qui a accès, avec quel profil, et ce qui doit évoluer | [`gerer-la-base.html`](ecrans/gerer-la-base.html) | [`gerer.js`](../../construire-base-grist/assets/ecrans/ecrans/gerer.js) |
 | 🔹 Listes et réglages | Les listes que les autres pages proposent, et les fonctions du service | [`listes-et-reglages.html`](ecrans/listes-et-reglages.html) | [`listes.js`](../../construire-base-grist/assets/ecrans/ecrans/listes.js) |
 
-Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Poser les droits avant d'inviter l'équipe : [comment](../../construire-base-grist/references/droits.md).
+Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Avant d'inviter l'équipe : page « Gérer la base », **« Poser les droits »** ([qui voit quoi, jusqu'à la cellule](../../construire-base-grist/references/droits.md)).
+
+**Les trois fiches à remettre**, tirées de la base : utilisateurs, gestionnaire, service informatique. `python3 scripts/fiches.py assets/bases-types/planning-equipe.json --dossier fiches`. Qui la tient : [« Gérer la base »](../../construire-base-grist/references/gerer-la-base.md) ; côté DSI : [« Maintenance de la base »](../../construire-base-grist/references/maintenance-dsi.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`planning-equipe.json`](../../construire-base-grist/assets/bases-types/planning-equipe.json)** : 8 tables, 51 colonnes dont 9 calculées, 5 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`planning-equipe.json`](../../construire-base-grist/assets/bases-types/planning-equipe.json)** : 10 tables, 64 colonnes dont 10 calculées, 6 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist
@@ -81,6 +86,7 @@ python3 scripts/fabriquer_base.py assets/bases-types/planning-equipe.json --serv
 ## Avant de se lancer
 - Ce n'est pas le logiciel des ressources humaines : les soldes officiels restent chez elles.
 - Jamais de motif d'absence médical : « absent » suffit.
-- **La base livrée ne pose aucun droit d'accès.** Décider qui voit, qui saisit, qui décide, avant d'inviter : [le guide, et la commande qui pose les règles](../../construire-base-grist/references/droits.md).
+- **Aucun droit d'accès n'est posé au départ.** Décider qui voit, qui saisit, qui décide, puis « Poser les droits » dans « Gérer la base », avant d'inviter : [les cinq questions](../../construire-base-grist/references/droits.md).
+- **Nommer un gestionnaire et son remplaçant.** Sans eux, la base se dégrade : [le rôle](../../construire-base-grist/references/gerer-la-base.md).
 
 **La même base peut servir pour** : un tableau d'astreintes, l'accueil d'une maison de services, l'occupation de salles ou de véhicules.
