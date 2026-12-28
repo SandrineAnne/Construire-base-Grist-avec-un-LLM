@@ -18,7 +18,7 @@ URL, CLE, ESPACE, ETAT = os.environ.get('GRIST_URL', '').rstrip('/'), os.environ
 pytestmark = pytest.mark.skipif(not (URL and CLE and ESPACE and ETAT), reason='GRIST_URL, GRIST_CLE, GRIST_ESPACE et GRIST_ETAT absents : test réservé à un Grist de test')
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 SKILL = RACINE / 'construire-base-grist'
-PAGES = ['guichet', 'dossiers', 'commission', 'versements', 'organismes', 'compte', 'entretenir', 'listes']
+PAGES = ['guichet', 'dossiers', 'commission', 'versements', 'organismes', 'compte', 'entretenir', 'gerer', 'listes']
 
 
 def api(methode, chemin):
