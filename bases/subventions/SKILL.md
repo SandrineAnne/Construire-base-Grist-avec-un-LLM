@@ -1,12 +1,12 @@
 ---
 name: subventions-grist
-description: "Refait et adapte la base Grist « Subventions, de la demande au bilan » pour une collectivité ou une association : Demandes, instruction, commission, versements et bilans, avec les enveloppes. Huit pages, aucun tableau à déchiffrer. Utiliser dès que quelqu'un veut remplacer le tableau des demandes, celui de la commission, celui des versements, et le pense-bête des bilans à réclamer, refaire cette base avec ses propres mots et ses propres données, l'adapter à des appels à projets, ou parle de : subvention, association, commission, aide aux communes, versement."
+description: "Refait et adapte la base Grist « Subventions sportives, du dépôt au vote » pour une collectivité ou une association : Import des dossiers déposés en ligne, calcul et contrôle, rapport, annexe, délibération et convention dans Word, séance, cartes, statistiques et évaluation. Dix pages, aucun tableau à déchiffrer. Utiliser dès que quelqu'un veut remplacer le tableau d'instruction, la calculette du barème, le rapport et la délibération refaits à la main, et le diaporama de la séance, refaire cette base avec ses propres mots et ses propres données, l'adapter à des aides à la culture, ou parle de : subvention, sport, association, commission permanente, délibération, convention, barème, évaluation."
 license: EUPL-1.2
 ---
 
-# Subventions, de la demande au bilan : refaire et adapter la base
+# Subventions sportives, du dépôt au vote : refaire et adapter la base
 
-Une demande arrive, on l'instruit, la commission décide, on verse, on réclame le bilan. Le dossier change de situation tout seul, et l'enveloppe se vide sous vos yeux.
+Le fichier de la plateforme arrive, le montant se calcule d'après le barème, la base dit ce qui cloche, une personne décide. Le rapport, l'annexe, la délibération et la convention sortent en Word, déjà remplis.
 
 Tout est dans ce dossier : la base avec des données inventées (`assets/bases-types/subventions.grist`), sa description complète (`assets/bases-types/subventions.json`), le code final de ses écrans (`ecrans/`), leurs modèles réglables et les scripts.
 
@@ -20,43 +20,63 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 ## Ce que contient la base
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
-| Enveloppes | liste de réglage | 6 | 3 |
-| Organismes | ce qu'on suit | 7 | 2 |
-| Dossiers | ce qu'on suit | 18 | 9 |
-| Décisions de commission | ce qui se passe | 6 | 1 |
-| Versements | ce qui se passe | 7 | 2 |
+| La collectivité | liste de réglage | 16 | – |
+| Règles de calcul | liste de réglage | 5 | – |
+| Textes des documents | liste de réglage | 4 | – |
+| Aides | liste de réglage | 24 | – |
+| Barèmes | liste de réglage | 12 | – |
+| Structures | ce qu'on suit | 15 | – |
+| Rapports | ce qu'on suit | 19 | – |
+| Dossiers | ce qu'on suit | 35 | 1 |
+| Crédits | ce qui se passe | 7 | – |
+| Réductions | ce qui se passe | 7 | – |
+| Imports | ce qui se passe | 8 | – |
+| Bilans | ce qui se passe | 10 | – |
+| Élus | ce qu'on suit | 6 | – |
+| Absences | ce qui se passe | 4 | – |
+| Élus et associations | ce qui se passe | 5 | – |
+| Autres aides publiques | ce qui se passe | 7 | – |
+| Moyens | ce qui se passe | 6 | – |
+| Objectifs | liste de réglage | 4 | – |
+| Indicateurs | liste de réglage | 12 | – |
+| Questions d’évaluation | liste de réglage | 6 | – |
+| Mesures figées | ce qui se passe | 6 | – |
+| Pratique sportive | liste de réglage | 7 | – |
+| Fédérations | liste de réglage | 9 | – |
+| Communes | liste de réglage | 10 | – |
 | Fonctions | liste de réglage | 2 | – |
 | Contrôles | suivi | 8 | 4 |
 | Entretien | ce qui se passe | 9 | 2 |
 
-Écrans : « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 📁 SUIVRE LES DOSSIERS » (`ecrans/suivre-les-dossiers.html`) ; « 🔹 Commission » (`ecrans/commission.html`) ; « 🔹 Versements » (`ecrans/versements.html`) ; « 🔹 Organismes » (`ecrans/organismes.html`) ; « RENDRE COMPTE » (`ecrans/rendre-compte.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
-Actions du guichet : « voir », « dossier », « decision », « versement », « organisme », « suivre », « importer », « dossier-entier ».
+Écrans : « GUICHET » (`ecrans/guichet.html`) ; « SÉANCE » (`ecrans/seance.html`) ; « CARTES » (`ecrans/cartes.html`) ; « STATISTIQUES » (`ecrans/statistiques.html`) ; « ÉVALUATION » (`ecrans/evaluation.html`) ; « 📁 Structures » (`ecrans/structures.html`) ; « 💶 Crédits et barèmes » (`ecrans/credits-et-baremes.html`) ; « 📝 La collectivité » (`ecrans/la-collectivite.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`).
 
 ## Déroulé
 ### 1. Montrer
 Remettre `assets/bases-types/subventions.grist` (dans Grist : **Ajouter > Importer un document**), ou l'essai sans compte : https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions
 À faire essayer :
-- « Suivre les dossiers » : cliquer « Dossier complet », il part en commission tout seul
-- « Commission » : « Noter la décision », l'enveloppe se vide et le versement à faire apparaît
-- « Organismes » : ouvrir un nom, toutes ses aides sont là
-- « Rendre compte », onglet « Cartes » : montants par commune ou intercommunalité
+- « Guichet », onglet « Importer » : « Essayer avec un export inventé », six dossiers arrivent avec leurs points à vérifier
+- « Guichet », onglet « Rapports » : télécharger le rapport, l’annexe et la délibération dans Word
+- « Séance » : passer en plein écran, avancer avec les flèches
+- « Cartes » : changer d’indicateur, puis cliquer un canton
+- « Évaluation » : ce que les données disent, et ce qu’elles ne disent pas encore
 
 Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
 
 ### 2. Questionner
-1. Quels dispositifs, avec quelle enveloppe chacun ?
-2. Qui décide : commission, bureau, président ?
-3. Versement en une fois, ou acompte puis solde ?
-4. Quelles pièces faut-il pour qu'un dossier soit complet ?
-5. Avez-vous déjà un tableau ? Quels sont ses titres de colonnes ?
-6. Qui saisira, qui regardera seulement ?
+1. Quelles aides, et comment se calcule chacune : barème, pourcentage, forfait, nombre de licenciés ?
+2. Avez-vous une délibération votée et son annexe, déjà publiées ? Elles donnent la forme des documents.
+3. Sur quelle plateforme les associations déposent-elles leur demande ? Quels sont les titres de colonnes de l'export ?
+4. Qui vote : commission permanente, conseil municipal, bureau ?
+5. À partir de quel montant versez-vous en deux fois ?
+6. Avez-vous déjà un tableau ? Quels sont ses titres de colonnes ?
+7. Qui saisira, qui regardera seulement ?
 
 Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écrans, qui fait quoi. Attendre l'accord. Pour creuser : `references/questionnaire.md`.
 
 ### 3. Adapter
 Copier `assets/bases-types/subventions.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : « Enveloppes », « Fonctions » ;
-- **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
+- **les listes d'abord** : « La collectivité », « Règles de calcul », « Textes des documents », « Aides », « Barèmes », « Objectifs », « Indicateurs », « Questions d’évaluation », « Pratique sportive », « Fédérations », « Communes », « Fonctions » ;
+- **les mots** : libellés des tables et des colonnes ; ceux des écrans sont dans leurs sources (3 bis) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.
 
@@ -65,6 +85,26 @@ Contrôler sans réseau, corriger jusqu'à ce que tout passe :
 python3 scripts/fabriquer_base.py assets/bases-types/ma-base.json --controle
 ```
 Le format complet et les pièges : `references/bases-types.md`.
+
+### 3 bis. Le territoire, les règles, les écrans
+**Commencer par les documents déjà publiés** : une délibération votée, son annexe, le règlement des aides. Lister les aides et la règle de chacune (barème, pourcentage, forfait, effectifs, comité, au cas par cas), puis **recalculer les montants votés l'an dernier et expliquer chaque écart** avant d'aller plus loin. C'est ce qui prouve que les règles sont comprises.
+
+**Le territoire**, avec les seules données publiques (réseau nécessaire, environ une minute) :
+```bash
+python3 scripts/preparer_subventions.py --dep 58 --nom "Département de …" --court "…" --dossier ma-base
+python3 scripts/fabriquer_base.py ma-base/subventions.json --controle
+```
+`--epci` et un numéro SIREN pour une intercommunalité. La base obtenue n'a aucun dossier ni élu inventé ; **ses aides, ses barèmes et sa convention restent des exemples à remplacer**, le dire à la personne.
+
+**Une règle de calcul** : la table « Règles de calcul » suffit pour changer un nombre. Pour une règle nouvelle, modifier `fabrique/sources/regles.js`, puis réassembler. Les écrans de `assets/bases-types/subventions/` sont fabriqués : ne pas les modifier à la main.
+```bash
+python3 fabrique/assembler.py --territoire territoire.js --sortie assets/bases-types/subventions
+```
+Sans `--territoire`, la carte est celle du territoire inventé. Le fichier s'obtient par `python3 scripts/preparer_territoire.py --dep 58 --sortie territoire.js`.
+
+**L'export de la plateforme** : demander les titres de colonnes, jamais le fichier. Au guichet, « Copier les titres sans les données » les donne. Un titre mal reconnu s'ajoute dans `CHAMPS`, au milieu de `fabrique/sources/lecture.js`.
+
+**Le droit** : quorum, pouvoirs et délais sont dans `DROIT`, en tête de `regles.js`. Relire les articles cités avant de livrer ; la convention se fait approuver par un juriste.
 
 ### 4. Fabriquer et faire essayer
 ```bash
@@ -85,9 +125,10 @@ python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --serveur
 Un formulaire ou une page masquée simplifie, mais ne protège pas. Essayer avec un compte de chaque profil avant d'inviter (`references/droits.md`). Informatique interne : `references/fiche-service-informatique.md`.
 
 ## À dire avant de se lancer
-- Les noms et coordonnées des responsables d'associations sont des données personnelles : ne garder que l'utile.
-- La base prépare et suit ; le paiement reste dans le logiciel financier.
-- La même base sert aussi pour : des appels à projets, des bourses, des aides aux communes, toute demande qu'on instruit puis qu'on décide.
+- Les noms et coordonnées des responsables d'associations sont des données personnelles : l'import les laisse de côté. Pour les aides à de jeunes sportifs, seul le club est repris.
+- Le modèle de convention est un exemple : le service juridique l'approuve avant tout envoi.
+- La base prépare, contrôle et suit ; le paiement reste dans le logiciel financier.
+- La même base sert aussi pour : des aides à la culture, des aides à la vie associative, des appels à projets, toute demande qui finit par une délibération.
 
 Un besoin plus large, une refonte, une carte d'un autre territoire : skill `construire-base-grist`, même dépôt. Certaines références citées dans ce dossier en viennent et peuvent renvoyer à des fichiers qui n'y sont pas.
 Source, tests et versions : https://github.com/SandrineAnne/construire-base-grist-avec-un-llm

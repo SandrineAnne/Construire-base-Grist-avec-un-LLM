@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.22.0 — 2026-12-28
+**« Subventions sportives, du dépôt au vote »** remplace « Subventions, de la demande au bilan ».
+- **`assets/bases-types/subventions.json`** : 27 tables, dix pages. Cinq grands écrans propres à la base (guichet, séance, cartes, statistiques, évaluation), fabriqués à partir de sources qui sont dans le dépôt, `bases/subventions/sources/`.
+- **`scripts/preparer_subventions.py`** : la même base pour un autre département ou une intercommunalité, avec les communes, cantons, licences, clubs et équipements tirés des données publiques.
+- **Une règle de calcul n'est écrite qu'une fois** : le guichet, les documents Word, les cartes et les données inventées lisent le même fichier. À reprendre pour toute base dont plusieurs écrans affichent un même calcul.
+- **`scripts/poser_droits.py`** : une table « Imports » décrite par la base ne reçoit plus deux jeux de règles.
+- **Limites** : le modèle de convention est un exemple ; le paiement reste dans le logiciel financier ; pas encore employée en production.
+
 ## 1.21.1 — 2026-12-27
 - **« Planning en temps annualisé »** : « Relu le » porte la vraie date de lecture des textes, et non la veille de la fabrication. À retenir pour toute base qui cite un texte : une date de relecture ne s'écrit jamais en date relative (`J-1`).
 

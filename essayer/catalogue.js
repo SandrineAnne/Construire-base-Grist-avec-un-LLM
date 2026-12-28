@@ -13,13 +13,14 @@ window.BASES = [
  },
  {
   "id": "subventions",
-  "signe": "💶",
-  "titre": "Subventions, de la demande au bilan",
+  "signe": "🏅",
+  "titre": "Subventions sportives, du dépôt au vote",
   "essayer": [
-   "« Suivre les dossiers » : cliquer « Dossier complet », il part en commission tout seul",
-   "« Commission » : « Noter la décision », l'enveloppe se vide et le versement à faire apparaît",
-   "« Organismes » : ouvrir un nom, toutes ses aides sont là",
-   "« Rendre compte », onglet « Cartes » : montants par commune ou intercommunalité"
+   "« Guichet », onglet « Importer » : « Essayer avec un export inventé », six dossiers arrivent avec leurs points à vérifier",
+   "« Guichet », onglet « Rapports » : télécharger le rapport, l’annexe et la délibération dans Word",
+   "« Séance » : passer en plein écran, avancer avec les flèches",
+   "« Cartes » : changer d’indicateur, puis cliquer un canton",
+   "« Évaluation » : ce que les données disent, et ce qu’elles ne disent pas encore"
   ]
  },
  {

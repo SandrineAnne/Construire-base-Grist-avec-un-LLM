@@ -103,6 +103,7 @@ Sur le poste, jamais dans la conversation : `references/reprise-donnees.md`. L'a
 | Compléter une table **déjà remplie** | `comparateur-grist-excel.html` | |
 | Importer | interface de Grist, dans l'ordre indiqué | `importer_grist.py` (clé et accord du service informatique) |
 | **Extraction d'un logiciel financier** vers la base budget | | `preparer_budget.py` : `references/base-budget.md` |
+| **Un territoire** (communes, licences, équipements) vers la base subventions | | `preparer_subventions.py --dep 58` : `references/bases-types.md` |
 | Vérifier que rien ne manque | `atelier-excel.html`, « Comparer » avec l'export de la table | |
 | Ancienne base de structure différente | outil sur mesure : `references/reprise-ancienne-base.md` | |
 

@@ -64,7 +64,7 @@ Une image se choisit pour la question que l'on se pose devant cette table. **Un 
 | Qu'est-ce qui arrive, et quand ? | douze mois, un point par ligne | `o.colonnes` |
 | Où en est chaque chose, sur un chemin ? | des stations reliées, un point par ligne | `o.parcours` |
 | Qu'est-ce qui a changé, qu'est-ce qui vient ? | une ligne avec « aujourd'hui » | `o.ligne`, `ecrans/changements.js` |
-| A-t-on encore de quoi ? | une barre par enveloppe | `o.barres`, `bases-types/subventions/commission.js` |
+| A-t-on encore de quoi ? | une barre par enveloppe | `o.barres`, `bases-types/sante-etudiants-professionnels/aides.js` |
 | Qu'est-ce qui est libre ? | des cases, un lieu par ligne, un jour par colonne ; une case libre se clique | `o.cases`, `bases-types/pret-salles/reserver.js` |
 | Que se passe-t-il ces prochains jours ? | une colonne par jour | `bases-types/pret-materiel/comptoir.js` |
 | Qui resterait, si je dis oui ? | les absents par jour, et la conséquence écrite sur la carte | `bases-types/planning-equipe/valider.js` |

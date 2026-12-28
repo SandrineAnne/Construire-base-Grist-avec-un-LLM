@@ -1,142 +1,405 @@
 {
- "version": "2.1.0",
- "date": "2026-12-27",
+ "version": "3.0.0",
+ "date": "2026-12-28",
  "dit": [
-  "« Listes et réglages » : les fonctions du service se changent dans un écran.",
-  "Un clic sur un point mène toujours à sa carte."
+  "Une nouvelle base : elle reprend celle d’un vrai service des sports, avec des données inventées.",
+  "Elle va du fichier de la plateforme jusqu’au rapport, à la délibération et à la convention dans Word.",
+  "Quatre pages de plus : la séance, les cartes, les statistiques, l’évaluation de la politique.",
+  "L’ancienne base reste dans l’historique du dépôt, version 2.1.0."
  ],
  "ecrans": [
   {
-   "titre": "Guichet unique",
-   "fichier": "guichet-unique.html",
-   "sha256": "86f99122dd3becf0736012865477dfa144afb6e1a8dd2873d4666d184ef3ae27",
-   "anciens": [
-    "78de5d9dd93a902494823f25a6486a0e3e07532c5e51f8c2e5c3f4e1314f159b"
-   ]
-  },
-  {
-   "titre": "Suivre les dossiers",
-   "fichier": "suivre-les-dossiers.html",
-   "sha256": "f3ef9566a15cb557c35885e9d74210e40d1ecc7cfc3b1076f62158e86540c0d9",
-   "anciens": [
-    "5253e10225103b3d8a97ab582a75a3ceb5184471cd642131b5cc28942b572669",
-    "2e434e81642e73766b390c403572312a8c996bd6d631a5d4d8e3dcb11588fcfe",
-    "9b01eea8e8b11d240cf8fe2b9263953b364673dcf6e20e0fe73e346570ed79f8"
-   ]
-  },
-  {
-   "titre": "Commission",
-   "fichier": "commission.html",
-   "sha256": "ae07ebac0565b2295fc96bb6d57e83b5373cb55f6ed0e695b83dbc769e41485f",
-   "anciens": [
-    "0939efde5faca378c389da1d448ab68ca6f44b35866ed59f567375969e71dfc0",
-    "caeae107780b8faf85efb390ce296431961c54d47469c40a2ccdf9d17ceb069c",
-    "b4c7087303ef372e52a444b5fc459c1c42ef9cefa3cb7e9ad51a6b1074175821"
-   ]
-  },
-  {
-   "titre": "Versements",
-   "fichier": "versements.html",
-   "sha256": "0ba813de0e624dfed91ee7808190a23ba58467fb1cdfee8330b2342b03865ea9",
-   "anciens": [
-    "e74d407b4f5eed20cadd84820be785797cf4683387408ecd71d47ccd16f38563",
-    "832ad1a7e0b57ec854a40bb5b24d3eda1214caa6f31626e67b57dc36383f4e92",
-    "83532c4042323f915b1270ba32b04560282f44f80dfca25aea4761acc82efcfd"
-   ]
-  },
-  {
-   "titre": "Organismes",
-   "fichier": "organismes.html",
-   "sha256": "d05148ac5f484c52a7b657577c734bd4c78eab7e7c39a0b93b101873e9f2fe2d",
-   "anciens": [
-    "cfbeab02a9e645e0eeb1ba1bca8ee170703f51a9a0ca020988ac6e778b6d26de",
-    "514e2e3a8ee19f9554ec688ce0aef0be380677b5ed06c1c7ae828f5fe8442d18",
-    "7662d2e9110f928ddccaa00f51f3e993b4cd37e0bbd889db7d31e20c0aeae6b0"
-   ]
-  },
-  {
-   "titre": "Rendre compte",
+   "titre": "Guichet",
    "autres": [
-    "Indicateurs et cartes"
+    "Guichet des subventions sportives"
    ],
-   "fichier": "rendre-compte.html",
-   "sha256": "4c40dfa76a8dfea1f4fa36eedd0d2ea1804ad9b460f244509f91859a7942c32d",
+   "fichier": "guichet.html",
+   "sha256": "b16db490054c3715db0715ab1b7f0c223b8778e1786344d5315415225985bf3d",
    "anciens": [
-    "4022f6f4a450abb362dfd07805ac3ccafff5d93fc65e57c88db27443ece1a9dc",
-    "1dd63236598e3e7ad187ed357bc1f98afc0df77c4614686f592207550ed5e797"
+    "b4c0a54e57d49cb7e4a82e968eb3629d88852b477c87152a83de1f4fdf49065a",
+    "1583e80e88102ec014c7171e369a04779351022aca439156922f6e44527d8164"
    ]
   },
   {
-   "titre": "Entretenir la base",
-   "fichier": "entretenir-la-base.html",
-   "sha256": "80dd360887c7280348e50b8c8c0e6e340e47620e5ddd517fe8836ab6098c958e",
+   "titre": "Séance",
+   "autres": [
+    "Séance : présenter un rapport"
+   ],
+   "fichier": "seance.html",
+   "sha256": "66477eca1a1d6b05ade4f80f15f2171b9279c8a36669c37621ff83d8119306ef",
    "anciens": [
-    "25ffcc9bfc00dee26ed35be23462bcbe9cded4f57e23a17652d03fda57097667",
-    "3ebebc81498d4043c29413b3060b3ed21a6fefef519a05134ffa639196457018",
-    "3bf55add219028cd112b13408124334fa25ba07c7f030fd2875a8c8f76357d67"
+    "f34477685d7b43a6375d57702ddc77ecb96ab9995d8265f490701dc61ddabf3e"
+   ]
+  },
+  {
+   "titre": "Cartes",
+   "autres": [
+    "Cartes : le sport et les aides"
+   ],
+   "fichier": "cartes.html",
+   "sha256": "1f5a209d16f2a0896468a0b16790e503a85f14b0d7b7b550ca04d4000c944f54",
+   "anciens": [
+    "2bd9c78d176fcf2ab0be8cf05bf528e56b6d092526a6f1d2e0ce958b15208838"
+   ]
+  },
+  {
+   "titre": "Statistiques",
+   "autres": [
+    "Statistiques : les aides au sport en chiffres"
+   ],
+   "fichier": "statistiques.html",
+   "sha256": "2022bb013ff59b54d108f2289859b4a8e8a5c61337faf858074cf06b8402bad7",
+   "anciens": [
+    "9e80c7a8e866eecb4ffc128eacf57b8e2b654aacd7d0ca0fe392e686411fbf3e",
+    "88bb6a9bc29475be7e55730ca3a1de20dd1d739f29bcfabb33c02fda97d01c97"
+   ]
+  },
+  {
+   "titre": "Évaluation",
+   "autres": [
+    "Évaluation de la politique sportive"
+   ],
+   "fichier": "evaluation.html",
+   "sha256": "00ac8ed7a345f4cf5fc83e80f1160e78842f106bfb86c023fdf0705b7934b4b4",
+   "anciens": [
+    "bf59e5453e264ec7a0bef78a408afe83c843b1a75a068aa61937e8ff31c1185a"
+   ]
+  },
+  {
+   "titre": "Structures",
+   "fichier": "structures.html",
+   "sha256": "5a2b145bf13bcd3933c41382cb9dc2cbe8f209fe41af5f17e750db981e236d1a",
+   "anciens": []
+  },
+  {
+   "titre": "Crédits et barèmes",
+   "fichier": "credits-et-baremes.html",
+   "sha256": "0a051ac2c877baa75a1123ee08389737d7731dfd8505f766e00b686e9d554f2a",
+   "anciens": [
+    "bcf4b3c03ac8db2fb6c56f48f81c0685cd2053f87f5d08e205ebb5026c491488",
+    "0b2efc91c372e28ea6e8f188f05aac2ce6cb80bdb2484773e17cc11e874d9934"
+   ]
+  },
+  {
+   "titre": "La collectivité",
+   "fichier": "la-collectivite.html",
+   "sha256": "e50bb70bc70ad8b6dfeb499eeccb54f129f4c109b7c0b3f88f9612722b390622",
+   "anciens": [
+    "6544c48524f642dca3fed838f8ae7a7ee1ad4ffc6c58aec429bee7d32378fdf2"
    ]
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "7804b77a88f88a9a76b27a65f3668d0e1a586f2f46ce9e03ac54ea78b80fab6f",
-   "anciens": []
+   "sha256": "9ffca5fde0b4826d3f9a3eece44435de23b8402c81ac6b0f1c3d8bec3335f83a",
+   "anciens": [
+    "7804b77a88f88a9a76b27a65f3668d0e1a586f2f46ce9e03ac54ea78b80fab6f"
+   ]
+  },
+  {
+   "titre": "Entretenir la base",
+   "fichier": "entretenir-la-base.html",
+   "sha256": "f1adcec6297a3a073639aaaaf07e01d1b51c0cce252ec2df959aceaf8f883aff",
+   "anciens": [
+    "25ffcc9bfc00dee26ed35be23462bcbe9cded4f57e23a17652d03fda57097667",
+    "3ebebc81498d4043c29413b3060b3ed21a6fefef519a05134ffa639196457018",
+    "3bf55add219028cd112b13408124334fa25ba07c7f030fd2875a8c8f76357d67",
+    "80dd360887c7280348e50b8c8c0e6e340e47620e5ddd517fe8836ab6098c958e"
+   ]
   }
  ],
  "colonnes": {
-  "Dispositifs": [
-   "Libelle",
-   "Enveloppe",
-   "Ouverte_le",
-   "Accorde",
-   "Reste",
-   "Demandes_en_attente"
-  ],
-  "Organismes": [
+  "Organisation": [
    "Nom",
+   "Territoire",
    "Type",
-   "Commune",
+   "Assemblee",
+   "Instance",
+   "Executif",
+   "Signataire",
+   "Entete",
+   "Service",
    "Courriel",
-   "Nb_dossiers",
-   "Total_accorde",
+   "Telephone",
+   "Siret",
+   "Annee_licences",
+   "Annee_avant",
+   "Source_licences",
+   "Logo"
+  ],
+  "Regles": [
+   "Libelle",
+   "Cle",
+   "Valeur",
+   "Unite",
+   "Ordre"
+  ],
+  "Textes": [
+   "Texte",
+   "Document",
+   "Genre",
+   "Ordre"
+  ],
+  "Aides": [
+   "Nom_court",
+   "Ordre",
+   "Code_action",
+   "Intitule",
+   "Intitule_annexe",
+   "Chapitre",
+   "Nature",
+   "Regle",
+   "Taux",
+   "Plafond",
+   "Forfait",
+   "Coefficient",
+   "Coefficient_exercice",
+   "Part_max_budget",
+   "Seuil_deux_fois",
+   "Famille",
+   "Modele_objet",
+   "Par_discipline",
+   "Titre_demande",
+   "Plusieurs",
+   "Donnees_protegees",
+   "Pieces",
+   "Date_limite",
+   "Mots_cles"
+  ],
+  "Baremes": [
+   "Aide",
+   "Exercice",
+   "Discipline",
+   "Niveau",
+   "Precision",
+   "Montant",
+   "Taux",
+   "Plancher",
+   "Plafond",
+   "Sens",
+   "Source",
+   "Valide"
+  ],
+  "Structures": [
+   "Nom",
+   "Siret",
+   "Commune",
+   "Type",
+   "Discipline",
+   "Autres_noms",
+   "Canton",
+   "Rapprochement",
+   "Siret_propose",
+   "Rna",
+   "Nom_sirene",
+   "Creation",
+   "Etat_sirene",
+   "Portee",
+   "Exemple"
+  ],
+  "Rapports": [
+   "Libelle",
+   "Date_CP",
+   "Numero",
+   "Reference",
+   "Exercice",
+   "Theme",
+   "Commission",
+   "Dates_commission",
+   "Contexte",
+   "Programme",
+   "Session_conventions",
+   "Signataire",
+   "Resultat_vote",
+   "Executoire_le",
+   "Etat",
+   "Contenu",
+   "Relecture_service",
+   "Relecture_assemblees",
    "Exemple"
   ],
   "Dossiers": [
-   "Libelle",
-   "Numero",
-   "Organisme",
-   "Dispositif",
-   "Objet",
-   "Depose_le",
-   "Cout_projet",
-   "Montant_demande",
-   "Avancement",
-   "Suite",
-   "Commission_le",
-   "Montant_accorde",
-   "Verse",
-   "Reste_a_verser",
-   "Taux",
+   "Num_depot",
+   "Num_logiciel",
+   "Exercice",
+   "Aide",
+   "Structure",
+   "Nom_annexe",
+   "Discipline",
+   "Niveau",
    "Situation",
-   "Commune",
+   "Niveau_avant",
+   "Objet",
+   "Budget",
+   "Demande",
+   "Propose",
+   "Vote",
+   "Etape",
+   "Rapport",
+   "Modalite",
+   "Date_depot",
+   "Etat_depot",
+   "Origine",
+   "Licencies",
+   "Licencies_handicap",
+   "Arbitres",
+   "Clubs",
+   "Federation",
+   "Pieces",
+   "Pieces_deposees",
+   "Verifies",
+   "Justification",
+   "Note",
+   "Complements",
+   "Montant_logiciel",
+   "Date_logiciel",
    "Exemple"
   ],
-  "Decisions": [
-   "Libelle",
-   "Dossier",
-   "Le",
-   "Decision",
-   "Montant",
-   "Exemple"
-  ],
-  "Versements": [
-   "Libelle",
-   "Dossier",
-   "Organisme",
-   "Le",
+  "Credits": [
+   "Aide",
+   "Exercice",
    "Nature",
+   "Date",
    "Montant",
+   "Note",
    "Exemple"
+  ],
+  "Reductions": [
+   "Dossier",
+   "Rapport",
+   "Motif",
+   "Factures",
+   "Montant",
+   "Precision",
+   "Exemple"
+  ],
+  "Imports": [
+   "Date_import",
+   "Fichier",
+   "Aide",
+   "Nouveaux",
+   "Mis_a_jour",
+   "Inchanges",
+   "Laisse_de_cote",
+   "Exemple"
+  ],
+  "Bilans": [
+   "Dossier",
+   "Recu_le",
+   "Depenses_reelles",
+   "Participants",
+   "Femmes",
+   "Moins_de_18",
+   "Handicap",
+   "Atteint",
+   "Note",
+   "Exemple"
+  ],
+  "Elus": [
+   "Nom",
+   "Fonction",
+   "Ordre",
+   "Debut",
+   "Fin",
+   "Exemple"
+  ],
+  "Absences": [
+   "Date_CP",
+   "Elu",
+   "Pouvoir_a",
+   "Exemple"
+  ],
+  "Elus_associations": [
+   "Elu",
+   "Structure",
+   "Qualite",
+   "Note",
+   "Exemple"
+  ],
+  "Aides_publiques": [
+   "Structure",
+   "Financeur",
+   "Annee",
+   "Montant",
+   "Objet",
+   "Rapprochement",
+   "Exemple"
+  ],
+  "Moyens": [
+   "Annee",
+   "Etape",
+   "Fonctionnement",
+   "Investissement",
+   "Source",
+   "Exemple"
+  ],
+  "Objectifs": [
+   "Nom",
+   "Extrait",
+   "Source",
+   "Ordre"
+  ],
+  "Indicateurs": [
+   "Nom",
+   "Objectif",
+   "Nature",
+   "Sens",
+   "Cible",
+   "Annee_cible",
+   "Lecture",
+   "Limite",
+   "Source",
+   "Unite",
+   "Code",
+   "Ordre"
+  ],
+  "Questions": [
+   "Question",
+   "Objectif",
+   "Reponse_possible",
+   "Constat",
+   "Donnee_a_reunir",
+   "Ordre"
+  ],
+  "Mesures": [
+   "Indicateur",
+   "Exercice",
+   "Valeur",
+   "Fige_le",
+   "Note",
+   "Exemple"
+  ],
+  "Pratique": [
+   "Annee",
+   "Territoire",
+   "Niveau",
+   "Licences",
+   "Population",
+   "Femmes",
+   "Moins_de_20_ans"
+  ],
+  "Federations": [
+   "Federation",
+   "Code",
+   "Clubs",
+   "Etablissements",
+   "Licences",
+   "Femmes",
+   "Moins_de_20_ans",
+   "Mots",
+   "Licences_avant"
+  ],
+  "Communes": [
+   "Commune",
+   "Code_insee",
+   "Canton",
+   "Intercommunalite",
+   "Population",
+   "Licences",
+   "Equipements",
+   "Detail_licences",
+   "Detail_equipements",
+   "Licences_avant"
   ],
   "Equipe": [
    "Fonction",

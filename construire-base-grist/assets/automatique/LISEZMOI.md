@@ -8,7 +8,7 @@
 
 | Travail | Dans `robot.json` | Exemple |
 |---|---|---|
-| **Publier** une page tirée de la base, avec sa recherche et son fichier pour tableur | `pages` | les subventions accordées, un annuaire de services, un agenda |
+| **Publier** une page tirée de la base, avec sa recherche et son fichier pour tableur | `pages` | les subventions votées, un annuaire de services, un agenda |
 | **Surveiller** la base : un courriel si un contrôle passe au rouge | `surveiller` seul | la page « Entretenir la base », lue chaque nuit |
 | **Relever** un fichier public et le ranger pour un écran de la base | `releves` | une liste officielle de data.gouv.fr |
 
@@ -36,7 +36,7 @@ Essayer d'abord sur son poste : `python3 automatique/robot.py robot.json --essai
 | Réglage | Ce qu'il fait |
 |---|---|
 | `fichier`, `titre`, `role` | le nom du fichier, le titre, une phrase |
-| `une`, `des` | « 18 **subventions accordées** » |
+| `une`, `des` | « 320 **subventions votées** » |
 | `table`, `garder` | la table, et les lignes à garder : `{"Situation": ["En cours", "Clos"]}` |
 | `colonnes` | `[{ lire, nom, unite, total, filtre }]`. La première est le titre de la carte, la deuxième la ligne dessous. `Organisme.Nom` suit un lien |
 | `trier` | un nom de colonne publiée ; `-Montant` : du plus grand au plus petit |
@@ -63,5 +63,5 @@ page.html           l'allure de la page publique
 journal.html        l'allure du journal
 tache-github.yml    la tâche de nuit, GitHub
 gitlab-ci.yml       la même, GitLab
-exemple/            la page des subventions accordées, données inventées
+exemple/            la page des subventions votées, données inventées
 ```

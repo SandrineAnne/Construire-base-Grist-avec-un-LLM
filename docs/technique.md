@@ -36,7 +36,7 @@ Python 3.9 ou plus. Dépendances facultatives (`pip install -r requirements.txt`
 | … [`assets/ecrans/`](../construire-base-grist/assets/ecrans/LISEZMOI.md) | les écrans qui remplacent les tableaux : un moteur, un réglage par page, assembleur, essais, mise à jour en un clic ([présentation](ecrans.md), [neuf images](trouvailles.md)) |
 | … [`assets/automatique/`](../construire-base-grist/assets/automatique/LISEZMOI.md) | le robot de nuit : lire la base, vérifier, publier une page ou alerter ; GitHub et GitLab ([présentation](automatiser.md)) |
 | … [`scripts/`](../construire-base-grist/scripts/), [`lanceurs/`](../construire-base-grist/lanceurs/) | Python sans dépendance obligatoire ; menus Windows, Mac, Linux |
-| [`bases/`](../bases/README.md) | un dossier par base : page, écrans extraits, skill ; fabriqué par `assembler.py` d'après `catalogue.json` et les bases. Cas d'usage détaillé : [`cas-budget.md`](cas-budget.md) |
+| [`bases/`](../bases/README.md) | un dossier par base : page, écrans extraits, skill ; fabriqué par `assembler.py` d'après `catalogue.json` et les bases. Une base aux écrans propres y range aussi leurs sources : [`subventions/sources/`](../bases/subventions/sources/). Deux cas d'usage détaillés : [le budget](cas-budget.md), [les subventions](cas-subventions.md) |
 | [`essayer/`](../essayer/LISEZMOI.md), `index.html` | le site d'essai : Grist dans le navigateur, sans serveur |
 | [`outils-navigateur/`](../outils-navigateur/README.md) | sources des trois outils HTML et leur assembleur |
 | [`tests/`](../tests/) | tests hors ligne, dans trois navigateurs, et contre un vrai Grist |
@@ -118,6 +118,7 @@ Relevés sur Grist 1.7.23, utiles même sans ce projet :
 | `compacter_widget.js`, `verifier_widgets.py` | réduire un gros widget avant de l'envoyer par le connecteur, puis vérifier le code enregistré |
 | `assembler_outil_reprise.py`, `tester_outil_reprise.py` | fabriquer et tester l'outil local de reprise (HTML hors ligne, aucune requête réseau) |
 | `preparer_territoire.py` | fond de carte d'un département pour les widgets indicateurs, statistiques et carte des séances (communes, population, intercommunalités, découpages de l'organisation ; données publiques) |
+| `preparer_subventions.py` | la base des subventions sportives, avec les communes, les licences, les clubs et les équipements d'un département ou d'une intercommunalité (données publiques) |
 | `reporter_evolutions.py` | reporter dans la base en service les évolutions faites sur une copie sans données (structure contre structure, sauvegarde, simulation, inventaire avant et après, rien n'est supprimé ni renommé) |
 
 **Outils du navigateur** (`construire-base-grist/assets/outils-navigateur/`, sources dans `outils-navigateur/`) : `atelier-excel.html` (nettoyer, alléger, découper, vérifier, comparer des tableurs), `preparer-import-grist.html` (contrôler toutes les tables d'une base neuve, mêmes règles que `preparer_import.py`) et `comparateur-grist-excel.html` (comparer un classeur à un document .grist et préparer l'import) ; un seul fichier HTML chacun, sans installation, sans connexion. Assemblage à l'identité d'une organisation : `outils-navigateur/assembler_outil.py`.

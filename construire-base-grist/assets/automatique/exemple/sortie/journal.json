@@ -1,14 +1,14 @@
 [
  {
-  "le": "2026-12-27T06:09+00:00",
-  "marque": "2dda6449ca99",
+  "le": "2026-12-28T07:23+00:00",
+  "marque": "77d1d6167848",
   "fait": [
    {
-    "quoi": "Les subventions accordées",
+    "quoi": "Les subventions votées",
     "change": "Première publication",
     "verifie": [
-     "9 contrôles de la base au vert",
-     "18 lignes",
+     "11 contrôles de la base au vert",
+     "320 lignes",
      "aucun courriel ni téléphone"
     ]
    }

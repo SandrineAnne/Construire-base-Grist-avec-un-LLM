@@ -87,7 +87,7 @@ Les onze bases prêtes suivent la règle. Aucune n'est la copie d'une autre : po
 
 | Base | Qui l'ouvre en premier | Sa question | L'image |
 |---|---|---|---|
-| [Subventions](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions) | qui instruit, chaque matin | Quel dossier attend un geste ? | le chemin d’une demande, en sept stations |
+| [Subventions](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions) | qui instruit, chaque matin | Que reste-t-il à faire avant la séance ? | cinq dossards, et une piste vers les crédits |
 | [Prêt de salles](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=pret-salles) | l’accueil de la mairie, au téléphone | La salle est-elle libre ce samedi ? | les week-ends, salle par salle |
 | [Bâtiments](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=batiments-maintenance) | qui suit la sécurité, chaque semaine | Quel contrôle arrive ? | douze mois d’échéances |
 | [Ateliers et permanences](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=ateliers-permanences) | qui organise | Où reste-t-il des places ? | un calendrier |
@@ -102,20 +102,23 @@ Les onze bases prêtes suivent la règle. Aucune n'est la copie d'une autre : po
 Un clic sur un nom ouvre la base dans le navigateur : données inventées, rien à installer, rien n'est enregistré.
 
 ## Une base, page par page : « Subventions »
-[![La base des subventions : au menu, guichet unique, suivre les dossiers, commission, versements, organismes, rendre compte, entretenir la base. À l'écran, « 6 dossiers attendent un geste » et le chemin de chaque demande, de l'arrivée au bilan](images/base-subventions-dossiers.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)
+[![La base des subventions : au menu, guichet, séance, cartes, statistiques, évaluation, puis quatre pages de réglage et « Entretenir la base ». À l'écran, cinq dossards disent ce qu'il reste à faire avant la séance, et une piste montre où en est chaque aide](images/base-subventions-guichet.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)
 
-Huit pages, aucun tableau.
+Dix pages, aucun tableau.
 
 | La page | Qui l'ouvre, et quand |
 |---|---|
-| Guichet unique | qui vient de temps en temps : tout se fait depuis cette page |
-| Suivre les dossiers | la personne qui instruit, chaque matin |
-| Commission | le secrétariat, la semaine d'avant, puis le lendemain |
-| Versements | la personne qui tient les comptes, une fois par semaine |
-| Organismes | toute l'équipe, quand un organisme appelle |
-| Rendre compte | la direction et les élus |
-| Entretenir la base | la personne qui la tient, chaque semaine |
-| Listes et réglages | la même personne, quand une fonction ou une liste change |
+| Guichet | la personne qui instruit, chaque jour ; qui prépare la séance, les semaines d'avant |
+| Séance | qui présente le rapport aux élus, le jour même |
+| Cartes, Statistiques | la direction et les élus, pour voir où vont les aides |
+| Évaluation | qui rend compte de la politique, une ou deux fois par an |
+| Structures | toute l'équipe, quand une association appelle |
+| Crédits et barèmes | la personne qui tient les crédits, au budget et à chaque virement |
+| La collectivité | la personne qui tient la base, une fois au départ, puis à chaque changement d'élus |
+| Listes et réglages | la même, quand une liste change |
+| Entretenir la base | la même, chaque semaine |
 
-![La page « Commission » : « 6 dossiers prêts, 159 800 € demandés », une barre par enveloppe, et l'enveloppe Culture qui dépasserait de 10 000 € si tout était accordé](images/base-subventions-commission.png)
-*Une question par page. Ici : a-t-on encore de quoi tout accorder ?*
+![Le premier écran de la page « Séance » : « 177 678 € pour 27 structures sportives », trois grands chiffres, et une piste où chaque couloir porte une discipline](images/base-subventions-seance.png)
+*Une question par page. Ici : de quoi parle-t-on ce matin ?*
+
+**[Comment elle a été faite, et comment la refaire →](cas-subventions.md)**

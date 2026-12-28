@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistiques</title>
+<!-- Statistiques des aides.
+     Subventions, du dépôt au vote. Widget Grist, licence EUPL-1.2. Aucune bibliothèque. Aucun appel extérieur.
+     Page assemblée : modifier les « sources » de la base et relancer assembler.py, jamais ce fichier. -->
+<script src="grist-plugin-api.js"></script>
+<style>:root{--bleu:#283583;--bleu2:#1d2765;--turq:#44bdd0;--turqf:#0f6b7a;--saum:#ed6e6c;--jaune:#fab40a;--rouge:#b3261e;--encre:#1c2140;--gris:#5b6079;--trait:#d9dce8;--noir:"Arial Black",Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{font:14.5px/1.45 Arial,Helvetica,sans-serif;color:var(--encre);background:#fff;color-scheme:light}[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}h1,h2,h3{color:var(--bleu)}
+button:focus-visible,select:focus-visible,input:focus-visible,path:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+.pic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}.pic .pl{fill:currentColor;stroke:none}
+.sec,.pri{min-height:38px;border-radius:4px;padding:0 14px;font-weight:700;border:1.5px solid var(--bleu);background:#fff;color:var(--bleu);display:inline-flex;align-items:center;gap:8px}.sec:hover{background:#eaf6f9}.pri{background:var(--bleu);color:#fff}.pri:hover{background:var(--bleu2)}.lien{border:0;background:none;color:var(--bleu);text-decoration:underline;padding:4px 0;text-align:left}
+select,input[type=search],input[type=text],input[type=number]{width:100%;min-height:38px;border:1.5px solid #b9bed2;border-radius:4px;background:#fff;padding:6px 9px}input[type=checkbox]{width:16px;height:16px;accent-color:var(--bleu);margin:0 7px 0 0;vertical-align:-3px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--bleu);border-radius:4px;overflow:hidden}.seg button{border:0;background:#fff;color:var(--bleu);font-weight:700;min-height:36px;font-size:13.5px;padding:0 8px}.seg button+button{border-left:1.5px solid var(--bleu)}.seg [aria-pressed=true]{background:var(--bleu);color:#fff}
+.dit{position:fixed;left:50%;bottom:22px;transform:translate(-50%,90px);background:var(--encre);color:#fff;padding:12px 20px;border-radius:6px;max-width:80vw;transition:transform .2s;z-index:9;visibility:hidden}.dit.la{transform:translate(-50%,0);visibility:visible}.dit.err{background:var(--rouge)}
+/* ---------- Cartes : panneau à gauche, carte à droite ---------- */
+.carto{display:grid;grid-template-columns:378px minmax(0,1fr);height:100vh;overflow:hidden}
+#pan{overflow:auto;padding:16px 18px 24px;border-right:3px solid var(--turq);background:#fff}#pan .logo{width:190px;display:block;margin:0 0 12px}#pan h1{font-size:19px;line-height:1.22;margin:0 0 5px}.st{color:var(--gris);margin:0 0 14px}
+#pan h2{font-size:14.5px;margin:20px 0 9px;padding-bottom:4px;border-bottom:2px solid var(--turq)}#pan p,#pan ul{font-size:13px;margin:0 0 8px}#pan ul{padding-left:17px}#pan li{margin-bottom:4px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi div{border:1.5px solid var(--bleu);border-radius:4px;padding:8px 10px;font-size:12.5px;color:var(--gris);line-height:1.25}.kpi b{display:block;font:900 18px/1.15 var(--noir);color:var(--bleu);margin-bottom:2px;white-space:nowrap}
+#couches label{display:block;font-size:13.5px}#couches .ch{font-weight:700;margin:10px 0 0}#couches .ch select,#couches .ch input{font-weight:400;margin-top:3px}#couches .cs{padding:3px 0}#couches .deux{display:grid;grid-template-columns:1fr 1fr;gap:8px}#couches .case{margin:12px 0 0}
+.lg{list-style:none;padding:0!important}.lg li{display:flex;align-items:center;gap:9px;margin:0 0 4px}.lg i{width:26px;height:16px;flex:none;border:1px solid rgba(28,33,64,.25)}.lg .r{border-radius:50%;background:rgba(237,110,108,.6);border:1.5px solid #a8322f}.lg span{flex:1}.lg em{font-style:normal;color:var(--gris);font-size:12.5px}
+#zone{position:relative;overflow:hidden;background:#fff}#carte{width:100%;height:100%;display:block;cursor:grab;touch-action:none}#carte.tire{cursor:grabbing}
+#carte .t:not(.g){stroke:#fff;stroke-linejoin:round;cursor:pointer}#carte .t:hover,#carte .t:focus{outline:0}#carte .sur{fill:none;stroke:var(--bleu);pointer-events:none;stroke-linejoin:round}#carte .lim{fill:none;stroke:var(--bleu2);opacity:.75;pointer-events:none;stroke-linejoin:round}#carte .bul{fill:rgba(237,110,108,.6);stroke:#a8322f;cursor:pointer}#carte text{font-family:Arial,Helvetica,sans-serif;font-weight:700;text-anchor:middle;fill:var(--encre);paint-order:stroke;stroke:#fff;stroke-linejoin:round;pointer-events:none}
+.zoom{position:absolute;left:14px;top:14px;display:grid;box-shadow:0 1px 5px rgba(28,33,64,.3);border-radius:4px;overflow:hidden}.zoom button{width:38px;height:38px;border:0;border-bottom:1px solid var(--trait);background:#fff;color:var(--bleu);font-size:21px;font-weight:700;display:grid;place-items:center}.zoom button:hover{background:#eaf6f9}.zoom svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2}
+.nord{position:absolute;right:14px;top:14px;background:#fff;border-radius:4px;box-shadow:0 1px 5px rgba(28,33,64,.3);padding:6px 9px;text-align:center;font-weight:700;color:var(--bleu);font-size:13px;line-height:1.1}.nord svg{display:block;width:22px;fill:#fff;stroke:var(--bleu);stroke-width:1.4}.nord .g{fill:var(--bleu)}
+.ech{position:absolute;left:14px;bottom:12px;background:rgba(255,255,255,.88);padding:3px 7px;font-size:12px;border-radius:3px}.ech i{display:block;height:6px;border:1.5px solid var(--encre);border-top:0}.att{position:absolute;right:8px;bottom:6px;font-size:11px;color:var(--gris);background:rgba(255,255,255,.88);padding:2px 6px;border-radius:3px}
+#bulle{position:absolute;z-index:4;background:var(--bleu2);color:#fff;padding:7px 11px;border-radius:4px;font-size:13px;pointer-events:none;max-width:250px;line-height:1.35}#bulle b{display:block}
+#fiche{position:absolute;right:0;top:0;bottom:0;width:min(400px,100%);background:#fff;border-left:3px solid var(--turq);overflow:auto;padding:16px 18px;z-index:3;box-shadow:-8px 0 24px rgba(28,33,64,.14)}#fiche header{display:flex;justify-content:space-between;gap:10px;align-items:start}#fiche h2{font:900 21px/1.15 var(--noir);margin:0}#fiche header p{margin:3px 0 0;color:var(--gris);font-size:13px}#fiche h3{font-size:14px;margin:18px 0 8px;padding-bottom:3px;border-bottom:2px solid var(--turq)}.x{border:0;background:none;font-size:28px;line-height:1;width:40px;height:40px;color:var(--bleu);flex:none}
+.comp{list-style:none;margin:12px 0 0;padding:0}.comp li{margin-bottom:12px}.comp div{display:flex;justify-content:space-between;gap:10px;font-size:13px}.comp b{font-size:14.5px;white-space:nowrap}.comp .ba{position:relative;height:10px;background:#eceef5;margin-top:4px;display:block}.comp .ba i{position:absolute;left:0;top:0;bottom:0;background:var(--turqf);border-radius:0 3px 3px 0}.comp .ba u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--encre)}.comp small{color:var(--gris);font-size:12px}
+.ds{list-style:none;margin:0;padding:0}.ds li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--trait);font-size:13.5px}.ds li span{flex:1;min-width:0}.ds small{display:block;color:var(--gris);font-size:12px}.ds b{white-space:nowrap;font-variant-numeric:tabular-nums}.ds .pic{color:var(--turqf)}
+.actf{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:820px){.carto{display:block;height:auto;overflow:visible}#pan{border-right:0;border-bottom:3px solid var(--turq)}#zone{height:80vh}}
+@media print{.zoom,.actf,.x,#bulle{display:none!important}.carto{height:190mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A3 landscape;margin:8mm}}
+/* ---------- Statistiques et Évaluation ---------- */
+.stat,.eval{background:#fff}.tetes{position:sticky;top:0;z-index:6;background:#fff;display:flex;align-items:center;gap:18px;padding:8px 22px;box-shadow:0 3px 0 var(--turq),0 6px 0 #fff,0 9px 0 var(--turq),0 12px 0 #fff,0 15px 0 var(--turq);margin-bottom:15px}#filtres{display:flex;gap:12px;flex-wrap:wrap;flex:1;align-items:end}#filtres label{font-size:12.5px;font-weight:700;flex:0 1 200px}#filtres select{font-weight:400;font-size:14px}
+#vue{max-width:1280px;margin:auto;padding:20px 22px 40px}#vue h1{font:900 clamp(25px,3.2vw,38px)/1.1 var(--noir);margin:4px 0 8px;letter-spacing:-.01em}.chapo{font-size:16px;color:var(--gris);max-width:75ch;margin:0 0 20px}
+.som{display:flex;gap:6px 18px;flex-wrap:wrap;margin:0 0 26px;padding:0;list-style:none;font-size:14px}.som a{color:var(--bleu);font-weight:700}
+.board{background:radial-gradient(circle,#2f3d8c 1px,transparent 1.4px) 0 0/7px 7px,var(--bleu2);border:4px solid var(--encre);border-radius:5px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 34px}.board div{padding:16px 18px;color:#fff;font-size:13.5px;line-height:1.3}.board div+div{border-left:1px solid #46539f}.board b{display:block;font:900 clamp(20px,2vw,27px)/1.1 var(--noir);color:var(--jaune);margin-bottom:4px;white-space:nowrap;letter-spacing:.01em}
+.bloc{border-top:3px solid var(--bleu);padding-top:16px;margin:0 0 40px;scroll-margin-top:90px}.bloc h2{font-size:21px;line-height:1.22;margin:0 0 5px;max-width:52ch}.bloc>.ex{color:var(--gris);margin:0 0 16px;max-width:85ch}.src{font-size:12.5px;color:var(--gris);margin:12px 0 0}.duo{display:grid;grid-template-columns:1fr 1fr;gap:0 44px}.duo .bloc{min-width:0}
+.tb{width:100%;border-collapse:collapse;font-size:14px}.tb th{font-size:12.5px;text-align:right;vertical-align:bottom;padding:0 8px 7px;border-bottom:2px solid var(--encre);line-height:1.2}.tb th button{border:0;background:none;padding:2px 0;font-weight:700;color:var(--bleu);text-align:inherit;font-size:12.5px;line-height:1.2}.tb th button:hover{text-decoration:underline}.tb th[aria-sort] button:after{content:" ▾"}.tb th[aria-sort=ascending] button:after{content:" ▴"}.tb td{padding:7px 8px;border-bottom:1px solid var(--trait);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.tb th:first-child,.tb td:first-child{text-align:left;padding-left:0;white-space:normal}.tb tr.tot td{font-weight:700;border-top:2px solid var(--encre)}.tb .nm{display:flex;align-items:center;gap:10px;font-weight:700}.tb .nm .pic{color:var(--turqf)}.tb .bb{width:26%;text-align:left}.barre{display:flex;align-items:center;gap:9px}.barre i{display:block;height:15px;background:var(--turqf);border-radius:0 4px 4px 0;min-width:2px}.barre span{font-weight:700}.defil{overflow-x:auto}.hb{color:#1b6f84}.bs{color:#a8322f}
+.gr{width:100%;height:auto;display:block;overflow:visible}.gr text{font:12.5px Arial,Helvetica,sans-serif;fill:var(--gris)}.gr .v{font-weight:700;fill:var(--encre)}.gr .ax{stroke:#c3c8dc;stroke-width:1}.gr .gl{stroke:#e8eaf2;stroke-width:1}.gr .m{cursor:default}.gr .m:hover{opacity:.82}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px;margin:0 0 10px;padding:0;list-style:none}.lgd i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+details.tv{margin-top:12px;font-size:13.5px}details.tv summary{color:var(--bleu);font-weight:700;cursor:pointer}
+body>#bulle{position:fixed}
+@media(max-width:1180px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.duo{grid-template-columns:1fr}}
+@media(max-width:700px){.tetes{position:static;flex-wrap:wrap}#filtres label{flex:1 1 140px}.board{grid-template-columns:1fr 1fr}.board b{font-size:21px}.board div+div{border-left:0}}
+@media print{.tetes{position:static;box-shadow:none}#filtres,.som,.actf,details.tv,.dit,#bulle{display:none!important}.bloc{break-inside:avoid}.board{color:#000}}
+/* relais : moyens, réalisations, résultats, effets */
+.relaisv{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.relaisv li{border:2px solid var(--bleu);border-right:0;padding:0 16px 16px 26px;position:relative;background:#fff;font-size:13.5px;line-height:1.4}.relaisv li:last-child{border-right:2px solid var(--bleu)}.relaisv li:first-child{padding-left:16px}.relaisv .h{margin:0 -16px 14px -26px;padding:9px 16px 9px 26px;background:var(--bleu);color:#fff;font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:9px}.relaisv li:first-child .h{margin-left:-16px;padding-left:16px}.relaisv li:last-child .h{background:var(--saum);color:var(--bleu2)}.relaisv .h .pic{width:22px;height:22px}.relaisv b{display:block;font:900 27px/1.1 var(--noir);color:var(--encre);margin:0 0 5px}.relaisv li+li:before{content:"";position:absolute;left:-1px;top:7px;border:11px solid transparent;border-left-color:var(--jaune);border-right:0;z-index:1}.relaisv p{margin:0 0 7px}
+.obj{margin:0 0 34px;border-top:3px solid var(--bleu);padding-top:14px}.obj header{display:flex;gap:16px;align-items:flex-start;margin-bottom:10px}.obj .no{width:44px;height:52px;background:var(--saum);color:#fff;font:900 25px/1 var(--noir);display:grid;place-items:center;flex:none}.obj h3{font-size:19px;margin:0 0 3px}.obj header p{margin:0;font-size:14px}.obj header small{color:var(--gris)}
+.ti{width:100%;border-collapse:collapse}.ti th{font-size:12.5px;color:var(--gris);text-align:left;padding:4px 10px 6px 0;border-bottom:2px solid var(--trait)}.ti td{padding:10px 10px 10px 0;border-bottom:1px solid var(--trait);vertical-align:top;font-size:14px}.ti .i{width:40%}.ti .i small{display:block;color:var(--gris);line-height:1.35;margin-top:2px;max-width:58ch}.ti .va{white-space:nowrap}.ti .va b{font:900 20px/1.1 var(--noir);color:var(--bleu);display:block}.ti .va small{color:var(--gris)}.nat{display:inline-block;font-size:12px;font-weight:700;border-radius:3px;padding:2px 8px;background:#e8eaf3;color:var(--bleu);white-space:nowrap}.nat.n1{background:#cdeef4;color:#0b4a57}.nat.n2{background:#fbd9d6;color:#7a1712}.cib{display:flex;gap:6px;align-items:center}.cib input{width:86px;min-height:34px;text-align:right}.cib input+input{width:66px}.cib span{font-size:12.5px;color:var(--gris)}.ok{color:#14532d;font-weight:700;font-size:13px}.ko{color:#6b4a00;font-weight:700;font-size:13px}.ti details{font-size:13px;margin-top:3px}.ti summary{color:var(--bleu);cursor:pointer}
+.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 30px}.qs h3{font-size:16px;display:flex;align-items:center;gap:9px;margin:0 0 6px;padding-bottom:8px;border-bottom:3px solid currentColor}.qs .q1{color:#14532d}.qs .q2{color:#7a5300}.qs .q3{color:#a8322f}.qs h3 .pic{width:23px;height:23px}.qs article{color:var(--encre);border-bottom:1px solid var(--trait);padding:12px 0;font-size:14px}.qs article b{display:block;margin-bottom:3px}.qs article p{margin:0 0 6px}.qs article span{display:block;font-size:13px;background:#eaf6f9;padding:6px 9px;border-radius:3px}
+.formu{margin:0;padding-left:20px;font-size:15px}.formu li{margin-bottom:6px}
+@media(max-width:1000px){.relaisv{grid-template-columns:1fr 1fr}.relaisv li{border-bottom-width:1px}.qs{grid-template-columns:1fr}.ti,.ti tbody,.ti tr,.ti td{display:block;width:auto!important}.ti thead{display:none}.ti td{border:0;padding:3px 0}.ti tr{border-bottom:1px solid var(--trait);display:block;padding:8px 0}}
+@media(max-width:620px){.relaisv{grid-template-columns:1fr}}
+
+.halo{fill:#fff;stroke:#fff;stroke-linejoin:round;pointer-events:none}.halo.lim{stroke:#1c2140;fill:none}.t.g{stroke-linejoin:round}#formes .sel .halo{stroke:#1c2140}
+/* Haut de page : le logo de la collectivité, ou son nom. */
+.logo{flex:none;max-width:230px}.logo img{display:block;height:46px;width:auto;max-width:230px;object-fit:contain}.logo b{display:block;font-size:1.05rem;line-height:1.15;color:var(--bleu)}
+#pan .logo{margin:0 0 12px}</style>
+</head>
+<body class="stat">
+<header class="tetes"><div id="logo" class="logo"></div><div id="filtres" role="group" aria-label="Filtres"></div></header>
+<main id="vue"><p>Lecture de la base…</p></main>
+<div id="bulle" hidden></div><div id="dit" class="dit" role="status" aria-live="polite"></div>
+<script>/* Règles de calcul et de contrôle. Ni lecture ni écriture ici : ce bloc se teste seul (tests/regles.js). */
+var R = (function () {
+  var NB = '\u00a0';
+  function sa(t) { return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function cle(t) { return sa(t).replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ''); }
+  function rond(n) { return Math.round((n + 1e-9) * 100) / 100; }
+  function nombre(n, centimes) {
+    n = Number(n) || 0; var ent = !centimes && Math.abs(n - Math.round(n)) < 0.005;
+    var p = Math.abs(n).toFixed(ent ? 0 : 2).split('.');
+    return (n < 0 ? '−' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, NB) + (p[1] ? ',' + p[1] : '');
+  }
+  function eur(n, centimes) { return n == null || n === '' ? '—' : nombre(n, centimes) + NB + '€'; }
+  function pct(x) { return nombre(Math.round(x * 1000) / 10).replace(',00', '').replace(/(,\d)0$/, '$1') + NB + '%'; }
+  var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  function dateLongue(s) { if (!s) return ''; var d = new Date(s * 1000); return (d.getUTCDate() === 1 ? '1er' : d.getUTCDate()) + ' ' + MOIS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+  function dateCourte(s) { if (!s) return ''; var d = new Date(s * 1000); return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + d.getUTCFullYear(); }
+
+  /* La collectivité : une seule ligne dans la table « Organisation ». Rien de tout cela n'est écrit ailleurs dans le code. */
+  var ORG = { Nom: 'La collectivité', Territoire: 'Le territoire', Type: 'Département', Assemblee: 'l’assemblée délibérante', Instance: 'commission permanente', Executif: 'le Président', Signataire: '', Entete: '', Service: 'le service des sports', Courriel: '', Telephone: '', Siret: '', Annee_licences: null, Annee_avant: null, Source_licences: 'INJEP', Logo: '' };
+  /* Ce que le code général des collectivités territoriales prévoit, selon la collectivité. À relire chaque année. */
+  var DROIT = {
+    'Département': { quorum: 'L. 3121-14-1', repr: 1, pouvoir: 'L. 3121-16', interet: 'L. 3132-5', envoi: 12, delai: 'Dernier jour pour adresser le rapport aux élus : 12 jours avant, règle du conseil départemental (CGCT, L. 3121-19). Pour la commission permanente, vérifier le règlement intérieur.' },
+    'Commune ou intercommunalité': { quorum: 'L. 2121-17', repr: 0, pouvoir: 'L. 2121-20', interet: 'L. 2131-11', envoi: 6, delai: 'Dernier jour pour convoquer : cinq jours francs avant la séance (CGCT, L. 2121-12) ; trois jours francs dans une commune de moins de 3 500 habitants (L. 2121-11).' }
+  };
+  function organisation(L) { var o = Object.assign({}, ORG), x = (L || [])[0] || {}; Object.keys(x).forEach(function (k) { if (rempli(x[k])) o[k] = x[k]; }); o.droit = DROIT[o.Type] || DROIT['Département']; return o; }
+  /* « de » et « le » devant un nom : du Département, de la Ville, de l'Agglomération, du conseil municipal. */
+  function genre(t) { t = String(t || ''); return /^[aeiouyhéèêâî]/i.test(t) ? 'l' : /^(d[ée]partement|conseil|bureau|syndicat|pays|p[ôo]le|service|pr[ée]sident|maire|vice)/i.test(t) ? 'm' : 'f'; }
+  function le(t, M) { var g = genre(t), a = g === 'l' ? 'l’' : g === 'm' ? 'le ' : 'la '; return (M ? a.charAt(0).toUpperCase() + a.slice(1) : a) + t; }
+  function de(t) { var g = genre(t); return (g === 'l' ? 'de l’' : g === 'm' ? 'du ' : 'de la ') + t; }
+  function maj(t) { return String(t || '').replace(/^./, function (z) { return z.toUpperCase(); }); }
+  /* Les nombres du règlement des aides : table « Regles ». Ces valeurs ne servent que si une ligne manque. */
+  var PAR = { effectif_licencie: 3, effectif_handicap: 12, effectif_arbitre: 6, effectif_cumul: 0.5, comite_min_clubs: 3, comite_min_licencies: 100, comite_forfait: 300, comite_plancher: 600, comite_plafond_individuel: 8000, comite_plafond_collectif: 12000, comite_club_olympique: 30, comite_club_autre: 20, comite_licencie_olympique: 3, comite_licencie_autre: 2, comite_lissage: 0.2, descente_national: 0.2, descente_prenational: 0.6, section_handisport: 800, acompte: 0.7 };
+  function par(b, c) { var v = (b.par || {})[c]; return v == null ? PAR[c] : v; }
+
+  /** Textes des documents : table « Textes », rangés par document et par ordre. */
+  function textes(b, doc, genre) { return (b.textes || []).filter(function (t) { return t.Document === doc && (!genre || t.Genre === genre) && (t.Texte || t.Genre); }).sort(function (x, y) { return (x.Ordre || 0) - (y.Ordre || 0) || x.id - y.id; }); }
+  function texte(b, doc, genre) { return textes(b, doc, genre).map(function (t) { return t.Texte; }).filter(Boolean).join('\n'); }
+
+  function retenu(d) { return d.Vote != null ? d.Vote : d.Propose; }
+  function nomDe(d, b) { return d.Nom_annexe || (b.structures[d.Structure] || {}).Nom || ''; }
+  function numeroDe(d) { return d.Num_logiciel || d.Num_depot || ''; }
+  function rempli(v) { return v != null && v !== ''; }
+
+  /* Index construits une fois par lecture de la base : les contrôles restent rapides sur un millier de dossiers. */
+  /* Dans Grist, une case numérique jamais remplie vaut 0 : on la relit comme vide, sauf pour une subvention votée. */
+  function propre(d) {
+    ['Aide', 'Structure', 'Rapport'].forEach(function (c) { d[c] = d[c] || null; });
+    ['Budget', 'Demande', 'Montant_logiciel', 'Clubs'].concat(d.Etape === 'Voté' ? [] : ['Vote', 'Propose']).forEach(function (c) { if (d[c] === 0) d[c] = null; });
+    return d;
+  }
+  var VIDES = { Budget: null, Demande: null, Propose: null, Vote: null, Licencies: null, Licencies_handicap: null, Arbitres: null, Clubs: null, Montant_logiciel: null };
+  function indexer(b) {
+    b.org = organisation(b.organisation); b.par = {}; (b.regles || []).forEach(function (x) { if (x.Cle && x.Valeur != null) b.par[x.Cle] = x.Valeur; });
+    b.parBudget = {}; b.parStructure = {}; b.parCredit = {};
+    (b.credits || []).forEach(function (c) { if (c.Aide && c.Montant != null) (b.parCredit[c.Aide + '|' + c.Exercice] = b.parCredit[c.Aide + '|' + c.Exercice] || []).push(c); });
+    b.dossiers.forEach(function (d) {
+      if (d.Etape === 'Écarté') return;
+      if (d.Budget >= 1000) (b.parBudget[d.Exercice + '|' + d.Budget] = b.parBudget[d.Exercice + '|' + d.Budget] || []).push(d);
+      if (d.Structure) (b.parStructure[d.Structure] = b.parStructure[d.Structure] || []).push(d);
+    });
+    b.pub = {}; (b.aidesPub || []).forEach(function (a) { if (a.Structure) (b.pub[a.Structure] = b.pub[a.Structure] || []).push(a); });
+    b.com = {}; (b.communes || []).forEach(function (c) { b.com[cle(c.Commune)] = c; });
+    return b;
+  }
+  /* Fédération d'une discipline : le mot-clé le plus long l'emporte (« tennis de table » avant « tennis »). */
+  function federation(d, b) {
+    var k = cle(d.Discipline || d.Federation), m = null, n = 0; if (!k) return null;
+    (b.federations || []).forEach(function (f) { String(f.Mots || '').split(' ').forEach(function (w) { if (w.length > n && w && k.indexOf(w) >= 0) { m = f; n = w.length; } }); }); return m;
+  }
+  /* Discipline d'un dossier pour les totaux : la fédération. « Football / américain / futsal » : le nom du club tranche, sinon le premier mot. */
+  function famille(d, b) {
+    var t = d.Discipline || '', f; if (/^soci/i.test(t)) return { k: 'soc', fed: null, nom: 'Sociétés sportives' };
+    if (t.indexOf('/') > 0) { f = federation({ Discipline: nomDe(d, b) }, b); if (!f || !String(f.Mots || '').split(' ').some(function (w) { return w && cle(t).indexOf(w) >= 0; })) f = federation({ Discipline: t.split('/')[0] }, b); } else f = federation(d, b);
+    return { k: f ? f.Code : cle(t) || 'nc', fed: f || null, nom: t || 'Non précisée' };
+  }
+  function detail(t, code) { var m = (';' + (t || '')).match(new RegExp(';' + code + ':(\\d+)')); return m ? +m[1] : 0; }
+  /** Repères tirés des données ouvertes : ce qu'il est utile de savoir pour lire le dossier. */
+  function reperes(d, b) {
+    var L = [], s = b.structures[d.Structure] || {}, f = federation(d, b), c = b.com[cle(s.Commune)], P = (b.pub[d.Structure] || []).filter(function (x) { return x.Annee >= d.Exercice - 2; }), a = b.aides[d.Aide] || {}, pl = function (n, m, p) { return nombre(n) + '\u00a0' + (n > 1 ? p || m + 's' : m); };
+    if (P.length) { var tot = P.reduce(function (x, y) { return x + (y.Montant || 0); }, 0); L.push({ k: 'fin', t: 'Autres aides publiques connues : ' + eur(rond(tot)), v: P.slice(0, 5).map(function (x) { return x.Financeur + ' ' + x.Annee + ' : ' + eur(x.Montant) + (x.Objet ? ', ' + x.Objet.slice(0, 90) : ''); }), s: 'Autres financeurs publics, données ouvertes' }); }
+    if (f) {
+      var v = [pl(f.Clubs, 'club') + ' et ' + pl(f.Licences, 'licence') + ' sur le territoire' + (f.Licences ? ', dont ' + pct(f.Femmes || 0) + ' de femmes et ' + pct(f.Moins_de_20_ans || 0) + ' de moins de 20 ans' : '') + '.'];
+      if (a.Regle === 'Comité') { if (d.Clubs != null) v.push('Déclaré dans le dossier : ' + pl(d.Clubs, 'club') + ' et ' + pl(d.Licencies || 0, 'licencié') + '.'); } else if (d.Licencies > 0 && f.Licences) v.push('Le club déclare ' + pl(d.Licencies, 'licencié') + ', soit ' + pct(d.Licencies / f.Licences) + ' du total du territoire.');
+      L.push({ k: 'fed', t: f.Federation, v: v, s: 'Licences et clubs ' + (b.org.Annee_licences || '') + ', ' + b.org.Source_licences });
+    }
+    if (c) { var e = f ? detail(c.Detail_equipements, f.Code) : 0, l = f ? detail(c.Detail_licences, f.Code) : 0; L.push({ k: 'com', t: c.Commune + ', ' + pl(c.Population, 'habitant'), v: [(f && e ? pl(e, 'équipement') + ' pour cette pratique, sur ' + nombre(c.Equipements) + ' équipements sportifs.' : pl(c.Equipements, 'équipement sportif', 'équipements sportifs') + '.')].concat(f && l ? [pl(l, 'habitant') + ' de la commune ' + (l > 1 ? 'ont' : 'a') + ' une licence dans cette fédération.'] : []), s: 'Équipements, licences et population : données ouvertes' }); }
+    if (s.Rapprochement) L.push({ k: 'str', t: s.Nom_sirene || nomDe(d, b), v: [s.Siret ? 'SIRET ' + s.Siret + (s.Etat_sirene ? ', structure ' + s.Etat_sirene.toLowerCase() : '') : '', s.Creation ? 'Inscrite à SIRENE depuis ' + new Date(s.Creation * 1000).getUTCFullYear() + '.' : ''].filter(Boolean), propose: s.Siret ? null : s.Siret_propose, s: 'Répertoire SIRENE' });
+    return L;
+  }
+  function memeSection(a, d) { return cle(a.Nom_annexe) === cle(d.Nom_annexe) && (!a.Discipline || !d.Discipline || cle(a.Discipline) === cle(d.Discipline)); }
+  function disciplinesProches(x, d) { var a = cle(x.Discipline), c = cle(d.Discipline); return !a || !c || a.indexOf(c) >= 0 || c.indexOf(a) >= 0; }
+  /* Ce qui a été voté l'année précédente pour la même aide. */
+  function precedent(d, b) {
+    var L = (b.parStructure[d.Structure] || []).filter(function (x) { return x.Aide === d.Aide && x.Exercice === d.Exercice - 1 && x.Vote != null; });
+    if (L.length > 1) L = L.filter(function (x) { return memeSection(x, d); });
+    return L.length === 1 ? L[0].Vote : null;
+  }
+  /* Barème de l'exercice : celui de l'année, sinon le dernier voté avant. Une ligne sans exercice vaut pour toutes les années. */
+  function baremesDe(aide, ex, b) {
+    var L = b.baremes.filter(function (x) { return x.Aide === aide; }), an = L.reduce(function (m, x) { return x.Exercice && x.Exercice <= ex ? Math.max(m, x.Exercice) : m; }, 0);
+    return L.filter(function (x) { return !x.Exercice || x.Exercice === an; });
+  }
+  function ligneBareme(d, b, niveau) {
+    var L = baremesDe(d.Aide, d.Exercice, b), n = cle(niveau || d.Niveau), s = cle(d.Discipline);
+    var J = L.filter(function (x) { return cle(x.Niveau) === n && cle(x.Discipline) === s; });
+    if (!J.length) J = L.filter(function (x) { return cle(x.Niveau) === n && !cle(x.Discipline); });
+    return J[0] || null;
+  }
+  /* Aide aux effectifs : le montant est divisé par deux si la structure a une subvention de fonctionnement la même année. */
+  function fonctionnementDe(d, b) {
+    var T = b.parStructure[d.Structure] || [], sections = T.filter(function (x) { return x.Aide === d.Aide && x.Exercice === d.Exercice; }).length > 1;
+    return T.filter(function (x) {
+      var a = b.aides[x.Aide] || {};
+      return x.id !== d.id && x.Exercice === d.Exercice && a.Famille === 'Fonctionnement' && a.Regle !== 'Effectifs' && a.Regle !== 'Forfait' && retenu(x) > 0 && (!sections || disciplinesProches(x, d));
+    })[0] || null;
+  }
+
+  /** Montant prévu par la règle de l'aide : { montant, sens: 'montant' | 'maximum', texte, manque } */
+  function calcul(d, b) {
+    var a = b.aides[d.Aide]; if (!a) return { montant: null, manque: 'Choisir l’aide pour obtenir le calcul.' };
+    var co = a.Coefficient_exercice && a.Coefficient_exercice !== d.Exercice ? 1 : a.Coefficient || 1, suite = co !== 1 ? ' × coefficient ' + nombre(co) : '', m, t;
+    if (a.Regle === 'Forfait') return { montant: a.Forfait, sens: 'montant', texte: 'Forfait de ' + eur(a.Forfait) };
+    if (a.Regle === 'Pourcentage') {
+      if (!rempli(d.Demande)) return { montant: null, manque: 'Il manque la dépense (devis).' };
+      m = d.Demande * a.Taux; t = pct(a.Taux) + ' de ' + eur(d.Demande);
+      if (a.Plafond && m > a.Plafond) { m = a.Plafond; t += ', ramené au plafond de ' + eur(a.Plafond); }
+      return { montant: Math.round(m * co), sens: 'montant', texte: t + suite };
+    }
+    if (a.Regle === 'Barème') {
+      if (!d.Niveau) return { montant: null, manque: 'Il manque le niveau ou le type pour lire le barème.' };
+      /* Descente : le calcul part du niveau quitté (baisses : table « Regles »). */
+      var de = /descente/i.test(d.Situation || ''), prn = /pré-national/i.test(d.Situation || ''); if (de && !d.Niveau_avant) return { montant: null, manque: 'Il manque le niveau avant la descente : le calcul part de ce niveau.' };
+      var l = ligneBareme(d, b, de ? d.Niveau_avant : null); if (!l) return { montant: null, manque: 'Aucune ligne de barème ' + d.Exercice + ' pour « ' + (d.Discipline ? d.Discipline + ' · ' : '') + (de ? d.Niveau_avant : d.Niveau) + ' ».' };
+      if (l.Taux) {
+        if (!d.Budget) return { montant: null, manque: 'Il manque le budget pour appliquer ' + pct(l.Taux) + '.' };
+        m = d.Budget * l.Taux; t = pct(l.Taux) + ' du budget de ' + eur(d.Budget);
+        if (l.Plafond && m > l.Plafond) { m = l.Plafond; t += ', limité à ' + eur(l.Plafond); }
+        else if (l.Plancher && m < l.Plancher) { m = l.Plancher; t += ', relevé au plancher de ' + eur(l.Plancher); }
+      } else { m = l.Montant; t = 'Barème ' + (l.Discipline ? l.Discipline + ', ' : '') + l.Niveau + (l.Precision ? ' (' + l.Precision + ')' : '') + ' : ' + eur(l.Montant); }
+      if (de) { var ba = par(b, prn ? 'descente_prenational' : 'descente_national'); m *= 1 - ba; t += ' − ' + pct(ba) + (prn ? ' (descente en pré-national, première année)' : ' (première année de descente)'); }
+      if (/handisport/i.test(d.Situation || '')) { m = m * co + par(b, 'section_handisport'); co = 1; t += suite + ' + ' + eur(par(b, 'section_handisport')) + ' (section handisport ou sport adapté)'; suite = ''; }
+      return { montant: Math.round(m * co), sens: l.Sens === 'Un maximum' ? 'maximum' : 'montant', texte: t + suite, valide: l.Valide };
+    }
+    if (a.Regle === 'Effectifs') {
+      if (!rempli(d.Licencies) && !rempli(d.Licencies_handicap)) return { montant: null, manque: 'Il manque le nombre de licenciés.' };
+      var T = baremesDe(d.Aide, d.Exercice, b), f = [cle(d.Discipline), cle(d.Federation)], taux = par(b, 'effectif_licencie');
+      T.forEach(function (x) { var k = cle(x.Discipline); if (k && f.some(function (y) { return y && (y === k || (k.length > 5 && y.indexOf(k) >= 0)); })) taux = x.Montant; });
+      var L = d.Licencies || 0, H = d.Licencies_handicap || 0, A = d.Arbitres || 0, F = fonctionnementDe(d, b);
+      var ph = par(b, 'effectif_handicap'), pa = par(b, 'effectif_arbitre'), cu = par(b, 'effectif_cumul'); m = L * taux + H * ph + A * pa;
+      t = L + ' × ' + eur(taux) + (H ? ' + ' + H + ' × ' + eur(ph) : '') + (A ? ' + ' + A + ' × ' + eur(pa) : '');
+      if (F) { m *= cu; t = '(' + t + ')' + (cu === 0.5 ? ' ÷ 2' : ' × ' + nombre(cu)) + ', car une subvention de fonctionnement est déjà accordée en ' + d.Exercice; }
+      return { montant: rond(m * co), sens: 'montant', texte: t + suite, moitie: !!F };
+    }
+    if (a.Regle === 'Comité') {
+      if (cle(d.Niveau).indexOf('transversale') >= 0) return { montant: null, manque: 'Structure transversale : hors calcul forfaitaire, montant à proposer au cas par cas.' };
+      if (!rempli(d.Clubs) || !rempli(d.Licencies)) return { montant: null, manque: 'Il manque le nombre de clubs ou de licenciés.' };
+      var mc = par(b, 'comite_min_clubs'), ml = par(b, 'comite_min_licencies'), fo = par(b, 'comite_forfait'); if (d.Clubs < mc || d.Licencies < ml) return { montant: fo, sens: 'montant', texte: 'Moins de ' + mc + ' clubs ou de ' + ml + ' licenciés : forfait de ' + eur(fo) };
+      if (!d.Niveau) return { montant: null, manque: 'Il manque le type de fédération.' };
+      var ol = cle(d.Niveau).indexOf('olympique') === 0, co2 = cle(d.Niveau).indexOf('collectif') >= 0, max = par(b, co2 ? 'comite_plafond_collectif' : 'comite_plafond_individuel'), mi = par(b, 'comite_plancher'), xc = par(b, ol ? 'comite_club_olympique' : 'comite_club_autre'), xl = par(b, ol ? 'comite_licencie_olympique' : 'comite_licencie_autre'), li = par(b, 'comite_lissage');
+      var p = Math.min(max, Math.max(mi, d.Clubs * xc + d.Licencies * xl)), av = precedent(d, b);
+      t = d.Clubs + ' clubs × ' + eur(xc) + ' + ' + d.Licencies + ' licenciés × ' + eur(xl) + ', entre ' + eur(mi) + ' et ' + eur(max) + ' = ' + eur(p);
+      if (av == null) return { montant: Math.round(p), sens: 'maximum', texte: t + '. Pas de montant ' + (d.Exercice - 1) + ' dans la base : vérifier ce que le règlement prévoit pour une première demande.' };
+      m = li > 0 ? Math.min(Math.max(p, av * (1 - li)), av * (1 + li)) : p; if (m !== p) t += '. Lissage : ' + eur(av) + (p < av ? ' − ' : ' + ') + pct(li);
+      return { montant: Math.round(m), sens: 'montant', texte: t };
+    }
+    return { montant: null, manque: 'Aide au cas par cas : montant à proposer par l’instructeur.' };
+  }
+
+  function objetModele(d, b) {
+    var a = b.aides[d.Aide] || {}; if (!a.Modele_objet) return '';
+    return a.Modele_objet.replace(/\{annee\}/g, d.Exercice || '').replace(/ - \{niveau\}/g, d.Niveau ? ' - ' + d.Niveau : '').replace(/\{niveau\}/g, d.Niveau || '').trim() + (/descente/i.test(d.Situation || '') && /\{niveau\}/.test(a.Modele_objet) ? ' - 1ère année de descente' : '');
+  }
+  /** Pièces attendues qu'un fichier joint sur la plateforme semble couvrir, d'après le titre du champ. Le fichier reste à ouvrir. */
+  var VIDEMOT = /^(de|du|des|la|le|les|un|une|et|ou|au|aux|en|pour|par|sur|dernier|derniere|votre|association|demande|fiche|document|copie)$/;
+  function racines(t) { return sa(t).split(/[^a-z0-9]+/).filter(function (m) { return m.length > 1 && !VIDEMOT.test(m); }).map(function (m) { return m.slice(0, 5); }); }
+  function piecesDeposees(d, b) {
+    var T = String(d.Pieces_deposees || '').split('\n').filter(function (l) { return / : \d+ fichier/.test(l); }).map(function (l) { return racines(l.replace(/ : \d+ fichiers?$/, '')); });
+    return T.length ? ((b.aides[d.Aide] || {}).Pieces || []).filter(function (p) { var m = racines(p).filter(function (x) { return x !== 'pv'; }); return m.length && T.some(function (t) { var n = m.filter(function (x) { return t.indexOf(x) >= 0; }).length; return n / m.length >= 0.6; }); }) : [];
+  }
+  function piecesManquantes(d, b) { var a = b.aides[d.Aide] || {}; return (a.Pieces || []).filter(function (p) { return (d.Pieces || []).indexOf(p) < 0; }); }
+
+  /** Points à regarder sur un dossier. niv : 'bloquant' (empêche le rapport), 'verifier' (à confirmer par l'instructeur), 'info'. */
+  function controles(d, b) {
+    var C = [], a = b.aides[d.Aide], prot = a && a.Donnees_protegees, eff = a && a.Regle === 'Effectifs';
+    var P = function (code, niv, titre, detail, lien) { C.push({ code: code, niv: niv, titre: titre, detail: detail || '', lien: lien }); };
+    if (d.Etape === 'Écarté') return C;
+    if (!a) P('AIDE', 'bloquant', 'Aide non précisée');
+    if (!d.Structure) P('STRUCTURE', 'bloquant', 'Structure non précisée');
+    if (!a) return C;
+    var c = calcul(d, b), m = d.Propose, av = precedent(d, b);
+    if (!eff && a.Regle !== 'Comité' && !rempli(d.Demande)) P('DEMANDE', 'bloquant', 'Montant sollicité absent');
+    if (!eff && !prot && !d.Budget) P('BUDGET', 'verifier', 'Budget absent', 'Il figure dans l’annexe et sert aux plafonds.');
+    if (d.Etape === 'Proposé' && !(m > 0)) P('PROPOSE', 'bloquant', 'Aucun montant proposé');
+    if (!eff && !d.Objet) P('OBJET', 'bloquant', 'Description pour l’annexe absente');
+    if (d.Budget >= 1000 && !prot) {
+      var J = (b.parBudget[d.Exercice + '|' + d.Budget] || []).filter(function (x) { return x.id !== d.id && x.Structure !== d.Structure; })[0];
+      if (J) P('BUDGET_IDENTIQUE', 'verifier', 'Même budget qu’une autre structure', eur(d.Budget) + ' figure aussi pour ' + nomDe(J, b) + (numeroDe(J) ? ' (' + numeroDe(J) + ')' : '') + '. Erreur de copie ?', J.id);
+    }
+    if (/^traite/.test(sa(d.Etat_depot || '')) && d.Etape !== 'Voté') P('DEJA_TRAITE', 'verifier', 'Déjà traité sur la plateforme', 'L’export ne dit pas si le dossier a été accepté, refusé ou classé sans suite : le vérifier sur la plateforme.');
+    if (d.Budget && d.Demande > d.Budget) P('DEMANDE_BUDGET', 'verifier', 'Demande supérieure au budget', eur(d.Demande) + ' demandés pour un budget de ' + eur(d.Budget) + '.');
+    if (m > 0) {
+      if (!eff && rempli(d.Demande) && m > d.Demande && a.Regle !== 'Pourcentage') P('PROPOSE_DEMANDE', 'verifier', 'Proposition supérieure à la demande', eur(m) + ' proposés pour ' + eur(d.Demande) + ' demandés.');
+      if (a.Part_max_budget && d.Budget && m > d.Budget * a.Part_max_budget + 0.5) P('PART_BUDGET', 'verifier', 'Au-delà de ' + pct(a.Part_max_budget) + ' du budget', eur(m) + ' représentent ' + pct(m / d.Budget) + ' de ' + eur(d.Budget) + ' : le maximum serait ' + eur(Math.floor(d.Budget * a.Part_max_budget)) + '.');
+      if (c.montant != null && c.sens === 'maximum' && m > c.montant) P('MAXIMUM', 'verifier', 'Au-delà du maximum de l’aide', eur(m) + ' pour un maximum de ' + eur(c.montant) + '.');
+      if (c.montant != null && c.sens === 'montant' && Math.abs(m - c.montant) >= (eff ? 0.01 : 1)) P('ECART', 'verifier', 'Montant différent du calcul', eur(m) + ' au lieu de ' + eur(c.montant) + ' (' + c.texte + ').');
+      if (av > 0 && !eff && Math.abs(m - av) / av > 0.3) P('VARIATION', 'info', (m > av ? 'Hausse' : 'Baisse') + ' de ' + pct(Math.abs(m - av) / av) + ' en un an', eur(av) + ' en ' + (d.Exercice - 1) + ', ' + eur(m) + ' proposés.');
+    }
+    if (m > 0 && m <= 23000 && !eff) { var cu = (b.parStructure[d.Structure] || []).reduce(function (s, x) { return s + (x.id !== d.id && x.Exercice === d.Exercice ? retenu(x) || 0 : 0); }, m); if (cu > 23000) P('CUMUL', 'info', 'Cumul de l’année : ' + eur(rond(cu)), 'Au-delà de 23 000 € par an pour une même structure, une convention est obligatoire.'); }
+    if (a.Regle === 'Barème' && /(1|premiere)[a-z]* annee de descente/.test(sa(String(d.Objet || '') + ' ' + String(d.Niveau || ''))) && !/descente/i.test(d.Situation || '')) P('DESCENTE', 'verifier', 'Descente citée, situation non précisée', 'Première année de descente : −' + pct(par(b, 'descente_national')) + ' au niveau national, −' + pct(par(b, 'descente_prenational')) + ' en pré-national.');
+    if (c.montant == null && ['Barème', 'Effectifs', 'Comité', 'Pourcentage'].indexOf(a.Regle) >= 0) P('CALCUL', 'verifier', 'Calcul impossible', c.manque);
+    if (eff && !(b.structures[d.Structure] || {}).Canton) P('CANTON', 'bloquant', 'Canton absent', 'L’annexe est rangée par canton : à compléter dans la fiche.');
+    if ((a.Par_discipline || eff) && !d.Discipline) P('DISCIPLINE', 'bloquant', 'Discipline absente', 'L’annexe est rangée par discipline.');
+    if (eff && d.Discipline) {
+      var nk = cle(nomDe(d, b)), dk = cle(d.Discipline), S = ['basket', 'volley', 'handball', 'badminton', 'petanque', 'rugby', 'natation', 'karate', 'football', 'tennisdetable'];
+      var trouve = S.filter(function (s) { return nk.indexOf(s) >= 0; })[0];
+      if (trouve && dk.indexOf(trouve) < 0) P('DISCIPLINE_NOM', 'verifier', 'Discipline différente du nom', '« ' + nomDe(d, b) + ' » est classé en « ' + d.Discipline + ' ».');
+    }
+    var an = String(d.Objet || '').match(/20\d\d/g);
+    if (an && an.indexOf(String(d.Exercice)) < 0) P('ANNEE', 'verifier', 'Année à vérifier dans la description', 'Le texte cite ' + an.filter(function (x, i) { return an.indexOf(x) === i; }).join(', ') + ' et jamais ' + d.Exercice + '.');
+    var mots = sa(d.Objet).split(/[^a-z0-9]+/), rep = mots.filter(function (x, i) { return x && x.length > 1 && x === mots[i + 1] && !/^\d+$/.test(x); })[0];
+    if (rep) P('REPETITION', 'info', 'Mot répété dans la description', '« ' + rep + ' ' + rep + ' »');
+    if (!a.Plusieurs) {
+      var D = (b.parStructure[d.Structure] || []).filter(function (x) { return x.id !== d.id && x.Aide === d.Aide && x.Exercice === d.Exercice && memeSection(x, d); })[0];
+      if (D) P('DOUBLON', 'verifier', 'Autre dossier de la même structure', 'Dossier ' + (numeroDe(D) || 'sans numéro') + ' : ' + (D.Objet || 'sans description') + '.', D.id);
+    }
+    if (d.Origine !== 'Reprise') {
+      var pm = piecesManquantes(d, b); if (pm.length && d.Etape !== 'Voté') P('PIECES', 'verifier', pm.length + ' pièce' + (pm.length > 1 ? 's' : '') + ' non pointée' + (pm.length > 1 ? 's' : ''), pm.join(', ') + '.');
+      if (a.Date_limite && d.Date_depot && d.Date_depot > a.Date_limite) P('DELAI', 'verifier', 'Déposé après la date limite', 'Déposé le ' + dateCourte(d.Date_depot) + ', limite le ' + dateCourte(a.Date_limite) + '.');
+    }
+    var fd = a.Regle === 'Comité' && d.Clubs > 0 ? federation(d, b) : null; if (fd && fd.Clubs && Math.abs(d.Clubs - fd.Clubs) / fd.Clubs > 0.25) P('CLUBS_FEDE', 'info', 'Nombre de clubs éloigné des chiffres nationaux', nombre(d.Clubs) + ' déclarés, ' + nombre(fd.Clubs) + ' recensés dans les chiffres nationaux.');
+    if ((b.structures[d.Structure] || {}).Siret && /^Cess/.test(b.structures[d.Structure].Etat_sirene || '')) P('CESSEE', 'verifier', 'Structure cessée dans SIRENE', b.structures[d.Structure].Etat_sirene + '. Demander le SIRET à jour.');
+    if (/refus|sans suite/i.test(d.Etat_depot || '')) P('ETAT', 'verifier', 'Dossier « ' + d.Etat_depot + ' » sur la plateforme', 'Il est pourtant encore instruit ici.');
+    if (d.Montant_logiciel != null && retenu(d) != null && Math.abs(d.Montant_logiciel - retenu(d)) >= 0.01) P('LOGICIEL', 'verifier', 'Montant différent dans le logiciel', eur(d.Montant_logiciel) + ' dans le logiciel, ' + eur(retenu(d)) + ' ici.');
+    var V = String(d.Verifies || '').split(';');
+    C.forEach(function (x) { x.fait = x.niv === 'verifier' && V.indexOf(x.code) >= 0; });
+    return C;
+  }
+  /* Une subvention votée ne se rediscute plus ici : aucun point n'est affiché. */
+  function ouverts(d, b) { return d.Etape === 'Voté' ? [] : controles(d, b).filter(function (x) { return x.niv === 'bloquant' || (x.niv === 'verifier' && !x.fait); }); }
+  function modalite(d, b) { var s = (b.aides[d.Aide] || {}).Seuil_deux_fois, m = retenu(d); return m > 0 ? (s && m >= s ? 'En deux fois' : 'En une fois') : ''; }
+
+  /** Crédits d'une action avant ce rapport : crédits ouverts ± virements datés d'avant la séance − ce qui a été voté plus tôt dans l'année. */
+  function disponible(code, r, b) {
+    var ids = {}, ouvert = null; Object.keys(b.aides).forEach(function (i) { var a = b.aides[i]; if (a.Code_action === code) { ids[a.id] = 1; (b.parCredit[a.id + '|' + r.Exercice] || []).forEach(function (c) { if (!c.Date || !r.Date_CP || c.Date <= r.Date_CP) ouvert = rond((ouvert || 0) + c.Montant); }); } });
+    if (ouvert == null) return null;
+    b.dossiers.forEach(function (d) {
+      if (!ids[d.Aide] || d.Exercice !== r.Exercice || !d.Rapport || d.Rapport === r.id || d.Vote == null) return;
+      var x = b.rapports[d.Rapport]; if (x && (x.Date_CP || 0) <= (r.Date_CP || Infinity)) ouvert -= d.Vote;
+    });
+    return rond(ouvert);
+  }
+  var triNom = function (b) { return function (x, y) { return nomDe(x, b).localeCompare(nomDe(y, b), 'fr'); }; };
+
+  /** Contenu d'un rapport, tel qu'il sera écrit : actions, rubriques, totaux, réductions, points qui restent. */
+  function contenu(r, b) {
+    var D = b.dossiers.filter(function (d) { return d.Rapport === r.id && d.Etape !== 'Écarté'; }), par = {};
+    D.forEach(function (d) { (par[d.Aide] = par[d.Aide] || []).push(d); });
+    var aides = Object.keys(par).map(function (i) { return b.aides[i]; }).filter(Boolean).sort(function (x, y) { return (x.Ordre || 99) - (y.Ordre || 99); });
+    var somme = function (L) { return rond(L.reduce(function (s, d) { return s + (retenu(d) || 0); }, 0)); }, actions = [];
+    aides.forEach(function (a) {
+      var act = actions.filter(function (x) { return a.Code_action && x.code === a.Code_action; })[0];
+      if (!act) { act = { code: a.Code_action, aide: a, rubriques: [], total: 0, nb: 0, disponible: disponible(a.Code_action, r, b) }; actions.push(act); }
+      var L = par[a.id].slice().sort(triNom(b)); act.rubriques.push({ aide: a, dossiers: L, total: somme(L) }); act.total = rond(act.total + somme(L)); act.nb += L.length;
+    });
+    var red = b.reductions.filter(function (x) { return x.Rapport === r.id; }).map(function (x) { var d = b.dossiersId[x.Dossier] || {}; return { r: x, d: d, aide: b.aides[d.Aide] || {}, vote: b.rapports[d.Rapport] || {} }; });
+    return { actions: actions, dossiers: D, total: somme(D), reductions: red, totalReductions: rond(red.reduce(function (s, x) { return s + (x.r.Montant || 0); }, 0)), effectifs: D.length > 0 && D.every(function (d) { return (b.aides[d.Aide] || {}).Regle === 'Effectifs'; }) };
+  }
+  /** Ce qui empêche ou fragilise le rapport. */
+  function pointsRapport(r, b) {
+    var k = contenu(r, b), P = [];
+    if (r.Etat === 'Voté') return P;
+    k.actions.forEach(function (x) {
+      if (x.disponible == null) P.push({ niv: 'verifier', t: 'Crédits non renseignés', d: x.aide.Intitule });
+      else if (x.total > x.disponible) P.push({ niv: 'bloquant', t: 'Crédits dépassés de ' + eur(rond(x.total - x.disponible)), d: x.aide.Intitule + ' : ' + eur(x.total) + ' proposés, ' + eur(x.disponible) + ' disponibles.' });
+      if (!x.code) P.push({ niv: 'bloquant', t: 'Action budgétaire absente', d: x.aide.Intitule || x.aide.Nom_court });
+    });
+    k.dossiers.forEach(function (d) { ouverts(d, b).forEach(function (o) { P.push({ niv: o.niv, t: o.titre, d: nomDe(d, b) + (o.detail ? ' : ' + o.detail : ''), id: d.id }); }); if (!d.Num_logiciel && !k.effectifs) P.push({ niv: 'verifier', t: 'N° du logiciel absent', d: nomDe(d, b) + ' : l’annexe affichera le numéro de dépôt.', id: d.id }); });
+    [['Date_CP', 'Date de la séance'], ['Numero', 'N° du rapport'], ['Commission', 'Commission préalable'], ['Dates_commission', 'Date de la commission préalable'], ['Session_conventions', 'Date d’approbation du modèle de convention']].forEach(function (c) { if (!r[c[0]] && !(c[0] === 'Session_conventions' && k.effectifs)) P.push({ niv: 'verifier', t: c[1] + ' : à compléter', d: 'Le Word affichera un passage surligné.' }); });
+    return P;
+  }
+  /** Empreinte d'un rapport : change dès qu'un montant, une description ou un dossier change. */
+  function empreinte(r, b) {
+    var k = contenu(r, b), t = [r.Date_CP, r.Numero].concat(k.dossiers.map(function (d) { return [d.id, retenu(d), nomDe(d, b), d.Objet, d.Budget, d.Demande, d.Num_logiciel, d.Discipline].join('|'); }).sort(), k.reductions.map(function (x) { return [x.r.Dossier, x.r.Montant].join('|'); }).sort()).join('\n'), h = 5381, i;
+    for (i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+    return ('0000000' + h.toString(36)).slice(-6).toUpperCase();
+  }
+  /** Élus liés à une structure du rapport (article L. 3132-5 du CGCT ; désignation par le Département : article L. 1111-6). */
+  function deports(k, b) {
+    var P = {}; k.dossiers.forEach(function (d) { (b.elus || []).forEach(function (e) { if (e.Structure && e.Structure === d.Structure && e.Elu) { var c = e.Elu + '|' + (e.Qualite || ''); (P[c] = P[c] || { elu: e.Elu, qualite: e.Qualite || 'Qualité à préciser', designe: /désign/i.test(e.Qualite || ''), dossiers: [] }).dossiers.push(d); } }); });
+    return Object.keys(P).map(function (c) { return P[c]; }).sort(function (x, y) { return x.designe - y.designe || x.elu.localeCompare(y.elu, 'fr'); });
+  }
+  /** Structures dont le cumul de l'année dépasse 23 000 € : convention obligatoire (loi du 12 avril 2000, article 10 ; seuil annuel). */
+  function conventions(k, r, b) {
+    var V = {}; return k.dossiers.filter(function (d) { return d.Structure && !V[d.Structure] && (V[d.Structure] = 1); }).map(function (d) {
+      var D = (b.parStructure[d.Structure] || []).filter(function (x) { var q = b.rapports[x.Rapport]; return x.Exercice === r.Exercice && retenu(x) > 0 && (x.Rapport === r.id || (q && (q.Date_CP || 0) <= (r.Date_CP || Infinity))); }), ici = D.filter(function (x) { return x.Rapport === r.id; }), som = function (T) { return rond(T.reduce(function (s, x) { return s + retenu(x); }, 0)); };
+      return { d: d, nom: nomDe(d, b), cumul: som(D), ici: som(ici), nb: D.length, seul: ici.some(function (x) { return retenu(x) > 23000; }) };
+    }).filter(function (x) { return x.cumul > 23000; }).sort(function (x, y) { return x.seul === y.seul ? y.cumul - x.cumul : x.seul - y.seul; });
+  }
+  /** Caler le barème sur les crédits : total du rapport avec un coefficient, sans toucher aux montants ajustés à la main. */
+  function caler(aide, r, co, b) {
+    var a = b.aides[aide], A = {}; A[aide] = Object.assign({}, a, { Coefficient: co, Coefficient_exercice: r.Exercice }); var b2 = Object.assign({}, b, { aides: Object.assign({}, b.aides, A) }), L = [], tot = 0, fixe = 0;
+    b.dossiers.forEach(function (d) {
+      if (d.Aide !== aide || d.Rapport !== r.id || d.Etape === 'Écarté' || d.Etape === 'Voté') return;
+      var c = calcul(d, b), m = d.Propose || 0; if (c.montant != null && c.sens === 'montant' && Math.abs(c.montant - m) < 1) { m = calcul(d, b2).montant; L.push({ id: d.id, m: m }); } else fixe++; tot += m;
+    });
+    return { total: rond(tot), L: L, fixe: fixe };
+  }
+  /** Coefficient le plus haut, au centième, qui tient dans les crédits. */
+  function coefficient(aide, r, dispo, b) { for (var c = 100; c > 0; c--) if (caler(aide, r, c / 100, b).total <= dispo) return c / 100; return null; }
+
+  /** Présents, absents, pouvoirs et voix d'une séance. Le quorum compte les pouvoirs dans un département, pas dans une commune (DROIT). null si la composition n'est pas dans la base. */
+  function assemblee(r, b) {
+    var j = r && r.Date_CP, T = (b.membres || []).filter(function (e) { return e.Nom; }); if (!j || !T.length) return null;
+    var M = T.filter(function (e) { return (!e.Debut || e.Debut <= j) && (!e.Fin || e.Fin >= j); }).sort(function (x, y) { return (x.Ordre || 999) - (y.Ordre || 999) || x.id - y.id; }), I = plan(M), A = {}, P = [], pr = {};
+    if (!M.length) return null; (b.absences || []).forEach(function (a) { if (a.Date_CP === j && I[a.Elu]) A[a.Elu] = a; });
+    var pres = M.filter(function (e) { return !A[e.id]; }), abs = M.filter(function (e) { return A[e.id]; }).map(function (e) {
+      var v = A[e.id].Pouvoir_a, p = v && I[v]; if (v && !p) P.push(e.Nom + ' : pouvoir donné à une personne qui n’est pas membre à cette date.'); else if (p && A[v]) { P.push(e.Nom + ' : pouvoir donné à ' + p.Nom + ', noté absent.'); p = null; } else if (p && pr[v]) { P.push(p.Nom + ' a reçu deux pouvoirs : un seul est permis (CGCT, ' + b.org.droit.pouvoir + ').'); p = null; } if (p) pr[v] = 1; return { elu: e, pouvoir: p || null, ligne: A[e.id] };
+    }), n = abs.filter(function (x) { return x.pouvoir; }).length;
+    return { membres: M, presents: pres, absents: abs, pouvoirs: n, voix: pres.length + n, quorum: pres.length + (b.org.droit.repr ? n : 0) > M.length / 2, points: P };
+  }
+  function plan(L) { var m = {}; L.forEach(function (x) { m[x.id] = x; }); return m; }
+  /** Voix qui peuvent s'exprimer sur un rapport : présents et pouvoirs, moins les élus intéressés à une structure du rapport. */
+  function voix(r, k, b) {
+    var s = assemblee(r, b); if (!s) return null; var X = {}; deports(k, b).forEach(function (x) { if (!x.designe) X[cle(x.elu)] = 1; });
+    var h = s.presents.filter(function (e) { return X[cle(e.Nom)]; }).length + s.absents.filter(function (x) { return x.pouvoir && X[cle(x.elu.Nom)]; }).length;
+    return { salle: s, retrait: h, voix: s.voix - h };
+  }
+  /* Bilan attendu après versement : solde d'une aide en deux fois, manifestation, matériel, projet innovant. */
+  function bilanAttendu(d, b) { if (d.Etape !== 'Voté' || !(d.Vote > 0) || b.reductions.some(function (r) { return r.Dossier === d.id && r.Montant >= d.Vote; })) return null; var a = b.aides[d.Aide] || {}; if (modalite(d, b) === 'En deux fois') return 'solde à verser'; if (a.Famille === 'Manifestation') return 'manifestation'; if (a.Regle === 'Pourcentage') return 'matériel'; if (/innov/i.test(a.Intitule || '')) return 'projet innovant'; return null; }
+  function bilans(b, ex) { var B = {}; b.bilans.forEach(function (x) { B[x.Dossier] = x; }); return b.dossiers.filter(function (d) { return d.Exercice === ex; }).map(function (d) { return { d: d, motif: bilanAttendu(d, b), b: B[d.id] || null }; }).filter(function (x) { return x.motif; }); }
+
+  /** Montant à restituer : voté − taux × factures pour l'équipement ; tout le montant pour une manifestation annulée. */
+  function restitution(d, motif, factures, b) {
+    var a = b.aides[d.Aide] || {}, v = retenu(d) || 0;
+    if (motif === 'Manifestation annulée') return v;
+    if (motif === 'Dépenses inférieures au prévu' && a.Taux && rempli(factures)) return Math.max(0, Math.floor(v - Math.min(a.Plafond || Infinity, factures * a.Taux)));
+    return null;
+  }
+  return { bilanAttendu: bilanAttendu, bilans: bilans, famille: famille, baremesDe: baremesDe, caler: caler, coefficient: coefficient, assemblee: assemblee, voix: voix, propre: propre, VIDES: VIDES, reperes: reperes, federation: federation, empreinte: empreinte, deports: deports, conventions: conventions, sa: sa, cle: cle, rond: rond, nombre: nombre, eur: eur, pct: pct, dateLongue: dateLongue, dateCourte: dateCourte, retenu: retenu, nomDe: nomDe, numeroDe: numeroDe, rempli: rempli, indexer: indexer, precedent: precedent, calcul: calcul, objetModele: objetModele, textes: textes, texte: texte, par: par, genre: genre, le: le, de: de, maj: maj, DROIT: DROIT, organisation: organisation, PAR: PAR, piecesDeposees: piecesDeposees, piecesManquantes: piecesManquantes, controles: controles, ouverts: ouverts, modalite: modalite, disponible: disponible, contenu: contenu, pointsRapport: pointsRapport, restitution: restitution, fonctionnementDe: fonctionnementDe };
+})();
+
+/* Pictogrammes dessinés pour cet outil : une discipline ou une aide = un dessin au trait, sans logo ni marque. */
+var PIC = (function () {
+  var c = function (x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>'; }, p = function (d) { return '<path d="' + d + '"/>'; };
+  var D = {
+    foot: c(12, 12, 9) + p('M12 8l3.8 2.8-1.5 4.4H9.7L8.2 10.8zM12 8V3.2M15.8 10.8l4.7-1.6M14.3 15.2l2.9 4M9.7 15.2l-2.9 4M8.2 10.8L3.5 9.2'),
+    basket: c(12, 12, 9) + p('M12 3v18M3 12h18M5.6 5.6c3.6 3.6 3.6 9.200 0 12.800M18.400 5.600c-3.600 3.600-3.600 9.200 0 12.800'),
+    volley: c(12, 12, 9) + p('M12 12c0-4 2-7 5-7.500M12 12c0-4-2.500-7.500-6-7.300M12 12c-3.500 2-7.200 1.700-9 0M12 12c-3.500 2-4.500 5-3.700 8.200M12 12c3.500 2 5.200 5 4.500 7.800M12 12c3.500 2 7 1.800 8.900-.8'),
+    hand: p('M2.500 20.500V5h19v15.500M2.500 5l3.500 3.500h12L21.500 5M6 8.500v5M18 8.500v5') + c(12, 15.500, 5) + p('M7.500 13.300c3 .2 5.700 2.700 6 6.700M10.200 10.900c3.200.2 6 2.400 6.500 5.800'),
+    rugby: '<ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-38 12 12)"/>' + p('M8.700 14.600l6.600-5.200M9.600 11.600l2.200 2.800M12.200 9.600l2.200 2.800M4.900 13.200c1.700.8 4.700 4.600 5 6.500M19.100 10.800c-1.700-.8-4.700-4.600-5-6.500'),
+    tennis: '<ellipse cx="9.500" cy="8.500" rx="5.600" ry="6.600" transform="rotate(-35 9.500 8.500)"/>' + p('M13.200 13.800L20 21M5.600 6.200l7 7.600M8.800 3.600l5.200 5.800M5.400 11.200l6.200-8M8.600 14.200l5.800-7.400') + c(19, 6, 2.300),
+    ping: p('M4.600 13.400a6.800 6.800 0 1 1 9.600-1.200l-1.300 3.300-4.600.4zM13 15.500l5.500 5.500') + c(19, 12, 1.900),
+    bad: p('M8.200 13.800l2-9.300 9.300 9.300-9.300 2M12.300 6.600l-1.600 8.800M15.800 9.300l-4.600 5.200M17.400 11.700l-7.200 3.600') + p('M8.200 13.800a3.600 3.600 0 1 0 2 2'),
+    velo: c(5.500, 15.500, 4) + c(18.500, 15.500, 4) + p('M5.500 15.500l4-7h6l3 7M9.500 8.500l3.500 7h-7.500M13 15.500l2.500-7L14.500 6h2.500M8 8.500h3'),
+    auto: p('M5 21V3.500M5 4.500h14v9H5M9.700 4.500v9M14.300 4.500v9M5 9h14') + '<path class="pl" d="M5 4.500h4.700V9H5zM14.300 4.500H19V9h-4.700zM9.700 9h4.600v4.500H9.700z"/>',
+    athl: c(15.500, 4.300, 2) + p('M4.500 10.500l3.800-2.700 4.700.7 2.700 3.500h3.800M12.800 8.600l-2.500 5.200 3.700 2.700-.8 5M10.300 13.800L8.500 17.500H4'),
+    rando: c(12.500, 4, 2) + p('M12 7.500l-2 6 3 2.700 1 5M10 13.500l-1 4-2.500 3.500M12 8.500l3 3h2.500M17.500 9v12M10.700 8.200L7.500 9.500 7 13'),
+    gym: p('M7 2v8M17 2v8') + c(7, 14, 4) + c(17, 14, 4),
+    haltere: p('M8 12h8M5.500 7.500v9M8 6v12M16 6v12M18.500 7.500v9M3 10.500v3M21 10.500v3'),
+    barre: p('M1.500 12h21M6 5.500v13M8.500 7.500v9M18 5.500v13M15.500 7.500v9'),
+    petanque: c(8, 14.500, 5.500) + c(17.500, 12.500, 4) + c(13, 5.500, 1.600) + p('M4 11.800l7.500 6.200M3.200 14.800l5 4.200M14.500 10.500l5.500 4.500'),
+    bowling: p('M8 2.500c1.700 0 2.500 1.300 2.500 2.800 0 1.800-.8 2.400-.8 4.200 0 2.300 2 3.500 2 6.800 0 2-.6 3.700-1.300 5.200H5.600c-.7-1.500-1.300-3.200-1.300-5.200 0-3.300 2-4.500 2-6.800 0-1.800-.8-2.400-.8-4.200C5.500 3.800 6.300 2.500 8 2.500zM6.200 8.500h3.600') + c(17.500, 17, 4.500) + p('M16.500 15.200v.1M18.500 14.800v.1M18 16.700v.1'),
+    arc: p('M6 3c8.500 1.500 13.500 6.500 15 15M6 3l15 15M3 21L16.500 7.500M12.500 7.300l4.200-.1-.1 4.200M3 21l.3-3.300M3 21l3.300-.3'),
+    tir: c(12, 12, 9) + c(12, 12, 5) + c(12, 12, 1.300) + p('M12 1v4M12 19v4M1 12h4M19 12h4'),
+    escrime: p('M3.500 3.500l13 13M20.500 3.500l-13 13M14 19l5-5M10 19l-5-5M17 17l3.500 3.500M7 17l-3.500 3.500'),
+    combat: p('M2 8.500h8v4H2zM14 8.500h8v4h-8zM10 7.500h4v6h-4zM10.500 13.500L7 21l3 .5 2.500-6M13.500 13.500L17 21l-3 .5-2.500-6'),
+    boxe: p('M6.500 15.500V9.200C6.500 5.500 9 3.500 12.500 3.500s6.500 2 6.500 6c0 3-1 4.300-1.800 6zM6.500 11.500c-2.500 0-3.500-1.300-3.500-3s1.200-2.700 2.600-2.700M6.500 18h10.700M6.500 15.500V21h10.700v-5.500'),
+    nat: c(16.500, 9, 2.200) + p('M2.500 14.500L9 8 6.500 5.500M9 8l5.500 5.500M2 17c1.700 0 1.700 1.300 3.300 1.300S7 17 8.700 17s1.600 1.300 3.300 1.300 1.700-1.300 3.300-1.300 1.700 1.300 3.400 1.300S20.300 17 22 17'),
+    plongee: p('M2.500 8.500c0-1.200.8-2 2-2h11c1.200 0 2 .8 2 2v3.500c0 2.500-1.500 4-3.700 4-2 0-2-1.800-3.800-1.800S8.200 16 6.200 16c-2.200 0-3.700-1.500-3.700-4zM21.500 3v12.500c0 3-1.800 4.500-4.500 4.500h-3'),
+    voile: p('M11.500 2.500v14M11.500 3.500c4 3 6.500 7.500 7.500 12.500h-7.500M9.500 6.500c-1 3.500-3 7-5 9.500h5M2.500 18.500h19l-2 3h-15z'),
+    pagaie: p('M1.500 13.500c5 3.500 16 3.500 21 0-1 4-5 5.500-10.500 5.500S2.500 17.500 1.500 13.500zM6 21.500L17.500 4.500M16 4l3.500-2 1 3.500-3.200 1.500zM12 8.500') + c(9.500, 7.500, 1.900) + p('M9.500 9.500v5.300'),
+    golf: p('M9 19V2.500l9 4-9 4M3 19.500c2-1.300 5-2 9-2s7 .7 9 2') + c(16, 15, 1.300),
+    equit: p('M6 21c-3-5-4-9-3-13 1-3.500 4.500-5.500 9-5.500s8 2 9 5.500c1 4 0 8-3 13h-3.500c2.500-4 3.500-7.500 3-10.500-.4-2.500-2.500-4-5.500-4s-5.100 1.500-5.500 4c-.5 3 .5 6.500 3 10.500zM5 9.500v.1M6.700 5.700v.1M17.300 5.700v.1M19 9.500v.1M4.800 14v.1M19.200 14v.1'),
+    billard: p('M12 3l9.500 16.500h-19z') + c(12, 10.300, 2) + c(9.500, 14.900, 2) + c(14.500, 14.900, 2),
+    echecs: c(12, 6, 3.200) + p('M9 9.500h6M10.500 9.500c0 4-1 6.500-3.500 9h10c-2.500-2.500-3.500-5-3.500-9M5.500 18.500h13v3h-13z'),
+    mont: p('M1.500 20.500l7.500-13 4 7 2.500-4 7 10zM6.300 12.200l2.700 1.500 2.500-1.500M17 3.500l1.500 1.500L21 2.500'),
+    peche: p('M2.500 13.500c3-4 8-5 12.500-1.500l4.500-3.500v10L15 15c-4.500 3.500-9.500 2.500-12.500-1.500zM6.500 12.500v.1M10 10.800c1 1.700 1 3.700 0 5.400M12 2v5M12 2h5'),
+    air: p('M12 2c1 0 1.600 1.100 1.600 2.700v4.500l8 4.600v2.200l-8-2.500v4.700l2.400 1.900V21.500L12 20.500l-4 1v-1.400l2.400-1.900v-4.700l-8 2.500v-2.200l8-4.600V4.700C10.400 3.100 11 2 12 2z'),
+    tri: p('M2 6c1.700 0 1.700 1.500 3.300 1.500S7 6 8.700 6 10.300 7.500 12 7.500 13.700 6 15.300 6 17 7.500 18.700 7.500 20.300 6 22 6') + c(6.500, 16, 4.500) + p('M6.500 11.500v9M2 16h9M14 20.500h8c0-2-1-2.700-3-3.200l-2.500-4.800H14z'),
+    hockey: p('M18.500 2.500L11 16.500c-1 1.800-2 2.500-4 2.500H3.500v-3H6c1 0 1.500-.3 2-1.300L15.500 2.500zM13 20.500h7M13 18.500h7v2h-7z'),
+    roller: p('M5 3h7l1.500 6.500 5 1.500c1.500.5 2 1.500 2 3v1.500H5zM5 7.500h7.500') + c(7, 19, 2) + c(12.500, 19, 2) + c(18, 19, 2),
+    baton: p('M4 20L17 7') + c(3.300, 20.700, 1.300) + c(18, 6, 1.500) + p('M18 6c4-3 4 3 1 4s-5 1-4 4 5 1 5 4-3 3-5 3'),
+    base: p('M3 21l1.200-3L16 4.200c1.500-1.700 3-1.700 4-.7s1 2.500-.7 4L5.700 19.700z') + c(17.500, 17, 3.500) + p('M15.200 14.500c1 1.300 1 3.500 0 5M19.800 14.500c-1 1.300-1 3.500 0 5'),
+    disque: '<ellipse cx="13" cy="11" rx="9" ry="4"/>' + p('M4 11v2c0 2.300 4 4.200 9 4.200s9-1.900 9-4.200v-2M9 11c0-1 1.800-1.800 4-1.800s4 .8 4 1.800M1.500 17h4M1 20.500h7'),
+    fauteuil: c(9.500, 4, 2) + p('M9.500 7v6h6l3 6.500 2-.8M9.500 9.500H14') + p('M7 11a5.500 5.500 0 1 0 7.500 7.200'),
+    orient: c(12, 12, 9.500) + p('M15.800 8.200l-2.300 5.300-5.300 2.300 2.300-5.300zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2'),
+    bouee: c(12, 12, 9) + c(12, 12, 4) + p('M5.600 5.600l3.500 3.500M14.900 14.900l3.500 3.500M18.400 5.600l-3.500 3.500M9.100 14.900l-3.500 3.500'),
+    medaille: p('M7 2l4 7M17 2l-4 7M4 2h16') + c(12, 15.500, 6) + p('M12 12l1.100 2.300 2.500.3-1.800 1.700.4 2.500-2.200-1.200-2.200 1.200.4-2.500-1.800-1.700 2.500-.3z'),
+    sifflet: c(8.500, 14, 6) + p('M8.500 8H22v4.500h-7.700') + c(8.500, 14, 1.800) + p('M8 5V2M12 5l1.500-2.500M4.500 6L3 3.500'),
+    coupe: p('M7 3h10v6c0 3.500-2 6-5 6s-5-2.500-5-6zM7 5H3c0 4 1.500 6 4.300 6M17 5h4c0 4-1.500 6-4.300 6M12 15v3.500M8 21.500h8l-1-3H9z'),
+    equipe: c(12, 6, 2.800) + c(5, 9, 2.200) + c(19, 9, 2.200) + p('M7 20.500v-4c0-3 2-5 5-5s5 2 5 5v4M1.500 19v-2.500c0-2 1.300-3.300 3.500-3.300M22.500 19v-2.500c0-2-1.300-3.300-3.500-3.300'),
+    idee: p('M8.500 16c-2-1.300-3.200-3.400-3.200-6A6.700 6.700 0 0 1 18.700 10c0 2.600-1.200 4.700-3.200 6v2.500h-7zM9 21.500h6M12 18.500v-5l-2-2M12 13.500l2-2'),
+    chrono: c(12, 14, 7.500) + p('M12 14V9.500M9.500 2.500h5M12 2.500v4M18 6.500l1.500 1.500'),
+    etoile: p('M14.500 4l2 4.300 4.700.6-3.400 3.200.8 4.700-4.100-2.300-4.200 2.300.9-4.700-3.500-3.200 4.700-.6zM2 21l5-4.500M2 15.500l3-2.500M7.500 21.500l3-2.500')
+  };
+  /* du plus précis au plus général */
+  var M = [['handi|para|adapt|fauteuil|sourd|deficient|ladapt', 'fauteuil'], ['footballamericain|cheer|flag', 'rugby'], ['tennisdetable|ping', 'ping'], ['waterpolo|kayakpolo', 'nat'], ['courseorientation|coursedorientation|orientation', 'orient'], ['foot|futsal', 'foot'], ['basket', 'basket'], ['volley', 'volley'], ['handball', 'hand'], ['rugby', 'rugby'], ['tennis|squash|padel', 'tennis'], ['badminton', 'bad'], ['triathlon', 'tri'], ['cycl|bmx|velo', 'velo'], ['auto|moto|kart', 'auto'], ['athletisme|marathon|course', 'athl'], ['randonnee|marche', 'rando'], ['gymnastiquevolontaire|epgv|sportspourtous|entretien|fitness|sportsante|retraite', 'haltere'], ['halterophil|muscul|force', 'barre'], ['gymnastique|trampoline', 'gym'], ['petanque|sportboules|provencal', 'petanque'], ['bowling|quille', 'bowling'], ['tiralarc', 'arc'], ['ballon', 'foot'], ['tir', 'tir'], ['escrime', 'escrime'], ['boxe|boxing|muay|kick|contact', 'boxe'], ['judo|jujitsu|karate|aikido|taekwondo|lutte|wushu|kendo', 'combat'], ['plong|sousmarin', 'plongee'], ['natation|nage', 'nat'], ['voile', 'voile'], ['canoe|kayak|aviron|joute', 'pagaie'], ['golf', 'golf'], ['equit|hipp|cheval', 'equit'], ['billard', 'billard'], ['echec', 'echecs'], ['montagne|escalade|speleo|alpin', 'mont'], ['peche', 'peche'], ['aero|planeur|vol|ulm|aeronaut', 'air'], ['hockey|glace|patin', 'hockey'], ['roller|skate', 'roller'], ['danse|twirl|cirque', 'baton'], ['baseball|softball', 'base'], ['disc|frisbee|ultimate', 'disque'], ['secour|sauvet', 'bouee'], ['scolaire|usep|unss|ugsel|universit|enseignement', 'sifflet']];
+  var AI = [['effectif', 'equipe'], ['hautniveau', 'coupe'], ['handisport|materiel', 'fauteuil'], ['comite', 'sifflet'], ['manifestation', 'auto'], ['innov', 'idee'], ['formation', 'chrono'], ['jeune', 'etoile']];
+  function trouve(T, k) { for (var i = 0; i < T.length; i++) if (new RegExp(T[i][0]).test(k)) return T[i][1]; return null; }
+  function svg(n) { return '<svg class="pic" viewBox="0 0 24 24" aria-hidden="true">' + D[n] + '</svg>'; }
+  return { D: D, discipline: function (t) { var k = R.cle(String(t || '').split('/')[0]); return svg((k && trouve(M, k)) || 'medaille'); }, aide: function (t) { return svg(trouve(AI, R.cle(t)) || 'medaille'); }, dossier: function (d, b) { var c = String(d.Discipline || ''), k = R.cle(c.split('/')[0]), n = c.indexOf('/') > 0 && /americain/.test(R.cle(R.nomDe(d, b))) ? 'rugby' : k && trouve(M, k); return n ? svg(n) : PIC.aide((b.aides[d.Aide] || {}).Nom_court); }, connu: function (t) { return trouve(M, R.cle(t)); } };
+})();
+
+/* Haut de page commun à tous les écrans : le logo de la table « Organisation » s'il y en a un, sinon le nom du territoire. */
+function habiller(o) {
+  var l = document.getElementById('logo'); if (!l) return; l.textContent = '';
+  if (/^data:image\/(png|jpeg|svg\+xml|webp);base64,[A-Za-z0-9+/=]+$/.test(o.Logo || '')) { var i = document.createElement('img'); i.src = o.Logo; i.alt = o.Nom; l.appendChild(i); return; }
+  var t = document.createElement('b'); t.textContent = o.Territoire || o.Nom; l.appendChild(t);
+}
+
+/* Analyses communes aux pages Cartes, Statistiques et Évaluation. Aucun affichage ici : ce bloc se teste seul (tests/stats.js). */
+var A = (function () {
+  var C = R.cle;
+  var TABLES = ['Aides', 'Baremes', 'Structures', 'Rapports', 'Dossiers', 'Reductions', 'Credits', 'Elus_associations', 'Aides_publiques', 'Federations', 'Communes', 'Elus', 'Absences', 'Pratique', 'Moyens', 'Objectifs', 'Indicateurs', 'Questions', 'Mesures', 'Bilans', 'Organisation', 'Regles', 'Textes'];
+  function rangs(t) { return t.id.map(function (id, i) { var o = { id: id }; Object.keys(t).forEach(function (c) { if (c === 'id' || c === 'manualSort') return; var v = t[c][i]; o[c] = Array.isArray(v) ? v.slice(1) : v === '' ? null : v; }); return o; }); }
+  function plan(L) { var m = {}; L.forEach(function (x) { m[x.id] = x; }); return m; }
+  function cant(c) { return C(c); }
+  function base(T) {
+    T.Dossiers.forEach(R.propre);
+    var b = R.indexer({ aides: plan(T.Aides), baremes: T.Baremes, structures: plan(T.Structures), rapports: plan(T.Rapports), dossiers: T.Dossiers, dossiersId: plan(T.Dossiers), reductions: T.Reductions, imports: [], credits: T.Credits, elus: T.Elus_associations, aidesPub: T.Aides_publiques, federations: T.Federations, communes: T.Communes, membres: T.Elus, absences: T.Absences, pratique: T.Pratique || [], moyens: T.Moyens || [], objectifs: T.Objectifs || [], indicateurs: T.Indicateurs || [], questions: T.Questions || [], mesures: T.Mesures || [], bilans: T.Bilans || [], organisation: T.Organisation || [], regles: T.Regles || [], textes: T.Textes || [] }); IND.forEach(function (i) { ['n', 'aide'].forEach(function (k) { i['_' + k] = i['_' + k] || i[k]; i[k] = i['_' + k].replace('{Z}', b.org.Annee_licences || '').replace('{A}', b.org.Annee_avant || ''); }); });
+    b.ccom = {}; b.communes.forEach(function (c) { c.k = C(c.Commune); c.kc = cant(c.Canton); c.ke = C(c.Intercommunalite); b.ccom[c.k] = c; });
+    b.feds = plan(b.federations); b.dossiers.forEach(function (d) { lieu(d, b); });
+    b.exs = b.dossiers.reduce(function (m, d) { m[d.Exercice] = (m[d.Exercice] || 0) + 1; return m; }, {}); b.exs = Object.keys(b.exs).map(Number).filter(function (x) { return b.exs[x] > 5; }).sort();
+    /* Exercice proposé : le dernier où des aides ont été votées ; à défaut le plus récent ; à défaut l'année en cours. */
+    var votes = {}; b.dossiers.forEach(function (d) { if (d.Etape === 'Voté') votes[d.Exercice] = (votes[d.Exercice] || 0) + 1; });
+    if (!b.exs.length) b.exs = [new Date().getFullYear()]; b.ex = b.exs.filter(function (x) { return votes[x] > 5; }).pop() || b.exs[b.exs.length - 1];
+    return b;
+  }
+  async function charger(facultatives) { var T = await Promise.all(TABLES.map(function (n) { return grist.docApi.fetchTable(n).catch(function (e) { if (['Aides', 'Structures', 'Rapports', 'Dossiers', 'Communes'].indexOf(n) >= 0) throw e; return { id: [] }; }); })), o = {}; TABLES.forEach(function (n, i) { o[n] = rangs(T[i]); }); return base(o); }
+  /* Lieu d'un dossier : commune, canton, intercommunalité ; tout le territoire pour les comités et les ligues. */
+  function lieu(d, b) {
+    var s = b.structures[d.Structure] || {}, c = b.ccom[C(s.Commune)]; d.dep = /^Tout/.test(s.Portee || ''); d.kcom = c ? c.k : null; d.kcan = s.Canton ? cant(s.Canton) : c ? c.kc : null; d.kepci = c ? c.ke : null;
+    var f = R.famille(d, b); d.fam = f; d.fed = f.fed ? f.fed.Code : null;
+  }
+  /** Dossiers retenus : F = { ex, aide, fed }. */
+  function sel(b, F) { return b.dossiers.filter(function (d) { return d.Exercice === F.ex && d.Etape !== 'Écarté' && R.retenu(d) > 0 && (!F.aide || d.Aide === +F.aide) && (!F.fed || d.fed === F.fed) && (!F.can || d.kcan === F.can); }); }
+  function som(L, f) { return L.reduce(function (s, x) { return s + (f(x) || 0); }, 0); }
+  function uniq(L) { var v = {}; return L.filter(function (x) { return x != null && !v[x] && (v[x] = 1); }); }
+  function detail(t, code) { var m = (';' + (t || '')).match(new RegExp(';' + code + ':(\\d+)')); return m ? +m[1] : 0; }
+  var NIV = { commune: ['k', 'kcom', 'commune'], canton: ['kc', 'kcan', 'canton'], epci: ['ke', 'kepci', 'intercommunalité'] };
+  /** Agrégat par territoire : population, licences, équipements (données ouvertes) et subventions (dossiers). */
+  function agrege(b, niv, F) {
+    var K = NIV[niv], T = {}, H = { n: 0, m: 0, dn: 0, dm: 0 };
+    b.communes.forEach(function (c) { var k = c[K[0]]; if (!k) return; var t = T[k] = T[k] || { k: k, nom: niv === 'commune' ? c.Commune : niv === 'canton' ? c.Canton : c.Intercommunalite, pop: 0, lic: 0, lic19: 0, eq: 0, m: 0, nb: 0, licd: 0, hand: 0, arb: 0, S: {}, D: [], C: [] }; t.pop += c.Population || 0; t.lic += F.fed ? detail(c.Detail_licences, F.fed) : c.Licences || 0; t.lic19 += c.Licences_avant || 0; t.eq += F.fed ? detail(c.Detail_equipements, F.fed) : c.Equipements || 0; t.C.push(c); });
+    sel(b, F).forEach(function (d) { var m = R.retenu(d); if (d.dep) { H.dn++; H.dm += m; return; } var t = T[d[K[1]]]; if (!t) { H.n++; H.m += m; return; } t.m += m; t.nb++; t.licd += d.Licencies || 0; t.hand += d.Licencies_handicap || 0; t.arb += d.Arbitres || 0; t.S[d.Structure] = 1; t.D.push(d); });
+    var L = Object.keys(T).map(function (k) { var t = T[k]; t.ns = Object.keys(t.S).length; return t; });
+    return { L: L, T: T, hors: H, tot: total(L, b) };
+  }
+  function total(L, b) { var t = { nom: b && b.org ? b.org.Territoire : 'Total' }; ['pop', 'lic', 'lic19', 'eq', 'm', 'nb', 'ns', 'licd', 'hand', 'arb'].forEach(function (c) { t[c] = som(L, function (x) { return x[c]; }); }); return t; }
+  var div = function (a, c, k) { return c > 0 ? a / c * (k || 1) : null; };
+  /* Indicateurs de carte. genre : ratio (aplat), abs (cercles), evo (aplat à deux teintes). */
+  var IND = [
+    { c: 'mhab', g: 'Subventions', n: 'Subventions par habitant', genre: 'ratio', u: '€', dec: 2, f: function (t) { return div(t.m, t.pop); }, aide: 'Montant des aides aux structures locales, divisé par la population.' },
+    { c: 'mlic', g: 'Subventions', n: 'Subventions par licence', genre: 'ratio', u: '€', dec: 2, f: function (t) { return div(t.m, t.lic); }, aide: 'Montant des aides, divisé par le nombre de licences des habitants.' },
+    { c: 'm', g: 'Subventions', n: 'Montant des subventions', genre: 'abs', u: '€', dec: 0, f: function (t) { return t.m || null; }, aide: 'Total des aides aux structures locales.' },
+    { c: 'ns', g: 'Subventions', n: 'Structures aidées', genre: 'abs', u: '', dec: 0, f: function (t) { return t.ns || null; }, aide: 'Nombre d’associations et sociétés aidées.' },
+    { c: 'licd', g: 'Subventions', n: 'Licenciés des clubs aidés', genre: 'abs', u: '', dec: 0, f: function (t) { return t.licd || null; }, aide: 'Effectifs déclarés pour l’aide aux associations.' },
+    { c: 'hand', g: 'Subventions', n: 'Licenciés en situation de handicap', genre: 'abs', u: '', dec: 0, f: function (t) { return t.hand || null; }, aide: 'Déclarés par les clubs aidés.' },
+    { c: 'thab', g: 'Pratique', n: 'Licences pour 100 habitants', genre: 'ratio', u: '', dec: 1, f: function (t) { return div(t.lic, t.pop, 100); }, aide: 'Licences {Z} des habitants, quel que soit le lieu du club.' },
+    { c: 'lic', g: 'Pratique', n: 'Licences', genre: 'abs', u: '', dec: 0, f: function (t) { return t.lic || null; }, aide: 'Licences {Z} des habitants.' },
+    { c: 'evo', g: 'Pratique', n: 'Évolution des licences, {A} à {Z}', genre: 'evo', u: '%', dec: 0, sansFed: 1, f: function (t) { return t.lic19 >= 20 ? (t.lic / t.lic19 - 1) * 100 : null; }, aide: 'De {A} à {Z}. Au moins 20 licences au départ.' },
+    { c: 'ehab', g: 'Équipements', n: 'Équipements sportifs pour 1 000 habitants', genre: 'ratio', u: '', dec: 1, f: function (t) { return div(t.eq, t.pop, 1000); }, aide: 'Équipements sportifs recensés.' },
+    { c: 'eq', g: 'Équipements', n: 'Équipements sportifs', genre: 'abs', u: '', dec: 0, f: function (t) { return t.eq || null; }, aide: 'Équipements sportifs recensés.' },
+    { c: 'lpe', g: 'Équipements', n: 'Licences par équipement', genre: 'ratio', u: '', dec: 0, f: function (t) { return div(t.lic, t.eq); }, aide: 'Une valeur haute signale des équipements très sollicités, ou un recensement incomplet.' }
+  ];
+  function fmt(i, v) { if (v == null || isNaN(v)) return '—'; if (i.genre === 'evo') return (v > 0 ? '+' : '') + R.nombre(Math.round(v)) + '\u00a0%'; var t = i.dec ? R.nombre(v, 1) : R.nombre(Math.round(v)); if (i.dec === 1) t = R.nombre(Math.round(v * 10) / 10, 1).replace(/0$/, ''); return t + (i.u ? '\u00a0' + i.u : ''); }
+  /** Bornes de classes par quantiles : au plus cinq classes, valeurs distinctes. */
+  function bornes(V) { V = V.filter(function (v) { return v != null; }).sort(function (x, y) { return x - y; }); if (!V.length) return []; return uniq([0.2, 0.4, 0.6, 0.8].map(function (q) { return V[Math.min(V.length - 1, Math.floor(V.length * q))]; })); }
+  function classe(v, B) { var i = 0; while (i < B.length && v >= B[i]) i++; return i; }
+  function mediane(V) { V = V.slice().sort(function (x, y) { return x - y; }); return V.length ? (V[(V.length - 1) >> 1] + V[V.length >> 1]) / 2 : null; }
+
+  /* Disciplines : regroupées par fédération quand elle est reconnue. */
+  function disciplines(b, F) {
+    var P = {}; sel(b, F).forEach(function (d) { var f = d.fam.fed, soc = d.fam.k === 'soc', k = d.fam.k, o = P[k] = P[k] || { k: k, fed: f || null, N: {}, m: 0, nb: 0, S: {}, licd: 0, hand: 0, autre: soc || !f }; o.m += R.retenu(d); o.nb++; o.S[d.Structure] = 1; if ((b.aides[d.Aide] || {}).Regle === 'Effectifs') o.licd += d.Licencies || 0; /* un comité redéclare les licenciés de ses clubs : ne pas les compter deux fois */ o.hand += d.Licencies_handicap || 0; var n = d.fam.nom; o.N[n] = (o.N[n] || 0) + 1; });
+    return Object.keys(P).map(function (k) { var o = P[k]; o.nom = Object.keys(o.N).sort(function (x, y) { return (x.indexOf('/') > 0) - (y.indexOf('/') > 0) || o.N[y] - o.N[x] || x.length - y.length; })[0]; if (/\//.test(o.nom) && o.fed) o.nom = o.fed.Federation.replace(/^F(édération|F)( française)?( d(e la|e|u|es)?| d’| d')? ?/i, '').replace(/^./, function (z) { return z.toUpperCase(); }); o.ns = Object.keys(o.S).length; return o; }).sort(function (x, y) { return y.m - x.m; });
+  }
+  function multi(o) { return /^(soci|multi|autre|nonprecise|sportadapte|sportuniv|sporttrav|union|clubs?sport|federation|sportive)/.test(C(o.nom)); }
+  function parStructure(D) { var P = {}; D.forEach(function (d) { var k = d.Structure; (P[k] = P[k] || { s: k, m: 0, D: [] }).m += R.retenu(d); P[k].D.push(d); }); return Object.keys(P).map(function (k) { return P[k]; }).sort(function (x, y) { return y.m - x.m; }); }
+  var TR = [[0, 200, 'moins de 200 €'], [200, 500, '200 à 499 €'], [500, 1000, '500 à 999 €'], [1000, 5000, '1 000 à 4 999 €'], [5000, 23000, '5 000 à 22 999 €'], [23000, 1e12, '23 000 € et plus']];
+  function tranches(D) { var L = parStructure(D); return TR.map(function (t) { var X = L.filter(function (x) { return x.m >= t[0] && x.m < t[1]; }); return { n: t[2], nb: X.length, m: som(X, function (x) { return x.m; }) }; }); }
+  function concentration(D, part) { var L = parStructure(D), n = Math.max(1, Math.round(L.length * part)), t = som(L, function (x) { return x.m; }); return t ? som(L.slice(0, n), function (x) { return x.m; }) / t : null; }
+
+  /** Découpages utiles : une commune n'a pas de canton, un territoire peut n'avoir qu'une intercommunalité. */
+  function niveaux(b) { return ['canton', 'epci', 'commune'].filter(function (n) { return n === 'commune' || agrege(b, n, {}).L.length > 1; }); }
+  /** Valeur de chaque indicateur d'évaluation pour un exercice. null = pas mesurable avec les données présentes. */
+  function mesures(b, ex) {
+    var D = sel(b, { ex: ex }), M = {}, eff = D.filter(function (d) { return (b.aides[d.Aide] || {}).Regle === 'Effectifs'; }), S = parStructure(D), co = agrege(b, 'commune', { ex: ex }), ca = agrege(b, 'canton', { ex: ex, aide: (eff[0] || {}).Aide }), P = b.pratique.filter(function (x) { return x.Territoire === b.org.Territoire && x.Annee === ex; })[0], AI = function (re) { return D.filter(function (d) { return re.test(C((b.aides[d.Aide] || {}).Nom_court)); }); }, tot = som(D, R.retenu);
+    if (P) { M.LIC = P.Licences; M.TAUX = P.Licences / P.Population * 100; M.FEM = P.Femmes; M.JEU = P.Moins_de_20_ans; }
+    if (!D.length) return M;
+    M.NSTR = S.length; M.LAID = som(eff, function (d) { return d.Licencies; }); var av = co.L.filter(function (t) { return t.nb; }); M.CCOM = av.length / co.L.length; M.CPOP = som(av, function (t) { return t.pop; }) / co.tot.pop;
+    if (eff.length) { var V = ca.L.map(function (t) { return t.m / t.pop; }).filter(function (v) { return v > 0; }); if (V.length > 1 && V.length === ca.L.length) M.ECAR = Math.max.apply(null, V) / Math.min.apply(null, V); M.LHAN = som(eff, function (d) { return d.Licencies_handicap; }); M.CHAN = parStructure(eff.filter(function (d) { return d.Licencies_handicap > 0; })).length; }
+    var DI = disciplines(b, { ex: ex }).filter(function (o) { return !multi(o); }), td = som(DI, function (o) { return o.m; }); M.NDIS = DI.length; if (DI.length > 3) M.TOP3 = som(DI.slice(0, 3), function (o) { return o.m; }) / td;
+    M.MHAN = som(D.filter(function (d) { var a = C((b.aides[d.Aide] || {}).Nom_court); return /handisport|innov/.test(a) || /handi|para|adapt|fauteuil|sourd|deficient/.test(C(d.Discipline) + C(R.nomDe(d, b))); }), R.retenu); M.CNAT = parStructure(AI(/hautniveau/)).length; M.JDEV = AI(/jeune/).length;
+    var cal = D.filter(function (d) { var a = b.aides[d.Aide] || {}; return ['Effectifs', 'Barème', 'Pourcentage', 'Forfait', 'Comité'].indexOf(a.Regle) >= 0; }).map(function (d) { return [d, R.calcul(d, b)]; }).filter(function (x) { return x[1].montant != null && x[1].sens === 'montant'; }); if (cal.length > 9) M.CONF = cal.filter(function (x) { return Math.abs(x[1].montant - R.retenu(x[0])) < 1; }).length / cal.length;
+    M.CONC = concentration(D, 0.1); var Bu = D.filter(function (d) { return d.Budget > 0 && (b.aides[d.Aide] || {}).Regle !== 'Effectifs' && (b.aides[d.Aide] || {}).Famille === 'Fonctionnement'; }).map(function (d) { return R.retenu(d) / d.Budget; }); if (Bu.length > 9) M.DEPE = mediane(Bu);
+    var BI = R.bilans(b, ex); if (BI.length) M.BILA = BI.filter(function (x) { return x.b && x.b.Recu_le; }).length / BI.length;
+    M._tot = tot; M._nb = D.length; return M;
+  }
+  function unite(u, v) { if (v == null) return '—'; if (u === 'p') return R.pct(v); if (u === 'e') return R.eur(Math.round(v)); if (u === 'd') return R.nombre(Math.round(v * 10) / 10, 1).replace(/0$/, ''); if (u === 'x') return '×\u00a0' + R.nombre(Math.round(v * 10) / 10, 1).replace(/0$/, ''); return R.nombre(Math.round(v)); }
+  /** Série d'un indicateur : valeurs figées, sinon valeurs recalculées. */
+  function serie(b, i) { var S = {}; uniq(b.pratique.map(function (x) { return x.Annee; }).concat(b.exs)).forEach(function (ex) { b._mes = b._mes || {}; var m = b._mes[ex] = b._mes[ex] || mesures(b, ex); if (m[i.Code] != null) S[ex] = { v: m[i.Code] }; }); b.mesures.forEach(function (x) { if (x.Indicateur === i.id && x.Valeur != null) S[x.Exercice] = { v: x.Valeur, fige: 1 }; }); return Object.keys(S).map(Number).sort().map(function (ex) { return { ex: ex, v: S[ex].v, fige: S[ex].fige }; }); }
+  return { niveaux: niveaux, TABLES: TABLES, base: base, charger: charger, sel: sel, som: som, uniq: uniq, detail: detail, agrege: agrege, total: total, IND: IND, fmt: fmt, bornes: bornes, classe: classe, mediane: mediane, disciplines: disciplines, multi: multi, parStructure: parStructure, tranches: tranches, concentration: concentration, bilans: R.bilans, mesures: mesures, unite: unite, serie: serie, cant: cant };
+})();
+
+/* Page « Statistiques ». Tout ce qui vient de la base passe par esc(). */
+(function () {
+  var b = null, S = { ex: null, aide: '', fed: '', can: '', niv: 'canton', tri: { d: ['m', 1], t: ['m', 1] }, tout: false }, NB = '\u00a0', E = R.eur, N = R.nombre, C = R.cle, $ = function (i) { return document.getElementById(i); };
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function s(n, m, p) { return N(n) + NB + (n > 1 ? p || m + 's' : m); }
+  function e0(v) { return E(Math.round(v)); }
+  function pc(v, d) { return v == null ? '—' : R.pct(v); }
+  function evo(a, c) { if (!(c >= 20)) return '—'; var v = Math.round((a / c - 1) * 100); return '<span class="' + (v > 0 ? 'hb' : v < 0 ? 'bs' : '') + '">' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + NB + '%</span>'; }
+  function opt(L, v) { return L.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (String(x[0]) === String(v == null ? '' : v) ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join(''); }
+  function liste(L) { return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' et ' + L[L.length - 1]; }
+  function bul(t) { return ' data-b="' + esc(t) + '"'; }
+  function F() { return { ex: S.ex, aide: S.aide, fed: S.fed, can: S.can }; }
+  function court(t) { return String(t || '').replace(/^F(édération|F)( française)?( d(e la|e|u|es)?| d’| d')? ?/i, '').replace(/^./, function (z) { return z.toUpperCase(); }); }
+  function bloc(id, t, ex, c, src) { return '<section class="bloc" id="' + id + '"><h2>' + t + '</h2><p class="ex">' + ex + '</p>' + c + (src ? '<p class="src">' + src + '</p>' : '') + '</section>'; }
+  function table(T, L) { return '<details class="tv"><summary>Voir le tableau</summary><div class="defil"><table class="tb"><thead><tr>' + T.map(function (x) { return '<th scope="col">' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + L.map(function (l) { return '<tr>' + l.map(function (v) { return '<td>' + v + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></details>'; }
+
+  function filtres() {
+    var feds = {}, cans = A.agrege(b, 'canton', { ex: S.ex }).L; b.dossiers.forEach(function (d) { if (d.Exercice === S.ex && d.fed) feds[d.fed] = 1; });
+    $('filtres').innerHTML = '<label>Exercice<select data-s="ex">' + opt(b.exs.map(function (x) { return [x, x]; }), S.ex) + '</select></label><label>Aide<select data-s="aide">' + opt([['', 'Toutes']].concat(Object.keys(b.aides).map(function (k) { return [k, b.aides[k].Nom_court]; })), S.aide) + '</select></label><label>Discipline<select data-s="fed">' + opt([['', 'Toutes']].concat(b.federations.filter(function (f) { return feds[f.Code]; }).map(function (f) { return [f.Code, court(f.Federation)]; }).sort(function (x, y) { return x[1].localeCompare(y[1], 'fr'); })), S.fed) + '</select></label>' + (cans.length > 1 ? '<label>Canton<select data-s="can">' + opt([['', 'Tout le territoire']].concat(cans.map(function (t) { return [t.k, t.nom]; }).sort(function (x, y) { return x[1].localeCompare(y[1], 'fr'); })), S.can) + '</select></label>' : '') + '<button type="button" class="sec" data-a="impr">Imprimer</button>' + (S.aide || S.fed || S.can ? '<button type="button" class="lien" data-a="raz">Retirer les filtres</button>' : '');
+  }
+
+  /* ---------- Blocs ---------- */
+  function vDisciplines(D) {
+    var L = A.disciplines(b, F()), T = L.reduce(function (z, o) { return z + o.m; }, 0), com = b.communes.filter(function (c) { return !S.can || c.kc === S.can; });
+    L.forEach(function (o) { o.lic = o.fed ? (S.can ? A.som(com, function (c) { return A.detail(c.Detail_licences, o.fed.Code); }) : o.fed.Licences) : null; o.evo = o.fed && !S.can && o.fed.Licences_avant >= 20 ? o.fed.Licences / o.fed.Licences_avant - 1 : null; o.fem = o.fed ? o.fed.Femmes : null; o.jeu = o.fed ? o.fed.Moins_de_20_ans : null; o.pl = o.licd ? A.som(D.filter(function (d) { return d.fam.k === o.k && (b.aides[d.Aide] || {}).Regle === 'Effectifs'; }), R.retenu) / o.licd : null; });
+    var t = S.tri.d, V = L.slice().sort(function (x, y) { return t[0] === 'nom' ? x.nom.localeCompare(y.nom, 'fr') * -t[1] : ((y[t[0]] == null ? -1e9 : y[t[0]]) - (x[t[0]] == null ? -1e9 : x[t[0]])) * t[1]; }), mx = Math.max.apply(null, L.map(function (o) { return o.m; }).concat(1)), P = L.filter(function (o) { return !A.multi(o); });
+    var ti = P.length > 2 ? esc(P.slice(0, 3).map(function (o) { return o.nom; }).join(', ')) + ' : ' + pc(A.som(P.slice(0, 3), function (o) { return o.m; }) / A.som(P, function (o) { return o.m; })) + ' des aides par discipline' : 'Les aides par discipline';
+    return bloc('disciplines', ti, 'Chaque ligne croise l’aide versée et la pratique sur le territoire. Choisir un titre de colonne pour trier.', '<div class="defil"><table class="tb"><thead><tr>' + [['nom', 'Discipline'], ['m', 'Montant'], ['ns', 'Structures aidées'], ['licd', 'Licenciés déclarés'], ['lic', 'Licences ' + b.org.Annee_licences], ['evo', 'Depuis ' + b.org.Annee_avant], ['fem', 'Femmes'], ['jeu', 'Moins de 20 ans']].map(function (h) { return '<th scope="col"' + (h[0] === 'm' ? ' class="bb"' : '') + (t[0] === h[0] ? ' aria-sort="' + (t[1] > 0 ? 'descending' : 'ascending') + '"' : '') + '><button type="button" data-a="tri" data-t="d" data-c="' + h[0] + '">' + h[1] + '</button></th>'; }).join('') + '</tr></thead><tbody>' +
+      V.slice(0, S.tout ? 200 : 14).map(function (o) { return '<tr><td><span class="nm">' + PIC.discipline(o.nom) + esc(o.nom) + '</span></td><td class="bb"><span class="barre"><i style="width:' + (o.m / mx * 62).toFixed(1) + '%"></i><span>' + e0(o.m) + '</span></span></td><td>' + N(o.ns) + '</td><td>' + (o.licd ? N(o.licd) : '—') + '</td><td>' + (o.lic ? N(o.lic) : '—') + '</td><td>' + (o.evo == null ? '—' : evo(o.fed.Licences, o.fed.Licences_avant)) + '</td><td>' + pc(o.fem) + '</td><td>' + pc(o.jeu) + '</td></tr>'; }).join('') + '</tbody></table></div>' + (V.length > 14 ? '<button type="button" class="lien" data-a="tout">' + (S.tout ? 'Réduire la liste' : 'Voir les ' + N(V.length) + ' lignes') + '</button>' : ''), 'Montants et licenciés : dossiers de la base. Licences, femmes et moins de 20 ans : ' + esc(b.org.Source_licences) + ', ' + b.org.Annee_avant + ' et ' + b.org.Annee_licences + ', tous clubs confondus.');
+  }
+  function vAides(D) {
+    var P = {}; D.forEach(function (d) { (P[d.Aide] = P[d.Aide] || []).push(d); }); var L = Object.keys(P).map(function (k) { return { a: b.aides[k], n: P[k].length, m: A.som(P[k], R.retenu), med: A.mediane(P[k].map(R.retenu)) }; }).sort(function (x, y) { return y.m - x.m; }), T = A.som(L, function (x) { return x.m; }), mx = L.length ? L[0].m : 1; if (!L.length) return '';
+    var eff = L.filter(function (x) { return x.a.Regle === 'Effectifs'; })[0];
+    return bloc('aides', eff && L[0] !== eff ? 'L’aide aux effectifs : ' + pc(eff.n / D.length) + ' des dossiers, ' + pc(eff.m / T) + ' des montants' : 'Répartition entre les aides', 'Le montant médian partage les dossiers en deux moitiés.', '<div class="defil"><table class="tb"><thead><tr><th scope="col">Aide</th><th scope="col" class="bb" style="text-align:left">Montant</th><th scope="col">Dossiers</th><th scope="col">Médiane</th></tr></thead><tbody>' + L.map(function (x) { return '<tr><td><span class="nm">' + PIC.aide(x.a.Nom_court) + esc(x.a.Nom_court) + '</span></td><td class="bb"><span class="barre"><i style="width:' + (x.m / mx * 55).toFixed(1) + '%"></i><span>' + e0(x.m) + '</span></span></td><td>' + N(x.n) + '</td><td>' + e0(x.med) + '</td></tr>'; }).join('') + '</tbody></table></div>');
+  }
+  function vTranches(D) {
+    var T = A.tranches(D), n = A.som(T, function (x) { return x.nb; }), m = A.som(T, function (x) { return x.m; }); if (n < 5) return ''; var g = T[5], p = A.som(T.slice(0, 3), function (x) { return x.nb; }), W = 560, h = 30, mxn = Math.max.apply(null, T.map(function (x) { return x.nb; })), mxm = Math.max.apply(null, T.map(function (x) { return x.m; }));
+    var sv = '<svg class="gr" viewBox="0 0 ' + W + ' ' + (T.length * h + 26) + '" role="img" aria-label="Structures et montants par tranche"><text x="190" y="13" text-anchor="middle" class="v" dx="55">Structures</text><text x="455" y="13" text-anchor="middle" class="v">Montants</text>' + T.map(function (x, i) { var y = 24 + i * h, a = x.nb / mxn * 105, c = x.m / mxm * 105; return '<g class="m"' + bul(x.n + ' : ' + s(x.nb, 'structure') + ' (' + pc(x.nb / n) + '), ' + e0(x.m) + ' (' + pc(x.m / m) + ')') + '><rect x="0" y="' + y + '" width="' + W + '" height="' + h + '" fill="transparent"/><text x="0" y="' + (y + 19) + '">' + x.n + '</text><path d="M145 ' + (y + 6) + 'h' + Math.max(a - 4, 0) + 'q4 0 4 4v10q0 4-4 4h-' + Math.max(a - 4, 0) + 'z" fill="#44bdd0"/><text class="v" x="' + (a + 154) + '" y="' + (y + 20) + '">' + N(x.nb) + '</text><path d="M355 ' + (y + 6) + 'h' + Math.max(c - 4, 0) + 'q4 0 4 4v10q0 4-4 4h-' + Math.max(c - 4, 0) + 'z" fill="#283583"/><text class="v" x="' + (c + 364) + '" y="' + (y + 20) + '">' + e0(x.m) + '</text></g>'; }).join('') + '</svg>';
+    return bloc('concentration', g.nb ? s(g.nb, 'structure reçoit', 'structures reçoivent') + ' ' + pc(g.m / m) + ' des montants' : 'Taille des aides par structure', s(p, 'structure reçoit', 'structures reçoivent') + ' moins de 1 000 € sur l’année, toutes aides réunies.', sv + table(['Tranche', 'Structures', 'Part', 'Montant', 'Part'], T.map(function (x) { return [x.n, N(x.nb), pc(x.nb / n), e0(x.m), pc(x.m / m)]; })));
+  }
+  function vTerritoires() {
+    var G = A.agrege(b, S.niv, { ex: S.ex, aide: S.aide, fed: S.fed }), I = {}; A.IND.forEach(function (i) { I[i.c] = i; }); var K = [['m', 'Montant'], ['ns', 'Structures aidées'], ['mhab', 'Par habitant'], ['mlic', 'Par licence'], ['thab', 'Licences pour 100 hab.'], ['ehab', 'Équipements pour 1 000 hab.'], ['evo', 'Licences depuis ' + b.org.Annee_avant]].filter(function (k) { return !(S.fed && k[0] === 'evo'); }), L = G.L.filter(function (t) { return !S.can || (S.niv === 'canton' ? t.k === S.can : t.C.some(function (c) { return c.kc === S.can; })); }), t0 = S.tri.t;
+    L.forEach(function (t) { t.V = {}; K.forEach(function (k) { t.V[k[0]] = I[k[0]].f(t); }); }); var V = L.slice().sort(function (x, y) { if (t0[0] === 'nom') return x.nom.localeCompare(y.nom, 'fr') * -t0[1]; var a = x.V[t0[0]], c = y.V[t0[0]]; return ((c == null ? -1e9 : c) - (a == null ? -1e9 : a)) * t0[1]; }), fond = {}; ['mhab', 'mlic', 'thab', 'ehab'].forEach(function (c) { fond[c] = A.bornes(L.map(function (t) { return t.V[c]; })); }); var RM = ['#eef8fa', '#d8eff4', '#bfe5ed', '#a3d9e4', '#86ccda'];
+    var W = L.filter(function (t) { return t.V.mhab > 0; }).sort(function (x, y) { return y.V.mhab - x.V.mhab; }), ti = S.niv === 'canton' && W.length > 3 && !S.can ? 'De ' + A.fmt(I.mhab, W[W.length - 1].V.mhab) + ' à ' + A.fmt(I.mhab, W[0].V.mhab) + ' par habitant selon les cantons' : 'Les aides par territoire', nb = S.niv === 'commune' ? 25 : 60;
+    return bloc('territoires', ti, 'Aides aux structures locales, au lieu du club. Plus la case est foncée, plus la valeur est haute. La page « Cartes » montre les mêmes chiffres sur un plan.', '<div class="seg" role="group" aria-label="Découpage" style="max-width:380px;margin-bottom:14px">' + [['canton', 'Cantons'], ['epci', 'Intercommunalités'], ['commune', 'Communes']].filter(function (x) { return A.niveaux(b).indexOf(x[0]) >= 0; }).map(function (x) { return '<button type="button" data-a="niv" data-i="' + x[0] + '" aria-pressed="' + (S.niv === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div><div class="defil"><table class="tb"><thead><tr>' + [['nom', 'Territoire']].concat(K).map(function (h) { return '<th scope="col"' + (t0[0] === h[0] ? ' aria-sort="' + (t0[1] > 0 ? 'descending' : 'ascending') + '"' : '') + '><button type="button" data-a="tri" data-t="t" data-c="' + h[0] + '">' + h[1] + '</button></th>'; }).join('') + '</tr></thead><tbody>' +
+      V.slice(0, nb).map(function (t) { return '<tr><td><b>' + esc(t.nom) + '</b></td>' + K.map(function (k) { var v = t.V[k[0]], q = fond[k[0]]; return '<td' + (q && v != null ? ' style="background:' + RM[Math.min(4, A.classe(v, q))] + '"' : '') + '>' + (k[0] === 'evo' ? evo(t.lic, t.lic19) : A.fmt(I[k[0]], v)) + '</td>'; }).join('') + '</tr>'; }).join('') + (S.can ? '' : '<tr class="tot"><td>' + esc(b.org.Territoire) + '</td>' + K.map(function (k) { return '<td>' + (k[0] === 'evo' ? dep19() : A.fmt(I[k[0]], I[k[0]].f(G.tot))) + '</td>'; }).join('') + '</tr>') + '</tbody></table></div>' + (V.length > nb ? '<p class="src">Les ' + nb + ' premières sur ' + N(V.length) + '. Toutes les valeurs se téléchargent depuis la page « Cartes ».</p>' : ''), (S.fed ? '' : 'Le nombre de licences sans commune connue change d’une année à l’autre : une petite évolution locale n’est pas significative. ') + (G.hors.dn + G.hors.n ? 'Hors tableau : ' + e0(G.hors.dm) + ' à des comités, ligues ou fédérations, ' + e0(G.hors.m) + ' à des structures non localisées.' : ''));
+  }
+  function dep19() { var P = b.pratique.filter(function (x) { return x.Territoire === b.org.Territoire; }), a = P.filter(function (x) { return x.Annee === +b.org.Annee_avant; })[0], z = P.filter(function (x) { return x.Annee === +b.org.Annee_licences; })[0]; return a && z ? evo(z.Licences, a.Licences) : '—'; }
+  function vNuage() {
+    var G = A.agrege(b, 'canton', { ex: S.ex, aide: S.aide, fed: S.fed }), L = G.L.map(function (t) { return { n: t.nom, x: t.lic / t.pop * 100, y: t.m / t.pop, p: t.pop }; }), mx = A.mediane(L.map(function (t) { return t.x; })), my = A.mediane(L.map(function (t) { return t.y; })); if (!my) return ''; var PM = Math.max.apply(null, L.map(function (t) { return t.p; })) || 1, W = 1180, H = 430, g = 62, d = 24, h = 14, bs = 46, X0 = Math.min.apply(null, L.map(function (t) { return t.x; })) * 0.96, X1 = Math.max.apply(null, L.map(function (t) { return t.x; })) * 1.03, Y1 = Math.max.apply(null, L.map(function (t) { return t.y; })) * 1.1, X = function (v) { return g + (v - X0) / (X1 - X0) * (W - g - d); }, Y = function (v) { return h + (1 - v / Y1) * (H - h - bs); }, P = [];
+    var pas = function (a, z, n) { var q = (z - a) / n, m = Math.pow(10, Math.floor(Math.log10(q))), k = [1, 2, 5, 10].filter(function (x) { return x * m >= q; })[0] * m, L1 = [], v = Math.ceil(a / k) * k; for (; v <= z; v += k) L1.push(R.rond(v)); return L1; }, coin = L.filter(function (t) { return t.x > mx && t.y < my; }).map(function (t) { return t.n; });
+    var sv = '<svg class="gr" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Licences et aides par canton">' + pas(0, Y1, 5).map(function (v) { return '<path class="gl" d="M' + g + ' ' + Y(v) + 'H' + (W - d) + '"/><text x="' + (g - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + N(v, v % 1 ? 1 : 0).replace(/,(\d)0$/, ',$1') + NB + '€</text>'; }).join('') + pas(X0, X1, 8).map(function (v) { return '<text x="' + X(v) + '" y="' + (H - bs + 19) + '" text-anchor="middle">' + N(v) + '</text>'; }).join('') + '<path class="ax" d="M' + g + ' ' + (H - bs) + 'H' + (W - d) + '"/><path d="M' + X(mx) + ' ' + h + 'V' + (H - bs) + 'M' + g + ' ' + Y(my) + 'H' + (W - d) + '" stroke="#5b6079" stroke-dasharray="5 5" fill="none"/><text x="' + (X(mx) + 6) + '" y="' + (h + 10) + '">médiane des cantons</text><text class="v" x="' + (W - d) + '" y="' + (H - 6) + '" text-anchor="end">Licences pour 100 habitants</text><text class="v" x="' + g + '" y="' + (h - 2) + '">Aide par habitant</text>' +
+      L.sort(function (x, y) { return y.p - x.p; }).map(function (t) { var r0 = Math.max(7, Math.sqrt(t.p / PM) * 24); P.push([X(t.x) - r0, Y(t.y) - r0, X(t.x) + r0, Y(t.y) + r0]); return t; }).map(function (t) { var r = Math.max(7, Math.sqrt(t.p / PM) * 24), x = X(t.x), y = Y(t.y), l = t.n.length * 6.6, q = [[x + r + 5, y + 4, 'start'], [x - r - 5, y + 4, 'end'], [x, y - r - 6, 'middle'], [x, y + r + 15, 'middle']].map(function (c) { var a = c[2] === 'start' ? c[0] : c[2] === 'end' ? c[0] - l : c[0] - l / 2; return { c: c, b: [a, c[1] - 11, a + l, c[1] + 3] }; }).filter(function (z) { return z.b[0] > g && z.b[2] < W && z.b[1] > 0 && !P.some(function (p) { return z.b[0] < p[2] && z.b[2] > p[0] && z.b[1] < p[3] && z.b[3] > p[1]; }); })[0]; if (q) P.push(q.b); return '<g class="m"' + bul(t.n + ' : ' + N(Math.round(t.x * 10) / 10, 1).replace(/0$/, '') + ' licences pour 100 habitants, ' + E(R.rond(t.y), 1) + ' par habitant') + '><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#0f6b7a" fill-opacity=".82" stroke="#fff" stroke-width="2"/>' + (q ? '<text x="' + q.c[0] + '" y="' + q.c[1] + '" text-anchor="' + q.c[2] + '" style="fill:#1c2140">' + esc(t.n) + '</text>' : '') + '</g>'; }).join('') + '</svg>';
+    return bloc('croisement', coin.length ? s(coin.length, 'canton combine', 'cantons combinent') + ' beaucoup de licences et peu d’aide' : 'Pratique et aides vont dans le même sens', coin.length ? 'En bas à droite, plus de licences et moins d’aide que la moitié des cantons : ' + esc(liste(coin)) + '. Une piste à examiner, pas une anomalie : les clubs fréquentés peuvent être dans le canton voisin.' : 'Chaque cercle est un canton, sa surface suit la population.', sv + table(['Canton', 'Licences pour 100 habitants', 'Aide par habitant'], L.map(function (t) { return [esc(t.n), N(Math.round(t.x * 10) / 10, 1).replace(/0$/, ''), E(R.rond(t.y), 1)]; })), 'Licences : ' + esc(b.org.Source_licences) + ' ' + b.org.Annee_licences + ', au lieu de résidence. Aides : au lieu du club.');
+  }
+  function vFemmes() {
+    var L = A.disciplines(b, F()).filter(function (o) { return o.fed && o.fed.Licences >= 150 && !A.multi(o); }).slice(0, 14).sort(function (x, y) { return y.fed.Femmes - x.fed.Femmes; }); if (L.length < 4) return ''; var W = 560, h = 27, g = 165, d = 20, X = function (v) { return g + v * (W - g - d); }, ec = L.filter(function (o) { return o.fed.Femmes < 0.25; });
+    var sv = '<ul class="lgd"><li><i style="background:#ed6e6c"></i>femmes</li><li><i style="background:#283583;border-radius:50%"></i>moins de 20 ans</li></ul><svg class="gr" viewBox="0 0 ' + W + ' ' + (L.length * h + 24) + '" role="img" aria-label="Part des femmes et des jeunes par discipline">' + [0, .25, .5, .75, 1].map(function (v) { return '<path class="' + (v === .5 ? 'ax' : 'gl') + '" d="M' + X(v) + ' 0V' + L.length * h + '"/><text x="' + X(v) + '" y="' + (L.length * h + 17) + '" text-anchor="middle">' + v * 100 + NB + '%</text>'; }).join('') + L.map(function (o, i) { var y = i * h + h / 2; return '<g class="m"' + bul(o.nom + ' : ' + pc(o.fed.Femmes) + ' de femmes, ' + pc(o.fed.Moins_de_20_ans) + ' de moins de 20 ans, ' + s(o.fed.Licences, 'licence')) + '><rect x="0" y="' + i * h + '" width="' + W + '" height="' + h + '" fill="transparent"/><text x="' + (g - 12) + '" y="' + (y + 4) + '" text-anchor="end" style="fill:#1c2140">' + esc(o.nom.slice(0, 24)) + '</text><path d="M' + X(o.fed.Femmes) + ' ' + y + 'H' + X(o.fed.Moins_de_20_ans) + '" stroke="#c3c8dc" stroke-width="2"/><rect x="' + (X(o.fed.Femmes) - 6) + '" y="' + (y - 6) + '" width="12" height="12" rx="2" fill="#ed6e6c" stroke="#fff" stroke-width="2"/><circle cx="' + X(o.fed.Moins_de_20_ans) + '" cy="' + y + '" r="6.5" fill="#283583" stroke="#fff" stroke-width="2"/></g>'; }).join('') + '</svg>';
+    return bloc('publics', ec.length ? 'Moins d’une femme sur quatre dans ' + s(ec.length, 'discipline aidée', 'disciplines aidées') + ' sur ' + L.length : 'Femmes et jeunes par discipline', 'Les ' + L.length + ' disciplines les plus aidées. Le trait central marque 50' + NB + '%.', sv + table(['Discipline', 'Femmes', 'Moins de 20 ans', 'Licences'], L.map(function (o) { return [esc(o.nom), pc(o.fed.Femmes), pc(o.fed.Moins_de_20_ans), N(o.fed.Licences)]; })), esc(b.org.Source_licences) + ' ' + b.org.Annee_licences + ', tous les licenciés du territoire : les clubs aidés ne déclarent ni le sexe ni l’âge.');
+  }
+  function vHandicap(D) {
+    var G = A.agrege(b, 'canton', { ex: S.ex, aide: S.aide, fed: S.fed }), L = G.L.filter(function (t) { return t.hand; }).sort(function (x, y) { return y.hand - x.hand; }), n = A.som(D, function (d) { return d.Licencies_handicap; }), cl = A.parStructure(D.filter(function (d) { return d.Licencies_handicap > 0; })).length, ef = A.parStructure(D.filter(function (d) { return d.Licencies > 0; })).length; if (!n || !L.length) return ''; var W = 560, h = 27, mx = L[0].hand;
+    return bloc('handicap', s(cl, 'club accueille', 'clubs accueillent') + ' ' + s(n, 'licencié') + ' en situation de handicap', 'Soit ' + pc(cl / ef) + ' des clubs aidés pour leurs effectifs. Répartition par canton du club.', '<svg class="gr" viewBox="0 0 ' + W + ' ' + L.length * h + '" role="img" aria-label="Licenciés en situation de handicap par canton">' + L.map(function (t, i) { var y = i * h, w = t.hand / mx * 310; return '<g class="m"' + bul(t.nom + ' : ' + s(t.hand, 'licencié') + ' en situation de handicap') + '><text x="180" y="' + (y + 18) + '" text-anchor="end" style="fill:#1c2140">' + esc(t.nom) + '</text><path d="M192 ' + (y + 5) + 'h' + Math.max(w - 4, 0) + 'q4 0 4 4v9q0 4-4 4h-' + Math.max(w - 4, 0) + 'z" fill="#0f6b7a"/><text class="v" x="' + (w + 202) + '" y="' + (y + 18) + '">' + N(t.hand) + '</text></g>'; }).join('') + '</svg>', 'Effectifs déclarés pour l’aide aux associations.');
+  }
+  function vCalendrier(D) {
+    var P = {}; D.forEach(function (d) { var r = b.rapports[d.Rapport]; if (!r || !r.Date_CP) return; (P[r.Date_CP] = P[r.Date_CP] || { j: r.Date_CP, m: 0, n: 0 }).m += R.retenu(d); P[r.Date_CP].n++; }); var L = Object.keys(P).map(function (k) { return P[k]; }).sort(function (x, y) { return x.j - y.j; }); if (L.length < 2) return ''; var T = A.som(L, function (x) { return x.m; }), mx = Math.max.apply(null, L.map(function (x) { return x.m; })), W = 560, H = 250, l = W / L.length, gm = L.slice().sort(function (x, y) { return y.m - x.m; })[0];
+    return bloc('calendrier', pc(gm.m / T) + ' des montants sont votés le ' + R.dateLongue(gm.j), 'Montant voté à chaque séance, avec le nombre de dossiers.', '<svg class="gr" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Montants par séance"><path class="ax" d="M0 ' + (H - 40) + 'H' + W + '"/>' + L.map(function (x, i) { var h = x.m / mx * (H - 80), X = i * l + l / 2, w = 24; return '<g class="m"' + bul(R.dateLongue(x.j) + ' : ' + e0(x.m) + ', ' + s(x.n, 'dossier')) + '><rect x="' + i * l + '" y="0" width="' + l + '" height="' + (H - 40) + '" fill="transparent"/><path d="M' + (X - w) + ' ' + (H - 40) + 'v-' + Math.max(h - 4, 0) + 'q0-4 4-4h' + (2 * w - 8) + 'q4 0 4 4v' + Math.max(h - 4, 0) + 'z" fill="#0f6b7a"/><text class="v" x="' + X + '" y="' + (H - 50 - h) + '" text-anchor="middle">' + e0(x.m) + '</text><text x="' + X + '" y="' + (H - 22) + '" text-anchor="middle" style="fill:#1c2140">' + R.dateLongue(x.j).replace(/ \d{4}$/, '') + '</text><text x="' + X + '" y="' + (H - 6) + '" text-anchor="middle">' + s(x.n, 'dossier') + '</text></g>'; }).join('') + '</svg>');
+  }
+  function vFinanceurs(D) {
+    var id = {}, P = {}; D.forEach(function (d) { id[d.Structure] = (id[d.Structure] || 0) + R.retenu(d); }); b.aidesPub.forEach(function (x) { if (!id[x.Structure] || x.Annee < S.ex - 3 || x.Annee > S.ex) return; var k = /r[ée]gion/i.test(x.Financeur) ? 'Région' : 'État', p = P[x.Structure] = P[x.Structure] || { s: x.Structure, 'Région': 0, 'État': 0, A: {} }; p[k] += x.Montant || 0; p.A[x.Annee] = 1; }); var L = Object.keys(P).map(function (k) { return P[k]; }).sort(function (x, y) { return y['Région'] + y['État'] - x['Région'] - x['État']; }); if (!L.length) return '';
+    return bloc('financeurs', s(L.length, 'structure aidée reçoit', 'structures aidées reçoivent') + ' aussi des aides de l’État ou de la Région', 'Sommes publiées depuis ' + (S.ex - 3) + ', à côté de l’aide de la collectivité en ' + S.ex + '. Les communes et intercommunalités ne publient pas toutes leurs subventions : elles manquent ici.', '<div class="defil"><table class="tb"><thead><tr><th scope="col">Structure</th><th scope="col">' + esc(b.org.Territoire) + ' ' + S.ex + '</th><th scope="col">Région, ' + (S.ex - 3) + '-' + S.ex + '</th><th scope="col">État, années publiées</th></tr></thead><tbody>' + L.slice(0, 12).map(function (p) { return '<tr><td><b>' + esc((b.structures[p.s] || {}).Nom) + '</b></td><td>' + e0(id[p.s]) + '</td><td>' + (p['Région'] ? e0(p['Région']) : '—') + '</td><td>' + (p['État'] ? e0(p['État']) : '—') + '</td></tr>'; }).join('') + '</tbody></table></div>', 'Région : conventions de subventions publiées ; État : effort financier en faveur des associations. Rapprochement par SIREN ou nom identique : liste incomplète.');
+  }
+
+  function rendre() {
+    filtres(); var D = A.sel(b, F()), z = $('vue'); if (!D.length) { z.innerHTML = '<h1>Les aides au sport en chiffres</h1><p class="chapo">Aucune aide avec ces filtres.</p>'; return; }
+    var ST = A.parStructure(D), com = A.uniq(D.map(function (d) { return d.dep ? null : d.kcom; })).length, T = A.som(D, R.retenu), q = [S.aide && b.aides[S.aide].Nom_court, S.fed && court((b.federations.filter(function (f) { return f.Code === S.fed; })[0] || {}).Federation), S.can && 'canton : ' + A.agrege(b, 'canton', { ex: S.ex }).T[S.can].nom].filter(Boolean);
+    var X = [vDisciplines(D), '<div class="duo">' + vAides(D) + vTranches(D) + '</div>', vTerritoires(), S.can ? '' : vNuage(), '<div class="duo">' + vFemmes() + vHandicap(D) + '</div>', '<div class="duo">' + vCalendrier(D) + vFinanceurs(D) + '</div>'];
+    z.innerHTML = '<h1>Les aides au sport en chiffres, ' + S.ex + '</h1><p class="chapo">' + (q.length ? 'Filtre : ' + esc(q.join(', ')) + '.' : 'Toutes les aides votées, toutes les disciplines, tout le territoire.') + '</p><div class="board">' + [[e0(T), 'attribués'], [N(D.length), D.length > 1 ? 'dossiers' : 'dossier'], [N(ST.length), 'structures aidées'], [e0(A.mediane(ST.map(function (x) { return x.m; }))), 'montant médian par structure'], [N(A.som(D, function (d) { return (b.aides[d.Aide] || {}).Regle === 'Effectifs' ? d.Licencies : 0; })), 'licenciés déclarés'], [N(com), 'communes connues avec une structure aidée']].map(function (x) { return '<div><b>' + x[0] + '</b>' + x[1] + '</div>'; }).join('') + '</div><ul class="som">' + [['disciplines', 'Disciplines'], ['aides', 'Aides'], ['concentration', 'Taille des aides'], ['territoires', 'Territoires'], ['croisement', 'Pratique et aides'], ['publics', 'Femmes et jeunes'], ['handicap', 'Handicap'], ['calendrier', 'Calendrier'], ['financeurs', 'Autres financeurs']].filter(function (x) { return X.join('').indexOf('id="' + x[0] + '"') >= 0; }).map(function (x) { return '<li><a href="#' + x[0] + '" data-a="aller" data-i="' + x[0] + '">' + x[1] + '</a></li>'; }).join('') + '</ul>' + X.join('');
+  }
+  var AC = { tri: function (t) { var k = S.tri[t.dataset.t], c = t.dataset.c; S.tri[t.dataset.t] = k[0] === c ? [c, -k[1]] : [c, c === 'nom' ? -1 : 1]; garder(); }, tout: function () { S.tout = !S.tout; garder(); }, niv: function (t) { S.niv = t.dataset.i; garder(); }, impr: function () { window.print(); }, raz: function () { S.aide = S.fed = S.can = ''; rendre(); }, aller: function (t) { $(t.dataset.i).scrollIntoView({ behavior: 'smooth' }); } };
+  function garder() { var y = window.scrollY; rendre(); window.scrollTo(0, y); }
+  document.addEventListener('click', function (e) { var t = e.target.closest('[data-a]'); if (t && b) { if (t.tagName === 'A') e.preventDefault(); AC[t.dataset.a](t); } });
+  document.addEventListener('change', function (e) { var t = e.target; if (t.dataset.s) { S[t.dataset.s] = t.dataset.s === 'ex' ? +t.value : t.value; rendre(); } });
+  document.addEventListener('pointermove', function (e) { var g = e.target.closest && e.target.closest('[data-b]'), z = $('bulle'); if (!g) { z.hidden = true; return; } z.textContent = g.dataset.b; z.hidden = false; z.style.left = Math.min(e.clientX + 14, innerWidth - z.offsetWidth - 8) + 'px'; z.style.top = Math.min(e.clientY + 14, innerHeight - z.offsetHeight - 8) + 'px'; });
+  if (!window.GRIST_PRET) grist.ready({ requiredAccess: 'full' });
+  var att; async function relire() { try { b = await A.charger(); habiller(b.org); var nv = A.niveaux(b); if (nv.indexOf(S.niv) < 0) S.niv = nv[0]; if (!S.ex || b.exs.indexOf(S.ex) < 0) S.ex = b.ex; garder(); } catch (e) { $('vue').textContent = 'La page n’a pas pu lire la base : ' + e.message; } }
+  grist.onRecords(function () { clearTimeout(att); att = setTimeout(relire, 400); }); relire();
+})();</script>
+</body>
+</html>

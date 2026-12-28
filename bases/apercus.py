@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 
 ICI = pathlib.Path(__file__).resolve().parent
 # la page la plus parlante de chaque base
-VUES = {'subventions': 'SUIVRE LES DOSSIERS', 'pret-salles': 'RÉSERVER', 'batiments-maintenance': 'CE QUI ARRIVE', 'ateliers-permanences': 'SÉANCES', 'sante-etudiants-professionnels': 'INSTRUIRE LES AIDES',
+VUES = {'subventions': 'GUICHET', 'pret-salles': 'RÉSERVER', 'batiments-maintenance': 'CE QUI ARRIVE', 'ateliers-permanences': 'SÉANCES', 'sante-etudiants-professionnels': 'INSTRUIRE LES AIDES',
         'planning-equipe': 'PLANNING DE L’ÉQUIPE', 'planning-annualise': 'PRÉPARER LA SEMAINE', 'conventions-contrats': 'DÉCIDER À TEMPS', 'pret-materiel': 'SORTIR ET RENDRE', 'parc-vehicules': 'SUIVRE LE PARC', 'budget-collectivite': 'SUIVRE LE BUDGET'}
 
 

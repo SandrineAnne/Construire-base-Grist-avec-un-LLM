@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Séance : présenter un rapport</title>
+<!-- Séance : présenter un rapport aux élus.
+     Subventions, du dépôt au vote. Widget Grist, licence EUPL-1.2. Aucune bibliothèque. Aucun appel extérieur.
+     Page assemblée : modifier les « sources » de la base et relancer assembler.py, jamais ce fichier. -->
+<script src="grist-plugin-api.js"></script>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header class="haut"><div id="logo" class="logo"></div><select id="rap" aria-label="Rapport présenté"></select><span class="sp"></span><button type="button" class="sec" data-a="cherche">Chercher une association</button><button type="button" class="sec" data-a="imprimer">Imprimer ou PDF</button><button type="button" class="pri" data-a="plein">Plein écran</button></header>
+<div class="zone"><main id="scene"><section class="ec"><p class="l">Lecture de la base…</p></section></main><aside id="volet" hidden aria-label="Détail"></aside></div>
+<footer class="basp"><button type="button" class="nav" id="av" data-a="avant" aria-label="Écran précédent">‹</button><div id="pts"></div><button type="button" class="nav" id="ap" data-a="apres" aria-label="Écran suivant">›</button><span id="num"></span></footer>
+<div id="dit" class="dit" role="status" aria-live="polite"></div>
+<script>/*JS*/</script>
+</body>
+</html>

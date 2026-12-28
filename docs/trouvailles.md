@@ -22,14 +22,14 @@ Tout est inventé. Tout est prêt à reprendre : le code est à côté de chaque
 | Où est la fiche ? | [la réponse pendant qu'on tape](#où-est-la-fiche-) |
 
 ## Où en est chaque dossier ?
-![« 6 dossiers attendent un geste », puis un chemin en sept stations, de « À instruire » à « Clos », avec un point par dossier : plus il est gros, plus la somme est forte](images/base-subventions-dossiers.png)
+![Un chemin en étapes, de « signalé » à « réglé », avec un point par ligne : on voit d'un coup où ça bloque](images/ecran-anomalies.png)
 Le chemin que suit une demande. On voit d'un coup où ça bloque. *Pour : dossiers, demandes, travaux, recrutements.*
-Code : [`subventions/dossiers.js`](../construire-base-grist/assets/bases-types/subventions/dossiers.js)
+Code : [`anomalies.js`](../construire-base-grist/assets/ecrans/ecrans/anomalies.js)
 
 ## A-t-on encore de quoi ?
-![« 6 dossiers prêts, 159 800 € demandés », une barre par enveloppe ; « Culture » est en rouge : dépasse de 10 000 €](images/base-subventions-commission.png)
-Ce qui est déjà pris, ce qu'on demande, ce qui dépasse. *Pour : budgets, places, heures.*
-Code : [`subventions/commission.js`](../construire-base-grist/assets/bases-types/subventions/commission.js)
+![« Crédits 2027 : où en est chaque aide » : une piste d'athlétisme, un couloir par aide ; la barre avance vers une ligne d'arrivée en damier, le montant des crédits](images/base-subventions-guichet.png)
+Une piste, une ligne d'arrivée : ce qui est voté, ce qui est proposé, ce qui reste. L'image vient du métier, ici le sport ; la question ne change pas. *Pour : budgets, places, heures.*
+Code : [`guichet.js`](../bases/subventions/sources/guichet.js), fonction `vPiste` ; en plus sobre, [`sante-etudiants-professionnels/aides.js`](../construire-base-grist/assets/bases-types/sante-etudiants-professionnels/aides.js)
 
 ## Qu'est-ce qui arrive à échéance ?
 ![« 16 équipements : 2 en retard, 3 bientôt », puis douze mois côte à côte avec un point par équipement, rouge, jaune ou vert](images/image-douze-mois.png)
@@ -73,14 +73,14 @@ Personne ne sait ce que veut dire « délai = 3 ». La phrase le dit, avec la da
 Code : [`equipe.js`](../construire-base-grist/assets/ecrans/ecrans/equipe.js)
 
 ## Où ça ?
-![Carte d'un territoire inventé, claire, les intercommunalités du bleu pâle au bleu foncé selon le nombre de dossiers, et le classement à droite](images/base-subventions-carte.png)
-Une carte claire, son classement à côté, et les communes où il ne se passe rien. *Pour : tout ce qui a une commune.*
-Réglage : [`indicateurs.html`](../construire-base-grist/assets/widgets-modeles/indicateurs.html), d'autres exemples dans [les modèles illustrés](exemples.md)
+![Carte claire d'un territoire inventé, commune par commune, du bleu pâle au bleu foncé ; des cercles pour les montants, des hachures là où personne n'est aidé](images/base-subventions-carte.png)
+Une carte claire, et les communes où il ne se passe rien, hachurées : ce sont souvent elles qu'on cherche. Cantons et intercommunalités se dessinent tout seuls, à partir de la liste des communes. *Pour : tout ce qui a une commune.*
+Code : [`cartes.js`](../bases/subventions/sources/cartes.js) et [`fond.js`](../bases/subventions/sources/fond.js). Sans rien écrire : le modèle [`indicateurs.html`](../construire-base-grist/assets/widgets-modeles/indicateurs.html), et d'autres exemples dans [les modèles illustrés](exemples.md)
 
 ## Où est la fiche ?
-![« chav » dans la recherche : la Commune de Chavent apparaît, avec ses deux dossiers en cours et ce qu'elle a reçu](images/image-recherche.png)
-Quatre lettres, sans accent ni majuscule, et la fiche est là, avec tout ce qui s'y rattache. *Pour : répondre au téléphone pendant que la personne parle.*
-Code : [`subventions/organismes.js`](../construire-base-grist/assets/bases-types/subventions/organismes.js)
+![« prebruy hand » dans la recherche : le club de handball du Prébruy-les-Prés apparaît, avec ses dossiers et ce qu'il a reçu](images/image-recherche.png)
+Quelques lettres, sans accent ni majuscule, et la fiche est là, avec tout ce qui s'y rattache. *Pour : répondre au téléphone pendant que la personne parle.*
+Code : [`subventions/structures.js`](../construire-base-grist/assets/bases-types/subventions/structures.js)
 
 ## Les règles derrière ces images
 - **Une question, une image.** Si on ne sait pas dire la question, pas d'image.

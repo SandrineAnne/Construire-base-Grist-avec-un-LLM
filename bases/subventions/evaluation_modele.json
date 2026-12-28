@@ -1,0 +1,327 @@
+{
+ "Objectifs": [
+  {
+   "Nom": "Développer la pratique pour tous les habitants",
+   "Extrait": "Donner envie de pratiquer, et les moyens de le faire",
+   "Source": "Délibération-cadre, partie 1",
+   "Ordre": 1
+  },
+  {
+   "Nom": "Offrir une pratique de proximité partout",
+   "Extrait": "Un club ou un équipement près de chez soi, à la ville comme à la campagne",
+   "Source": "Délibération-cadre, partie 1",
+   "Ordre": 2
+  },
+  {
+   "Nom": "Encourager toutes les disciplines, à tous les âges",
+   "Extrait": "La plus grande diversité de pratiques, du loisir à la compétition",
+   "Source": "Délibération-cadre, partie 2",
+   "Ordre": 3
+  },
+  {
+   "Nom": "Ouvrir le sport aux personnes en situation de handicap",
+   "Extrait": "Matériel, projets inclusifs, tarif majoré par licencié",
+   "Source": "Règlement des aides, titre 3",
+   "Ordre": 4
+  },
+  {
+   "Nom": "Préparer et accompagner le haut niveau",
+   "Extrait": "Clubs nationaux, structures de formation, jeunes espoirs",
+   "Source": "Règlement des aides, titre 4",
+   "Ordre": 5
+  },
+  {
+   "Nom": "Attribuer des aides lisibles et équitables",
+   "Extrait": "Les mêmes règles pour tous, dans la limite des crédits",
+   "Source": "Règlement des aides, titre 1",
+   "Ordre": 6
+  }
+ ],
+ "Indicateurs": [
+  {
+   "Code": "LIC",
+   "Objectif": 1,
+   "Nom": "Licences sportives sur le territoire",
+   "Unite": "n",
+   "Nature": "Contexte",
+   "Sens": "Hausse",
+   "Lecture": "Toutes fédérations, y compris hors des clubs aidés.",
+   "Limite": "Une licence n’est pas un pratiquant : une personne peut en avoir plusieurs, et la pratique libre n’est pas comptée.",
+   "Source": "Licences publiées"
+  },
+  {
+   "Code": "TAUX",
+   "Objectif": 1,
+   "Nom": "Licences pour 100 habitants",
+   "Unite": "d",
+   "Nature": "Contexte",
+   "Sens": "Hausse",
+   "Lecture": "À comparer aux autres territoires.",
+   "Limite": "Population fixe, dernière population légale connue.",
+   "Source": "Licences et population publiées"
+  },
+  {
+   "Code": "LAID",
+   "Objectif": 1,
+   "Nom": "Licenciés des clubs aidés",
+   "Unite": "n",
+   "Nature": "Réalisation",
+   "Sens": "Hausse",
+   "Lecture": "Effectifs déclarés pour l’aide aux associations.",
+   "Limite": "Déclaratif. Les comités des fédérations scolaires et affinitaires déclarent en bloc.",
+   "Source": "Dossiers"
+  },
+  {
+   "Code": "NSTR",
+   "Objectif": 1,
+   "Nom": "Structures aidées",
+   "Unite": "n",
+   "Nature": "Réalisation",
+   "Sens": "Repère",
+   "Lecture": "Clubs, comités et structures de formation, toutes aides réunies.",
+   "Limite": "Une section d’un club omnisports compte pour une structure.",
+   "Source": "Dossiers"
+  },
+  {
+   "Code": "CCOM",
+   "Objectif": 2,
+   "Nom": "Communes avec au moins une structure aidée",
+   "Unite": "p",
+   "Nature": "Résultat",
+   "Sens": "Hausse",
+   "Lecture": "Part des communes du territoire.",
+   "Limite": "Commune connue pour une partie des structures : le chiffre est un minimum.",
+   "Source": "Dossiers, table « Communes »"
+  },
+  {
+   "Code": "CPOP",
+   "Objectif": 2,
+   "Nom": "Habitants d’une commune où une structure est aidée",
+   "Unite": "p",
+   "Nature": "Résultat",
+   "Sens": "Hausse",
+   "Lecture": "Dit si une offre soutenue existe près de chez soi.",
+   "Limite": "Même limite : c’est un minimum.",
+   "Source": "Dossiers, table « Communes »"
+  },
+  {
+   "Code": "ECAR",
+   "Objectif": 2,
+   "Nom": "Écart entre cantons, aide aux effectifs par habitant",
+   "Unite": "x",
+   "Nature": "Résultat",
+   "Sens": "Baisse",
+   "Lecture": "Rapport entre le canton le plus aidé et le moins aidé. 1 = égalité.",
+   "Limite": "L’aide suit les licenciés : l’écart reflète d’abord la pratique.",
+   "Source": "Dossiers, table « Communes »"
+  },
+  {
+   "Code": "NDIS",
+   "Objectif": 3,
+   "Nom": "Disciplines aidées",
+   "Unite": "n",
+   "Nature": "Réalisation",
+   "Sens": "Repère",
+   "Lecture": "Disciplines ou fédérations distinctes.",
+   "Limite": "Libellés rapprochés automatiquement.",
+   "Source": "Dossiers"
+  },
+  {
+   "Code": "TOP3",
+   "Objectif": 3,
+   "Nom": "Part des trois premières disciplines",
+   "Unite": "p",
+   "Nature": "Résultat",
+   "Sens": "Repère",
+   "Lecture": "Plus la part est haute, plus les montants sont concentrés.",
+   "Limite": "Hors structures multisports.",
+   "Source": "Dossiers"
+  },
+  {
+   "Code": "FEM",
+   "Objectif": 3,
+   "Nom": "Part des femmes dans les licences",
+   "Unite": "p",
+   "Nature": "Contexte",
+   "Sens": "Hausse",
+   "Lecture": "50 % serait la parité.",
+   "Limite": "Les formulaires d’aide ne demandent pas le sexe des licenciés : l’effet des aides ne se mesure pas encore.",
+   "Source": "Licences publiées"
+  },
+  {
+   "Code": "JEU",
+   "Objectif": 3,
+   "Nom": "Part des moins de 20 ans dans les licences",
+   "Unite": "p",
+   "Nature": "Contexte",
+   "Sens": "Repère",
+   "Lecture": "Situe le poids des jeunes dans la pratique encadrée.",
+   "Limite": "Même limite que pour les femmes.",
+   "Source": "Licences publiées"
+  },
+  {
+   "Code": "LHAN",
+   "Objectif": 4,
+   "Nom": "Licenciés en situation de handicap, clubs aidés",
+   "Unite": "n",
+   "Nature": "Résultat",
+   "Sens": "Hausse",
+   "Lecture": "Déclarés dans l’aide aux effectifs.",
+   "Limite": "Déclaratif, sans précision de discipline ni de fréquence.",
+   "Source": "Dossiers"
+  },
+  {
+   "Code": "CHAN",
+   "Objectif": 4,
+   "Nom": "Clubs qui accueillent au moins un licencié en situation de handicap",
+   "Unite": "n",
+   "Nature": "Résultat",
+   "Sens": "Hausse",
+   "Lecture": "Mesure l’ouverture des clubs ordinaires.",
+   "Limite": "Un seul licencié suffit.",
+   "Source": "Dossiers"
+  },
+  {
+   "Code": "MHAN",
+   "Objectif": 4,
+   "Nom": "Montant des aides tournées vers le handicap et l’inclusion",
+   "Unite": "e",
+   "Nature": "Réalisation",
+   "Sens": "Repère",
+   "Lecture": "Matériel handisport, projets innovants, comités et disciplines handisport ou sport adapté.",
+   "Limite": "Le tarif majoré par licencié n’est pas compté.",
+   "Source": "Dossiers"
+  },
+  {
+   "Code": "CNAT",
+   "Objectif": 5,
+   "Nom": "Clubs aidés au titre du haut niveau",
+   "Unite": "n",
+   "Nature": "Réalisation",
+   "Sens": "Repère",
+   "Lecture": "Une seule équipe par club, la mieux classée.",
+   "Limite": "Une équipe engagée sous un autre nom n’est pas repérée.",
+   "Source": "Dossiers"
+  },
+  {
+   "Code": "JDEV",
+   "Objectif": 5,
+   "Nom": "Jeunes espoirs aidés",
+   "Unite": "n",
+   "Nature": "Réalisation",
+   "Sens": "Repère",
+   "Lecture": "Un forfait par jeune, versé au club.",
+   "Limite": "Aucun suivi du parcours des jeunes à ce jour.",
+   "Source": "Dossiers"
+  },
+  {
+   "Code": "CONF",
+   "Objectif": 6,
+   "Nom": "Montants conformes au calcul du règlement",
+   "Unite": "p",
+   "Nature": "Résultat",
+   "Sens": "Hausse",
+   "Lecture": "Toutes les aides à barème, à taux, à forfait ou aux effectifs.",
+   "Limite": "Un écart peut être justifié : lire la justification.",
+   "Source": "Dossiers, barèmes"
+  },
+  {
+   "Code": "CONC",
+   "Objectif": 6,
+   "Nom": "Part reçue par les 10 % de structures les plus aidées",
+   "Unite": "p",
+   "Nature": "Résultat",
+   "Sens": "Repère",
+   "Lecture": "Mesure la concentration des montants.",
+   "Limite": "Attendue élevée : le haut niveau et les effectifs n’ont pas la même échelle.",
+   "Source": "Dossiers"
+  },
+  {
+   "Code": "DEPE",
+   "Objectif": 6,
+   "Nom": "Part de l’aide dans le budget des structures",
+   "Unite": "p",
+   "Nature": "Résultat",
+   "Sens": "Repère",
+   "Lecture": "Médiane, hors aide aux effectifs. Une part forte signale une dépendance.",
+   "Limite": "Budgets déclarés, non demandés pour l’aide aux effectifs.",
+   "Source": "Dossiers"
+  },
+  {
+   "Code": "BILA",
+   "Objectif": 6,
+   "Nom": "Bilans reçus après versement",
+   "Unite": "p",
+   "Nature": "Réalisation",
+   "Sens": "Hausse",
+   "Lecture": "Sur les aides pour lesquelles un bilan est attendu.",
+   "Limite": "Un bilan reçu mais non saisi compte comme manquant.",
+   "Source": "Bilans"
+  }
+ ],
+ "Questions": [
+  {
+   "Objectif": 1,
+   "Question": "La pratique sportive progresse-t-elle ?",
+   "Reponse_possible": "Oui",
+   "Constat": "Les licences publiées chaque année permettent de comparer le territoire à ses voisins.",
+   "Donnee_a_reunir": "Ajouter chaque année la nouvelle publication."
+  },
+  {
+   "Objectif": 1,
+   "Question": "L’aide aux effectifs fait-elle progresser les clubs ?",
+   "Reponse_possible": "En partie",
+   "Constat": "Deux années d’effectifs sont dans la base : une évolution se voit, sa cause non.",
+   "Donnee_a_reunir": "Comparer sur trois ans, et interroger un échantillon de clubs."
+  },
+  {
+   "Objectif": 2,
+   "Question": "Les aides touchent-elles tout le territoire ?",
+   "Reponse_possible": "Oui",
+   "Constat": "La commune de chaque club est connue.",
+   "Donnee_a_reunir": "Garder le SIRET obligatoire : il donne la commune sans erreur."
+  },
+  {
+   "Objectif": 3,
+   "Question": "Les aides profitent-elles autant aux femmes et aux jeunes ?",
+   "Reponse_possible": "Pas encore",
+   "Constat": "Les formulaires ne demandent ni le sexe ni l’âge des licenciés.",
+   "Donnee_a_reunir": "Ajouter deux questions au formulaire : nombre de femmes, nombre de moins de 18 ans."
+  },
+  {
+   "Objectif": 4,
+   "Question": "Le matériel handisport élargit-il l’accueil ?",
+   "Reponse_possible": "En partie",
+   "Constat": "Les clubs déclarent leurs licenciés en situation de handicap, pas l’usage du matériel.",
+   "Donnee_a_reunir": "Demander au bilan combien de personnes ont utilisé le matériel."
+  },
+  {
+   "Objectif": 5,
+   "Question": "Les clubs de haut niveau dépendent-ils de cette aide ?",
+   "Reponse_possible": "En partie",
+   "Constat": "La part de l’aide dans le budget est connue quand le budget figure au dossier.",
+   "Donnee_a_reunir": "Suivre cette part sur trois ans, avec les autres financeurs publics."
+  },
+  {
+   "Objectif": 5,
+   "Question": "Les manifestations ont-elles des retombées ?",
+   "Reponse_possible": "En partie",
+   "Constat": "Les bilans reçus donnent les participants, pas les retombées locales.",
+   "Donnee_a_reunir": "Ajouter au bilan les nuitées et les commerces associés."
+  },
+  {
+   "Objectif": 6,
+   "Question": "Les montants suivent-ils la règle ?",
+   "Reponse_possible": "Oui",
+   "Constat": "Le calcul est refait par la base et comparé au montant voté.",
+   "Donnee_a_reunir": "Garder une justification écrite pour chaque écart."
+  },
+  {
+   "Objectif": 6,
+   "Question": "Que se passerait-il sans l’aide ?",
+   "Reponse_possible": "Pas encore",
+   "Constat": "Un simple avant-après ne suffit pas : d’autres causes jouent au même moment.",
+   "Donnee_a_reunir": "Comparer, sur trois ans au moins, des communes de profil proche, aidées et peu aidées."
+  }
+ ]
+}

@@ -60,7 +60,7 @@ def regles(b, techniques=()):
             ou = (per.get('aussi') or {}).get(t); hors = lambda x: f'{CO} and user.Agent.Perimetre and {x}.{col} != user.Agent.Perimetre' + (f' and {x}.{ou} != user.Agent.Perimetre' if ou else '')
             L += [(hors('newRec'), '-CU', 'Contributeur : dans son périmètre seulement'), (hors('rec'), '-UD', 'Contributeur : dans son périmètre seulement')]
         P.append((t, '*', L + [(f'{CO} and rec.Cree_par == user.Email', '+D', 'On ne supprime que ce qu\'on a créé'), (CO, '+CRU-D', 'Contributeur : lit, saisit, corrige')]))
-    for t in techniques:                                                                    # mémoire des imports du guichet
+    for t in [t for t in techniques if t not in tables_saisies(b)]:                         # mémoire des imports du guichet ; déjà réglée si la base la décrit comme une table
         P.append((t, '*', [(R + ' or ' + CO, '+CRUD', 'Mémoire des imports')]))
     for t, C in reserve.items():
         P.append((t, ','.join(C), [(R, '+RU', 'Colonnes des responsables'), ('', '-U', 'Colonnes des responsables')]))

@@ -65,7 +65,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 Copier `assets/bases-types/planning-annualise.json` sous un autre nom, à côté, et modifier la copie :
 - **les listes d'abord** : « Fonctions » ;
 - **« Règles du temps »** : ces seuils ne sont pas inventés, ils viennent des textes ; les comparer à la délibération, puis noter la date de relecture ;
-- **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
+- **les mots** : libellés des tables et des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.
 

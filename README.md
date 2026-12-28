@@ -42,13 +42,13 @@ Personne ne devrait avoir à comprendre la base pour faire son travail. Chaque p
 
 [![Six des onze bases : aides aux étudiants et professionnels de santé, subventions, prêt de salles, conventions et contrats, bâtiments, planning d'équipe](docs/images/bases-pretes.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)
 
-**La dernière née : le budget d'une collectivité.** Chaque direction lit en une phrase où en sont ses crédits et note ses besoins. Les finances arbitrent, la feuille pour les élus se met à jour seule.
+**La dernière née : les subventions sportives, de la demande au vote.** Le fichier des demandes arrive, le montant se calcule, la base dit ce qui cloche, une personne décide. Le rapport et la délibération sortent dans Word, déjà remplis. L'outil est né du besoin d'un vrai service ; ses données sont inventées.
 
-<a href="docs/cas-budget.md"><img src="docs/images/base-budget-directions.png" width="560" alt="Écran d'une direction fictive : budget voté, engagé, payé, fin d'année probable, et une ligne en tension"></a>
+<a href="docs/cas-subventions.md"><img src="docs/images/base-subventions-guichet.png" width="560" alt="Guichet d'un département imaginaire : 47 dossiers importés, 16 à instruire, 177 678 euros proposés, et une piste d'athlétisme où chaque aide a son couloir"></a>
 
-**[Le modèle, le code, et comment la refaire avec les chiffres de votre collectivité →](docs/cas-budget.md)**
+**[La méthode, le code, et comment la refaire avec votre territoire →](docs/cas-subventions.md)** · **[Même chose pour le budget d'une collectivité →](docs/cas-budget.md)**
 
-Et aussi : subventions, prêt de salles, aides en santé, bâtiments, ateliers, planning, temps annualisé, conventions, prêt de matériel, véhicules. Aucune n'est la copie d'une autre : chacune part de [qui l'ouvre, et de sa question](docs/ecrans.md#onze-bases-onze-questions). Tout y est inventé, vous ne pouvez rien casser. **[Chacune a sa page, pour la refaire chez vous : débutant, un peu à l'aise, ou développeur →](bases/README.md)**
+Et aussi : prêt de salles, aides en santé, bâtiments, ateliers, planning, temps annualisé, conventions, prêt de matériel, véhicules. Aucune n'est la copie d'une autre : chacune part de [qui l'ouvre, et de sa question](docs/ecrans.md#onze-bases-onze-questions). Tout y est inventé, vous ne pouvez rien casser. **[Chacune a sa page, pour la refaire chez vous : débutant, un peu à l'aise, ou développeur →](bases/README.md)**
 
 ## Ce que ça change
 - **Pour l'équipe** : une page d'entrée dans les mots du métier, une aide intégrée, et la même chose saisie deux fois est refusée.

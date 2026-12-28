@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cartes : le sport et les aides</title>
+<!-- Cartes par canton, commune et intercommunalité.
+     Subventions, du dépôt au vote. Widget Grist, licence EUPL-1.2. Aucune bibliothèque. Seul appel extérieur, et seulement si la couche est cochée : le fond Plan IGN (data.geopf.fr).
+     Page assemblée : modifier les « sources » de la base et relancer assembler.py, jamais ce fichier. -->
+<script src="grist-plugin-api.js"></script>
+<style>/*CSS*/</style>
+</head>
+<body class="carto">
+<aside id="pan">
+<div id="logo" class="logo"></div>
+<h1>Le sport et les aides, territoire par territoire</h1>
+<p class="st" id="st">Lecture de la base…</p>
+<div class="kpi" id="kpi"></div>
+<h2>Couches affichées</h2><div id="couches"></div>
+<h2>Légende</h2><div id="leg"></div>
+<h2>Méthode</h2><p id="met"></p>
+<h2>Sources</h2><ul id="src"></ul>
+<h2>Limites d’interprétation</h2><ul id="lim"></ul>
+<h2>Références cartographiques</h2><p>Projection : Mercator (EPSG 3857), contours simplifiés. <span id="aut"></span></p>
+</aside>
+<main id="zone"><svg id="carte" role="group" aria-label="Carte du territoire"></svg>
+<div class="zoom" role="group" aria-label="Zoom"><button type="button" data-a="plus" aria-label="Agrandir">+</button><button type="button" data-a="moins" aria-label="Réduire">−</button><button type="button" data-a="tout" aria-label="Voir tout le territoire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+<div class="nord" aria-label="Nord en haut"><svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 2l7 20-7-5-7 5z"/><path class="g" d="M12 2v15l-7 5z"/></svg>N</div>
+<div class="ech"><span id="echn"></span><i id="echb"></i></div>
+<div class="att" id="att"></div>
+<div id="bulle" hidden></div>
+<section id="fiche" hidden aria-label="Fiche du territoire"></section></main>
+<div id="dit" class="dit" role="status" aria-live="polite"></div>
+<script>/*JS*/</script>
+</body>
+</html>

@@ -28,7 +28,7 @@ Un clic, et la base s'ouvre dans cette fenêtre. Ni compte, ni installation, rie
 
 | Si votre quotidien, c'est… | Essayer en ligne | La garder |
 |---|---|---|
-| des dossiers à instruire | **[Subventions](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)** | [Télécharger](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/subventions.grist) |
+| des dossiers à instruire, une séance à préparer | **[Subventions](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)** | [Télécharger](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/subventions.grist) |
 | des salles à prêter | **[Prêt de salles](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=pret-salles)** | [Télécharger](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/pret-salles.grist) |
 | des congés, des présences | **[Planning d'équipe](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-equipe)** | [Télécharger](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/planning-equipe.grist) |
 | une piscine, un office de tourisme, des ATSEM au temps annualisé | **[Planning en temps annualisé](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-annualise)** | [Télécharger](https://raw.githubusercontent.com/SandrineAnne/construire-base-grist-avec-un-llm/main/construire-base-grist/assets/bases-types/planning-annualise.grist) |
@@ -43,10 +43,10 @@ Un clic, et la base s'ouvre dans cette fenêtre. Ni compte, ni installation, rie
 **2. L'ouvrir dans Grist.** Prenez le Grist de votre organisation s'il existe, sinon créez un compte gratuit sur [docs.getgrist.com](https://docs.getgrist.com). Bouton **Ajouter**, puis **Importer un document**, puis le fichier téléchargé. (En anglais : *Add new*, *Import document*.)
 
 **3. Cliquer partout.** Dans la base des subventions, par exemple :
-- ouvrir « Nouveau dans l'équipe ? Commencez ici » ;
-- « Suivre les dossiers » : cliquer « Dossier complet », il part en commission tout seul ;
-- « Commission » : noter une décision, et voir l'enveloppe se vider ;
-- « Une question ? », puis taper une phrase comme vous la diriez à un collègue.
+- ouvrir « Nouveau dans l'équipe ? Commencer ici » ;
+- « Importer », puis « Essayer avec un export inventé » : six demandes arrivent, avec leurs oublis ;
+- « Rapports », onglet « Documents » : le rapport et la délibération sortent en Word, déjà remplis ;
+- « Aide », puis taper une question comme vous la diriez à un collègue.
 
 Quand vous avez fini, supprimez le document. C'est tout.
 

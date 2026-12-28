@@ -12,7 +12,7 @@ Les communes, organismes, personnes et montants sont inventés.
 | Base | Pour | Mots de l'agent |
 |---|---|---|
 | `sante-etudiants-professionnels` | bourses, aides à l'installation, forfaits, projets santé ; versements, engagement de service, enveloppes | étudiant, médecin, bourse, démographie médicale |
-| `subventions` | demande, instruction, commission, décision, acomptes, bilan ; enveloppes par politique | association, aide aux communes, commission |
+| `subventions` | **les subventions sportives, du dépôt au vote** : import de la plateforme, montant calculé d'après le barème, points à vérifier, rapport, annexe, délibération et conventions en Word, séance, cartes, statistiques, évaluation. Son territoire se prépare avec `scripts/preparer_subventions.py` | association, sport, barème, délibération, commission permanente |
 | `budget-collectivite` | **le budget d'une collectivité** : suivi ligne à ligne, tendances, décisions modificatives, budget suivant, synthèses pour les élus, rapports en Word ; se remplit depuis une extraction financière (`base-budget.md`) | BP, DM, crédits, engagé, finances, direction |
 | `pret-salles` | **les salles de la commune** : qui est libre quand, tarifs votés, options, pièces à recevoir, clés et état des lieux, créneaux des associations | salle des fêtes, location, réservation, clé |
 | `batiments-maintenance` | la plus complète : sites, équipements, contrôles, anomalies ; onze pages, dont carte, visite de sécurité, relevé sur place et lecture d'un rapport PDF | contrôle, sécurité, patrimoine, mainteneur |
@@ -23,7 +23,7 @@ Les communes, organismes, personnes et montants sont inventés.
 | `pret-materiel` | réservations, sorties, retours en retard, disponibilité | barnum, prêt, association |
 | `parc-vehicules` | contrôles techniques, entretiens, coûts, problèmes signalés | flotte, garage |
 
-Un besoin qui n'y est pas se rapproche presque toujours de l'une d'elles : *des dossiers qu'on instruit* → `subventions` ; *des personnes qu'on accompagne dans la durée* → `sante-etudiants-professionnels` ; *des choses qu'on contrôle* → `batiments-maintenance` ; *des lieux ou des créneaux qu'on se partage* → `pret-salles` ; *des crédits votés, engagés, à ajuster* → `budget-collectivite` ; *des dates à ne pas manquer* → `conventions-contrats` ; *des heures à répartir sur l'année* → `planning-annualise`.
+Un besoin qui n'y est pas se rapproche presque toujours de l'une d'elles : *des dossiers qu'on instruit, jusqu'à la délibération* → `subventions` ; *des personnes qu'on accompagne dans la durée* → `sante-etudiants-professionnels` ; *des choses qu'on contrôle* → `batiments-maintenance` ; *des lieux ou des créneaux qu'on se partage* → `pret-salles` ; *des crédits votés, engagés, à ajuster* → `budget-collectivite` ; *des dates à ne pas manquer* → `conventions-contrats` ; *des heures à répartir sur l'année* → `planning-annualise`.
 
 ## Montrer
 1. Remettre le `.grist`. Dans Grist : page d'accueil, **Ajouter** (ou « Nouveau ») > **Importer un document**, choisir le fichier.
@@ -43,21 +43,21 @@ L'espace est le numéro qui suit `/ws/` dans l'adresse de l'espace de travail. `
 2. **Tables** : même format que `valider_schema.py`. En plus : `couleurs` sur une liste de choix (`rouge`, `orange`, `jaune`, `vert`, `bleu`, `gris`) et `unite` sur un nombre (`"€"`).
 3. **Guichet**, s'il y en a un : la clé `config` de la page `guichet.html`. Réécrire d'abord les situations du nouvel arrivant et les libellés, puis les actions (`guichet.md`).
 4. **Colonnes à valeur proposée** : `"defaut": "$Ligne.Direction if $Ligne else value"`, recalculée avec `"defaut_suit": ["Ligne"]`. À la différence d'une `formule`, l'agent peut la changer.
-5. **Écran propre à la base** : si aucun modèle ne convient, `"modele": "ma-base/ecran.html"` (rangé à côté du `.json`) et `"icone"`. Il se règle par les tables et passe les mêmes tests d'injection que les modèles.
+5. **Écran propre à la base** : si aucun modèle ne convient, `"modele": "ma-base/ecran.html"` (rangé à côté du `.json`) et `"icone"`. Il se règle par les tables et passe les mêmes tests d'injection que les modèles. Exemple : `subventions`, dont cinq pages partagent les mêmes règles de calcul ; leurs sources et leur assembleur sont dans le dépôt (`bases/subventions/`), pas dans cette skill.
 6. **Données fictives** : dates relatives (`"J-12"`, `"S+1.3"` pour le mercredi de la semaine prochaine), sauf la date de lecture d'un texte de loi, toujours écrite en entier (`"2026-12-27"`), références par numéro de ligne ou par libellé. Prévoir au moins un cas en retard, un manquant, un dépassé, un à jour.
 7. **Contrôler**, sans réseau ni clé : `python3 scripts/fabriquer_base.py ma-base.json --controle`. Il dit quelle action vise une colonne absente, quel choix n'existe pas, quelle date est illisible.
 8. **Fabriquer, essayer**, puis poursuivre à l'étape 6 du déroulé (`SKILL.md`). La fiche des utilisateurs sort du même fichier : `python3 scripts/fiche_utilisateur.py ma-base.json -o fiche.html`.
 9. **Poser les droits** avant d'inviter qui que ce soit : `python3 scripts/poser_droits.py --base ma-base.json --simulation` dit ce que chacun pourra faire, puis la même commande les pose (`droits.md`). Cas particuliers dans la clé `"droits"` du fichier.
 
 ## Des écrans à la place des tableaux
-Exemples complets : les onze bases. Partir de celle dont **la question** ressemble, pas de celle dont les tables ressemblent : une échéance (`conventions-contrats/decider.js`, `batiments-maintenance/echeances.js`), un chemin (`subventions/dossiers.js`, `batiments-maintenance/a-reparer.js`), une enveloppe (`sante-etudiants-professionnels/aides.js`), des jours (`pret-materiel/comptoir.js`, `planning-equipe/valider.js`), ce qui est libre (`pret-salles/reserver.js`), un calendrier (`ateliers-permanences/seances.js`), une semaine à couvrir (`planning-annualise/semaine.js`), un total à expliquer (`planning-annualise/releve.js`).
+Exemples complets : les onze bases. Partir de celle dont **la question** ressemble, pas de celle dont les tables ressemblent : une échéance (`conventions-contrats/decider.js`, `batiments-maintenance/echeances.js`), un chemin (`batiments-maintenance/a-reparer.js`), une enveloppe (`sante-etudiants-professionnels/aides.js`), des jours (`pret-materiel/comptoir.js`, `planning-equipe/valider.js`), ce qui est libre (`pret-salles/reserver.js`), un calendrier (`ateliers-permanences/seances.js`), une semaine à couvrir (`planning-annualise/semaine.js`), un total à expliquer (`planning-annualise/releve.js`).
 
 1. **Lister les gestes** : qui ouvre, quand, pour faire quoi (`ecrans.md`, A). Un écran par réponse. Pas de réponse, pas d'écran.
-2. **Un réglage par écran**, dans un dossier au nom de la base, à côté du `.json` : `subventions/dossiers.js`. Mode d'emploi : `assets/ecrans/LISEZMOI.md`.
+2. **Un réglage par écran**, dans un dossier au nom de la base, à côté du `.json` : `conventions-contrats/decider.js`. Mode d'emploi : `assets/ecrans/LISEZMOI.md`.
 3. **Le menu** : une ligne par page dans `widgets`, dans l'ordre du menu.
    ```json
-   {"page": "📁 SUIVRE LES DOSSIERS", "ecran": "subventions/dossiers.js", "table": "Dossiers", "dit": "Où en est chaque demande"},
-   {"page": "🔹 Commission", "ecran": "subventions/commission.js", "table": "Decisions", "dans": 1},
+   {"page": "📁 Structures", "ecran": "subventions/structures.js", "table": "Structures", "dit": "Une fiche par association"},
+   {"page": "💶 Crédits et barèmes", "ecran": "subventions/credits.js", "table": "Credits", "dans": 1},
    {"page": "🔧 ENTRETENIR LA BASE", "ecran": "entretenir.js", "table": "Controles_base"}
    ```
    `dans: 1` range la page sous la précédente. Puis `"menu": {"sans_tableaux": true}` : les tableaux restent dans « Données source », le guichet et le tableau de bord prennent la charte des écrans.

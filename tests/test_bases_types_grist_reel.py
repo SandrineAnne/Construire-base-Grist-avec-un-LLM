@@ -103,10 +103,6 @@ def test_gestes_annonces(docs):
         i = next(v['id'] for v in lignes(d, 'Versements') if v['Situation'] == 'En retard')
         f.click('.action[data-action=verser]'); f.wait_for_selector(f'#st-{i}'); f.select_option(f'#st-{i}', 'Versé'); enregistrer(f, f'#en-{i}')
         v = next(x for x in lignes(d, 'Versements') if x['id'] == i); assert v['Situation'] == 'Versé' and v['Verse_le']
-        # subventions : la décision change la situation du dossier
-        d, f = ouvrir('subventions'); x = next(z for z in lignes(d, 'Dossiers') if z['Situation'] == 'À présenter en commission')
-        f.click('.action[data-action=decision]'); f.select_option(champ(f, 'Dossier'), str(x['id'])); f.select_option(champ(f, 'Décision'), label='Accordé'); f.fill(champ(f, 'Montant accordé'), '1000'); enregistrer(f)
-        assert next(z for z in lignes(d, 'Dossiers') if z['id'] == x['id'])['Situation'] == 'En cours'
         # budget : une proposition ne demande que la ligne ; direction, action et section viennent d'elle, le budget avant se calcule
         d, f = ouvrir('budget-collectivite', 1); k = next(x for x in lignes(d, 'Cles') if x['Descriptif'] == 'Fauchage et élagage')
         remplir(f, 'proposer', {'Pour quel budget': 'DM n° 2 2027', 'Ligne de crédits': k['Libelle_ligne'], 'Motif': 'Économie'}, {'Objet': 'Essai', 'Ajustement (+ ou −)': '-20 000'}); enregistrer(f); x = lignes(d, 'Propositions')[-1]
@@ -117,7 +113,7 @@ def test_gestes_annonces(docs):
         d, f = ouvrir('ateliers-permanences'); f.click('.action[data-action=voir]'); f.evaluate('i => document.querySelector(`#corps [data-objet="${i}"]`).click()', lignes(d, 'Inscriptions')[0]['Inscrit']); f.wait_for_selector('dl.fiche')
         f.locator('button[data-voir="voir-seance"]').first.click(); f.wait_for_timeout(300); assert 'Places restantes' in f.inner_text('#corps')
         # tableaux de bord : les colonnes prises dans une table liée (commune, thème) sont bien suivies
-        for n, page in (('subventions', 5), ('batiments-maintenance', 8), ('pret-materiel', 3)):
+        for n, page in (('batiments-maintenance', 8), ('pret-materiel', 3)):
             d = docs[n][0]; vue = sorted(api('GET', f'/docs/{d}/tables/_grist_Pages/records')['records'], key=lambda r: r['fields']['pagePos'])[page]['fields']['viewRef']
             pg.goto(f'{BASE}/doc/{d}/p/{vue}'); texte = ''
             for _ in range(40):

@@ -119,10 +119,10 @@ def puces(L):
 def page(c):
     i, b, E = c['id'], lire(c['id']), ecrans(c['id']); essai, base, skill = liens(i); R = listes(b)
     budget = i == 'budget-collectivite'
-    cas = f"\n> **Un cas d'usage complet est écrit pour cette base** : du problème de départ à la mise à jour mensuelle. **[Le lire]({c['cas']})**\n" if c.get('cas') else ''
+    cas = f"\n> **Un cas d'usage complet est écrit pour cette base** : {c.get('cas_dit', 'du problème de départ à la mise à jour mensuelle')}. **[Le lire]({c['cas']})**\n" if c.get('cas') else ''
     phrase = ('Je voudrais suivre le budget de ma collectivité avec cette base. Pose-moi tes questions une par une.' if budget else
               f"Je voudrais adapter cette base à mon service. Pose-moi tes questions une par une, puis montre-moi un résumé avant de construire.")
-    donnees = ('`preparer_budget.py` fait tout le chemin, de l\'extraction du logiciel financier à la base remplie : [mode d\'emploi](../../construire-base-grist/references/base-budget.md).' if budget else
+    donnees = c['donnees_dit'] if c.get('donnees_dit') else ('`preparer_budget.py` fait tout le chemin, de l\'extraction du logiciel financier à la base remplie : [mode d\'emploi](../../construire-base-grist/references/base-budget.md).' if budget else
                '[`preparer-import-grist.html`](../../construire-base-grist/assets/outils-navigateur/) prépare toutes les tables d\'un coup, sur votre poste. [Comment s\'en servir](../../construire-base-grist/references/reprise-donnees.md).')
     return f"""<!-- Page fabriquée par bases/assembler.py : modifier catalogue.json ou la base, puis relancer. -->
 # {c['signe']} {c['titre']}
@@ -162,7 +162,7 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 
 {tableau_tables(b)}
 
-**Les écrans, à copier-coller.** Ouvrir le code, tout copier. Dans Grist : ajouter une vue « Widget Creator » (« Custom Widget Builder » sur une ancienne version), coller, choisir la table et donner l'accès complet. {'Ces écrans lisent plusieurs tables : garder leurs noms et ceux de leurs colonnes.' if budget else 'Les réglages (tables, colonnes, mots) sont dans le bloc `CONFIG`, en tête du code.'}
+**Les écrans, à copier-coller.** Ouvrir le code, tout copier. Dans Grist : ajouter une vue « Widget Creator » (« Custom Widget Builder » sur une ancienne version), coller, choisir la table et donner l'accès complet. {'Ces écrans lisent plusieurs tables : garder leurs noms et ceux de leurs colonnes.' if budget or not any('config' in w for w in b['widgets']) else 'Les réglages (tables, colonnes, mots) sont dans le bloc `CONFIG`, en tête du code.'}
 
 {tableau_ecrans(i, E)}
 
@@ -181,7 +181,7 @@ python3 scripts/fabriquer_base.py assets/bases-types/{i}.json --serveur https://
 `--sans-donnees` ne garde que la structure et les listes ; `--sortie base.grist` télécharge le résultat. Pour votre version : copier le `.json`, le modifier, contrôler, fabriquer.
 
 - **Lire les formules** sans rien installer : [essayer en ligne]({essai}), puis « Vue du code » dans le menu de gauche.
-- **Tests** : `python3 -m pytest tests/test_bases_types.py -k {i}` ; sur un vrai Grist, `tests/test_bases_types_grist_reel.py`.
+{c.get('developpe', '')}- **Tests** : `python3 -m pytest tests/test_bases_types.py -k {i}` ; sur un vrai Grist, `tests/test_bases_types_grist_reel.py`.
 - **Contribuer** : [les règles](../../AGENTS.md), [comment proposer](../../CONTRIBUTING.md). Licence EUPL 1.2.
 
 ## Avant de se lancer
@@ -271,7 +271,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 ### 3. Adapter
 Copier `assets/bases-types/{i}.json` sous un autre nom, à côté, et modifier la copie :
 - **les listes d'abord** : {', '.join('« ' + r + ' »' for r in R if r not in c.get('listes_vraies', {})) if R else 'les `choix` des colonnes'} ;{''.join(chr(10) + f'- **« {n} »** : {d} ;' for n, d in c.get('listes_vraies', {}).items())}
-- **les mots** : libellés des tables, des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
+- **les mots** : libellés des tables et des colonnes{', des actions du guichet (`widgets[0].config`, `references/guichet.md`)' if actions else ' ; ceux des écrans sont dans leurs sources (3 bis)' if c.get('skill_plus') else ''} ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.
 
@@ -280,7 +280,7 @@ Contrôler sans réseau, corriger jusqu'à ce que tout passe :
 python3 scripts/fabriquer_base.py assets/bases-types/ma-base.json --controle
 ```
 Le format complet et les pièges : `references/bases-types.md`.
-
+{c.get('skill_plus', '')}
 ### 4. Fabriquer et faire essayer
 ```bash
 python3 scripts/fabriquer_base.py assets/bases-types/ma-base.json --serveur https://… --espace 12345
@@ -312,8 +312,11 @@ def skill_zip(c):
     """Le .skill d'une base : même contenu, même fichier (dates fixes)."""
     i, E = c['id'], ecrans(c['id']); F = {'SKILL.md': skill_md(c).encode()}
     modeles = sorted({reglage(m) for *_, m in E}) + (moteur() if any(m.endswith('.js') for *_, m in E) else [])
-    for f in [*(BUDGET if i == 'budget-collectivite' else COMMUNS), f'assets/bases-types/{i}.json', f'assets/bases-types/{i}.grist', *modeles, *pieces(i)]:
+    for f in [*(BUDGET if i == 'budget-collectivite' else COMMUNS), *c.get('outils', []), f'assets/bases-types/{i}.json', f'assets/bases-types/{i}.grist', *modeles, *pieces(i)]:
         F[f] = (SKILL / f).read_bytes()
+    for d in c.get('fabrique', []):                                       # les sources d'une base qui a ses propres écrans, sous « fabrique/ »
+        for p in sorted((ICI / i).glob(d)):
+            F['fabrique/' + p.relative_to(ICI / i).as_posix()] = p.read_bytes()
     if i != 'budget-collectivite':
         F.update({'ecrans/' + f: h.encode() for _, f, h, _ in E})
     s = io.BytesIO()

@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 2.24.0 — 2026-12-28
+- **« Subventions » laisse la place à « Subventions sportives, du dépôt au vote »** (skill 1.22.0), née du besoin d'un vrai service. Les écrans, les règles de calcul et les documents sont ceux de l'outil ; le département, les clubs et les montants sont inventés. [L'essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions).
+- **La chaîne entière** : l'export de la plateforme arrive au guichet, le montant se calcule d'après le barème, la base signale ce qui cloche, une personne décide. Le rapport, l'annexe, la délibération et les conventions sortent en Word. Puis la séance, les cartes, les statistiques et l'évaluation.
+- **Tout pour la refaire** : [`docs/cas-subventions.md`](docs/cas-subventions.md) donne la méthode en sept étapes, ce qu'il faut réunir, les phrases à dire à l'assistant, et la commande qui prépare la base avec les communes, les licences et les équipements de votre territoire (données publiques).
+- **Les sources des écrans** sont dans `bases/subventions/sources/`, et dans la skill de la base.
+- **Droits** : dans cette base, un vote enregistré ne se modifie plus que par un responsable. Corrigé : `poser_droits.py` écrivait deux fois les règles d'une table « Imports » décrite par la base.
+- **L'ancienne base** (enveloppes, versements, aides de toutes sortes, plus simple pour une petite commune) reste dans [la version 2.23.1](https://github.com/SandrineAnne/construire-base-grist-avec-un-llm/tree/8ed4b937751ff6e477bebfe75d438727a45eb73f/bases/subventions). Une base déjà installée continue de marcher ; ses écrans ne se mettent plus à jour depuis ce dépôt.
+- Tests : `test_subventions.py` (règles, import, documents, effacement, injection), `test_subventions_grist_reel.py` (de l'export au vote, dans un vrai Grist), droits essayés avec cinq comptes.
+- **Connu** : pas encore employée en production. Le modèle de convention est à faire approuver par un juriste. Le titre des colonnes varie d'une plateforme à l'autre : essayer l'import avec les vôtres.
+
 ## 2.23.1 — 2026-12-27
 - **« Planning en temps annualisé »** : la date de relecture des textes est une vraie date, le 27 décembre 2026. Elle était calculée le jour de la fabrication : refabriquer la base faisait croire à une relecture.
 - Au bout d'un an, « Entretenir la base » demande de relire les textes.
