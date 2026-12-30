@@ -16,6 +16,7 @@ import pytest
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 A = RACINE / 'construire-base-grist' / 'assets' / 'automatique'
 BASE = RACINE / 'construire-base-grist' / 'assets' / 'bases-types' / 'subventions.grist'
+VOTEES = sum(1 for d in json.loads(BASE.with_suffix('.json').read_text(encoding='utf-8'))['donnees_fictives']['Dossiers'] if d.get('Etape') == 'Voté')
 
 
 @pytest.fixture
@@ -70,7 +71,7 @@ def test_seules_les_colonnes_nommees_sortent(lieu):
 
 def test_les_exemples_ne_sortent_pas_par_defaut(lieu):
     del lieu.r['pages'][0]['exemples']; code, dit = lieu.lancer(); assert code == 1 and '0 ligne à publier' in dit
-    lieu.sql('UPDATE Dossiers SET Exemple = 0'); code, dit = lieu.lancer(); assert code == 0 and '320 lignes' in dit and 'Exemples inventés' not in lieu.lu('index.html')
+    lieu.sql('UPDATE Dossiers SET Exemple = 0'); code, dit = lieu.lancer(); assert code == 0 and f'{VOTEES} lignes' in dit and 'Exemples inventés' not in lieu.lu('index.html')
 
 
 REFUS = {
@@ -79,7 +80,7 @@ REFUS = {
     'lien': (lambda l: l.r['pages'][0]['colonnes'][1].update(lire='Structure'), 'est un lien'),
     'courriel': (lambda l: l.sql("UPDATE Dossiers SET Objet = 'Écrire à club@exemple.fr' WHERE id = 1"), 'une adresse de courriel'),
     'telephone': (lambda l: l.sql("UPDATE Dossiers SET Objet = 'Appeler le 02 38 00 00 00' WHERE id = 1"), 'un numéro de téléphone'),
-    'baisse': (lambda l: l.sql("UPDATE Dossiers SET Etape = 'Écarté' WHERE id < 150"), 'trop de disparues'),
+    'baisse': (lambda l: l.sql("UPDATE Dossiers SET Etape = 'Écarté' WHERE id < 400"), 'trop de disparues'),
     'titre': (lambda l: l.sql("UPDATE Dossiers SET Objet = '' WHERE id = 1"), 'pas de « Projet »'),
     'formule': (lambda l: l.sql('UPDATE Dossiers SET Objet = ? WHERE id = 1', (b'[\x01E',)), 'formule en erreur'),
     'table': (lambda l: l.r['pages'][0].update(table='Dossier'), 'n’existe pas dans la base'),
@@ -146,8 +147,8 @@ def test_la_page_s_ouvre_et_cherche(grist, lieu):
         n = p.chromium.launch(); c = n.new_context(offline=True, locale='fr-FR'); g = c.new_page(); erreurs = []; g.on('pageerror', lambda e: erreurs.append(str(e))); g.on('console', lambda m: erreurs.append(m.text)); g.on('dialog', lambda d: (erreurs.append('alerte'), d.dismiss()))
         g.goto((grist.site / 'services.html').as_uri()); assert '</script><img' in g.inner_text('#l') and 'Oui' not in g.inner_text('#l') and 'oui' in g.inner_text('#l')
         g.fill('#q', 'ecole mus'); assert g.inner_text('#n') == 'Un résultat'; g.goto((lieu.site / 'aides.html').as_uri()); L = json.loads(lieu.lu('aides.json')); somme = f"{round(sum(x['Montant'] for x in L)):,}".replace(',', ' ')
-        assert re.sub(r'[\u00a0\u202f]', ' ', g.inner_text('h1')) == f'{len(L)} subventions votées, {somme} €' and len(L) == 320
-        g.click('#f button:has-text("Structures de formation")'); assert g.locator('#l li').count() == sum(x['Aide'] == 'Structures de formation' for x in L) == 6; g.set_viewport_size({'width': 360, 'height': 700}); assert g.evaluate('document.documentElement.scrollWidth') <= 360
+        assert re.sub(r'[\u00a0\u202f]', ' ', g.inner_text('h1')) == f'{len(L)} subventions votées, {somme} €' and len(L) == VOTEES
+        g.click('#f button:has-text("Structures de formation")'); assert g.locator('#l li').count() == sum(x['Aide'] == 'Structures de formation' for x in L) == 15; g.set_viewport_size({'width': 360, 'height': 700}); assert g.evaluate('document.documentElement.scrollWidth') <= 360
         n.close()
     assert not erreurs, erreurs
 

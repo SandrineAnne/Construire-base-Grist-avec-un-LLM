@@ -50,7 +50,7 @@ def docs(tmp_path_factory):
 def test_base_fabriquee(docs, nom):
     doc, r, fichier = docs[nom]
     assert r.returncode == 0 and 'aucune formule en erreur' in r.stdout, r.stdout + r.stderr
-    assert fichier.read_bytes()[:15] == b'SQLite format 3' and fichier.stat().st_size < 2_000_000
+    assert fichier.read_bytes()[:15] == b'SQLite format 3' and fichier.stat().st_size < 2_500_000
 
 
 @pytest.mark.skipif(not ETAT, reason='GRIST_ETAT absent')

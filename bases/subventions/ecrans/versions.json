@@ -1,11 +1,11 @@
 {
- "version": "3.0.0",
- "date": "2026-12-28",
+ "version": "3.1.0",
+ "date": "2026-12-30",
  "dit": [
-  "Une nouvelle base : elle reprend celle d’un vrai service des sports, avec des données inventées.",
-  "Elle va du fichier de la plateforme jusqu’au rapport, à la délibération et à la convention dans Word.",
-  "Quatre pages de plus : la séance, les cartes, les statistiques, l’évaluation de la politique.",
-  "L’ancienne base reste dans l’historique du dépôt, version 2.1.0."
+  "Le territoire se choisit dans le guichet : la base va chercher elle-même les communes, les licences, les clubs, les équipements et le contour de la carte.",
+  "Chaque année, un classeur prérempli et un prompt aident à reprendre les barèmes, les dates et les crédits.",
+  "Les licenciés déclarés se comparent à l’état tenu par chaque comité.",
+  "Statistiques, cartes et évaluation se lisent sur une année ou sur toutes."
  ],
  "ecrans": [
   {
@@ -14,8 +14,10 @@
     "Guichet des subventions sportives"
    ],
    "fichier": "guichet.html",
-   "sha256": "5ad6d3640df60b3c2c2f17918e926704e497b7ca075870d8eafb29ab9d73c445",
-   "anciens": []
+   "sha256": "4b9fdc189a558e63f7b1b8a46034169b2a594baa17782a804dcc4623c9596118",
+   "anciens": [
+    "5ad6d3640df60b3c2c2f17918e926704e497b7ca075870d8eafb29ab9d73c445"
+   ]
   },
   {
    "titre": "Séance",
@@ -23,8 +25,10 @@
     "Séance : présenter un rapport"
    ],
    "fichier": "seance.html",
-   "sha256": "6d244cc92d4a86b826d0fd8eb9ae55055585f4248729d6a8158cd1cd8e97979b",
-   "anciens": []
+   "sha256": "1e1db88614ae1f7f4f2292043aa33ff073085bf7b0a2eaae9428a96941b8fb6f",
+   "anciens": [
+    "6d244cc92d4a86b826d0fd8eb9ae55055585f4248729d6a8158cd1cd8e97979b"
+   ]
   },
   {
    "titre": "Cartes",
@@ -32,8 +36,11 @@
     "Cartes : le sport et les aides"
    ],
    "fichier": "cartes.html",
-   "sha256": "21aefa2e069085b90b3dd8b73ac5433a3303664f137abc26d590df39cf3924b6",
-   "anciens": []
+   "sha256": "181b01d025b50b17b27eeb168afe2561a29b4d02a1dd57c694db1df13e53f150",
+   "anciens": [
+    "21aefa2e069085b90b3dd8b73ac5433a3303664f137abc26d590df39cf3924b6",
+    "0e0bc07f40815ab5d2dc48eb9318f65e1942a96237cca01500ebe06868aedbd9"
+   ]
   },
   {
    "titre": "Statistiques",
@@ -41,8 +48,11 @@
     "Statistiques : les aides au sport en chiffres"
    ],
    "fichier": "statistiques.html",
-   "sha256": "c41c70c2165f23868a6aae372772806da5d8170de8d69263f5c483c253df5b4d",
-   "anciens": []
+   "sha256": "37a73457eae54f831ffbf43da5a37f3d83c686ee39a335d8b2b49fabd2d6cfb3",
+   "anciens": [
+    "c41c70c2165f23868a6aae372772806da5d8170de8d69263f5c483c253df5b4d",
+    "efea125c0307837e4a1ef896b95d95c080eb84200842fe0613d53a43460b413a"
+   ]
   },
   {
    "titre": "Évaluation",
@@ -50,54 +60,67 @@
     "Évaluation de la politique sportive"
    ],
    "fichier": "evaluation.html",
-   "sha256": "126726c133b161cb8ff2fe924bb16572a1c56dfc2163b6d8ae680c41bca195ed",
-   "anciens": []
+   "sha256": "84352083ac7f6927cc0cc9e082ccf63914bbbeb5debae5cd8b4362dadbec079d",
+   "anciens": [
+    "126726c133b161cb8ff2fe924bb16572a1c56dfc2163b6d8ae680c41bca195ed",
+    "9c082b62463cfe0411a46b7b4e7680de967eecaea8eadfd0fb4d8b5abb076a41",
+    "ef5da6438ee05af4205055bb9fafcc3fe47bda27bbadaf784741555d182323e3"
+   ]
   },
   {
    "titre": "Structures",
    "fichier": "structures.html",
-   "sha256": "976a0f783e0add577e600ac828311b882398f91d0b7afec25c900b2bc908755f",
-   "anciens": []
+   "sha256": "74fdf67e16faae43ff1307dc7f9ebd20df295799260f8018bb28a41caf1d5a54",
+   "anciens": [
+    "976a0f783e0add577e600ac828311b882398f91d0b7afec25c900b2bc908755f"
+   ]
   },
   {
    "titre": "Crédits et barèmes",
    "fichier": "credits-et-baremes.html",
-   "sha256": "355d853811824f5d732af4f7289088e0b2eb52c83aac1253739ae7f80b51286f",
-   "anciens": []
+   "sha256": "0cd914149a894fb541df8331d35692d9293789d79e6146ef4e5b537dd4e58b60",
+   "anciens": [
+    "355d853811824f5d732af4f7289088e0b2eb52c83aac1253739ae7f80b51286f"
+   ]
   },
   {
    "titre": "La collectivité",
    "fichier": "la-collectivite.html",
-   "sha256": "e102bfdc7f7f1882ea4a0323c1860fe522c14723662bc40d4801a7fe0a4b774c",
-   "anciens": []
+   "sha256": "804ea868092a3fa1fa6006cf38fc732ee3af15cab3df8ef5ea7dcdb948f4eac2",
+   "anciens": [
+    "e102bfdc7f7f1882ea4a0323c1860fe522c14723662bc40d4801a7fe0a4b774c"
+   ]
   },
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "967b3dc821249ee5ad9960bd817bc1f88b4ee99ed9d0960a3d685147937ad2e5",
+   "sha256": "2d142aaab2cd9032179ddae8966f6faf43defc4bf0760a44d6facab7b5e8fd0e",
    "anciens": [
     "25ffcc9bfc00dee26ed35be23462bcbe9cded4f57e23a17652d03fda57097667",
     "3ebebc81498d4043c29413b3060b3ed21a6fefef519a05134ffa639196457018",
     "3bf55add219028cd112b13408124334fa25ba07c7f030fd2875a8c8f76357d67",
     "80dd360887c7280348e50b8c8c0e6e340e47620e5ddd517fe8836ab6098c958e",
-    "ec3b7db08f365f26cb41d160d096401e2749371c30177e29352c997b82915aaa"
+    "ec3b7db08f365f26cb41d160d096401e2749371c30177e29352c997b82915aaa",
+    "967b3dc821249ee5ad9960bd817bc1f88b4ee99ed9d0960a3d685147937ad2e5"
    ]
   },
   {
    "titre": "Gérer la base",
    "fichier": "gerer-la-base.html",
-   "sha256": "02e16b4176426e61d97abbb3d8d31794b769666df876e2a0252b4ec9387c709c",
+   "sha256": "5c577eb31ababd8be266daaa3a4cc5dd382f3974d804f2bcae9b072c975b3b0e",
    "anciens": [
-    "8800592fefc5aca12f9f958d97071d7fcb01c664f512f4a560a4bf42522546a5"
+    "8800592fefc5aca12f9f958d97071d7fcb01c664f512f4a560a4bf42522546a5",
+    "02e16b4176426e61d97abbb3d8d31794b769666df876e2a0252b4ec9387c709c"
    ]
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "c7420bdeda105ed2952ae4386186da19a40b5fb858e5e7bbf0510e59a9b2423d",
+   "sha256": "6083f84e133030a4d609b211ef3fd037f8068693059e4ffba1cf1c7095f656b7",
    "anciens": [
     "7804b77a88f88a9a76b27a65f3668d0e1a586f2f46ce9e03ac54ea78b80fab6f",
-    "f71461565f01aafd3766a3201a9359e336e8e731a2a8ef49f50da5c8fe8ff40c"
+    "f71461565f01aafd3766a3201a9359e336e8e731a2a8ef49f50da5c8fe8ff40c",
+    "c7420bdeda105ed2952ae4386186da19a40b5fb858e5e7bbf0510e59a9b2423d"
    ]
   }
  ],
@@ -236,6 +259,10 @@
    "Licencies",
    "Licencies_handicap",
    "Arbitres",
+   "Etat_licencies",
+   "Etat_handicap",
+   "Etat_arbitres",
+   "Etat_source",
    "Clubs",
    "Federation",
    "Pieces",
@@ -380,6 +407,7 @@
    "Femmes",
    "Moins_de_20_ans",
    "Mots",
+   "Annee",
    "Licences_avant"
   ],
   "Communes": [
@@ -388,11 +416,30 @@
    "Canton",
    "Intercommunalite",
    "Population",
+   "Annee",
    "Licences",
    "Equipements",
    "Detail_licences",
    "Detail_equipements",
    "Licences_avant"
+  ],
+  "Fond": [
+   "Nom",
+   "Code",
+   "Genre",
+   "Contours",
+   "Source",
+   "Mise_a_jour"
+  ],
+  "Sources": [
+   "Donnee",
+   "Code",
+   "Annee",
+   "Source",
+   "Adresse",
+   "Mise_a_jour",
+   "Frequence",
+   "Note"
   ],
   "Equipe": [
    "Fonction",

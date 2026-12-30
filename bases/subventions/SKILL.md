@@ -1,12 +1,12 @@
 ---
 name: subventions-grist
-description: "Refait et adapte la base Grist « Subventions sportives, du dépôt au vote » pour une collectivité ou une association : Import des dossiers déposés en ligne, calcul et contrôle, rapport, annexe, délibération et convention dans Word, séance, cartes, statistiques et évaluation. Onze pages, aucun tableau à déchiffrer. Utiliser dès que quelqu'un veut remplacer le tableau d'instruction, la calculette du barème, le rapport et la délibération refaits à la main, et le diaporama de la séance, refaire cette base avec ses propres mots et ses propres données, l'adapter à des aides à la culture, ou parle de : subvention, sport, association, commission permanente, délibération, convention, barème, évaluation."
+description: "Refait et adapte la base Grist « Subventions sportives, du dépôt au vote » pour une collectivité ou une association : Import des dossiers déposés en ligne, calcul et contrôle, rapport, annexe, délibération et convention dans Word, séance, cartes, statistiques et évaluation. Les données publiques de son territoire se chargent en un clic. Onze pages, aucun tableau à déchiffrer. Utiliser dès que quelqu'un veut remplacer le tableau d'instruction, la calculette du barème, le rapport et la délibération refaits à la main, et le diaporama de la séance, refaire cette base avec ses propres mots et ses propres données, l'adapter à des aides à la culture, ou parle de : subvention, sport, association, commission permanente, délibération, convention, barème, évaluation."
 license: EUPL-1.2
 ---
 
 # Subventions sportives, du dépôt au vote : refaire et adapter la base
 
-Le fichier de la plateforme arrive, le montant se calcule d'après le barème, la base dit ce qui cloche, une personne décide. Le rapport, l'annexe, la délibération et la convention sortent en Word, déjà remplis.
+Le fichier de la plateforme arrive, le montant se calcule d'après le barème, la base dit ce qui cloche, une personne décide. Le rapport, l'annexe, la délibération et la convention sortent en Word, déjà remplis. En choisissant son département, ses vraies données publiques arrivent en un clic.
 
 Tout est dans ce dossier : la base avec des données inventées (`assets/bases-types/subventions.grist`), sa description complète (`assets/bases-types/subventions.json`), le code final de ses écrans (`ecrans/`), leurs modèles réglables et les scripts.
 
@@ -27,7 +27,7 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 | Barèmes | liste de réglage | 12 | – |
 | Structures | ce qu'on suit | 15 | – |
 | Rapports | ce qu'on suit | 19 | – |
-| Dossiers | ce qu'on suit | 35 | 1 |
+| Dossiers | ce qu'on suit | 39 | 1 |
 | Crédits | ce qui se passe | 7 | – |
 | Réductions | ce qui se passe | 7 | – |
 | Imports | ce qui se passe | 8 | – |
@@ -42,8 +42,10 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 | Questions d’évaluation | liste de réglage | 6 | – |
 | Mesures figées | ce qui se passe | 6 | – |
 | Pratique sportive | liste de réglage | 7 | – |
-| Fédérations | liste de réglage | 9 | – |
-| Communes | liste de réglage | 10 | – |
+| Fédérations | liste de réglage | 10 | – |
+| Communes | liste de réglage | 11 | – |
+| Fond de carte | liste de réglage | 6 | – |
+| Sources des données | liste de réglage | 8 | – |
 | Accès | ce qu'on suit | 6 | 1 |
 | Demandes d’évolution | ce qui se passe | 7 | – |
 | Fonctions | liste de réglage | 2 | – |
@@ -56,10 +58,12 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 ### 1. Montrer
 Remettre `assets/bases-types/subventions.grist` (dans Grist : **Ajouter > Importer un document**), ou l'essai sans compte : https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions
 À faire essayer :
+- « Guichet », « Importer », « Données publiques » : choisir son département, la base va chercher ses vraies données ouvertes
 - « Guichet », onglet « Importer » : « Essayer avec un export inventé », six dossiers arrivent avec leurs points à vérifier
 - « Guichet », onglet « Rapports » : télécharger le rapport, l’annexe et la délibération dans Word
 - « Séance » : passer en plein écran, avancer avec les flèches
 - « Cartes » : changer d’indicateur, puis cliquer un canton
+- « Statistiques » : choisir « Toutes » pour suivre l’évolution d’une année à l’autre
 - « Évaluation » : ce que les données disent, et ce qu’elles ne disent pas encore
 
 Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
@@ -78,7 +82,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 
 ### 3. Adapter
 Copier `assets/bases-types/subventions.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : « La collectivité », « Règles de calcul », « Textes des documents », « Aides », « Barèmes », « Objectifs », « Indicateurs », « Questions d’évaluation », « Pratique sportive », « Fédérations », « Communes », « Fonctions » ;
+- **les listes d'abord** : « La collectivité », « Règles de calcul », « Textes des documents », « Aides », « Barèmes », « Objectifs », « Indicateurs », « Questions d’évaluation », « Pratique sportive », « Fédérations », « Communes », « Fond de carte », « Sources des données », « Fonctions » ;
 - **les mots** : libellés des tables et des colonnes ; ceux des écrans sont dans leurs sources (3 bis) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.
@@ -92,12 +96,16 @@ Le format complet et les pièges : `references/bases-types.md`.
 ### 3 bis. Le territoire, les règles, les écrans
 **Commencer par les documents déjà publiés** : une délibération votée, son annexe, le règlement des aides. Lister les aides et la règle de chacune (barème, pourcentage, forfait, effectifs, comité, au cas par cas), puis **recalculer les montants votés l'an dernier et expliquer chaque écart** avant d'aller plus loin. C'est ce qui prouve que les règles sont comprises.
 
-**Le territoire**, avec les seules données publiques (réseau nécessaire, environ une minute) :
+**Le territoire** se choisit dans la base, sans script : au guichet, « Importer », « Données publiques ». Elle lit les sites publics, montre ce qu'elle a trouvé, attend l'accord, et retire les dossiers inventés. **Les aides, les barèmes et la convention restent des exemples à remplacer** : le dire.
+
+**Chaque année**, au même endroit : « Chercher les nouveautés » pour les chiffres officiels ; un classeur et un prompt pour les barèmes, les dates et les crédits. Quand la personne apporte ce classeur et ses délibérations, suivre le prompt à la lettre : une source et une page par ligne, rien d'inventé, « à confirmer » quand le document ne dit rien.
+
+**Si le réseau bloque ces sites**, le script fait la même chose ailleurs :
 ```bash
 python3 scripts/preparer_subventions.py --dep 58 --nom "Département de …" --court "…" --dossier ma-base
 python3 scripts/fabriquer_base.py ma-base/subventions.json --controle
 ```
-`--epci` et un numéro SIREN pour une intercommunalité. La base obtenue n'a aucun dossier ni élu inventé ; **ses aides, ses barèmes et sa convention restent des exemples à remplacer**, le dire à la personne.
+`--epci` et un numéro SIREN pour une intercommunalité. La base obtenue n'a aucun dossier ni élu inventé.
 
 **Une règle de calcul** : la table « Règles de calcul » suffit pour changer un nombre. Pour une règle nouvelle, modifier `fabrique/sources/regles.js`, puis réassembler. Les écrans de `assets/bases-types/subventions/` sont fabriqués : ne pas les modifier à la main.
 ```bash

@@ -36,7 +36,7 @@ Essayer d'abord sur son poste : `python3 automatique/robot.py robot.json --essai
 | Réglage | Ce qu'il fait |
 |---|---|
 | `fichier`, `titre`, `role` | le nom du fichier, le titre, une phrase |
-| `une`, `des` | « 320 **subventions votées** » |
+| `une`, `des` | « 733 **subventions votées** » |
 | `table`, `garder` | la table, et les lignes à garder : `{"Situation": ["En cours", "Clos"]}` |
 | `colonnes` | `[{ lire, nom, unite, total, filtre }]`. La première est le titre de la carte, la deuxième la ligne dessous. `Organisme.Nom` suit un lien |
 | `trier` | un nom de colonne publiée ; `-Montant` : du plus grand au plus petit |

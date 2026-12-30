@@ -1,0 +1,60 @@
+/* Page « Évaluation » : une fiche par indicateur. Chaque dessin dit une seule chose, et la dit avec des mots :
+   un nombre se lit en colonnes, année par année et depuis zéro ; une part se lit sur cent carrés ; un écart se lit entre deux noms.
+   Rien n'est écrit ici. Tout ce qui vient de la base passe par esc(). */
+var FICHES = function (b, S, o) {
+  var N = R.nombre, NB = '\u00a0', U = function (i, v) { return A.unite(i.Unite, v); }, esc = o.esc, dec = function (v) { return String(Math.round(v * 10) / 10).replace('.', ','); };
+  var NAT = ['Contexte', 'Réalisation', 'Résultat'], TON = ['#283583', '#0f6b7a', '#b5423c'], ton = function (i) { return TON[Math.max(0, NAT.indexOf(i.Nature))]; };
+  /* « 39 sur 100 » : jamais 100 quand il en manque, jamais 0 quand il y en a. */
+  function cent(v) { var n = Math.round(v * 100); return v < 1 && n === 100 ? 99 : v > 0 && n === 0 ? 1 : Math.min(100, n); }
+  function carres(v, c) { var n = cent(v), h = ''; for (var k = 0; k < 100; k++) h += '<rect x="' + k % 10 * 10 + '" y="' + Math.floor(k / 10) * 10 + '" width="8" height="8" rx="1.500" fill="' + (k < n ? c : '#e2e5f0') + '"/>'; return '<svg class="crs" viewBox="0 0 98 98" aria-hidden="true">' + h + '</svg>'; }
+  function part(i, x, mots) { if (!x.v && mots[2]) mots = [mots[2], mots[3]]; return '<div class="prt">' + carres(x.v, ton(i)) + '<p><b>' + mots[0].replace('{n}', cent(x.v)).replace('sur 100', 'sur' + NB + '100') + '</b> ' + mots[1] + '</p></div>'; }
+  /* Une colonne par année. Une année sans donnée garde sa place : le trou se voit. */
+  function colonnes(i, P) {
+    if (P.length < 2) return ''; var V = {}, mx = 0; P.forEach(function (p) { V[p.ex] = p.v; mx = Math.max(mx, p.v); }); var a = P[0].ex, z = P[P.length - 1].ex, h = ''; if (z - a > 9) a = z - 9;
+    for (var y = a; y <= z; y++) h += '<div' + (V[y] == null ? ' class="vd" data-b="' + y + ' : donnée non publiée"' : ' data-b="' + y + ' : ' + esc(U(i, V[y])) + '"') + '><b>' + (V[y] != null && (y === a || y === z) ? U(i, V[y]) : '') + '</b><i style="height:' + (V[y] == null ? 0 : Math.max(2, V[y] / (mx || 1) * 72)).toFixed(0) + 'px;background:' + (y === z ? ton(i) : '#b9c0dc') + '"></i><span>' + y + '</span></div>';
+    return '<div class="cls" role="img" aria-label="' + esc(i.Nom) + ' : ' + P.map(function (p) { return p.ex + ', ' + U(i, p.v); }).join(' ; ') + '">' + h + '</div>';
+  }
+  function barres(L, c) { var mx = Math.max.apply(null, L.map(function (l) { return l[1]; })); return '<dl class="bre">' + L.map(function (l, k) { return '<div' + (l[3] ? ' class="moi"' : '') + '><dt>' + esc(l[0]) + '<b>' + l[2] + '</b></dt><dd><i style="width:' + Math.max(1, l[1] / mx * 100).toFixed(1) + '%;background:' + (l[4] || (k ? '#b9c0dc' : c)) + '"></i></dd></div>'; }).join('') + '</dl>'; }
+  /* Les dessins propres à un indicateur, reconnus par leur code. Les autres prennent les colonnes ou les cent carrés. */
+  var MOTS = { CCOM: ['{n} communes sur 100', 'ont une structure aidée'], CPOP: ['{n} habitants sur 100', 'vivent dans une commune où une structure est aidée'], FEM: ['{n} licences sur 100', 'sont prises par des femmes'], JEU: ['{n} licences sur 100', 'sont prises par des moins de 20 ans'], CONF: ['{n} montants sur 100', 'suivent exactement la règle de calcul'], BILA: ['{n} bilans sur 100', 'sont arrivés', 'Aucun bilan reçu', 'à ce jour'], DEPE: ['{n}' + NB + '€ sur 100' + NB + '€', 'de budget viennent de cette aide, pour la structure médiane'] };
+  var VUES = {
+    TAUX: function (i) { var T = o.noms(), L = [T.l, T.r, T.f].map(function (n) { var P = o.prat(n).filter(function (p) { return p.Annee <= S.ex && p.Population; }), p = P[P.length - 1]; return p ? [n, p.Licences / p.Population * 100, dec(p.Licences / p.Population * 100)] : null; }).filter(Boolean); return L.length > 1 ? barres(L, ton(i)) : ''; },
+    ECAR: function (i, x) { var e = A.sel(b, { ex: x.ex }).filter(function (d) { return (b.aides[d.Aide] || {}).Regle === 'Effectifs'; })[0]; if (!e) return ''; var L = A.agrege(b, 'canton', { ex: x.ex, aide: e.Aide }).L.filter(function (t) { return t.pop; }).map(function (t) { return [t.nom, t.m / t.pop, R.eur(Math.round(t.m / t.pop * 100) / 100) + ' par habitant']; }).sort(function (p, q) { return q[1] - p[1]; }); return L.length > 1 ? barres([L[0], L[L.length - 1]], ton(i)) : ''; },
+    TOP3: function (i, x) { var D = A.disciplines(b, { ex: x.ex }).filter(function (d) { return !A.multi(d); }), t = A.som(D, function (d) { return d.m; }), C3 = ['#7a1712', '#b5423c', '#e08e88', '#e2e5f0']; if (D.length < 4 || !t) return ''; var L = D.slice(0, 3).map(function (d) { return [d.nom, d.m / t]; }); L.push(['Toutes les autres', 1 - A.som(L, function (l) { return l[1]; })]); return '<div class="emp" aria-hidden="true">' + L.map(function (l, k) { return '<i style="width:' + (l[1] * 100).toFixed(1) + '%;background:' + C3[k] + '"></i>'; }).join('') + '</div><ul class="lge">' + L.map(function (l, k) { return '<li><i style="background:' + C3[k] + '"></i>' + esc(l[0]) + ' <b>' + R.pct(l[1]) + '</b></li>'; }).join('') + '</ul>'; },
+    CONC: function (i, x) { return '<div class="dbl"><p><b>10' + NB + '%</b> des structures</p><div class="emp"><i style="width:10%;background:' + ton(i) + '"></i></div><p><b>' + U(i, x.v) + '</b> des montants</p><div class="emp"><i style="width:' + (x.v * 100).toFixed(1) + '%;background:' + ton(i) + '"></i></div></div>'; }
+  };
+  function dessin(i, x, P) { var v = VUES[i.Code] && VUES[i.Code](i, x); if (v) return v; if (i.Unite === 'p') return part(i, x, MOTS[i.Code] || ['{n} sur 100', '']); return colonnes(i, P); }
+  function pas(i, x, P) {
+    var a = P[0]; if (P.length < 2 || !x) return x ? '<p class="evl">Première mesure : l’évolution se lira l’an prochain.</p>' : ''; var e = x.v - a.v, u = i.Unite === 'p' ? Math.abs(e) * 100 : a.v ? Math.abs(x.v / a.v - 1) * 100 : null;
+    if (u != null && u < (i.Unite === 'p' ? .05 : .5)) return '<p class="evl"><i>=</i>Stable depuis ' + a.ex + '</p>'; var c = i.Sens === 'Hausse' ? e > 0 : i.Sens === 'Baisse' ? e < 0 : null, t = u == null ? 'Aucun en ' + a.ex : i.Unite !== 'p' && x.v / a.v >= 3 ? 'Multiplié par ' + dec(x.v / a.v) + ' depuis ' + a.ex : (e > 0 ? '+' : '−') + dec(u) + (i.Unite === 'p' ? ' point' + (u >= 2 ? 's' : '') : NB + '%') + ' depuis ' + a.ex;
+    return '<p class="evl' + (c == null ? '' : c ? ' bon' : ' mal') + '"><i aria-hidden="true">' + (e > 0 ? '▲' : '▼') + '</i>' + t + (c == null ? '' : '<span class="sr">, ' + (c ? 'dans le sens voulu' : 'à l’inverse du sens voulu') + '</span>') + '</p>';
+  }
+  /* La cible, avec la ligne d'arrivée du guichet. Elle ne prend de place que si elle existe. */
+  function cible(i, x) {
+    var h = '', c = i.Cible, bas = i.Sens === 'Baisse'; if (c && x) { var fait = bas ? x.v <= c : x.v >= c, r = Math.max(0, Math.min(1, bas ? c / x.v : x.v / c)), e = Math.abs(x.v - c); h = '<div class="pst" aria-hidden="true"><i style="width:' + (r * 100).toFixed(1) + '%"></i></div><p class="cbt"><b>Cible : ' + U(i, c) + (i.Annee_cible ? ' en ' + i.Annee_cible : '') + '.</b> ' + (fait ? 'Atteinte.' : 'Encore ' + (i.Unite === 'p' ? dec(e * 100) + ' point' + (e * 100 >= 2 ? 's' : '') : U(i, e).replace('×' + NB, '')) + ' à ' + (bas ? 'réduire' : 'gagner') + '.') + '</p>'; } else if (c) h = '<p class="cbt"><b>Cible : ' + U(i, c) + (i.Annee_cible ? ' en ' + i.Annee_cible : '') + '.</b></p>';
+    return '<div class="cbl">' + h + '<details data-o="c' + i.id + '"' + (S.ouv['c' + i.id] ? ' open' : '') + '><summary>' + (c ? 'Changer la cible' : 'Fixer une cible') + '</summary><div class="cib"><label>Cible<span><input type="text" inputmode="decimal" data-cib="' + i.id + '" aria-label="Cible : ' + esc(i.Nom) + '" value="' + (c ? String(Math.round((i.Unite === 'p' ? c * 100 : c) * 100) / 100).replace('.', ',') : '') + '">' + ({ p: '%', e: '€', x: '×' }[i.Unite] || '') + '</span></label><label>Année<span><input type="text" inputmode="numeric" data-ann="' + i.id + '" aria-label="Année de la cible : ' + esc(i.Nom) + '" value="' + (i.Annee_cible || '') + '"></span></label></div></details></div>';
+  }
+  function fiche(i) {
+    var P = o.serie(i).filter(function (x) { return x.ex <= S.ex; }), x = o.val(i), n = NAT.indexOf(i.Nature);
+    return '<article class="fin n' + n + (x ? '' : ' nm') + '"><span class="nat n' + n + '">' + esc(i.Nature) + '</span><h4>' + esc(i.Nom) + '</h4><p class="vlr"><b>' + (x ? U(i, x.v) : 'Pas encore mesurable') + '</b>' + (x ? '<span>en ' + x.ex + (x.fige ? ', valeur figée' : '') + '</span>' : '') + '</p>' + pas(i, x, P) + (x ? '<div class="dsn">' + dessin(i, x, P) + '</div>' : '') + '<p class="lec">' + esc(i.Lecture) + '</p>' +
+      '<details class="sav" data-o="s' + i.id + '"' + (S.ouv['s' + i.id] ? ' open' : '') + '><summary>Limite et source</summary>' + (P.length > 1 ? '<p>' + P.map(function (p) { return p.ex + ' : ' + U(i, p.v); }).join(' ; ') + '.</p>' : '') + '<p>' + esc(i.Limite) + ' Source : ' + esc(i.Source) + '.</p></details>' + cible(i, x) + '</article>';
+  }
+  /* Une phrase par objectif, écrite avec ses propres indicateurs : ce que disent les chiffres, sans dire pourquoi. */
+  function constat(L) {
+    var V = {}; L.forEach(function (i) { var x = o.val(i); if (x) V[i.Code] = x.v; }); var p = function (c) { return R.pct(V[c]); }, s = o.s;
+    if (V.TAUX != null) { var T = o.noms(), F = o.prat(T.f), f = F[F.length - 1], t = f && f.Population ? f.Licences / f.Population * 100 : null, e = t == null ? 0 : V.TAUX - t; return dec(V.TAUX) + ' licences pour 100 habitants' + (t == null ? '.' : (Math.abs(e) < .3 ? (/^France/.test(T.f) ? ', comme en France' : ', comme dans l’ensemble du pays') : (e > 0 ? ' : plus ' : ' : moins ') + (/^France/.test(T.f) ? 'qu’en France' : 'que dans l’ensemble du pays')) + ' (' + dec(t) + ').'); }
+    if (V.CCOM != null && V.CPOP != null) return 'Une structure est aidée dans ' + cent(V.CCOM) + ' communes sur 100 : ' + cent(V.CPOP) + ' habitants sur 100 y vivent.';
+    if (V.NDIS != null && V.TOP3 != null) return s(V.NDIS, 'discipline aidée', 'disciplines aidées') + ' ; les trois premières reçoivent ' + p('TOP3') + ' des montants.';
+    if (V.CHAN != null && V.LHAN != null) return s(V.CHAN, 'club aidé accueille', 'clubs aidés accueillent') + ' ' + s(V.LHAN, 'licencié') + ' en situation de handicap.';
+    if (V.CNAT != null) return s(V.CNAT, 'club aidé', 'clubs aidés') + ' au titre du haut niveau' + (V.JDEV ? ', et ' + s(V.JDEV, 'jeune sportif', 'jeunes sportifs') : '') + '.';
+    if (V.CONF != null && V.CONC != null) return p('CONF') + ' des montants suivent la règle ; 10' + NB + '% des structures reçoivent ' + p('CONC') + ' des aides.'; return '';
+  }
+  function liste(ob) { return b.indicateurs.filter(function (i) { return i.Objectif === ob.id; }).sort(function (x, y) { return x.Ordre - y.Ordre; }); }
+  return {
+    barres: barres,
+    /* Tout l'essentiel en quelques phrases ; un clic mène à l'objectif. */
+    phrases: function (O) { var L = O.map(function (ob, n) { return [n + 1, constat(liste(ob)), ob.Nom]; }).filter(function (l) { return l[1]; }); return L.length > 1 ? '<ol class="phr">' + L.map(function (l) { return '<li><a href="#obj' + l[0] + '" data-a="aller" data-i="obj' + l[0] + '"><span>' + l[0] + '</span><b>' + esc(l[1]) + '</b><small>' + esc(l[2]) + '</small></a></li>'; }).join('') + '</ol>' : ''; },
+    legende: function () { return '<ul class="lgn"><li><span class="nat n0">Contexte</span>ce qui se passe sur le territoire</li><li><span class="nat n1">Réalisation</span>ce que la collectivité a fait</li><li><span class="nat n2">Résultat</span>ce que cela change d’abord</li></ul>'; },
+    objectif: function (ob, n) { var L = liste(ob), c = constat(L); return '<section class="obj" id="obj' + (n + 1) + '"><header><span class="no">' + (n + 1) + '</span><div><h3>' + esc(ob.Nom) + '</h3>' + (c ? '<p class="cst">' + esc(c) + '</p>' : '') + '<small>' + esc(ob.Extrait) + '. ' + esc(ob.Source) + '.</small></div></header><div class="fis k' + Math.min(4, L.length) + '">' + L.map(fiche).join('') + '</div></section>'; }
+  };
+};

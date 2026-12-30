@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 2.26.0 — 2026-12-30
+- **« Subventions sportives » : choisir son département, et ses vraies données publiques arrivent** (skill 1.24.0). Au guichet, « Importer », « Données publiques » : communes, cantons, population, contours de la carte, licences, clubs, équipements sportifs. Un département entier ou une intercommunalité. Sans compte, sans clé, sans script. Rien n'est écrit sans accord, et les dossiers inventés partent en même temps. [L'essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions).
+- **Chaque année, trois gestes** : relire les chiffres officiels en un clic ; reprendre barèmes, dates et crédits avec un classeur prérempli et un prompt pour l'assistant IA ; comparer les licenciés déclarés à l'état de chaque comité. Une ligne sans source est refusée.
+- **Toutes les années** : statistiques, cartes et évaluation se lisent sur une année ou sur toutes ; ce qui monte, ce qui baisse, qui est nouveau, qui n'est plus là. La démonstration a trois années de plus.
+- **La page « Évaluation » est refaite** : une phrase par objectif, une fiche par indicateur, cent carrés pour une part, des colonnes qui partent de zéro pour un nombre. Les petites courbes sans échelle ont disparu : elles exagéraient.
+- **D'où vient chaque chiffre** : la base dit sa source, son année, et le jour où il a été relu.
+- Corrigé : la version 3.0.0 de la base était annoncée sept fois dans « Entretenir la base ». La carte se redessine quand le territoire change. Un barème sans année reste valable quand un barème daté arrive pour d'autres lignes. `preparer_subventions.py` écrit l'année et la source des données.
+- Tests : les sites publics sont imités, champ pour champ, y compris en panne ; le classeur fait l'aller-retour ; le guichet et le script disent la même chose. Essayé pour de vrai avec six territoires, dont le Pas-de-Calais dans un vrai Grist.
+- **Connu** : les licences par commune ont deux ans de retard, et le dernier recensement est semi-définitif ; Mayotte n'y figure pas. L'état d'un vrai comité et le prompt d'une vraie délibération restent à essayer.
+
 ## 2.25.0 — 2026-12-28
 - **« Subventions » laisse la place à « Subventions sportives, du dépôt au vote »** (skill 1.23.0), née du besoin d'un vrai service. Les écrans, les règles de calcul et les documents sont ceux de l'outil ; le département, les clubs et les montants sont inventés. [L'essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions).
 - **La chaîne entière** : l'export de la plateforme arrive au guichet, le montant se calcule d'après le barème, la base signale ce qui cloche, une personne décide. Le rapport, l'annexe, la délibération et les conventions sortent en Word. Puis la séance, les cartes, les statistiques et l'évaluation.

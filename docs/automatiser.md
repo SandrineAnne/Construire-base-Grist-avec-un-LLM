@@ -15,7 +15,7 @@ Une base tient si elle demande peu. Voici ce qu'elle peut faire seule, et ce qui
 | **Vérifier un texte, signer, décider** | toujours | **une personne, jamais la machine** |
 
 ## Le robot de nuit
-![Page publique fabriquée par le robot : « 320 subventions votées, 555 474 € », une recherche, des boutons par aide, une carte par subvention](images/robot-page.png)
+![Page publique fabriquée par le robot : « 733 subventions votées, 1 286 225 € », une recherche, des boutons par aide, une carte par subvention](images/robot-page.png)
 *Fabriquée par le robot depuis la base « Subventions sportives ». Données inventées. **[L'ouvrir](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/docs/robot/)***
 
 Chaque nuit :

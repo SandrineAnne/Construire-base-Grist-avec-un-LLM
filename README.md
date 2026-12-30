@@ -47,9 +47,9 @@ Vous répondez à quelques questions ; les droits s'écrivent seuls, jusqu'à la
 
 [![Six des onze bases : aides aux étudiants et professionnels de santé, subventions, prêt de salles, conventions et contrats, bâtiments, planning d'équipe](docs/images/bases-pretes.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)
 
-**La dernière née : les subventions sportives, de la demande au vote.** Le montant se calcule, la base dit ce qui cloche, une personne décide. Le rapport et la délibération sortent dans Word, déjà remplis. Né d'un vrai service, avec des données inventées.
+**La dernière née : les subventions sportives, de la demande au vote.** Le montant se calcule, une personne décide. Le rapport et la délibération sortent dans Word, déjà remplis. Né d'un vrai service, données inventées. Un clic, et votre département apparaît.
 
-<a href="docs/cas-subventions.md"><img src="docs/images/base-subventions-guichet.png" width="560" alt="Guichet d'un département imaginaire : 47 dossiers importés, 16 à instruire, 177 678 euros proposés, et une piste d'athlétisme où chaque aide a son couloir"></a>
+<a href="docs/cas-subventions.md"><img src="docs/images/base-subventions-guichet.png" width="560" alt="Guichet d'un département imaginaire : 66 dossiers importés, 35 à instruire, 177 678 euros proposés, et une piste d'athlétisme où chaque aide a son couloir"></a>
 
 **[La refaire avec votre territoire →](docs/cas-subventions.md)** · **[Le budget d'une collectivité →](docs/cas-budget.md)**
 

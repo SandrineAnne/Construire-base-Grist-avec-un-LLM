@@ -23,11 +23,11 @@ SORTIE = SKILL / 'assets/bases-types/subventions'
 DEBUT, FIN = '/* TERRITOIRE:DEBUT */', '/* TERRITOIRE:FIN */'
 # Un écran : sa feuille de style et ses morceaux, dans l'ordre. « regles.js » est commun à tous : une règle n'est écrite qu'une fois.
 ECRANS = {
-    'guichet': ('guichet.css', ['regles', 'pictos', 'commun', 'lecture', 'documents', 'guichet']),
+    'guichet': ('guichet.css', ['regles', 'pictos', 'commun', 'lecture', 'documents', 'etats', 'annuelles', 'guichet']),
     'seance': ('seance.css', ['regles', 'pictos', 'commun', 'fond', 'seance']),
     'cartes': ('observatoire.css', ['regles', 'pictos', 'commun', 'stats', 'fond', 'cartes']),
     'statistiques': ('observatoire.css', ['regles', 'pictos', 'commun', 'stats', 'statistiques']),
-    'evaluation': ('observatoire.css', ['regles', 'pictos', 'commun', 'stats', 'documents', 'evaluation']),
+    'evaluation': ('observatoire.css', ['regles', 'pictos', 'commun', 'stats', 'documents', 'fiches', 'evaluation']),
 }
 
 

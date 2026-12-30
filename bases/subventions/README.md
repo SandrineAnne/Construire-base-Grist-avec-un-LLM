@@ -3,7 +3,7 @@
 
 [Accueil](../../README.md) · [Les onze bases](../README.md)
 
-Le fichier de la plateforme arrive, le montant se calcule d'après le barème, la base dit ce qui cloche, une personne décide. Le rapport, l'annexe, la délibération et la convention sortent en Word, déjà remplis.
+Le fichier de la plateforme arrive, le montant se calcule d'après le barème, la base dit ce qui cloche, une personne décide. Le rapport, l'annexe, la délibération et la convention sortent en Word, déjà remplis. En choisissant son département, ses vraies données publiques arrivent en un clic.
 
 [![Aperçu de la base « Subventions sportives, du dépôt au vote », avec des données inventées](apercu.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=subventions)
 
@@ -11,15 +11,17 @@ Le fichier de la plateforme arrive, le montant se calcule d'après le barème, l
 
 L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Noms et montants sont inventés, rien n'est enregistré, on ne peut rien casser.
 
-> **Un cas d'usage complet est écrit pour cette base** : le problème de départ, la méthode en sept étapes, et comment la refaire avec votre territoire. **[Le lire](../../docs/cas-subventions.md)**
+> **Un cas d'usage complet est écrit pour cette base** : le problème de départ, la méthode en huit étapes, et comment la refaire avec votre territoire. **[Le lire](../../docs/cas-subventions.md)**
 
 **À la place de** : le tableau d'instruction, la calculette du barème, le rapport et la délibération refaits à la main, et le diaporama de la séance.
 
 **À essayer**
+- « Guichet », « Importer », « Données publiques » : choisir son département, la base va chercher ses vraies données ouvertes
 - « Guichet », onglet « Importer » : « Essayer avec un export inventé », six dossiers arrivent avec leurs points à vérifier
 - « Guichet », onglet « Rapports » : télécharger le rapport, l’annexe et la délibération dans Word
 - « Séance » : passer en plein écran, avancer avec les flèches
 - « Cartes » : changer d’indicateur, puis cliquer un canton
+- « Statistiques » : choisir « Toutes » pour suivre l’évolution d’une année à l’autre
 - « Évaluation » : ce que les données disent, et ce qu’elles ne disent pas encore
 
 | Je débute | Je connais un peu Grist | Je développe |
@@ -39,10 +41,10 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
    - Sur quelle plateforme les associations déposent-elles leur demande ? Quels sont les titres de colonnes de l'export ?
    - Qui vote : commission permanente, conseil municipal, bureau ?
    - À partir de quel montant versez-vous en deux fois ?
-5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. D'abord votre territoire : [`preparer_subventions.py`](../../construire-base-grist/scripts/preparer_subventions.py) va chercher les données publiques de votre département ou de votre intercommunalité, et prépare la base. Ensuite, les dossiers : ils arrivent par le guichet, depuis l'export de votre plateforme. [Le pas à pas](../../docs/cas-subventions.md#la-refaire-chez-vous).
+5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. D'abord votre territoire : au guichet, « Importer », « Données publiques », choisir son département ou son intercommunalité ; la base lit elle-même les sites publics. Ensuite, les dossiers : ils arrivent au même endroit, depuis l'export de votre plateforme. [Le pas à pas](../../docs/cas-subventions.md#la-refaire-chez-vous).
 
 ## Je connais un peu Grist : l'adapter
-**D'abord les listes.** Remplacer les valeurs inventées de : « La collectivité », « Règles de calcul », « Textes des documents », « Aides », « Barèmes », « Objectifs », « Indicateurs », « Questions d’évaluation », « Pratique sportive », « Fédérations », « Communes », « Fonctions ». Le reste suit.
+**D'abord les listes.** Remplacer les valeurs inventées de : « La collectivité », « Règles de calcul », « Textes des documents », « Aides », « Barèmes », « Objectifs », « Indicateurs », « Questions d’évaluation », « Pratique sportive », « Fédérations », « Communes », « Fond de carte », « Sources des données », « Fonctions ». Le reste suit.
 
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
@@ -53,7 +55,7 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | Barèmes | liste de réglage | 12 | – |
 | Structures | ce qu'on suit | 15 | – |
 | Rapports | ce qu'on suit | 19 | – |
-| Dossiers | ce qu'on suit | 35 | 1 |
+| Dossiers | ce qu'on suit | 39 | 1 |
 | Crédits | ce qui se passe | 7 | – |
 | Réductions | ce qui se passe | 7 | – |
 | Imports | ce qui se passe | 8 | – |
@@ -68,8 +70,10 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | Questions d’évaluation | liste de réglage | 6 | – |
 | Mesures figées | ce qui se passe | 6 | – |
 | Pratique sportive | liste de réglage | 7 | – |
-| Fédérations | liste de réglage | 9 | – |
-| Communes | liste de réglage | 10 | – |
+| Fédérations | liste de réglage | 10 | – |
+| Communes | liste de réglage | 11 | – |
+| Fond de carte | liste de réglage | 6 | – |
+| Sources des données | liste de réglage | 8 | – |
 | Accès | ce qu'on suit | 6 | 1 |
 | Demandes d’évolution | ce qui se passe | 7 | – |
 | Fonctions | liste de réglage | 2 | – |
@@ -97,7 +101,7 @@ Créer la structure sans les données inventées : `--sans-donnees`, voir ci-des
 **Les trois fiches à remettre**, tirées de la base : utilisateurs, gestionnaire, service informatique. `python3 scripts/fiches.py assets/bases-types/subventions.json --dossier fiches`. Qui la tient : [« Gérer la base »](../../construire-base-grist/references/gerer-la-base.md) ; côté DSI : [« Maintenance de la base »](../../construire-base-grist/references/maintenance-dsi.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`subventions.json`](../../construire-base-grist/assets/bases-types/subventions.json)** : 29 tables, 276 colonnes dont 8 calculées, 11 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`subventions.json`](../../construire-base-grist/assets/bases-types/subventions.json)** : 31 tables, 296 colonnes dont 8 calculées, 11 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist
