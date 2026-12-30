@@ -1,12 +1,13 @@
-/* Fond de carte : des contours publics (bloc TERRITOIRE, posé par scripts/preparer_territoire.py) et les rattachements de la table « Communes ».
+/* Fond de carte : des contours publics et les rattachements de la table « Communes ». Les contours viennent de la table « Fond » (guichet, « Données de l'année »),
+   sinon du bloc TERRITOIRE posé par scripts/preparer_territoire.py.
    Projection de Mercator, pour se superposer aux tuiles de l'IGN. Un canton ou une intercommunalité est l'ensemble de ses communes : aucun autre fichier à préparer. */
 /* TERRITOIRE:DEBUT */
 const TERRITOIRE = {};
 /* TERRITOIRE:FIN */
 var CARTE = { l: 1000, h: 800, x0: 0, y0: 0, s: 1, km10: 100, commune: [], canton: [], epci: [], prete: 0 };
 /** Calcule les formes à dessiner. communes : lignes de la table « Communes ». Forme : [code, nom, clé, x, y, tracé]. */
-function fondDeCarte(communes) {
-  if (CARTE.prete) return CARTE; var K = R.cle, T = TERRITOIRE, codes = Object.keys(T.contours || {}); if (!codes.length) return CARTE;
+function fondDeCarte(communes, ligne) {
+  var cle = (ligne && ligne.Contours ? ligne.id + '|' + ligne.Code : 'démonstration') + '|' + communes.length; if (CARTE.prete === cle) return CARTE; CARTE.commune = []; CARTE.canton = []; CARTE.epci = []; CARTE.prete = 0; var K = R.cle, T = TERRITOIRE; if (ligne && ligne.Contours) { try { T = { contours: JSON.parse(ligne.Contours), source: ligne.Source, communes: {} }; } catch (e) { T = TERRITOIRE; } } CARTE.source = T.source; var codes = Object.keys(T.contours || {}); if (!codes.length) return CARTE;
   var mx = function (o) { return (o + 180) / 360; }, my = function (a) { a = a * Math.PI / 180; return (1 - Math.log(Math.tan(a) + 1 / Math.cos(a)) / Math.PI) / 2; };
   var x0 = 9, y0 = 9, x1 = -9, y1 = -9, la = 0, n = 0; codes.forEach(function (c) { T.contours[c].forEach(function (r) { r.forEach(function (p) { var x = mx(p[1]), y = my(p[0]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); la += p[0]; n++; }); }); });
   var W = 2000, s = W / (x1 - x0), X = function (o) { return Math.round((mx(o) - x0) * s); }, Y = function (a) { return Math.round((my(a) - y0) * s); };
@@ -26,5 +27,5 @@ function fondDeCarte(communes) {
       return [k, G[k].nom, k, m.x, m.y, L.map(function (f) { return f.d; }).join('')];
     });
   });
-  CARTE.prete = 1; return CARTE;
+  CARTE.prete = cle; return CARTE;
 }

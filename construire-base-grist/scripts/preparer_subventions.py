@@ -11,6 +11,9 @@ puis il écrit un dossier prêt à l'emploi :
   subventions/*.html, *.js    les écrans, avec le fond de carte du territoire
   a-importer/*.csv            les mêmes listes, pour mettre à jour une base déjà en service
 
+Le plus simple est ailleurs : dans la base, au guichet, « Importer », « Données publiques » fait la même chose sans script. Celui-ci sert quand le
+réseau bloque ces sites, ou pour garder deux années de licences à comparer.
+
 Usage :
   python3 preparer_subventions.py --dep 58 --nom "Département de la Nièvre" --court Nièvre --dossier ma-base
   python3 preparer_subventions.py --epci 200067676 --nom "Communauté de communes …" --court "Le Pays" --dossier ma-base
@@ -26,6 +29,7 @@ Rien n'est envoyé, aucune donnée de personne n'est lue. Bibliothèque standard
 import argparse
 import collections
 import csv
+import datetime
 import io
 import json
 import pathlib
@@ -268,6 +272,16 @@ def ecrire(a, T, com, fed, pra, ans):
     base['base'] = 'Subventions sportives, du dépôt au vote'; base['donnees_fictives'] = {t: l for t, l in D.items() if t in liste}
     o = dict(D['Organisation'][0], Nom=a.nom, Territoire=a.court, Type='Département' if a.dep else 'Commune ou intercommunalité', Annee_licences=ans[-1] if ans else None, Annee_avant=ans[0] if len(ans) > 1 else None, Source_licences='recensement des licences sportives, ministère chargé des sports')
     o.update(Assemblee='Conseil départemental' if a.dep else 'Conseil communautaire', Instance='commission permanente' if a.dep else 'conseil communautaire', Executif='le Président du Conseil départemental' if a.dep else 'le Président', Signataire='', Entete='', Service='le service des sports', Courriel='', Telephone='', Siret='', Logo='')
+    for l in com + fed:
+        l['Annee'] = ans[-1] if ans else None
+    jour = datetime.date.today().isoformat(); lu = lambda code, donnee, an, source, adresse, quand: {'Code': code, 'Donnee': donnee, 'Annee': str(an), 'Source': source, 'Adresse': adresse, 'Mise_a_jour': jour, 'Frequence': quand}
+    sources = [] if a.exemple else [lu('terr', 'Communes, cantons, population et contours', jour[:4], 'API Découpage administratif et code officiel géographique, INSEE et IGN', 'https://geo.api.gouv.fr/', 'quand les communes changent')]
+    if ans and not a.exemple:
+        page = 'https://www.data.gouv.fr/datasets/donnees-geocodees-issues-du-recensement-des-licences-et-clubs-aupres-des-federations-sportives-agreees-par-le-ministere-charge-des-sports'
+        sources += [lu(c, n, ans[-1], 'Recensement des licences et clubs, ministère chargé des sports', page, 'une fois par an') for c, n in (('fed', 'Licences et clubs par fédération'), ('prat', 'Licences du département, de la région et de la France'), ('com', 'Licences par commune'))]
+    if any(l['Equipements'] for l in com) and not a.exemple:
+        sources.append(lu('eq', 'Équipements sportifs et population des communes', jour[:4], 'Data ES, ministère chargé des sports ; population : INSEE', 'https://equipements.sports.gouv.fr/', 'en continu'))
+    base['donnees_fictives']['Sources'] = sources
     base['donnees_fictives'].update(Organisation=[{k: v for k, v in o.items() if v not in (None, '')}], Communes=com, Federations=fed, Pratique=pra)
     (sortie / 'subventions.json').write_text(json.dumps(base, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     fond = {k: T[k] for k in ('nom', 'source', 'communes', 'groupes', 'contours')}; bloc = territoire.bloc(fond)

@@ -81,7 +81,7 @@ var R = (function () {
     if (f) {
       var v = [pl(f.Clubs, 'club') + ' et ' + pl(f.Licences, 'licence') + ' sur le territoire' + (f.Licences ? ', dont ' + pct(f.Femmes || 0) + ' de femmes et ' + pct(f.Moins_de_20_ans || 0) + ' de moins de 20 ans' : '') + '.'];
       if (a.Regle === 'Comité') { if (d.Clubs != null) v.push('Déclaré dans le dossier : ' + pl(d.Clubs, 'club') + ' et ' + pl(d.Licencies || 0, 'licencié') + '.'); } else if (d.Licencies > 0 && f.Licences) v.push('Le club déclare ' + pl(d.Licencies, 'licencié') + ', soit ' + pct(d.Licencies / f.Licences) + ' du total du territoire.');
-      L.push({ k: 'fed', t: f.Federation, v: v, s: 'Licences et clubs ' + (b.org.Annee_licences || '') + ', ' + b.org.Source_licences });
+      L.push({ k: 'fed', t: f.Federation, v: v, s: 'Licences et clubs ' + (f.Annee || b.org.Annee_licences || '') + ', ' + b.org.Source_licences });
     }
     if (c) { var e = f ? detail(c.Detail_equipements, f.Code) : 0, l = f ? detail(c.Detail_licences, f.Code) : 0; L.push({ k: 'com', t: c.Commune + ', ' + pl(c.Population, 'habitant'), v: [(f && e ? pl(e, 'équipement') + ' pour cette pratique, sur ' + nombre(c.Equipements) + ' équipements sportifs.' : pl(c.Equipements, 'équipement sportif', 'équipements sportifs') + '.')].concat(f && l ? [pl(l, 'habitant') + ' de la commune ' + (l > 1 ? 'ont' : 'a') + ' une licence dans cette fédération.'] : []), s: 'Équipements, licences et population : données ouvertes' }); }
     if (s.Rapprochement) L.push({ k: 'str', t: s.Nom_sirene || nomDe(d, b), v: [s.Siret ? 'SIRET ' + s.Siret + (s.Etat_sirene ? ', structure ' + s.Etat_sirene.toLowerCase() : '') : '', s.Creation ? 'Inscrite à SIRENE depuis ' + new Date(s.Creation * 1000).getUTCFullYear() + '.' : ''].filter(Boolean), propose: s.Siret ? null : s.Siret_propose, s: 'Répertoire SIRENE' });
@@ -89,16 +89,22 @@ var R = (function () {
   }
   function memeSection(a, d) { return cle(a.Nom_annexe) === cle(d.Nom_annexe) && (!a.Discipline || !d.Discipline || cle(a.Discipline) === cle(d.Discipline)); }
   function disciplinesProches(x, d) { var a = cle(x.Discipline), c = cle(d.Discipline); return !a || !c || a.indexOf(c) >= 0 || c.indexOf(a) >= 0; }
+  /** Aides votées à la structure les années précédentes, de la plus récente à la plus ancienne : [{ ex, m, lic, L: [{ a, m, n }] }]. */
+  function passe(d, b) {
+    var P = {}; (b.parStructure[d.Structure] || []).forEach(function (x) { if (x.id === d.id || x.Exercice >= d.Exercice || !(retenu(x) > 0)) return; var y = P[x.Exercice] = P[x.Exercice] || { ex: x.Exercice, m: 0, lic: 0, A: {} }, a = y.A[x.Aide] = y.A[x.Aide] || { a: b.aides[x.Aide] || {}, m: 0, n: 0 }; y.m += retenu(x); a.m += retenu(x); a.n++; if ((b.aides[x.Aide] || {}).Regle === 'Effectifs') y.lic += x.Licencies || 0; });
+    return Object.keys(P).map(function (k) { var y = P[k]; y.L = Object.keys(y.A).map(function (i) { return y.A[i]; }).sort(function (u, v) { return v.m - u.m; }); return y; }).sort(function (u, v) { return v.ex - u.ex; });
+  }
   /* Ce qui a été voté l'année précédente pour la même aide. */
   function precedent(d, b) {
     var L = (b.parStructure[d.Structure] || []).filter(function (x) { return x.Aide === d.Aide && x.Exercice === d.Exercice - 1 && x.Vote != null; });
     if (L.length > 1) L = L.filter(function (x) { return memeSection(x, d); });
     return L.length === 1 ? L[0].Vote : null;
   }
-  /* Barème de l'exercice : celui de l'année, sinon le dernier voté avant. Une ligne sans exercice vaut pour toutes les années. */
+  /* Barème de l'exercice : celui de l'année, sinon le dernier voté avant. Une ligne sans exercice vaut pour toutes les années, sauf si une ligne de l'année porte sur la même chose. */
   function baremesDe(aide, ex, b) {
     var L = b.baremes.filter(function (x) { return x.Aide === aide; }), an = L.reduce(function (m, x) { return x.Exercice && x.Exercice <= ex ? Math.max(m, x.Exercice) : m; }, 0);
-    return L.filter(function (x) { return !x.Exercice || x.Exercice === an; });
+    var J = L.filter(function (x) { return x.Exercice === an; }), k = function (x) { return cle(x.Discipline) + '|' + cle(x.Niveau); }, D = {}; if (an) J.forEach(function (x) { D[k(x)] = 1; });
+    return (an ? J : []).concat(L.filter(function (x) { return !x.Exercice && !D[k(x)]; }));
   }
   function ligneBareme(d, b, niveau) {
     var L = baremesDe(d.Aide, d.Exercice, b), n = cle(niveau || d.Niveau), s = cle(d.Discipline);
@@ -143,10 +149,12 @@ var R = (function () {
     }
     if (a.Regle === 'Effectifs') {
       if (!rempli(d.Licencies) && !rempli(d.Licencies_handicap)) return { montant: null, manque: 'Il manque le nombre de licenciés.' };
-      var T = baremesDe(d.Aide, d.Exercice, b), f = [cle(d.Discipline), cle(d.Federation)], taux = par(b, 'effectif_licencie');
+      var T = baremesDe(d.Aide, d.Exercice, b), f = [cle(d.Discipline), cle(d.Federation)];
+      /* Tarifs de base : ceux du barème de l'année s'il les donne, sinon la table « Regles ». */
+      var base = function (m1, v) { return T.reduce(function (r, x) { return !cle(x.Discipline) && cle(x.Niveau) === m1 && x.Montant ? x.Montant : r; }, v); }, taux = base('licencie', par(b, 'effectif_licencie'));
       T.forEach(function (x) { var k = cle(x.Discipline); if (k && f.some(function (y) { return y && (y === k || (k.length > 5 && y.indexOf(k) >= 0)); })) taux = x.Montant; });
       var L = d.Licencies || 0, H = d.Licencies_handicap || 0, A = d.Arbitres || 0, F = fonctionnementDe(d, b);
-      var ph = par(b, 'effectif_handicap'), pa = par(b, 'effectif_arbitre'), cu = par(b, 'effectif_cumul'); m = L * taux + H * ph + A * pa;
+      var ph = base('licencieensituationdehandicap', par(b, 'effectif_handicap')), pa = base('arbitreofficiel', par(b, 'effectif_arbitre')), cu = par(b, 'effectif_cumul'); m = L * taux + H * ph + A * pa;
       t = L + ' × ' + eur(taux) + (H ? ' + ' + H + ' × ' + eur(ph) : '') + (A ? ' + ' + A + ' × ' + eur(pa) : '');
       if (F) { m *= cu; t = '(' + t + ')' + (cu === 0.5 ? ' ÷ 2' : ' × ' + nombre(cu)) + ', car une subvention de fonctionnement est déjà accordée en ' + d.Exercice; }
       return { montant: rond(m * co), sens: 'montant', texte: t + suite, moitie: !!F };
@@ -179,6 +187,10 @@ var R = (function () {
   }
   function piecesManquantes(d, b) { var a = b.aides[d.Aide] || {}; return (a.Pieces || []).filter(function (p) { return (d.Pieces || []).indexOf(p) < 0; }); }
 
+  /* Fédérations dont le comité départemental dépose une seule demande pour tous ses clubs . */
+  function parComite(d) { var t = sa((d.Discipline || '') + ' ' + (d.Federation || '')), m = [['UFOLEP', /ufolep|oeuvres laiques|œuvres laiques/], ['FSCF', /fscf|culturelle de france/], ['FSGT', /fsgt|gymnique du travail/], ['USEP', /\busep\b|1er degre|premier degre/], ['UGSEL', /ugsel|enseignement libre/], ['UNSS', /unss|sport scolaire/], ['FFSU', /ffsu|universitaire/]].filter(function (x) { return x[1].test(t); })[0]; return m ? m[0] : null; }
+  /* Licenciés de la même structure, même discipline, l'année précédente. */
+  function precedentLic(d, b) { var L = (b.parStructure[d.Structure] || []).filter(function (x) { return x.Aide === d.Aide && x.Exercice === d.Exercice - 1 && x.Licencies != null && x.id !== d.id; }), M = L.filter(function (x) { return disciplinesProches(x, d); }); if (L.length > 1) L = M.filter(function (x) { return memeSection(x, d); }); else L = M; return L.length === 1 ? (L[0].Licencies || 0) + (L[0].Licencies_handicap || 0) : null; }
   /** Points à regarder sur un dossier. niv : 'bloquant' (empêche le rapport), 'verifier' (à confirmer par l'instructeur), 'info'. */
   function controles(d, b) {
     var C = [], a = b.aides[d.Aide], prot = a && a.Donnees_protegees, eff = a && a.Regle === 'Effectifs';
@@ -208,6 +220,18 @@ var R = (function () {
     if (m > 0 && m <= 23000 && !eff) { var cu = (b.parStructure[d.Structure] || []).reduce(function (s, x) { return s + (x.id !== d.id && x.Exercice === d.Exercice ? retenu(x) || 0 : 0); }, m); if (cu > 23000) P('CUMUL', 'info', 'Cumul de l’année : ' + eur(rond(cu)), 'Au-delà de 23 000 € par an pour une même structure, une convention est obligatoire.'); }
     if (a.Regle === 'Barème' && /(1|premiere)[a-z]* annee de descente/.test(sa(String(d.Objet || '') + ' ' + String(d.Niveau || ''))) && !/descente/i.test(d.Situation || '')) P('DESCENTE', 'verifier', 'Descente citée, situation non précisée', 'Première année de descente : −' + pct(par(b, 'descente_national')) + ' au niveau national, −' + pct(par(b, 'descente_prenational')) + ' en pré-national.');
     if (c.montant == null && ['Barème', 'Effectifs', 'Comité', 'Pourcentage'].indexOf(a.Regle) >= 0) P('CALCUL', 'verifier', 'Calcul impossible', c.manque);
+    if (eff && d.Etape !== 'Voté') {
+      var nm = sa(nomDe(d, b)), li = (d.Licencies || 0) + (d.Licencies_handicap || 0), pl2 = function (n, w) { return nombre(n) + ' ' + w + (n > 1 ? 's' : ''); };
+      /* Les déclarations des clubs sont rapprochées des états tenus par les fédérations. */
+      if (d.Etat_source) {
+        var K = [['Licencies', 'Etat_licencies', 'licencié'], ['Licencies_handicap', 'Etat_handicap', 'licencié en situation de handicap'], ['Arbitres', 'Etat_arbitres', 'arbitre']].filter(function (k) { return d[k[1]] != null && d[k[1]] !== (d[k[0]] || 0); });
+        if (d.Etat_licencies == null) P('ETAT_ABSENT', 'verifier', 'Club absent de l’état de la fédération', 'Fichier lu : ' + d.Etat_source + '. Club affilié ? autre nom ?');
+        else if (K.length) P('ETAT_ECART', 'verifier', 'Déclaration différente de l’état de la fédération', K.map(function (k) { return pl2(d[k[0]] || 0, k[2]) + ' déclaré' + ((d[k[0]] || 0) > 1 ? 's' : '') + ', ' + nombre(d[k[1]]) + ' dans l’état'; }).join(' ; ') + '. Vérifier auprès du club ou du comité, et garder le bon nombre.');
+      }
+      var pr = precedentLic(d, b); if (pr != null && d.Etat_licencies == null && Math.abs(li - pr) >= 20 && Math.abs(li - pr) / Math.max(pr, 1) > 0.3) P('LICENCES', 'verifier', 'Licenciés : ' + (li > pr ? '+' : '−') + pct(Math.abs(li - pr) / Math.max(pr, 1)) + ' en un an', nombre(pr) + ' en ' + (d.Exercice - 1) + ', ' + nombre(li) + ' déclarés.');
+      if (/\bcorpo|entreprise|\bcse\b|personnel (de|du|des)\b/.test(nm)) P('CORPORATIF', 'verifier', 'Club d’entreprise ?', 'Beaucoup de règlements excluent les clubs corporatifs : relire celui de la collectivité.');
+      var fc = parComite(d); if (fc && !/comite|depart|district|ligue|national/.test(nm)) P('COMITE', 'verifier', 'Club affilié à ' + fc, 'Le comité départemental dépose souvent une seule demande pour tous ses clubs : vérifier que ces licenciés ne sont pas comptés deux fois.');
+    }
     if (eff && !(b.structures[d.Structure] || {}).Canton) P('CANTON', 'bloquant', 'Canton absent', 'L’annexe est rangée par canton : à compléter dans la fiche.');
     if ((a.Par_discipline || eff) && !d.Discipline) P('DISCIPLINE', 'bloquant', 'Discipline absente', 'L’annexe est rangée par discipline.');
     if (eff && d.Discipline) {
@@ -327,7 +351,7 @@ var R = (function () {
   }
   /* Bilan attendu après versement : solde d'une aide en deux fois, manifestation, matériel, projet innovant. */
   function bilanAttendu(d, b) { if (d.Etape !== 'Voté' || !(d.Vote > 0) || b.reductions.some(function (r) { return r.Dossier === d.id && r.Montant >= d.Vote; })) return null; var a = b.aides[d.Aide] || {}; if (modalite(d, b) === 'En deux fois') return 'solde à verser'; if (a.Famille === 'Manifestation') return 'manifestation'; if (a.Regle === 'Pourcentage') return 'matériel'; if (/innov/i.test(a.Intitule || '')) return 'projet innovant'; return null; }
-  function bilans(b, ex) { var B = {}; b.bilans.forEach(function (x) { B[x.Dossier] = x; }); return b.dossiers.filter(function (d) { return d.Exercice === ex; }).map(function (d) { return { d: d, motif: bilanAttendu(d, b), b: B[d.id] || null }; }).filter(function (x) { return x.motif; }); }
+  function bilans(b, ex) { var B = {}; b.bilans.forEach(function (x) { B[x.Dossier] = x; }); return b.dossiers.filter(function (d) { return d.Exercice === ex && (d.Origine !== 'Reprise' || B[d.id]); /* une année reprise n'a pas de suivi des bilans */ }).map(function (d) { return { d: d, motif: bilanAttendu(d, b), b: B[d.id] || null }; }).filter(function (x) { return x.motif; }); }
 
   /** Montant à restituer : voté − taux × factures pour l'équipement ; tout le montant pour une manifestation annulée. */
   function restitution(d, motif, factures, b) {
@@ -336,6 +360,6 @@ var R = (function () {
     if (motif === 'Dépenses inférieures au prévu' && a.Taux && rempli(factures)) return Math.max(0, Math.floor(v - Math.min(a.Plafond || Infinity, factures * a.Taux)));
     return null;
   }
-  return { bilanAttendu: bilanAttendu, bilans: bilans, famille: famille, baremesDe: baremesDe, caler: caler, coefficient: coefficient, assemblee: assemblee, voix: voix, propre: propre, VIDES: VIDES, reperes: reperes, federation: federation, empreinte: empreinte, deports: deports, conventions: conventions, sa: sa, cle: cle, rond: rond, nombre: nombre, eur: eur, pct: pct, dateLongue: dateLongue, dateCourte: dateCourte, retenu: retenu, nomDe: nomDe, numeroDe: numeroDe, rempli: rempli, indexer: indexer, precedent: precedent, calcul: calcul, objetModele: objetModele, textes: textes, texte: texte, par: par, genre: genre, le: le, de: de, maj: maj, DROIT: DROIT, organisation: organisation, PAR: PAR, piecesDeposees: piecesDeposees, piecesManquantes: piecesManquantes, controles: controles, ouverts: ouverts, modalite: modalite, disponible: disponible, contenu: contenu, pointsRapport: pointsRapport, restitution: restitution, fonctionnementDe: fonctionnementDe };
+  return { passe: passe, parComite: parComite, precedentLic: precedentLic, bilanAttendu: bilanAttendu, bilans: bilans, famille: famille, baremesDe: baremesDe, caler: caler, coefficient: coefficient, assemblee: assemblee, voix: voix, propre: propre, VIDES: VIDES, reperes: reperes, federation: federation, empreinte: empreinte, deports: deports, conventions: conventions, sa: sa, cle: cle, rond: rond, nombre: nombre, eur: eur, pct: pct, dateLongue: dateLongue, dateCourte: dateCourte, retenu: retenu, nomDe: nomDe, numeroDe: numeroDe, rempli: rempli, indexer: indexer, precedent: precedent, calcul: calcul, objetModele: objetModele, textes: textes, texte: texte, par: par, genre: genre, le: le, de: de, maj: maj, DROIT: DROIT, organisation: organisation, PAR: PAR, piecesDeposees: piecesDeposees, piecesManquantes: piecesManquantes, controles: controles, ouverts: ouverts, modalite: modalite, disponible: disponible, contenu: contenu, pointsRapport: pointsRapport, restitution: restitution, fonctionnementDe: fonctionnementDe };
 })();
 if (typeof module !== 'undefined') module.exports = R;

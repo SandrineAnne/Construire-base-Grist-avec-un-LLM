@@ -77,6 +77,16 @@ Code : [`equipe.js`](../construire-base-grist/assets/ecrans/ecrans/equipe.js)
 Une carte claire, et les communes où il ne se passe rien, hachurées : ce sont souvent elles qu'on cherche. Cantons et intercommunalités se dessinent tout seuls, à partir de la liste des communes. *Pour : tout ce qui a une commune.*
 Code : [`cartes.js`](../bases/subventions/sources/cartes.js) et [`fond.js`](../bases/subventions/sources/fond.js). Sans rien écrire : le modèle [`indicateurs.html`](../construire-base-grist/assets/widgets-modeles/indicateurs.html), et d'autres exemples dans [les modèles illustrés](exemples.md)
 
+## Et si c'était chez vous ?
+![« Choisir son territoire » : la Nièvre est choisie, la base annonce 309 communes, 46 375 licences, 1 105 équipements sportifs, et attend l'accord avant d'enregistrer](images/base-subventions-choisir.png)
+On choisit son département dans une liste. La base lit les sites publics, dit ce qu'elle a trouvé, et attend un accord. Les exemples inventés partent en même temps : un faux chiffre sous un vrai nom serait pris pour vrai. *Pour : tout outil qu'on veut faire adopter ailleurs.*
+Code : [`annuelles.js`](../bases/subventions/sources/annuelles.js), fonctions `territoire` et `poser`
+
+## Que dit ce chiffre ?
+![« Une structure est aidée dans 54 communes sur 100 : 82 habitants sur 100 y vivent » : une phrase par objectif, puis une fiche par indicateur, avec cent carrés pour une part et une colonne par année pour un nombre](images/base-subventions-evaluation.png)
+Une phrase d'abord, le dessin ensuite. Une part se lit sur cent carrés, un nombre en colonnes qui partent de zéro, un écart entre deux noms. Une petite courbe sans échelle, elle, transforme 0,2 point en bond. *Pour : tout ce qu'on montre à des élus.*
+Code : [`fiches.js`](../bases/subventions/sources/fiches.js)
+
 ## Où est la fiche ?
 ![« prebruy hand » dans la recherche : le club de handball du Prébruy-les-Prés apparaît, avec ses dossiers et ce qu'il a reçu](images/image-recherche.png)
 Quelques lettres, sans accent ni majuscule, et la fiche est là, avec tout ce qui s'y rattache. *Pour : répondre au téléphone pendant que la personne parle.*

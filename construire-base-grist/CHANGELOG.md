@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.24.0 — 2026-12-30
+**« Subventions sportives » : le territoire et les données de l'année, sans script.**
+- **Au guichet, « Importer », « Données publiques »** : choisir un département ou une intercommunalité ; la base lit les sites publics, montre, attend l'accord. Deux tables de plus : « Fond de carte » et « Sources des données ».
+- **Un vrai territoire retire les exemples inventés.** À reprendre partout où une démonstration peut recevoir un vrai nom.
+- **Chaque année** : chiffres officiels relus en un clic ; classeur prérempli et prompt pour les barèmes, les dates et les crédits ; états des comités rapprochés des dossiers.
+- **Montrer un chiffre à des élus** : une phrase, puis un dessin qui part de zéro. Modèle : `fiches.js`, dans les sources de la base.
+- **`scripts/preparer_subventions.py`** sert désormais quand le réseau bloque ces sites ; il écrit l'année et la source de chaque donnée.
+- **Limites** : licences par commune publiées avec deux ans de retard ; Mayotte absente du recensement.
+
 ## 1.23.0 — 2026-12-28
 **« Subventions sportives, du dépôt au vote »** remplace « Subventions, de la demande au bilan ».
 - **`assets/bases-types/subventions.json`** : 29 tables, onze pages. Cinq grands écrans propres à la base (guichet, séance, cartes, statistiques, évaluation), fabriqués à partir de sources qui sont dans le dépôt, `bases/subventions/sources/`.

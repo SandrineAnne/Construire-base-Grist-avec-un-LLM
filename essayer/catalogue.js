@@ -16,10 +16,12 @@ window.BASES = [
   "signe": "🏅",
   "titre": "Subventions sportives, du dépôt au vote",
   "essayer": [
+   "« Guichet », « Importer », « Données publiques » : choisir son département, la base va chercher ses vraies données ouvertes",
    "« Guichet », onglet « Importer » : « Essayer avec un export inventé », six dossiers arrivent avec leurs points à vérifier",
    "« Guichet », onglet « Rapports » : télécharger le rapport, l’annexe et la délibération dans Word",
    "« Séance » : passer en plein écran, avancer avec les flèches",
    "« Cartes » : changer d’indicateur, puis cliquer un canton",
+   "« Statistiques » : choisir « Toutes » pour suivre l’évolution d’une année à l’autre",
    "« Évaluation » : ce que les données disent, et ce qu’elles ne disent pas encore"
   ]
  },

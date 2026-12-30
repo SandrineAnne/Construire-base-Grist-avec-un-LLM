@@ -131,6 +131,9 @@ Dit avant de commencer, pour éviter les déceptions :
 | Importer l'export d'une plateforme, sans courriel, téléphone ni RIB | `subventions` | « Essayer avec un export inventé » |
 | Poser ses congés en trois temps, solde annoncé | `planning-equipe` | « Poser des jours » |
 | Saisie de terrain, pièces jointes | `batiments-maintenance` | « Relevé sur place » |
+| Choisir son département : communes, carte et chiffres officiels arrivent seuls | `subventions` | « Importer », « Données publiques » |
+| Préparer la nouvelle année : un classeur prérempli, un prompt, un contrôle au retour | `subventions` | « Importer », « Données publiques » |
+| Comparer ce qui est déclaré et ce que dit un autre fichier | `subventions` | « États des fédérations » |
 | Faire l'appel d'un geste, puis corriger les absents | `ateliers-permanences` | « Faire l'appel » |
 | **Calculer, alerter** | | |
 | Fin d'année probable, dépassement annoncé avant décembre | `budget-collectivite` | « Points d'attention » |
@@ -153,7 +156,8 @@ Dit avant de commencer, pour éviter les déceptions :
 | Cartes par commune, canton, intercommunalité | `subventions` | « Cartes » |
 | Rapport, annexe, délibération et convention en Word | `subventions` | « Rapports », onglet « Documents » |
 | Présenter en séance, écran après écran | `subventions` | « Séance » |
-| Évaluer une politique, et dire ce qu'on ne sait pas | `subventions` | « Évaluation » |
+| Suivre plusieurs années, et qui reçoit plus ou moins qu'avant | `subventions` | « Statistiques », « Toutes » |
+| Évaluer une politique : une phrase par objectif, et ce qu'on ne sait pas | `subventions` | « Évaluation » |
 | Zones blanches, bassin d'origine, PDF A4 pour les élus | `ateliers-permanences` | « Rendre compte » |
 | Carte de lieux, noms lisibles, couleur selon l'état | `batiments-maintenance` | « Carte des sites » |
 | Carte filtrée par dates, thème, intervenant | `ateliers-permanences` | « Carte des séances » |
