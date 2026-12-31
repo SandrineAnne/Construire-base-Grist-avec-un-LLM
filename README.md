@@ -1,5 +1,13 @@
 # Remplacez vos tableaux Excel partagés par une base simple à utiliser
 
+<p align="center">
+<a href="https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/"><img src="https://sandrineanne.github.io/images/boutons/ouvrir.png" width="205" alt="Ouvrir l'outil, sans compte"></a>
+<a href="https://sandrineanne.github.io/mettre-a-jour/#autres"><img src="https://sandrineanne.github.io/images/boutons/mettre-a-jour.png" width="205" alt="Mettre à jour, pas à pas, sans rien casser"></a>
+<a href="https://sandrineanne.github.io/ecrire/?outil=grist-ia"><img src="https://sandrineanne.github.io/images/boutons/aide.png" width="205" alt="Poser une question sur une carte postale"></a>
+</p>
+
+<p align="center"><b>Première visite ici ?</b> Rien à comprendre, rien à casser, pas de compte à créer. <a href="https://sandrineanne.github.io/premiere-visite/">GitHub, en deux minutes</a></p>
+
 ![Avant : trois fichiers Excel de suivi qui se contredisent, avec des couleurs que personne n'explique. Après : une seule page où l'on cherche, où l'on saisit et où l'on suit](docs/images/accueil-avant-apres.png)
 
 **Sans être informaticien, et pour n'importe quel projet** : seul, dans un club, un commerce, une école ou une collectivité. Vous dites ce que vous suivez, avec vos mots. Un assistant IA construit la base avec des données inventées. Vous l'essayez, vous la faites corriger, puis vous y mettez vos vraies données **sans jamais les lui montrer**.
