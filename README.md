@@ -10,6 +10,8 @@ La base est faite avec [Grist](https://www.getgrist.com/), un logiciel libre qui
 >
 > Un défaut, une idée ? [Écrire une carte postale](https://sandrineanne.github.io/ecrire/?outil=grist-ia), sans compte, ou [ouvrir un ticket](../../issues) (compte GitHub gratuit nécessaire) : une correction peut arriver le jour même.
 >
+> **Une base déjà remplie ?** [Elle continue de marcher : quoi faire, et quoi ne pas faire](https://sandrineanne.github.io/mettre-a-jour/#autres).
+>
 > **DSI, OPSN, intercommunalité ?** [L'installer chez soi, ou le refaire à son nom](https://sandrineanne.github.io/reprendre/#grist-ia).
 
 ## Par où entrer ?
