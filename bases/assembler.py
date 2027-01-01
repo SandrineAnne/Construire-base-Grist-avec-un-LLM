@@ -40,7 +40,7 @@ COMMUNS = ['LICENSE', 'references/bases-types.md', 'references/guichet.md', 'ref
 BUDGET = ['LICENSE', 'references/base-budget.md', 'references/droits.md', 'references/gerer-la-base.md', 'references/maintenance-dsi.md', 'scripts/poser_droits.py', 'scripts/fiches.py', 'scripts/fiche_utilisateur.py', 'scripts/preparer_budget.py', 'scripts/fabriquer_base.py', 'scripts/creer_base_grist.py', 'scripts/valider_schema.py', 'assets/exemples/extraction-budget-fictive.csv']
 
 
-RENOMMES = {'Semaines types': 'De quand à quand ?'}          # titre d'une version publiée par erreur : les bases déjà installées sont reconnues
+RENOMMES = {'Semaines types': 'De quand à quand ?', 'Planning d’un agent': 'Relevé d’un agent'}          # titre d'une version publiée par erreur : les bases déjà installées sont reconnues
 GERER = ('Acces', 'Evolutions')          # la page « Gérer la base » arrive par une évolution : son absence ne doit pas bloquer la mise à jour des autres écrans
 
 
@@ -70,12 +70,58 @@ def moteur():
     return ['references/ecrans.md', *sorted(p.relative_to(SKILL).as_posix() for p in (SKILL / 'assets/ecrans').glob('*') if p.is_file()), 'assets/ecrans/exemple/faux_grist.js', 'scripts/exporter_donnees_test.py']
 
 
+LIVRES = {'Reglages': ('Cle', ('Regle', 'Unite', 'Source', 'Sens', 'Adresse', 'Relu_le'), ('Valeur',)), 'Controles_base': ('Cle', ('Controle', 'Que_faire', 'Gravite'), ()),
+          'Entretien': ('Geste', ('Pourquoi', 'Comment', 'Tous_les'), ()), 'Signal': ('Libelle', (), ())}          # les textes livrés avec une base : leur clé, ce qui se corrige, et ce qui ne s'écrit que dans une ligne nouvelle
+
+
+def structure(i, grist=None, avant=None, v=None):
+    """Ce que « Entretenir la base » compare pour mettre à jour une base déjà remplie : chaque colonne, chaque formule, chaque texte livré, lus dans le .grist publié,
+    avec l'empreinte de ceux des versions d'avant. Une formule changée par le service ne ressemble à aucune : elle sera signalée, pas écrasée. Aucune donnée inventée n'y figure."""
+    b = lire(i); g = sqlite3.connect(f'file:{grist or TYPES / (i + ".grist")}?mode=ro&immutable=1', uri=True); g.row_factory = sqlite3.Row; q = lambda s, *a: [dict(x) for x in g.execute(s, a)]; v = v or b['version']
+    sha = lambda x: hashlib.sha256(('' if x is None else str(x)).encode()).hexdigest(); avant = avant or {}; debut = avant.get('debut', v)
+    def suivre(vu, champs, neuf):
+        """Les empreintes d'avant : celles déjà connues, et celle de la version publiée si elle change."""
+        r = {c: [x for x in dict.fromkeys((vu.get('anciens') or {}).get(c, []) + [sha(vu['v'][c] if 'v' in vu else vu.get(c, ''))]) if x != sha(neuf.get(c, ''))] for c in champs if vu}; return {c: x for c, x in r.items() if x}
+    K = {k['id']: k for k in q('select * from _grist_Tables_column')}; T = []; noms = {t['id']: (t.get('libelle') or t['id']).replace("'", '’') for t in b['tables']}
+    for t in q("select * from _grist_Tables where tableId<>'' order by id"):
+        at = next((x for x in avant.get('tables', []) if x['id'] == t['tableId']), {}); C = []
+        for k in sorted((k for k in K.values() if k['parentId'] == t['id'] and k['colId'] != 'manualSort' and not k['colId'].startswith('gristHelper')), key=lambda k: k['parentPos']):
+            c = {'id': k['colId'], 'type': k['type'], 'libelle': k['label'], 'formule': k['formula'] or '', 'calcul': bool(k['isFormula'] and k['formula']), 'options': k['widgetOptions'] or '', 'vu': K[k['visibleCol']]['colId'] if k['visibleCol'] in K else ''}
+            ac = next((x for x in at.get('colonnes', []) if x['id'] == c['id']), {}); assert not ac or c['calcul'] or ac['type'] == c['type'], f'{i} : {t["tableId"]}.{c["id"]} change de type, la mise à jour ne sait pas le faire'
+            a = suivre(ac, ('formule', 'options'), c); C.append({**{x: y for x, y in c.items() if y or x in ('id', 'type', 'libelle')}, 'depuis': ac.get('depuis', v), **({'anciens': a} if a else {})})
+        perdu = {x['id'] for x in at.get('colonnes', [])} - {x['id'] for x in C}; assert not perdu, f'{i} : {t["tableId"]}, colonnes disparues {perdu}'
+        T.append({'id': t['tableId'], 'libelle': noms.get(t['tableId'], t['tableId']), 'depuis': at.get('depuis', v), 'colonnes': C})
+    L = []; connues = {t['id'] for t in T}; renomme = (b.get('mise_a_jour') or {}).get('renomme', {})
+    for t, (cle, champs, plus) in LIVRES.items():
+        if t not in connues:
+            continue
+        al = next((x for x in avant.get('lignes', []) if x['table'] == t), {'lignes': []}); R = []
+        for r in q(f'select * from {t} order by id'):
+            vus = [x for x in [renomme.get(r[cle])] if x]; a = next((x for x in al['lignes'] if x['cle'] in (r[cle], *vus)), {}); n = {c: r[c] for c in champs}; s = suivre(a, champs, n); R.append({'cle': r[cle], **({'vus': vus} if vus else {}), 'v': n, **({'plus': {c: r[c] for c in plus}} if plus else {}), 'depuis': a.get('depuis', v), **({'anciens': s} if s else {})})
+        L.append({'table': t, 'cle': cle, 'lignes': R})
+    P = []
+    for s in q("select s.options, w.name, t.tableId, p.indentation from _grist_Views_section s join _grist_Views w on w.id=s.parentId join _grist_Tables t on t.id=s.tableRef join _grist_Pages p on p.viewRef=w.id where s.parentKey='creator' order by p.pagePos"):
+        e = re.search(r'<title>([^<]*)</title>', json.loads(s['options'])['html'])[1]; a = next((x for x in avant.get('pages', []) if x['ecran'] in (e, RENOMMES.get(e))), {}); k = suivre({'nom': a['nom'], 'anciens': {'nom': a.get('anciens', [])}} if a else {}, ('nom',), {'nom': s['name']}).get('nom'); P.append({'ecran': e, 'nom': s['name'], 'table': s['tableId'], 'dans': s['indentation'], **({'anciens': k} if k else {})})
+    g.close(); m = b.get('mise_a_jour') or {}; return {'debut': debut, 'tables': T, 'lignes': L, 'pages': P, 'choix': m.get('choix', []), **({'droits': m['droits']} if m.get('droits') else {})}
+
+
+def publier(i, E):
+    """versions.json, et structure.json pour une base qui sait se mettre à jour quand elle est remplie.
+    Une base installée avant cette capacité ne lit que « ecrans » : elle y trouve la seule page « Entretenir la base », et la consigne. Une fois cette page changée, elle lit « tout »."""
+    v = versions(i, E); b = lire(i)
+    if not v or not b.get('mise_a_jour'):
+        return {'versions.json': v} if v else {}
+    f = ICI / i / 'ecrans/structure.json'; s = json.dumps(structure(i, avant=json.loads(f.read_text(encoding='utf-8')) if f.exists() else None), ensure_ascii=False, separators=(',', ':')) + '\n'; assert len(s) < 390000, (i, len(s)); v = json.loads(v)
+    return {'structure.json': s, 'versions.json': json.dumps({'version': v['version'], 'date': v['date'], 'dit': b['mise_a_jour']['consigne'], 'ecrans': [e for e in v['ecrans'] if e['titre'] == 'Entretenir la base'], 'colonnes': {}, 'nouveau': v['dit'], 'tout': v['ecrans'],
+                                                              'structure': {'fichier': 'structure.json', 'sha256': hashlib.sha256(s.encode()).hexdigest()}}, ensure_ascii=False, indent=1) + '\n'}
+
+
 def versions(i, E):
     """Le fichier que lit « Entretenir la base » : l'empreinte de chaque écran, et celles d'avant. Rien pour une base sans cette page."""
     b = lire(i); f = ICI / i / 'ecrans/versions.json'
     if not b.get('nouveautes'):
         return None
-    avant = {t: e for e in json.loads(f.read_text(encoding='utf-8'))['ecrans'] for t in [*e.get('autres', []), e['titre']]} if f.exists() else {}; L = []
+    avant = {t: e for v in [json.loads(f.read_text(encoding='utf-8'))] for e in v.get('tout') or v['ecrans'] for t in [*e.get('autres', []), e['titre']]} if f.exists() else {}; L = []
     origine = lambda m: (re.search(r'<title>([^<]*)</title>', fabriquer_base.chemin_widget(m).read_text(encoding='utf-8')) or [0, ''])[1] if m.endswith('.html') else ''
     tous = [re.search(r'<title>([^<]*)</title>', h)[1] for _, _, h, _ in E] + [origine(m) for *_, m in E]; assert len(set(tous[:len(E)])) == len(E), f'{i} : deux écrans portent le même titre'
     for _, nom, h, m in E:
@@ -321,7 +367,8 @@ def skill_zip(c):
     """Le .skill d'une base : même contenu, même fichier (dates fixes)."""
     i, E = c['id'], ecrans(c['id']); F = {'SKILL.md': skill_md(c).encode()}
     modeles = sorted({reglage(m) for *_, m in E}) + (moteur() if any(m.endswith('.js') for *_, m in E) else [])
-    for f in [*(BUDGET if i == 'budget-collectivite' else COMMUNS), *c.get('outils', []), f'assets/bases-types/{i}.json', f'assets/bases-types/{i}.grist', *modeles, *pieces(i)]:
+    propres = [f for f in (f'assets/bases-types/{i}/commun.js', f'assets/bases-types/{i}/habit.css') if (SKILL / f).exists()]; propres += ['NOTICE-tiers.md', 'references/maintenance-base-en-service.md'] if propres else []          # l'habit d'une base, et la licence de sa police
+    for f in [*(BUDGET if i == 'budget-collectivite' else COMMUNS), *c.get('outils', []), f'assets/bases-types/{i}.json', f'assets/bases-types/{i}.grist', *modeles, *propres, *pieces(i)]:
         F[f] = (SKILL / f).read_bytes()
     for d in c.get('fabrique', []):                                       # les sources d'une base qui a ses propres écrans, sous « fabrique/ »
         for p in sorted((ICI / i).glob(d)):
@@ -356,9 +403,7 @@ def tout():
         i = c['id']; S[f'bases/{i}/README.md'] = page(c).encode(); S[f'bases/{i}/{i}-grist.skill'] = skill_zip(c)
         if i != 'budget-collectivite':
             S[f'bases/{i}/SKILL.md'] = skill_md(c).encode()
-        E = ecrans(i); S.update({f'bases/{i}/ecrans/{f}': h.encode() for _, f, h, _ in E}); v = versions(i, E)
-        if v:
-            S[f'bases/{i}/ecrans/versions.json'] = v.encode()
+        E = ecrans(i); S.update({f'bases/{i}/ecrans/{f}': h.encode() for _, f, h, _ in E}); S.update({f'bases/{i}/ecrans/{f}': v.encode() for f, v in publier(i, E).items()})
     return S
 
 

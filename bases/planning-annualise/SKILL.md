@@ -6,7 +6,7 @@ license: EUPL-1.2
 
 # Planning en temps annualisé : refaire et adapter la base
 
-Piscine, office de tourisme, ATSEM : des semaines hautes, des semaines basses, et 1 607 heures à tenir. La base montre qui manque, propose qui peut venir sans gêner un repos, et chacun lit d'où viennent ses heures, ligne par ligne.
+Piscine, office de tourisme, ATSEM : des semaines hautes, des semaines basses, et 1 607 heures à tenir. La base montre qui manque et qui peut venir sans gêner un repos. Chaque agent a sa page : ses jours, ses heures, ses congés, ses demandes.
 
 Tout est dans ce dossier : la base avec des données inventées (`assets/bases-types/planning-annualise.grist`), sa description complète (`assets/bases-types/planning-annualise.json`), le code final de ses écrans (`ecrans/`), leurs modèles réglables et les scripts.
 
@@ -25,30 +25,32 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 | Postes | ce qu'on suit | 3 | – |
 | Horaires | ce qu'on suit | 8 | 2 |
 | Semaines types | ce qu'on suit | 5 | 2 |
-| Agents | ce qu'on suit | 24 | 15 |
+| Agents | ce qu'on suit | 33 | 23 |
 | Grille des semaines types | ce qu'on suit | 12 | 2 |
 | Effectif minimum | ce qu'on suit | 8 | 2 |
-| Calendrier | ce qui se passe | 8 | 4 |
+| Calendrier | ce qui se passe | 10 | 5 |
 | Jours fermés | ce qui se passe | 4 | – |
 | Congés et absences | ce qui se passe | 7 | 2 |
-| Journées changées | ce qui se passe | 8 | 3 |
-| Accès | ce qu'on suit | 6 | 1 |
+| Journées changées | ce qui se passe | 11 | 5 |
+| Signal des pages du service | liste de réglage | 2 | 1 |
+| Demandes des agents | ce qui se passe | 11 | 1 |
+| Accès | ce qu'on suit | 7 | 1 |
 | Demandes d’évolution | ce qui se passe | 7 | – |
 | Fonctions | liste de réglage | 2 | – |
 | Contrôles | suivi | 8 | 4 |
 | Entretien | ce qui se passe | 9 | 2 |
 
-Écrans : « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 📅 PRÉPARER LA SEMAINE » (`ecrans/preparer-la-semaine.html`) ; « 🔹 Congés et absences » (`ecrans/conges-et-absences.html`) ; « ⚖ SUIVRE LES HEURES » (`ecrans/suivre-les-heures.html`) ; « 🔸 Relevé d’un agent » (`ecrans/releve-dun-agent.html`) ; « 📆 ORGANISER L’ANNÉE » (`ecrans/organiser-lannee.html`) ; « ▪ Semaines types » (`ecrans/semaines-types.html`) ; « ▪ Règles du temps » (`ecrans/regles-du-temps.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔐 GÉRER LA BASE » (`ecrans/gerer-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
-Actions du guichet : « voir », « absence », « journee », « agent », « horaire », « ferme », « importer », « dossier-entier ».
+Écrans : « 👋 PLANNING D’UN AGENT » (`ecrans/planning-dun-agent.html`) ; « ▪ Règles du temps » (`ecrans/regles-du-temps.html`) ; « 📅 PRÉPARER LA SEMAINE » (`ecrans/preparer-la-semaine.html`) ; « 🔹 Congés et absences » (`ecrans/conges-et-absences.html`) ; « ⚖ SUIVRE LES HEURES » (`ecrans/suivre-les-heures.html`) ; « 📆 ORGANISER L’ANNÉE » (`ecrans/organiser-lannee.html`) ; « ▪ Semaines types » (`ecrans/semaines-types.html`) ; « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔐 GÉRER LA BASE » (`ecrans/gerer-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
+Actions du guichet : « voir », « demande », « absence », « journee », « agent », « horaire », « ferme », « importer », « dossier-entier ».
 
 ## Déroulé
 ### 1. Montrer
 Remettre `assets/bases-types/planning-annualise.grist` (dans Grist : **Ajouter > Importer un document**), ou l'essai sans compte : https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-annualise
 À faire essayer :
-- « Préparer la semaine » : deux créneaux sont à pourvoir, cliquer sur un remplaçant proposé
-- « Relevé d’un agent » : choisir l’agent 8, lire d’où viennent ses heures, puis imprimer
-- « Organiser l’année » : choisir une semaine type, cliquer sur une semaine, les heures de l’équipe changent
-- « Règles du temps » : passer le repos entre deux journées de 11 à 13 heures, les alertes suivent
+- « Planning d’un agent » : choisir l’agent 8, lire ses prochains jours, demander un congé
+- « Préparer la semaine » : répondre à une demande, puis choisir qui remplace sur un créneau à pourvoir
+- « Suivre les heures » : voir en un coup d’œil qui a des heures ou des congés à placer, copier le tableau
+- « Organiser l’année » : choisir une semaine type, glisser sur les semaines, les heures de l’équipe changent
 
 Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
 
@@ -57,16 +59,17 @@ Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qu
 2. Quelles semaines types dans l'année : scolaire, vacances, été, fermeture ?
 3. Combien de personnes faut-il à chaque poste, et à quelles heures ?
 4. Que dit la délibération sur les absences, les jours de fractionnement et les bornes horaires ?
-5. Qui tient le planning, et comment chacun reçoit-il le sien ?
-6. Avez-vous déjà un tableau ? Quels sont ses titres de colonnes ?
-7. Qui saisira, qui regardera seulement ? Y a-t-il une information que quelqu'un, ici, ne devrait pas voir ? Laquelle, qui, dans quel cas ? (`references/droits.md`)
-8. Qui tiendra la base dans un an, et qui remplacera cette personne ? (`references/gerer-la-base.md`)
+5. Qui tient le planning ? Les agents auront-ils un compte, pour lire le leur et demander un congé ?
+6. Un agent peut-il voir les horaires de ses collègues ?
+7. Avez-vous déjà un tableau ? Quels sont ses titres de colonnes ?
+8. Qui saisira, qui regardera seulement ? Y a-t-il une information que quelqu'un, ici, ne devrait pas voir ? Laquelle, qui, dans quel cas ? (`references/droits.md`)
+9. Qui tiendra la base dans un an, et qui remplacera cette personne ? (`references/gerer-la-base.md`)
 
 Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écrans, qui fait quoi. Attendre l'accord. Pour creuser : `references/questionnaire.md`.
 
 ### 3. Adapter
 Copier `assets/bases-types/planning-annualise.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : « Fonctions » ;
+- **les listes d'abord** : « Signal des pages du service », « Fonctions » ;
 - **« Règles du temps »** : ces seuils ne sont pas inventés, ils viennent des textes ; les comparer à la délibération, puis noter la date de relecture ;
 - **les mots** : libellés des tables et des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
@@ -99,10 +102,12 @@ Le premier jour du gestionnaire se fait avec lui (`references/gerer-la-base.md`)
 
 ## À dire avant de se lancer
 - Un prénom, ou même un numéro, reste une donnée personnelle dès qu'on peut reconnaître quelqu'un : prévenir l'équipe, et demander l'avis du délégué à la protection des données avant l'usage réel.
-- Qui ouvre la base voit les heures de tous. Remettre à chacun son relevé, plutôt que d'inviter toute l'équipe.
+- Tant que les droits ne sont pas posés, qui ouvre la base voit les heures de tous. Dans « Gérer la base », chaque agent est « contributeur » avec sa ligne du planning : il ne voit alors que lui, et les horaires des autres si le service le veut bien.
+- Un changement s'affiche aussitôt sur la page de l'agent, mais rien ne le prévient : ni courriel, ni message. Un changement de dernière minute se dit de vive voix.
 - Jamais de motif d'absence, jamais de nom de famille : la base refuse le second et ne demande pas le premier.
-- Les seuils viennent des textes en vigueur le 27 décembre 2026. La délibération, ou l'accord en droit privé, fixe le reste : tout relire chaque année.
-- Elle prépare et explique. Elle ne remplace ni la paie, ni le logiciel des ressources humaines, ni les heures réellement pointées.
+- Les seuils viennent des textes en vigueur le 1er janvier 2027. La délibération, ou l'accord en droit privé, fixe le reste : tout relire chaque année.
+- Elle prépare et explique. Elle ne remplace ni la paie, ni le logiciel des ressources humaines, ni une pointeuse : les heures faites se notent à la main.
+- Ni juriste, ni équipe réelle ne l'ont encore éprouvée. Faire relire les règles par le centre de gestion avant de s'en servir pour une paie.
 - La même base sert aussi pour : des équipes périscolaires et des ATSEM, des gymnases et des équipements sportifs, des espaces verts, un musée ou une médiathèque ouverts le week-end.
 
 Un besoin plus large, une refonte, une carte d'un autre territoire : skill `construire-base-grist`, même dépôt. Certaines références citées dans ce dossier en viennent et peuvent renvoyer à des fichiers qui n'y sont pas.

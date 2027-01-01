@@ -1,58 +1,85 @@
 {
- "version": "1.1.0",
- "date": "2026-12-28",
+ "version": "1.2.0",
+ "date": "2027-01-01",
  "dit": [
-  "« Gérer la base » : qui a accès, avec quel profil, et ce qui doit évoluer.",
-  "Les droits se posent en un clic, sans commande ni clé.",
-  "Chacun peut noter un geste d'entretien fait ; seuls les gestionnaires et les responsables changent la liste."
+  "Cette mise à jour se fait en deux temps, sans toucher à ce qui a été saisi.",
+  "D’abord, mettre à jour cette page, « Entretenir la base ».",
+  "Puis cliquer de nouveau sur « Chercher une mise à jour » : elle montrera les calculs corrigés et les nouveaux écrans, avant de les poser."
  ],
  "ecrans": [
   {
-   "titre": "Guichet unique",
-   "fichier": "guichet-unique.html",
-   "sha256": "6fa264dbca6b9ba255492ed0010328a79a83a2db959582a273ef3bce887e0583",
+   "titre": "Entretenir la base",
+   "fichier": "entretenir-la-base.html",
+   "sha256": "424bf87113a1d3c1dc02f33b6f749ebb41f57b575555b92551e00fbcf8e258d8",
    "anciens": [
-    "2c8cac2e820732921fa9c4258754bf0ce1944d631ae8187f191e8d5a75a5576b"
+    "c3ee74f481538e4f7fffda19b536959d7e343d46f2c4d698e5c7880906edfc55",
+    "35af25c5c46bd22c65109fe9611e9d0408491a6b2ac9f843affa8db750c4cc20"
+   ]
+  }
+ ],
+ "colonnes": {},
+ "nouveau": [
+  "Quatre règles corrigées : la valeur d’un jour de fractionnement, l’arrêt pendant un congé, les heures prévues et vérifiées, la journée d’absence.",
+  "L’agent a sa page : ses prochains jours, ses heures, ses congés. Il demande un congé ou signale des heures en deux gestes.",
+  "Le service répond en un clic, confirme les heures de la semaine passée, et voit les congés encore à poser.",
+  "Les écrans sont redessinés : toute l’année se lit en haut de la page, et chaque poste a sa couleur."
+ ],
+ "tout": [
+  {
+   "titre": "Planning d’un agent",
+   "autres": [
+    "Relevé d’un agent"
+   ],
+   "fichier": "planning-dun-agent.html",
+   "sha256": "5bf10d635a84f027210588127137b9eaffc6d6aa8d83c518f88184bb417a50e0",
+   "anciens": [
+    "067d28163ad8eb3d2b95694f51067e6da87d11158044dea05a94e3953e91ac9d",
+    "e64e3a034223e36ec3dcd7b3fbe1f3698b4e06983b6b3f63f5a7734ce46fcfc2"
+   ]
+  },
+  {
+   "titre": "Règles du temps",
+   "fichier": "regles-du-temps.html",
+   "sha256": "edbdb655c469e167801f7c31beef09b18f05f38a559243ed33a45cb672226027",
+   "anciens": [
+    "79f166f0e49b7210283ae14f2de7cbb34e810a51424b2448acf1c265ce8e2a6b",
+    "c68bab927671665c270d8e6b71435f899527a07fa9323c1a34340d7a2b612fd3"
    ]
   },
   {
    "titre": "Préparer la semaine",
    "fichier": "preparer-la-semaine.html",
-   "sha256": "af7bb54cda097f7bd8fbc251301ed241fc44ae29cf04e032179bd0a34071e2b3",
+   "sha256": "cb70914be109b70f4e389d836dcdbde48a63766bbc1b255ca620bf0e9cecfb2d",
    "anciens": [
-    "b85391b0eb25e85339317849b71a57cb6471548f5b0e494b8b87e9862825c020"
+    "b85391b0eb25e85339317849b71a57cb6471548f5b0e494b8b87e9862825c020",
+    "af7bb54cda097f7bd8fbc251301ed241fc44ae29cf04e032179bd0a34071e2b3"
    ]
   },
   {
    "titre": "Congés et absences",
    "fichier": "conges-et-absences.html",
-   "sha256": "ca9a8eb0ad4156f062e0df1f20ca4352aae7793af7e3b62e6d244f479af9ec5b",
+   "sha256": "80915f657d05abb306071bf12bd6a5e609df112023edb835baeeabd6242ee6b0",
    "anciens": [
-    "5e4373621461fee3eb2038d7cc1c73b570a78ad2f728976816d78d162f2e6fe6"
+    "5e4373621461fee3eb2038d7cc1c73b570a78ad2f728976816d78d162f2e6fe6",
+    "ca9a8eb0ad4156f062e0df1f20ca4352aae7793af7e3b62e6d244f479af9ec5b"
    ]
   },
   {
    "titre": "Suivre les heures",
    "fichier": "suivre-les-heures.html",
-   "sha256": "d972d915478f9caad8c1a561b0b3c5976c1cd7f703ce5a2741edd149df19bae6",
+   "sha256": "a8410e3f1fac76df0c99f78777276f94c5005c2a2d0f5eccf44b2a0fc705e33c",
    "anciens": [
-    "bf4dffb08597527ecd6a12b2f1193d3325a756b2fcb8e0819613f92a74574eb7"
-   ]
-  },
-  {
-   "titre": "Relevé d’un agent",
-   "fichier": "releve-dun-agent.html",
-   "sha256": "e64e3a034223e36ec3dcd7b3fbe1f3698b4e06983b6b3f63f5a7734ce46fcfc2",
-   "anciens": [
-    "067d28163ad8eb3d2b95694f51067e6da87d11158044dea05a94e3953e91ac9d"
+    "bf4dffb08597527ecd6a12b2f1193d3325a756b2fcb8e0819613f92a74574eb7",
+    "d972d915478f9caad8c1a561b0b3c5976c1cd7f703ce5a2741edd149df19bae6"
    ]
   },
   {
    "titre": "Organiser l’année",
    "fichier": "organiser-lannee.html",
-   "sha256": "e37233571e1baf9276db1c1ac2de5d512928ec8bf239936b67fbb018423bf711",
+   "sha256": "638363b1440ccc14033422d28875f83d480fb3d425255a08a1880a4c3201d296",
    "anciens": [
-    "c8270d47dbe0ffa9e24138d08b162a3fb79f60e41cda91349aaa2a7593cc90f3"
+    "c8270d47dbe0ffa9e24138d08b162a3fb79f60e41cda91349aaa2a7593cc90f3",
+    "e37233571e1baf9276db1c1ac2de5d512928ec8bf239936b67fbb018423bf711"
    ]
   },
   {
@@ -61,193 +88,50 @@
     "De quand à quand ?"
    ],
    "fichier": "semaines-types.html",
-   "sha256": "605ad57220b3cf89e8789915d8d49631d0ca34e04d8f73f0219e93ea694544ca",
+   "sha256": "c45cc6e2b294c72fc6f67b82c16b5938b045d453d63b509779de320a08baadfb",
    "anciens": [
-    "fab6c21e8393e45d44b90a25ad30714c2c5d7725c28655c5efe8b3a4010f9a39"
+    "fab6c21e8393e45d44b90a25ad30714c2c5d7725c28655c5efe8b3a4010f9a39",
+    "605ad57220b3cf89e8789915d8d49631d0ca34e04d8f73f0219e93ea694544ca"
    ]
   },
   {
-   "titre": "Règles du temps",
-   "fichier": "regles-du-temps.html",
-   "sha256": "c68bab927671665c270d8e6b71435f899527a07fa9323c1a34340d7a2b612fd3",
+   "titre": "Guichet unique",
+   "fichier": "guichet-unique.html",
+   "sha256": "f4af34736a1f635710d75f1fb52b01b581568f4bf7d8d1be7decacf191674add",
    "anciens": [
-    "79f166f0e49b7210283ae14f2de7cbb34e810a51424b2448acf1c265ce8e2a6b"
+    "2c8cac2e820732921fa9c4258754bf0ce1944d631ae8187f191e8d5a75a5576b",
+    "6fa264dbca6b9ba255492ed0010328a79a83a2db959582a273ef3bce887e0583"
    ]
   },
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "35af25c5c46bd22c65109fe9611e9d0408491a6b2ac9f843affa8db750c4cc20",
+   "sha256": "424bf87113a1d3c1dc02f33b6f749ebb41f57b575555b92551e00fbcf8e258d8",
    "anciens": [
-    "c3ee74f481538e4f7fffda19b536959d7e343d46f2c4d698e5c7880906edfc55"
+    "c3ee74f481538e4f7fffda19b536959d7e343d46f2c4d698e5c7880906edfc55",
+    "35af25c5c46bd22c65109fe9611e9d0408491a6b2ac9f843affa8db750c4cc20"
    ]
   },
   {
    "titre": "Gérer la base",
    "fichier": "gerer-la-base.html",
-   "sha256": "477bd24c489eacde1990336dcd2844f802d82fbf827196757ac2ae3e929a17a9",
-   "anciens": []
+   "sha256": "a3c29615f09869c32b266f3cf5f932c920896fdebe8e6baf900227f05b2ca175",
+   "anciens": [
+    "477bd24c489eacde1990336dcd2844f802d82fbf827196757ac2ae3e929a17a9"
+   ]
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "43c25606146a0b792a0c54e68ca65286f19c910e9e3403599219ce512e0d005d",
+   "sha256": "97c09d9e1a7b906eefabccf69381dd4281bd6669ecceb67eeaf0263d21c8ef6f",
    "anciens": [
-    "7b891c490e10bcfd0ca9c69602205988e5a88f2c0758d1fad1ba6c96cb2d484a"
+    "7b891c490e10bcfd0ca9c69602205988e5a88f2c0758d1fad1ba6c96cb2d484a",
+    "43c25606146a0b792a0c54e68ca65286f19c910e9e3403599219ce512e0d005d"
    ]
   }
  ],
- "colonnes": {
-  "Reglages": [
-   "Regle",
-   "Cle",
-   "Valeur",
-   "Unite",
-   "Source",
-   "Sens",
-   "Adresse",
-   "Relu_le"
-  ],
-  "Services": [
-   "Nom",
-   "Debut",
-   "Fin",
-   "Remis_le",
-   "Feries",
-   "Semaines_a_poser",
-   "Exemple"
-  ],
-  "Postes": [
-   "Nom",
-   "Service",
-   "Exemple"
-  ],
-  "Horaires": [
-   "Nom",
-   "Service",
-   "Poste",
-   "Heures",
-   "Pause_comprise",
-   "Plages",
-   "Duree",
-   "Exemple"
-  ],
-  "Semaines_types": [
-   "Nom",
-   "Service",
-   "Nb_semaines",
-   "Heures_temps_plein",
-   "Exemple"
-  ],
-  "Agents": [
-   "Nom",
-   "Service",
-   "Statut",
-   "Temps",
-   "Postes",
-   "Arrivee",
-   "Depart",
-   "Heures_fixees",
-   "Annee",
-   "Jour_d_absence",
-   "Journees",
-   "Compte",
-   "A_faire",
-   "Prevues",
-   "Faites",
-   "Ecart",
-   "Situation",
-   "Explication",
-   "Dimanches",
-   "Jours_feries",
-   "Nuit",
-   "Alertes",
-   "Nb_alertes",
-   "Exemple"
-  ],
-  "Grille": [
-   "Libelle",
-   "Agent",
-   "Semaine_type",
-   "Lundi",
-   "Mardi",
-   "Mercredi",
-   "Jeudi",
-   "Vendredi",
-   "Samedi",
-   "Dimanche",
-   "Heures",
-   "Exemple"
-  ],
-  "Besoins": [
-   "Libelle",
-   "Semaine_type",
-   "Poste",
-   "Jours",
-   "Heures",
-   "Combien",
-   "Plages",
-   "Exemple"
-  ],
-  "Calendrier": [
-   "Libelle",
-   "Service",
-   "Lundi",
-   "Semaine_type",
-   "Manques",
-   "Nb_manques",
-   "Remplacants",
-   "Exemple"
-  ],
-  "Fermetures": [
-   "Pourquoi",
-   "Service",
-   "Jour_ferme",
-   "Exemple"
-  ],
-  "Absences": [
-   "Libelle",
-   "Agent",
-   "Nature",
-   "Du",
-   "Au",
-   "Jours_prevus",
-   "Exemple"
-  ],
-  "Changements": [
-   "Libelle",
-   "Agent",
-   "Jour",
-   "Horaire",
-   "Note_le",
-   "Avant",
-   "Depuis_la_remise",
-   "Exemple"
-  ],
-  "Equipe": [
-   "Fonction",
-   "Ne_sert_plus"
-  ],
-  "Controles_base": [
-   "Controle",
-   "Cle",
-   "Que_faire",
-   "Gravite",
-   "Constat",
-   "Nombre",
-   "Detail",
-   "Etat"
-  ],
-  "Entretien": [
-   "Geste",
-   "Pourquoi",
-   "Comment",
-   "Tous_les",
-   "Fonction",
-   "Suppleant",
-   "Fait_le",
-   "Prochaine_fois",
-   "Etat"
-  ]
+ "structure": {
+  "fichier": "structure.json",
+  "sha256": "d6a9c9693b42c7e0103b8d08274fad0d9970222bbabff7b57608369ad72fc3c2"
  }
 }

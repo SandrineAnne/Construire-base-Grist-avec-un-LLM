@@ -84,10 +84,10 @@ window.BASES = [
   "signe": "🏊",
   "titre": "Planning en temps annualisé",
   "essayer": [
-   "« Préparer la semaine » : deux créneaux sont à pourvoir, cliquer sur un remplaçant proposé",
-   "« Relevé d’un agent » : choisir l’agent 8, lire d’où viennent ses heures, puis imprimer",
-   "« Organiser l’année » : choisir une semaine type, cliquer sur une semaine, les heures de l’équipe changent",
-   "« Règles du temps » : passer le repos entre deux journées de 11 à 13 heures, les alertes suivent"
+   "« Planning d’un agent » : choisir l’agent 8, lire ses prochains jours, demander un congé",
+   "« Préparer la semaine » : répondre à une demande, puis choisir qui remplace sur un créneau à pourvoir",
+   "« Suivre les heures » : voir en un coup d’œil qui a des heures ou des congés à placer, copier le tableau",
+   "« Organiser l’année » : choisir une semaine type, glisser sur les semaines, les heures de l’équipe changent"
   ]
  },
  {

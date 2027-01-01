@@ -94,7 +94,7 @@ Méthode : `maintenance-base-en-service.md` et `evolution-sans-perte.md`. L'esse
 3. `scripts/reporter_evolutions.py` compare, simule, sauvegarde, applique, puis compte chaque ligne et chaque valeur. Il ne supprime ni ne renomme rien, et ne touche pas aux droits. D'abord sur une copie de la base en service.
 4. **« Refaire les droits »**, tour des profils, fiches refaites, version notée.
 
-**Les écrans seuls** se mettent à jour dans « Entretenir la base », par un propriétaire. L'adresse proposée est celle d'un dépôt public. Pour la tenir en interne : copier le dossier `ecrans/` de la base et son `versions.json` sur un serveur interne ou un GitLab, relire chaque version, écrire cette adresse dans la page. Un écran lit toute la base : ne prendre que d'une adresse de confiance.
+**Les écrans seuls** se mettent à jour dans « Entretenir la base », par un propriétaire. « Planning en temps annualisé » y met aussi à jour ses calculs, dans une base déjà remplie ([comment](maintenance-base-en-service.md)) : copier alors `structure.json` avec `versions.json`. L'adresse proposée est celle d'un dépôt public. Pour la tenir en interne : copier le dossier `ecrans/` de la base et son `versions.json` sur un serveur interne ou un GitLab, relire chaque version, écrire cette adresse dans la page. Un écran lit toute la base : ne prendre que d'une adresse de confiance.
 
 ## 8. En cas d'incident
 | Ce qu'on voit | D'abord | Ensuite |

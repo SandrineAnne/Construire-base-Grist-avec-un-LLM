@@ -1,8 +1,26 @@
 {
  "base": "Planning en temps annualisé (démo)",
- "version": "1.1.0",
+ "version": "1.2.0",
  "nouveautes": [
-  {"version": "1.1.0", "date": "2026-12-28", "dit": ["« Gérer la base » : qui a accès, avec quel profil, et ce qui doit évoluer.", "Les droits se posent en un clic, sans commande ni clé.", "Chacun peut noter un geste d'entretien fait ; seuls les gestionnaires et les responsables changent la liste."]},
+  {
+   "version": "1.2.0",
+   "date": "2027-01-01",
+   "dit": [
+    "Quatre règles corrigées : la valeur d’un jour de fractionnement, l’arrêt pendant un congé, les heures prévues et vérifiées, la journée d’absence.",
+    "L’agent a sa page : ses prochains jours, ses heures, ses congés. Il demande un congé ou signale des heures en deux gestes.",
+    "Le service répond en un clic, confirme les heures de la semaine passée, et voit les congés encore à poser.",
+    "Les écrans sont redessinés : toute l’année se lit en haut de la page, et chaque poste a sa couleur."
+   ]
+  },
+  {
+   "version": "1.1.0",
+   "date": "2026-12-28",
+   "dit": [
+    "« Gérer la base » : qui a accès, avec quel profil, et ce qui doit évoluer.",
+    "Les droits se posent en un clic, sans commande ni clé.",
+    "Chacun peut noter un geste d'entretien fait ; seuls les gestionnaires et les responsables changent la liste."
+   ]
+  },
   {
    "version": "1.0.0",
    "date": "2026-12-27",
@@ -11,14 +29,87 @@
  ],
  "resume": "Équipes au temps de travail annualisé : la semaine à tenir, qui peut remplacer, et le compte des heures de chacun, expliqué ligne par ligne.",
  "a_essayer": [
-  "« Préparer la semaine » : deux créneaux sont à pourvoir, cliquer sur un remplaçant proposé",
-  "« Relevé d’un agent » : choisir l’agent 8, lire d’où viennent ses heures, puis imprimer",
-  "« Organiser l’année » : choisir une semaine type, cliquer sur une semaine, les heures de l’équipe changent",
-  "« Règles du temps » : passer le repos entre deux journées de 11 à 13 heures, les alertes suivent"
+  "« Planning d’un agent » : choisir l’agent 8, lire ses prochains jours, demander un congé",
+  "« Préparer la semaine » : répondre à une demande, puis choisir qui remplace sur un créneau à pourvoir",
+  "« Suivre les heures » : voir en un coup d’œil qui a des heures ou des congés à placer, copier le tableau",
+  "« Organiser l’année » : choisir une semaine type, glisser sur les semaines, les heures de l’équipe changent"
  ],
  "mots_cles": ["temps annualisé", "1607 heures", "planning", "piscine", "office de tourisme", "ATSEM", "remplacement", "repos"],
- "droits": {"lecture": ["Agents", "Services", "Postes", "Horaires", "Semaines_types", "Grille", "Besoins"]},
- "equipe": ["Responsable du planning", "Suppléance du planning", "Ressources humaines", "Gestionnaire de la base"],
+ "mise_a_jour": {
+  "consigne": [
+   "Cette mise à jour se fait en deux temps, sans toucher à ce qui a été saisi.",
+   "D’abord, mettre à jour cette page, « Entretenir la base ».",
+   "Puis cliquer de nouveau sur « Chercher une mise à jour » : elle montrera les calculs corrigés et les nouveaux écrans, avant de les poser."
+  ],
+  "droits": "Avant de les refaire, donner le profil « Responsable » aux personnes qui tiennent le planning : un « Contributeur » y est maintenant un agent, qui demande et signale sans rien changer.",
+  "renomme": {"Inviter chacun à relire ses heures": "Remettre à chacun son relevé"},
+  "choix": [
+   {
+    "titre": "Compter un jour d’absence aux heures prévues ce jour-là",
+    "dit": "La base compte aujourd’hui 7 heures, le forfait. Il faut une délibération pour le retenir ; sans elle, ce sont les heures prévues au planning.",
+    "table": "Reglages",
+    "si": {"Cle": "absence_jour", "Valeur": 7},
+    "mettre": {"Valeur": 0}
+   },
+   {
+    "titre": "Noter comme vérifiées les semaines déjà passées",
+    "dit": "La base distingue maintenant les heures prévues et les heures vérifiées. Sans ce choix, chaque semaine passée attend d’être confirmée.",
+    "table": "Calendrier",
+    "vide": "Verifie_le",
+    "avant": {"Lundi": 7},
+    "mettre": {"Verifie_le": "aujourd’hui"}
+   }
+  ]
+ },
+ "droits": {
+  "lecture": ["Agents", "Services", "Postes", "Horaires", "Semaines_types", "Grille", "Besoins", "Calendrier", "Fermetures", "Absences", "Changements", "Evolutions"],
+  "perimetre": {
+   "table": "Agents",
+   "dit": "Sa ligne du planning",
+   "aide": "Pour un agent, choisir sa ligne : il ne voit alors que ses heures, ses congés et ses demandes. Laisser « Tout » lui montre ceux de toute l’équipe.",
+   "colonnes": {"Agents": "Ligne", "Grille": "Agent", "Absences": "Agent", "Changements": "Agent", "Demandes": "Agent"}
+  },
+  "reserve": {"Demandes": ["Reponse", "Repondu_le"]},
+  "fige": {"Demandes": {"colonne": "Reponse", "valeurs": ["Accepté", "Pas possible", "Vu ensemble"]}},
+  "cache": [
+   {"table": "Agents", "hors_perimetre": true},
+   {"table": "Grille", "hors_perimetre": true},
+   {"table": "Absences", "hors_perimetre": true},
+   {"table": "Changements", "hors_perimetre": true},
+   {"table": "Demandes", "hors_perimetre": true},
+   {"table": "Calendrier", "colonnes": ["Manques", "Remplacants"], "a": ["Contributeur"]},
+   {"table": "Signal", "a": ["Contributeur"]},
+   {"table": "Controles_base", "a": ["Contributeur"]},
+   {"table": "Evolutions", "a": ["Contributeur"]},
+   {"table": "Equipe", "a": ["Contributeur"]}
+  ],
+  "assume": {
+   "Agents.*": "Chaque ligne ne parle que de sa personne : ses heures, ses congés, ses repos.",
+   "Grille.*": "Chaque ligne ne parle que de sa personne.",
+   "Absences.*": "Chaque ligne ne parle que de sa personne.",
+   "Changements.*": "Chaque ligne ne parle que de sa personne.",
+   "Demandes.*": "Chaque ligne ne parle que de sa personne.",
+   "Signal.*": "Un nombre, qui dit seulement que quelque chose a changé.",
+   "Acces.Fonction": "Chacun ne lit que sa propre ligne d’accès.",
+   "Entretien.*": "Des gestes et des fonctions, sans personne.",
+   "Acces.Perimetre": "Chacun ne lit que sa propre ligne d’accès.",
+   "Semaines_types.Heures_temps_plein": "Une moyenne par modèle de semaine, sans personne.",
+   "Calendrier.Equipe": "Qui travaille et quand, sans dire pourquoi quelqu’un n’est pas là. Le service peut le couper dans « Règles du temps ».",
+   "Calendrier.Nb_manques": "Un nombre de postes à pourvoir, sans dire qui manque.",
+   "Calendrier.Manques": "Un agent est « contributeur » et ne la voit pas. Un « lecteur », la direction, suit l’équipe.",
+   "Calendrier.Remplacants": "Un agent est « contributeur » et ne la voit pas. Un « lecteur », la direction, suit l’équipe."
+  },
+  "roles": "Contributeur : un agent, qui lit son planning et envoie ses demandes. Responsable : tient le planning ou les ressources humaines. Lecteur : la direction. Gestionnaire : ouvre les accès et tient la base.",
+  "profils": {"Suppléance du planning": "Responsable", "Ressources humaines": "Responsable"},
+  "acces": [
+   {"Courriel": "agent-2@exemple.fr", "Profil": "Contributeur", "Fonction": "Agent", "Perimetre": "Agent 2"}
+  ]
+ },
+ "equipe": ["Responsable du planning", "Suppléance du planning", "Ressources humaines", "Gestionnaire de la base", "Agent"],
+ "evolutions": [
+  {"Demande": "Prévenir par courriel quand un congé est accepté", "Precision": "Agent 5 : congé du 8 au 14, accepté.", "Fonction": "Responsable du planning", "Demandee_le": "J-12", "Etat": "Retenue", "Suite": "À voir avec le service informatique."},
+  {"Demande": "Voir deux semaines côte à côte", "Fonction": "Agent", "Demandee_le": "J-3", "Etat": "À étudier"}
+ ],
  "tables": [
   {
    "id": "Reglages",
@@ -123,30 +214,37 @@
     {"id": "Arrivee", "libelle": "Contrat à partir du", "type": "Date"},
     {"id": "Depart", "libelle": "Contrat jusqu'au", "type": "Date"},
     {"id": "Heures_fixees", "libelle": "Heures à faire, si le service les fixe", "type": "Numeric"},
+    {"id": "Conges_fixes", "libelle": "Droits à congé, si le service les fixe", "type": "Numeric"},
+    {
+     "id": "Reels",
+     "libelle": "Heures réelles, par jour",
+     "type": "Any",
+     "formule": "# Les heures réellement faites, notées après coup : elles remplacent celles de l’horaire.\nreturn {x.Jour: x.Plages_faites for x in Changements.lookupRecords(Agent=$id) if x.Plages_faites}"
+    },
     {
      "id": "Annee",
      "libelle": "L'année, un code par jour",
      "type": "Text",
      "description": "T travail, R repos, C congé, A absence, F fermé, H hors contrat. Le nombre est le numéro de l'horaire ; * : journée changée.",
-     "formule": "# Un code par jour, à partir du lundi de la première semaine. Ordre des règles : contrat, jour fermé, congé ou absence, journée changée, semaine type.\ns = $Service\nif not s.Debut:\n  return \"\"\nnoms = (\"Lundi\", \"Mardi\", \"Mercredi\", \"Jeudi\", \"Vendredi\", \"Samedi\", \"Dimanche\")\ngrille = {g.Semaine_type.id: g for g in Grille.lookupRecords(Agent=$id)}\nsemaines = {c.Lundi: c.Semaine_type.id for c in Calendrier.lookupRecords(Service=s.id)}\nfermes = set(f.Jour_ferme for f in Fermetures.lookupRecords(Service=s.id))\nchange = {c.Jour: c.Horaire.id for c in sorted(Changements.lookupRecords(Agent=$id), key=lambda c: c.id)}\nabsent = [(a.Du, a.Au or a.Du, \"C\" if a.Nature == \"Congé\" else \"A\") for a in Absences.lookupRecords(Agent=$id) if a.Du]\nr, jour = [], s.Debut - datetime.timedelta(days=s.Debut.weekday())\nwhile jour <= s.Fin or jour.weekday():\n  g = grille.get(semaines.get(jour - datetime.timedelta(days=jour.weekday())))\n  modele = getattr(g, noms[jour.weekday()]).id if g else 0\n  h = change.get(jour, modele)\n  if ($Arrivee and jour < $Arrivee) or ($Depart and jour > $Depart):\n    r.append(\"H\")\n  elif jour in fermes:\n    r.append(\"F\")\n  else:\n    code = next((n for du, au, n in absent if du <= jour <= au), \"T\" if h else \"R\")\n    r.append(\"%s%s%s\" % (code, h or \"\", \"*\" if h != modele else \"\"))\n  jour += datetime.timedelta(days=1)\nreturn \" \".join(r)"
+     "formule": "# Un code par jour, à partir du lundi de la première semaine. Ordre des règles : contrat, jour fermé, absence, congé, journée changée, semaine type.\n# Une absence l’emporte sur un congé posé aux mêmes dates : le congé reste à prendre (décret n° 85-1250, article 5-1). Un congé posé pendant une fermeture compte, sauf un jour férié.\ns = $Service\nif not s.Debut:\n  return \"\"\nnoms = (\"Lundi\", \"Mardi\", \"Mercredi\", \"Jeudi\", \"Vendredi\", \"Samedi\", \"Dimanche\")\ngrille = {g.Semaine_type.id: g for g in Grille.lookupRecords(Agent=$id)}\nsemaines = {c.Lundi: c.Semaine_type.id for c in Calendrier.lookupRecords(Service=s.id)}\nfermes = set(f.Jour_ferme for f in Fermetures.lookupRecords(Service=s.id))\nchange = {c.Jour: c.Horaire.id for c in sorted(Changements.lookupRecords(Agent=$id), key=lambda c: c.id)}\nabsent = [(a.Du, a.Au or a.Du, \"C\" if a.Nature == \"Congé\" else \"A\") for a in Absences.lookupRecords(Agent=$id) if a.Du]\nferies = set(l[:10] for l in (s.Feries or \"\").split(\"\\n\"))\nr, jour = [], s.Debut - datetime.timedelta(days=s.Debut.weekday())\nwhile jour <= s.Fin or jour.weekday():\n  g = grille.get(semaines.get(jour - datetime.timedelta(days=jour.weekday())))\n  modele = getattr(g, noms[jour.weekday()]).id if g else 0\n  h = change.get(jour, modele)\n  partis = set(n for du, au, n in absent if du <= jour <= au)\n  if ($Arrivee and jour < $Arrivee) or ($Depart and jour > $Depart):\n    r.append(\"H\")\n  elif jour in fermes and (partis != {\"C\"} or jour.isoformat() in feries):\n    r.append(\"F\")\n  else:\n    code = \"A\" if \"A\" in partis else \"C\" if partis else \"T\" if h else \"R\"\n    r.append(\"%s%s%s\" % (code, h or \"\", \"*\" if h != modele else \"\"))\n  jour += datetime.timedelta(days=1)\nreturn \" \".join(r)"
     },
     {
      "id": "Jour_d_absence",
      "libelle": "Heures d'un jour d'absence",
      "type": "Numeric",
-     "formule": "# Ce que compte un jour d'absence : le forfait à temps complet ; à temps partiel, la durée moyenne des journées de la personne. Forfait à 0 : les heures prévues ce jour-là.\nforfait = Reglages.lookupOne(Cle=\"absence_jour\").Valeur or 0\ns = $Service\nif not forfait or ($Temps or 100) >= 100 or not (s.Debut and $Annee):\n  return forfait\nduree = {h.id: h.Duree or 0 for h in Horaires.all}\npremier = s.Debut - datetime.timedelta(days=s.Debut.weekday())\nt = [duree.get(int(c[1:].rstrip(\"*\") or 0), 0) for i, c in enumerate($Annee.split()) if c[0] in \"TA\" and len(c) > 1 and s.Debut <= premier + datetime.timedelta(days=i) <= s.Fin]\nreturn math.floor(sum(t) / len(t) * 10 + 0.5) / 10 if t else forfait * $Temps / 100.0"
+     "formule": "# Ce que compte un jour d'absence. 0 : les heures prévues ce jour-là. Forfait, si la délibération le prévoit : 7 h à temps complet ; à temps partiel, la durée moyenne des journées de la personne.\n# Droit privé : la durée moyenne, sauf accord plus favorable (Cour de cassation, 3 juin 2026, n° 24-19.545).\ns, forfait = $Service, Reglages.lookupOne(Cle=\"absence_jour\").Valeur or 0\naccord = Reglages.lookupOne(Cle=\"absence_prive\")\nif $Statut == \"Droit privé\" and accord:\n  forfait = (forfait or 7) if accord.Valeur else 0\nif not forfait or ($Temps or 100) >= 100 or not (s.Debut and $Annee):\n  return forfait\nduree = {h.id: h.Duree or 0 for h in Horaires.all}\nreels = {j: sum(b - a for a, b in p) for j, p in ($Reels or {}).items()}\npremier = s.Debut - datetime.timedelta(days=s.Debut.weekday())\nt = []\nfor i, c in enumerate($Annee.split()):\n  jour = premier + datetime.timedelta(days=i)\n  if c[0] in \"TA\" and len(c) > 1 and s.Debut <= jour <= s.Fin:\n    t.append(reels[jour] if c[0] == \"T\" and jour in reels else duree.get(int(c[1:].rstrip(\"*\") or 0), 0))\nreturn math.floor(sum(t) / len(t) * 10 + 0.5) / 10 if t else forfait * $Temps / 100.0"
     },
     {
      "id": "Journees",
      "libelle": "L'année, prête à calculer",
      "type": "Any",
-     "formule": "# La même année, prête à calculer : (date, code, horaire, heures comptées, dans l'année de décompte).\ns = $Service\nif not (s.Debut and $Annee):\n  return []\nduree = {h.id: h.Duree or 0 for h in Horaires.all}\nr, jour = [], s.Debut - datetime.timedelta(days=s.Debut.weekday())\nfor code in $Annee.split():\n  h = int(code[1:].rstrip(\"*\") or 0)\n  t = duree.get(h, 0)\n  r.append((jour, code[0], h, t if code[0] == \"T\" else ($Jour_d_absence or t) if code[0] == \"A\" and h else 0, s.Debut <= jour <= s.Fin))\n  jour += datetime.timedelta(days=1)\nreturn r"
+     "formule": "# La même année, prête à calculer : (date, code, horaire, heures comptées, dans l'année de décompte).\ns = $Service\nif not (s.Debut and $Annee):\n  return []\nduree = {h.id: h.Duree or 0 for h in Horaires.all}\nreels = {j: sum(b - a for a, b in p) for j, p in ($Reels or {}).items()}\nr, jour = [], s.Debut - datetime.timedelta(days=s.Debut.weekday())\nfor code in $Annee.split():\n  h = int(code[1:].rstrip(\"*\") or 0)\n  t = reels[jour] if code[0] == \"T\" and jour in reels else duree.get(h, 0)\n  r.append((jour, code[0], h, t if code[0] == \"T\" else ($Jour_d_absence or t) if code[0] == \"A\" and h else 0, s.Debut <= jour <= s.Fin))\n  jour += datetime.timedelta(days=1)\nreturn r"
     },
     {
      "id": "Compte",
      "libelle": "Le compte en nombres",
      "type": "Any",
-     "formule": "# Toute l'année en quelques nombres : ce qui est à faire, et ce que le planning contient.\ns = $Service\nif not s.Debut:\n  return {}\nr = {x.Cle: x.Valeur or 0 for x in Reglages.all}\nprive, temps = $Statut == \"Droit privé\", ($Temps or 0) / 100.0\narrondi = lambda x: math.floor(x * 10 + 0.5) / 10\nplages = {h.id: h.Plages or [] for h in Horaires.all}\nferies = set(l[:10] for l in (s.Feries or \"\").split(\"\\n\"))\nsoir, matin = (21, 6) if prive else (22, 7)\nj = [(d, c, h, n) for d, c, h, n, dedans in ($Journees or []) if dedans]\ntravail = [x for x in j if x[1] == \"T\"]\nabsence = [x for x in j if x[1] == \"A\" and x[2]]\nconge = [x for x in j if x[1] == \"C\" and x[2]]\nhiver = sum(1 for x in conge if not 5 <= x[0].month <= 10)\ntotal = (s.Fin - s.Debut).days + 1\ncontrat = max(0, (min(s.Fin, $Depart or s.Fin) - max(s.Debut, $Arrivee or s.Debut)).days + 1)\nfraction = 0 if prive or not r.get(\"fractionnement\") else 2 if hiver >= 8 else 1 if hiver >= 5 else 0\nplein = arrondi(r.get(\"annee\", 1607) * temps * contrat / total)\nreturn {\n  \"a_faire\": $Heures_fixees or arrondi(plein - fraction * 7 * temps), \"annee\": r.get(\"annee\", 1607), \"temps\": r.get(\"annee\", 1607) * temps, \"plein\": plein, \"contrat\": contrat, \"total\": total, \"fraction\": fraction, \"hiver\": hiver,\n  \"jours\": len(travail), \"heures\": sum(x[3] for x in travail), \"jours_absence\": len(absence), \"heures_absence\": sum(x[3] for x in absence), \"jours_conge\": len(conge),\n  \"dimanches\": sum(x[3] for x in travail if x[0].weekday() == 6), \"nb_dimanches\": sum(1 for x in travail if x[0].weekday() == 6),\n  \"feries\": sum(x[3] for x in travail if x[0].isoformat() in feries), \"nb_feries\": sum(1 for x in travail if x[0].isoformat() in feries),\n  \"nuit\": sum(max(0, b - max(a, soir)) + max(0, min(b, matin) - a) for x in travail for a, b in plages.get(x[2], []))}"
+     "formule": "# Toute l'année en quelques nombres : ce qui est à faire, et ce que le planning contient.\ns = $Service\nif not s.Debut:\n  return {}\nr = {x.Cle: x.Valeur or 0 for x in Reglages.all}\nprive, temps = $Statut == \"Droit privé\", ($Temps or 0) / 100.0\narrondi = lambda x: math.floor(x * 10 + 0.5) / 10\nplages, reels = {h.id: h.Plages or [] for h in Horaires.all}, $Reels or {}\nduree = {h: sum(b - a for a, b in p) for h, p in plages.items()}\nferies = set(l[:10] for l in (s.Feries or \"\").split(\"\\n\"))\nsoir, matin = (21, 6) if prive else (22, 7)\nj = [(d, c, h, n) for d, c, h, n, dedans in ($Journees or []) if dedans]\ntravail = [x for x in j if x[1] == \"T\"]\nabsence = [x for x in j if x[1] == \"A\" and x[2]]\n# Combien de jours par semaine, en moyenne, sur les semaines où la personne travaille : c'est la base des droits à congé (décret n° 85-1250, article 1).\nnoms = (\"Lundi\", \"Mardi\", \"Mercredi\", \"Jeudi\", \"Vendredi\", \"Samedi\", \"Dimanche\")\ngrille = {g.Semaine_type.id: sum(1 for n in noms if getattr(g, n).id) for g in Grille.lookupRecords(Agent=$id)}\ndebut, fin = max(s.Debut, $Arrivee or s.Debut), min(s.Fin, $Depart or s.Fin)\nsemaines = {x.Lundi: grille.get(x.Semaine_type.id, 0) for x in Calendrier.lookupRecords(Service=s.id) if x.Lundi and x.Lundi <= s.Fin and x.Lundi + datetime.timedelta(days=6) >= s.Debut}\npleines = [n for l, n in semaines.items() if n and l <= fin and l + datetime.timedelta(days=6) >= debut]\npar_semaine = sum(pleines) / float(len(pleines)) if pleines else 0\n# Les jours de congé : ceux qui étaient au planning ; sur une semaine sans travail, une semaine habituelle. Un congé recouvert par une absence reste à prendre.\nen_conge = [(x.Du, x.Au or x.Du) for x in Absences.lookupRecords(Agent=$id, Nature=\"Congé\") if x.Du]\nconge, a_reporter, vides = [], 0, {}\nfor x in j:\n  lundi, compte = x[0] - datetime.timedelta(days=x[0].weekday()), bool(x[2])\n  reporte = x[1] == \"A\" and any(du <= x[0] <= au for du, au in en_conge)\n  if x[1] != \"C\" and not reporte:\n    continue\n  if not compte and x[0].weekday() < 5 and not semaines.get(lundi) and vides.get(lundi, 0) < math.floor(par_semaine + 0.5):\n    vides[lundi], compte = vides.get(lundi, 0) + 1, True\n  if compte and reporte:\n    a_reporter += 1\n  elif compte:\n    conge.append(x)\nhiver = sum(1 for x in conge if not 5 <= x[0].month <= 10)\n# Un jour de congé, ou de fractionnement, vaut la durée moyenne des journées de la personne, à la minute près (Conseil d'État, 4 décembre 2023, n° 457244).\npleins = [x[3] if x[1] == \"T\" else duree.get(x[2], 0) for x in travail + absence]\nvaleur = math.floor((sum(pleins) / len(pleins) if pleins else 7 * temps) * 60 + 0.5) / 60.0\ntotal = (s.Fin - s.Debut).days + 1\ncontrat = max(0, (min(s.Fin, $Depart or s.Fin) - max(s.Debut, $Arrivee or s.Debut)).days + 1)\ndroits = $Conges_fixes if $Conges_fixes else math.ceil(10 * par_semaine * contrat / total - 1e-6) / 2.0\nfraction = 0 if prive or not r.get(\"fractionnement\") else 2 if hiver >= 8 else 1 if hiver >= 5 else 0\nplein = arrondi(r.get(\"annee\", 1607) * temps * contrat / total)\nreturn {\n  \"a_faire\": $Heures_fixees or math.floor((plein - fraction * valeur) * 60 + 0.5) / 60.0, \"annee\": r.get(\"annee\", 1607), \"temps\": r.get(\"annee\", 1607) * temps, \"plein\": plein, \"contrat\": contrat, \"total\": total, \"fraction\": fraction, \"hiver\": hiver,\n  \"jours\": len(travail), \"heures\": sum(x[3] for x in travail), \"jours_absence\": len(absence), \"heures_absence\": sum(x[3] for x in absence), \"jours_conge\": len(conge), \"a_reporter\": a_reporter, \"valeur\": valeur, \"droits\": droits + fraction, \"a_poser\": max(0, droits + fraction - len(conge)) if pleins else 0,\n  \"dimanches\": sum(x[3] for x in travail if x[0].weekday() == 6), \"nb_dimanches\": sum(1 for x in travail if x[0].weekday() == 6),\n  \"feries\": sum(x[3] for x in travail if x[0].isoformat() in feries), \"nb_feries\": sum(1 for x in travail if x[0].isoformat() in feries),\n  \"nuit\": sum(max(0, b - max(a, soir)) + max(0, min(b, matin) - a) for x in travail for a, b in reels.get(x[0], plages.get(x[2], [])))}"
     },
     {"id": "A_faire", "libelle": "Heures à faire", "type": "Numeric", "formule": "($Compte or {}).get(\"a_faire\", 0)"},
     {
@@ -157,24 +255,35 @@
     },
     {
      "id": "Faites",
-     "libelle": "Heures jusqu'à hier",
+     "libelle": "Heures prévues jusqu'à hier",
      "type": "Numeric",
      "formule": "sum(n for d, code, h, n, dedans in ($Journees or []) if dedans and d < TODAY())"
     },
+    {
+     "id": "Verifiees",
+     "libelle": "Dont vérifiées par le service",
+     "type": "Numeric",
+     "formule": "# Les semaines que le service a relues, une fois passées.\nvues = set(x.Lundi for x in Calendrier.lookupRecords(Service=$Service.id) if x.Verifie_le)\nreturn sum(n for d, code, h, n, dedans in ($Journees or []) if dedans and d < TODAY() and d - datetime.timedelta(days=d.weekday()) in vues)"
+    },
+    {"id": "Conges_droits", "libelle": "Droits à congé, en jours", "type": "Numeric", "formule": "($Compte or {}).get(\"droits\", 0)"},
+    {"id": "Conges_poses", "libelle": "Jours de congé posés", "type": "Numeric", "formule": "($Compte or {}).get(\"jours_conge\", 0)"},
+    {"id": "Conges_a_poser", "libelle": "Jours de congé à poser", "type": "Numeric", "formule": "($Compte or {}).get(\"a_poser\", 0)"},
+    {"id": "Conges_a_reporter", "libelle": "Jours de congé à reporter", "type": "Numeric", "formule": "($Compte or {}).get(\"a_reporter\", 0)"},
+    {"id": "Valeur_jour", "libelle": "Ce que vaut un jour de congé", "type": "Numeric", "formule": "($Compte or {}).get(\"valeur\", 0)"},
     {"id": "Ecart", "libelle": "Écart", "type": "Numeric", "formule": "round($Prevues - $A_faire, 2)"},
     {
      "id": "Situation",
      "libelle": "Situation",
      "type": "Choice",
-     "choix": ["Heures en trop", "Heures à placer", "Équilibré"],
-     "couleurs": {"Heures en trop": "rouge", "Heures à placer": "orange", "Équilibré": "vert"},
-     "formule": "marge = Reglages.lookupOne(Cle=\"tolerance\").Valeur or 0\nreturn \"Heures en trop\" if $Ecart > marge else \"Heures à placer\" if $Ecart < -marge else \"Équilibré\""
+     "choix": ["Heures en trop", "Heures à placer", "Congés à poser", "Équilibré"],
+     "couleurs": {"Heures en trop": "rouge", "Heures à placer": "orange", "Congés à poser": "bleu", "Équilibré": "vert"},
+     "formule": "# Des heures en trop qui viennent de congés pas encore posés sont dites comme telles : ce ne sont pas des heures supplémentaires (Conseil d'État, 29 octobre 2026, n° 503170).\nmarge = Reglages.lookupOne(Cle=\"tolerance\").Valeur or 0\nnet = $Ecart - max(0, min($Ecart, $Conges_a_poser * $Valeur_jour))\nreturn \"Heures en trop\" if net > marge else \"Congés à poser\" if $Ecart > marge else \"Heures à placer\" if $Ecart < -marge else \"Équilibré\""
     },
     {
      "id": "Explication",
      "libelle": "Le compteur expliqué",
      "type": "Text",
-     "formule": "# Le compteur, ligne par ligne : sens | texte | heures | précision. Les lignes de chaque sens s'additionnent et retombent sur le total.\nc = $Compte\nif not c:\n  return \"\"\nL, pl = [], lambda n, un, des: \"%d %s\" % (n, des if n > 1 else un)\nif $Heures_fixees:\n  L.append((\"À faire\", \"Valeur fixée par le service\", c[\"a_faire\"], \"Saisie à la main : elle remplace le calcul.\"))\nelse:\n  L.append((\"À faire\", \"Une année à temps complet\", c[\"annee\"], \"Les congés, les jours fériés et les week-ends en sont déjà retirés.\"))\n  if $Temps < 100:\n    L.append((\"À faire\", (\"Temps de travail de %g %%\" % $Temps).replace(\".\", \",\"), c[\"temps\"] - c[\"annee\"], \"\"))\n  if c[\"contrat\"] < c[\"total\"]:\n    L.append((\"À faire\", \"Contrat de %d jours sur %d\" % (c[\"contrat\"], c[\"total\"]), c[\"plein\"] - c[\"temps\"], \"\"))\n  if c[\"fraction\"]:\n    L.append((\"À faire\", pl(c[\"fraction\"], \"jour\", \"jours\") + \" de fractionnement\", c[\"a_faire\"] - c[\"plein\"], \"%d jours de congé pris hors de la période du 1er mai au 31 octobre donnent droit à %s de plus.\" % (c[\"hiver\"], pl(c[\"fraction\"], \"jour\", \"jours\"))))\nL.append((\"Au planning\", pl(c[\"jours\"], \"jour\", \"jours\") + \" de travail\", c[\"heures\"], \"\"))\nif c[\"jours_absence\"]:\n  L.append((\"Au planning\", pl(c[\"jours_absence\"], \"jour\", \"jours\") + \" d’absence\", c[\"heures_absence\"], (\"Chaque jour prévu au planning compte %g h, que la journée prévue soit longue ou courte.\" % $Jour_d_absence).replace(\".\", \",\", 1) if $Jour_d_absence else \"Chaque jour compte pour les heures qui étaient prévues.\"))\nif c[\"jours_conge\"]:\n  L.append((\"Au planning\", pl(c[\"jours_conge\"], \"jour\", \"jours\") + \" de congé\", 0, \"Ils ne comptent pas ici : ils sont déjà retirés des heures à faire.\"))\nreturn \"\\n\".join(\"%s | %s | %s | %s\" % (a, b, round(n, 2), d) for a, b, n, d in L)"
+     "formule": "# Le compteur, ligne par ligne : sens | texte | heures | précision. Les lignes de chaque sens s'additionnent et retombent sur le total.\nc = $Compte\nif not c:\n  return \"\"\nL, pl = [], lambda n, un, des: \"%d %s\" % (n, des if n > 1 else un)\nif $Heures_fixees:\n  L.append((\"À faire\", \"Valeur fixée par le service\", c[\"a_faire\"], \"Saisie à la main : elle remplace le calcul.\"))\nelse:\n  L.append((\"À faire\", \"Une année à temps complet\", c[\"annee\"], \"Les congés, les jours fériés et les week-ends en sont déjà retirés.\"))\n  if $Temps < 100:\n    L.append((\"À faire\", (\"Temps de travail de %g %%\" % $Temps).replace(\".\", \",\"), c[\"temps\"] - c[\"annee\"], \"\"))\n  if c[\"contrat\"] < c[\"total\"]:\n    L.append((\"À faire\", \"Contrat de %d jours sur %d\" % (c[\"contrat\"], c[\"total\"]), c[\"plein\"] - c[\"temps\"], \"\"))\n  if c[\"fraction\"]:\n    L.append((\"À faire\", pl(c[\"fraction\"], \"jour\", \"jours\") + \" de fractionnement\", c[\"a_faire\"] - c[\"plein\"], \"%d jours de congé pris hors de la période du 1er mai au 31 octobre donnent droit à %s de plus. Un jour vaut %s, la durée moyenne des journées de cette personne.\" % (c[\"hiver\"], pl(c[\"fraction\"], \"jour\", \"jours\"), \"%d h %02d\" % divmod(int(round(c[\"valeur\"] * 60)), 60) if round(c[\"valeur\"] * 60) % 60 else \"%d h\" % round(c[\"valeur\"]))))\nL.append((\"Au planning\", pl(c[\"jours\"], \"jour\", \"jours\") + \" de travail\", c[\"heures\"], \"\"))\nif c[\"jours_absence\"]:\n  L.append((\"Au planning\", pl(c[\"jours_absence\"], \"jour\", \"jours\") + \" d’absence\", c[\"heures_absence\"], (\"Chaque jour prévu au planning compte %g h, que la journée prévue soit longue ou courte.\" % $Jour_d_absence).replace(\".\", \",\", 1) if $Jour_d_absence else \"Chaque jour compte pour les heures qui étaient prévues.\"))\nif c[\"jours_conge\"]:\n  L.append((\"Au planning\", pl(c[\"jours_conge\"], \"jour\", \"jours\") + \" de congé\", 0, \"Ils ne comptent pas ici : ils sont déjà retirés des heures à faire.\"))\nreturn \"\\n\".join(\"%s | %s | %s | %s\" % (a, b, round(n, 2), d) for a, b, n, d in L)"
     },
     {"id": "Dimanches", "libelle": "Heures de dimanche", "type": "Numeric", "formule": "($Compte or {}).get(\"dimanches\", 0)"},
     {"id": "Jours_feries", "libelle": "Heures de jour férié", "type": "Numeric", "formule": "($Compte or {}).get(\"feries\", 0)"},
@@ -183,14 +292,15 @@
      "id": "Alertes",
      "libelle": "Repos et durées à revoir",
      "type": "Text",
-     "formule": "# --- la règle des repos et des durées, la même dans « Agents » et dans « Calendrier »\nr = {x.Cle: x.Valeur or 0 for x in Reglages.all}\ndef ecrit(h):\n  m = int(round(abs(h) * 60))\n  return \"%d h\" % (m // 60) + (\" %02d\" % (m % 60) if m % 60 else \"\")\ndef controle(plan, i, prive):\n  # plan : un élément par jour, None ou (plages, pause comprise) ; i : la place du lundi. Rend (règle, place du jour ou None, texte).\n  vus, total, etendue = [], 0, 24 - r[\"repos\"] if prive else r[\"amplitude\"]\n  jour = lambda k: plan[k] if 0 <= k < len(plan) else None\n  for k in range(i, i + 7):\n    if not jour(k):\n      continue\n    p, pause = jour(k)\n    t, suite, longue, fin = sum(b - a for a, b in p), 0, 0, None\n    total += t\n    for a, b in p:\n      suite = suite + b - a if fin is not None and a - fin < 0.33 else b - a\n      longue, fin = max(longue, suite), b\n    if t > r[\"jour_max\"]:\n      vus.append((\"jour_max\", k, \"%s de travail dans la journée, %s au plus\" % (ecrit(t), ecrit(r[\"jour_max\"]))))\n    if p[-1][1] - p[0][0] > etendue:\n      vus.append((\"amplitude\", k, \"journée étalée sur %s, %s au plus\" % (ecrit(p[-1][1] - p[0][0]), ecrit(etendue))))\n    if longue >= r[\"pause_apres\"] and not pause:\n      vus.append((\"pause\", k, \"%s d’affilée sans pause de 20 minutes\" % ecrit(longue)))\n    if jour(k - 1) and 24 - jour(k - 1)[0][-1][1] + p[0][0] < r[\"repos\"]:\n      vus.append((\"repos\", k, \"%s de repos depuis la veille, %s au moins\" % (ecrit(24 - jour(k - 1)[0][-1][1] + p[0][0]), ecrit(r[\"repos\"]))))\n  if not total:\n    return vus\n  if total > r[\"semaine_max\"]:\n    vus.append((\"semaine_max\", None, \"%s dans la semaine, %s au plus\" % (ecrit(total), ecrit(r[\"semaine_max\"]))))\n  bornes = [(-10000, -168)] + [(q * 24 + jour(i + q)[0][0][0], q * 24 + jour(i + q)[0][-1][1]) for q in range(-7, 14) if jour(i + q)] + [(336, 10000)]\n  if not any(b[0] - a[1] >= r[\"repos_semaine\"] and min(b[0], 168) - max(a[1], 0) >= 24 for a, b in zip(bornes, bornes[1:])):\n    vus.append((\"repos_semaine\", None, \"pas de repos de %s de suite dans la semaine\" % ecrit(r[\"repos_semaine\"])))\n  if prive and r[\"repos_suite_prive\"] > 1 and not any(not jour(i + q) and not jour(i + q + 1) for q in range(-1, 7)):\n    vus.append((\"repos_suite_prive\", None, \"pas de repos de deux jours de suite (droit privé, selon la convention)\"))\n  return vus\n# --- fin de la règle\nif not $Journees:\n  return \"\"\nhoraire = {h.id: (h.Plages, h.Pause_comprise) for h in Horaires.all if h.Plages}\nJ, prive, L, passees = $Journees, $Statut == \"Droit privé\", [], []\nplan = [horaire.get(x[2]) if x[1] == \"T\" else None for x in J]\nfor i in range(0, len(J), 7):\n  lundi = J[i][0].isoformat()\n  L += [\"%s | %s | %s | %s\" % (J[k][0].isoformat() if k is not None else lundi, \"semaine\" if k is None else \"jour\", cle, texte) for cle, k, texte in controle(plan, i, prive)]\n  # moyenne sur douze semaines : une semaine entière de congé ou d'absence est sautée, la période remonte plus loin\n  heures = sum(b - a for p in plan[i:i + 7] if p for a, b in p[0])\n  if heures or not any(x[1] in \"CA\" for x in J[i:i + 7]):\n    passees = (passees + [heures])[-12:]\n    if heures and len(passees) == 12 and sum(passees) / 12.0 > r[\"moyenne\"]:\n      L.append(\"%s | semaine | moyenne | %s en moyenne sur 12 semaines, %s au plus\" % (lundi, ecrit(sum(passees) / 12.0), ecrit(r[\"moyenne\"])))\nreturn \"\\n\".join(L)"
+     "formule": "# --- la règle des repos et des durées, la même dans « Agents » et dans « Calendrier »\nr = {x.Cle: x.Valeur or 0 for x in Reglages.all}\ndef ecrit(h):\n  m = int(round(abs(h) * 60))\n  return \"%d h\" % (m // 60) + (\" %02d\" % (m % 60) if m % 60 else \"\")\ndef controle(plan, i, prive):\n  # plan : un élément par jour, None ou (plages, pause comprise) ; i : la place du lundi. Rend (règle, place du jour ou None, texte).\n  vus, total, etendue = [], 0, 24 - r[\"repos\"] if prive else r[\"amplitude\"]\n  jour = lambda k: plan[k] if 0 <= k < len(plan) else None\n  for k in range(i, i + 7):\n    if not jour(k):\n      continue\n    p, pause = jour(k)\n    t, suite, longue, fin = sum(b - a for a, b in p), 0, 0, None\n    total += t\n    for a, b in p:\n      suite = suite + b - a if fin is not None and a - fin < 0.33 else b - a\n      longue, fin = max(longue, suite), b\n    if t > r[\"jour_max\"]:\n      vus.append((\"jour_max\", k, \"%s de travail dans la journée, %s au plus\" % (ecrit(t), ecrit(r[\"jour_max\"]))))\n    if p[-1][1] - p[0][0] > etendue:\n      vus.append((\"amplitude\", k, \"journée étalée sur %s, %s au plus\" % (ecrit(p[-1][1] - p[0][0]), ecrit(etendue))))\n    if longue >= r[\"pause_apres\"] and not pause:\n      vus.append((\"pause\", k, \"%s d’affilée sans pause de 20 minutes\" % ecrit(longue)))\n    if jour(k - 1) and 24 - jour(k - 1)[0][-1][1] + p[0][0] < r[\"repos\"]:\n      vus.append((\"repos\", k, \"%s de repos depuis la veille, %s au moins\" % (ecrit(24 - jour(k - 1)[0][-1][1] + p[0][0]), ecrit(r[\"repos\"]))))\n  if not total:\n    return vus\n  if total > r[\"semaine_max\"]:\n    vus.append((\"semaine_max\", None, \"%s dans la semaine, %s au plus\" % (ecrit(total), ecrit(r[\"semaine_max\"]))))\n  bornes = [(-10000, -168)] + [(q * 24 + jour(i + q)[0][0][0], q * 24 + jour(i + q)[0][-1][1]) for q in range(-7, 14) if jour(i + q)] + [(336, 10000)]\n  if not any(b[0] - a[1] >= r[\"repos_semaine\"] and min(b[0], 168) - max(a[1], 0) >= 24 for a, b in zip(bornes, bornes[1:])):\n    vus.append((\"repos_semaine\", None, \"pas de repos de %s de suite dans la semaine\" % ecrit(r[\"repos_semaine\"])))\n  if prive and r[\"repos_suite_prive\"] > 1 and not any(not jour(i + q) and not jour(i + q + 1) for q in range(-1, 7)):\n    vus.append((\"repos_suite_prive\", None, \"pas de repos de deux jours de suite (droit privé, selon la convention)\"))\n  return vus\n# --- fin de la règle\nif not $Journees:\n  return \"\"\nhoraire = {h.id: (h.Plages, h.Pause_comprise) for h in Horaires.all if h.Plages}\nJ, prive, L, passees, reels = $Journees, $Statut == \"Droit privé\", [], [], $Reels or {}\nplan = [None if x[1] != \"T\" else (reels[x[0]], horaire.get(x[2], (None, False))[1]) if x[0] in reels else horaire.get(x[2]) for x in J]\n# agents publics : pas plus de 31 jours de suite en congé, week-ends et jours fermés compris (décret n° 85-1250, article 4)\nif r.get(\"conge_max\") and not prive:\n  debut = dernier = None\n  for x in J + [(None, \"T\", 0, 0, True)]:\n    if x[1] == \"C\" and x[4]:\n      debut, dernier = debut or x[0], x[0]\n    elif debut and (x[1] in \"TAH\" or not x[4] or (x[0] - dernier).days > 3):\n      if (dernier - debut).days + 1 > r[\"conge_max\"]:\n        L.append(\"%s | semaine | conge_max | %d jours de suite en congé, %d au plus\" % ((debut - datetime.timedelta(days=debut.weekday())).isoformat(), (dernier - debut).days + 1, r[\"conge_max\"]))\n      debut = None\nfor i in range(0, len(J), 7):\n  lundi = J[i][0].isoformat()\n  L += [\"%s | %s | %s | %s\" % (J[k][0].isoformat() if k is not None else lundi, \"semaine\" if k is None else \"jour\", cle, texte) for cle, k, texte in controle(plan, i, prive)]\n  # moyenne sur douze semaines : une semaine entière de congé ou d'absence est sautée, la période remonte plus loin\n  heures = sum(b - a for p in plan[i:i + 7] if p for a, b in p[0])\n  if heures or not any(x[1] in \"CA\" for x in J[i:i + 7]):\n    passees = (passees + [heures])[-12:]\n    if heures and len(passees) == 12 and sum(passees) / 12.0 > r[\"moyenne\"]:\n      L.append(\"%s | semaine | moyenne | %s en moyenne sur 12 semaines, %s au plus\" % (lundi, ecrit(sum(passees) / 12.0), ecrit(r[\"moyenne\"])))\nreturn \"\\n\".join(L)"
     },
     {
      "id": "Nb_alertes",
      "libelle": "À revoir, à venir",
      "type": "Int",
      "formule": "n = 0\nfor l in ($Alertes or \"\").split(\"\\n\"):\n  if l:\n    d = datetime.date(*map(int, l[:10].split(\"-\")))\n    n += d + datetime.timedelta(days=6 if \"| semaine |\" in l else 0) >= TODAY()\nreturn n"
-    }
+    },
+    {"id": "Ligne", "libelle": "Sa ligne, pour les droits", "type": "Int", "formule": "$id"}
    ]
   },
   {
@@ -253,13 +363,15 @@
     {"id": "Service", "libelle": "Service", "type": "Ref:Services"},
     {"id": "Lundi", "libelle": "Lundi", "type": "Date"},
     {"id": "Semaine_type", "libelle": "Semaine type", "type": "Ref:Semaines_types"},
+    {"id": "Verifie_le", "libelle": "Heures vérifiées le", "type": "Date"},
     {
      "id": "Manques",
      "libelle": "Ce qui manque",
      "type": "Text",
      "description": "Une ligne par manque : jour, poste, de, à, combien il manque, le minimum, l'horaire proposé, les personnes absentes.",
-     "formule": "# Chaque demi-heure où il manque quelqu'un : jour | poste | de | à | manque | minimum | horaire proposé | personnes absentes qui tenaient ce poste.\ns, t = $Service, $Semaine_type\nif not (s.Debut and $Lundi and t):\n  return \"\"\nnoms = (\"Lundi\", \"Mardi\", \"Mercredi\", \"Jeudi\", \"Vendredi\", \"Samedi\", \"Dimanche\")\nplace = ($Lundi - s.Debut).days + s.Debut.weekday()\nbesoins = [b for b in Besoins.lookupRecords(Semaine_type=t.id) if b.Plages and b.Combien and b.Poste]\nhoraires = {h.id: h for h in Horaires.all if h.Plages}\nequipe = [(a, a.Journees) for a in Agents.lookupRecords(Service=s.id)]\nL = []\nfor q in range(7):\n  jour = $Lundi + datetime.timedelta(days=q)\n  if not s.Debut <= jour <= s.Fin or Fermetures.lookupOne(Service=s.id, Jour_ferme=jour):\n    continue\n  la = [(a.id, j[place + q][1], horaires.get(j[place + q][2])) for a, j in equipe if 0 <= place + q < len(j)]\n  la = [x for x in la if x[2]]\n  for poste in sorted(set(b.Poste.id for b in besoins)):\n    B = [(a, z, b.Combien) for b in besoins if b.Poste.id == poste and noms[q] in (b.Jours or ()) for a, z in b.Plages]\n    if not B:\n      continue\n    trous, x, fin = [], min(b[0] for b in B), max(b[1] for b in B)\n    while x < fin - 0.001:\n      mini = max([n for a, z, n in B if a <= x < z] or [0])\n      n = sum(1 for _, code, h in la if code == \"T\" and h.Poste.id == poste and any(a <= x + 0.001 and z >= x + 0.499 for a, z in h.Plages))\n      if n < mini:\n        if trous and trous[-1][1] == x and trous[-1][2] == mini - n:\n          trous[-1][1] = x + 0.5\n        else:\n          trous.append([x, x + 0.5, mini - n, mini])\n      x += 0.5\n    partis = [(i, h) for i, code, h in la if code in \"CA\" and h.Poste.id == poste]\n    for de, a, manque, mini in trous:\n      # l'horaire proposé : celui qui couvre le mieux le manque, de préférence celui de la personne absente\n      note = lambda h: 10 * sum(max(0, min(z, a) - max(d, de)) for d, z in h.Plages) - h.Duree + (3 if h.id in [p.id for _, p in partis] else 0)\n      utiles = [h for h in horaires.values() if h.Poste.id == poste and any(d < a and z > de for d, z in h.Plages)]\n      L.append(\"%s | %d | %g | %g | %d | %d | %s | %s\" % (jour.isoformat(), poste, de, a, manque, mini, max(utiles, key=note).id if utiles else \"\", \",\".join(str(i) for i, h in partis if any(d < a and z > de for d, z in h.Plages))))\nreturn \"\\n\".join(L)"
+     "formule": "# Chaque demi-heure où il manque quelqu'un : jour | poste | de | à | manque | minimum | horaire proposé | personnes absentes qui tenaient ce poste.\ns, t = $Service, $Semaine_type\nif not (s.Debut and $Lundi and t):\n  return \"\"\nnoms = (\"Lundi\", \"Mardi\", \"Mercredi\", \"Jeudi\", \"Vendredi\", \"Samedi\", \"Dimanche\")\nplace = ($Lundi - s.Debut).days + s.Debut.weekday()\nbesoins = [b for b in Besoins.lookupRecords(Semaine_type=t.id) if b.Plages and b.Combien and b.Poste]\nhoraires = {h.id: h for h in Horaires.all if h.Plages}\nequipe = [(a, a.Journees, a.Reels or {}) for a in Agents.lookupRecords(Service=s.id)]\nL = []\nfor q in range(7):\n  jour = $Lundi + datetime.timedelta(days=q)\n  if not s.Debut <= jour <= s.Fin or Fermetures.lookupOne(Service=s.id, Jour_ferme=jour):\n    continue\n  la = [(a.id, j[place + q][1], horaires.get(j[place + q][2]), r.get(jour)) for a, j, r in equipe if 0 <= place + q < len(j)]\n  la = [(i, code, h, p or h.Plages) for i, code, h, p in la if h]\n  for poste in sorted(set(b.Poste.id for b in besoins)):\n    B = [(a, z, b.Combien) for b in besoins if b.Poste.id == poste and noms[q] in (b.Jours or ()) for a, z in b.Plages]\n    if not B:\n      continue\n    trous, x, fin = [], min(b[0] for b in B), max(b[1] for b in B)\n    while x < fin - 0.001:\n      mini = max([n for a, z, n in B if a <= x < z] or [0])\n      n = sum(1 for _, code, h, p in la if code == \"T\" and h.Poste.id == poste and any(a <= x + 0.001 and z >= x + 0.499 for a, z in p))\n      if n < mini:\n        if trous and trous[-1][1] == x and trous[-1][2] == mini - n:\n          trous[-1][1] = x + 0.5\n        else:\n          trous.append([x, x + 0.5, mini - n, mini])\n      x += 0.5\n    partis = [(i, h) for i, code, h, _ in la if code in \"CA\" and h.Poste.id == poste]\n    for de, a, manque, mini in trous:\n      # l'horaire proposé : celui qui couvre le mieux le manque, de préférence celui de la personne absente\n      note = lambda h: 10 * sum(max(0, min(z, a) - max(d, de)) for d, z in h.Plages) - h.Duree + (3 if h.id in [p.id for _, p in partis] else 0)\n      utiles = [h for h in horaires.values() if h.Poste.id == poste and any(d < a and z > de for d, z in h.Plages)]\n      L.append(\"%s | %d | %g | %g | %d | %d | %s | %s\" % (jour.isoformat(), poste, de, a, manque, mini, max(utiles, key=note).id if utiles else \"\", \",\".join(str(i) for i, h in partis if any(d < a and z > de for d, z in h.Plages))))\nreturn \"\\n\".join(L)"
     },
+    {"id": "Equipe", "libelle": "Qui travaille", "type": "Text", "formule": "# Qui travaille cette semaine : agent | nom | un horaire par jour, 0 s'il n'est pas là. Jamais pourquoi : un congé, une absence et un repos se ressemblent.\n# C'est ce que voit toute l'équipe, si le service l'a choisi dans « Règles du temps ».\ns = $Service\nif not (s.Debut and $Lundi) or not Reglages.lookupOne(Cle=\"equipe_visible\").Valeur:\n  return \"\"\nplace, L = ($Lundi - s.Debut).days + s.Debut.weekday(), []\nfor a in Agents.lookupRecords(Service=s.id):\n  jours = [x[1:].rstrip(\"*\") if x[:1] == \"T\" and s.Debut <= $Lundi + datetime.timedelta(days=q) <= s.Fin else \"0\" for q, x in enumerate((a.Annee or \"\").split(\" \")[max(0, place):place + 7])]\n  if any(x != \"0\" for x in jours):\n    L.append(\"%d | %s | %s\" % (a.id, a.Nom, \" \".join(jours)))\nreturn \"\\n\".join(L)"},
     {
      "id": "Nb_manques",
      "libelle": "Manques à venir",
@@ -271,7 +383,7 @@
      "libelle": "Qui peut remplacer",
      "type": "Text",
      "description": "Par ordre alphabétique, avec la raison qui écarte. Le service choisit.",
-     "formule": "# --- la règle des repos et des durées, la même dans « Agents » et dans « Calendrier »\nr = {x.Cle: x.Valeur or 0 for x in Reglages.all}\ndef ecrit(h):\n  m = int(round(abs(h) * 60))\n  return \"%d h\" % (m // 60) + (\" %02d\" % (m % 60) if m % 60 else \"\")\ndef controle(plan, i, prive):\n  # plan : un élément par jour, None ou (plages, pause comprise) ; i : la place du lundi. Rend (règle, place du jour ou None, texte).\n  vus, total, etendue = [], 0, 24 - r[\"repos\"] if prive else r[\"amplitude\"]\n  jour = lambda k: plan[k] if 0 <= k < len(plan) else None\n  for k in range(i, i + 7):\n    if not jour(k):\n      continue\n    p, pause = jour(k)\n    t, suite, longue, fin = sum(b - a for a, b in p), 0, 0, None\n    total += t\n    for a, b in p:\n      suite = suite + b - a if fin is not None and a - fin < 0.33 else b - a\n      longue, fin = max(longue, suite), b\n    if t > r[\"jour_max\"]:\n      vus.append((\"jour_max\", k, \"%s de travail dans la journée, %s au plus\" % (ecrit(t), ecrit(r[\"jour_max\"]))))\n    if p[-1][1] - p[0][0] > etendue:\n      vus.append((\"amplitude\", k, \"journée étalée sur %s, %s au plus\" % (ecrit(p[-1][1] - p[0][0]), ecrit(etendue))))\n    if longue >= r[\"pause_apres\"] and not pause:\n      vus.append((\"pause\", k, \"%s d’affilée sans pause de 20 minutes\" % ecrit(longue)))\n    if jour(k - 1) and 24 - jour(k - 1)[0][-1][1] + p[0][0] < r[\"repos\"]:\n      vus.append((\"repos\", k, \"%s de repos depuis la veille, %s au moins\" % (ecrit(24 - jour(k - 1)[0][-1][1] + p[0][0]), ecrit(r[\"repos\"]))))\n  if not total:\n    return vus\n  if total > r[\"semaine_max\"]:\n    vus.append((\"semaine_max\", None, \"%s dans la semaine, %s au plus\" % (ecrit(total), ecrit(r[\"semaine_max\"]))))\n  bornes = [(-10000, -168)] + [(q * 24 + jour(i + q)[0][0][0], q * 24 + jour(i + q)[0][-1][1]) for q in range(-7, 14) if jour(i + q)] + [(336, 10000)]\n  if not any(b[0] - a[1] >= r[\"repos_semaine\"] and min(b[0], 168) - max(a[1], 0) >= 24 for a, b in zip(bornes, bornes[1:])):\n    vus.append((\"repos_semaine\", None, \"pas de repos de %s de suite dans la semaine\" % ecrit(r[\"repos_semaine\"])))\n  if prive and r[\"repos_suite_prive\"] > 1 and not any(not jour(i + q) and not jour(i + q + 1) for q in range(-1, 7)):\n    vus.append((\"repos_suite_prive\", None, \"pas de repos de deux jours de suite (droit privé, selon la convention)\"))\n  return vus\n# --- fin de la règle\n# Pour chaque manque à venir, chaque personne habilitée : numéro du manque | personne | heures de la semaine | horaire quitté | raison qui l'écarte.\n# L'ordre est alphabétique : la base ne classe pas les personnes, le service choisit.\ns, L = $Service, []\nif not $Manques:\n  return \"\"\nplace = ($Lundi - s.Debut).days + s.Debut.weekday()\ntous = {h.id: h for h in Horaires.all if h.Plages}\ncherches = lambda q: set(b.Poste.id for b in Besoins.lookupRecords(Semaine_type=$Semaine_type.id) if b.Combien and q in (b.Jours or ()))\nnoms = (\"Lundi\", \"Mardi\", \"Mercredi\", \"Jeudi\", \"Vendredi\", \"Samedi\", \"Dimanche\")\nheure = lambda x: \"%dh%s\" % (int(x), \"%02d\" % round(x % 1 * 60) if x % 1 else \"\")\nfor numero, ligne in enumerate($Manques.split(\"\\n\")):\n  m = ligne.split(\" | \")\n  q = (datetime.date(*map(int, m[0].split(\"-\"))) - $Lundi).days\n  if $Lundi + datetime.timedelta(days=q) < TODAY() or not m[6]:\n    continue\n  voulu, R = tous[int(m[6])], []\n  for a in Agents.lookupRecords(Service=s.id):\n    if int(m[1]) not in [p.id for p in (a.Postes or [])]:\n      continue\n    J, prive = a.Journees, a.Statut == \"Droit privé\"\n    code, h = J[place + q][1], tous.get(J[place + q][2])\n    plan = [(tous[x[2]].Plages, tous[x[2]].Pause_comprise) if x[1] == \"T\" and x[2] in tous else None for x in J]\n    semaine, quitte = 0, \"\"\n    if code == \"H\":\n      raison = \"hors contrat ce jour-là\"\n    elif code == \"C\":\n      raison = \"en congé\"\n    elif code == \"A\":\n      raison = \"absence déjà notée\"\n    elif code == \"T\" and h and (h.Poste.id == int(m[1]) or h.Poste.id in cherches(noms[q])):\n      raison = \"travaille déjà ce jour-là, \" + \" et \".join(\"%s-%s\" % (heure(d), heure(z)) for d, z in h.Plages)\n    else:\n      quitte = str(h.id) if code == \"T\" and h else \"\"\n      sans, avec = list(plan), list(plan)\n      sans[place + q], avec[place + q] = None, (voulu.Plages, voulu.Pause_comprise)\n      neuves = [x for i in (place - 7, place, place + 7) if 0 <= i < len(plan) for x in controle(avec, i, prive) if (x[0], x[1]) not in [(y[0], y[1]) for y in controle(sans, i, prive)]]\n      raison = \" ; \".join(x[2] for x in neuves)\n      semaine = sum(z - d for p in avec[place:place + 7] if p for d, z in p[0])\n    R.append((bool(raison), [int(x) if x.isdigit() else x.lower() for x in re.split(r\"(\\d+)\", a.Nom or \"\")], \"%d | %d | %g | %s | %s\" % (numero, a.id, semaine, quitte, raison)))\n  L += [x[2] for x in sorted(R)]\nreturn \"\\n\".join(L)"
+     "formule": "# --- la règle des repos et des durées, la même dans « Agents » et dans « Calendrier »\nr = {x.Cle: x.Valeur or 0 for x in Reglages.all}\ndef ecrit(h):\n  m = int(round(abs(h) * 60))\n  return \"%d h\" % (m // 60) + (\" %02d\" % (m % 60) if m % 60 else \"\")\ndef controle(plan, i, prive):\n  # plan : un élément par jour, None ou (plages, pause comprise) ; i : la place du lundi. Rend (règle, place du jour ou None, texte).\n  vus, total, etendue = [], 0, 24 - r[\"repos\"] if prive else r[\"amplitude\"]\n  jour = lambda k: plan[k] if 0 <= k < len(plan) else None\n  for k in range(i, i + 7):\n    if not jour(k):\n      continue\n    p, pause = jour(k)\n    t, suite, longue, fin = sum(b - a for a, b in p), 0, 0, None\n    total += t\n    for a, b in p:\n      suite = suite + b - a if fin is not None and a - fin < 0.33 else b - a\n      longue, fin = max(longue, suite), b\n    if t > r[\"jour_max\"]:\n      vus.append((\"jour_max\", k, \"%s de travail dans la journée, %s au plus\" % (ecrit(t), ecrit(r[\"jour_max\"]))))\n    if p[-1][1] - p[0][0] > etendue:\n      vus.append((\"amplitude\", k, \"journée étalée sur %s, %s au plus\" % (ecrit(p[-1][1] - p[0][0]), ecrit(etendue))))\n    if longue >= r[\"pause_apres\"] and not pause:\n      vus.append((\"pause\", k, \"%s d’affilée sans pause de 20 minutes\" % ecrit(longue)))\n    if jour(k - 1) and 24 - jour(k - 1)[0][-1][1] + p[0][0] < r[\"repos\"]:\n      vus.append((\"repos\", k, \"%s de repos depuis la veille, %s au moins\" % (ecrit(24 - jour(k - 1)[0][-1][1] + p[0][0]), ecrit(r[\"repos\"]))))\n  if not total:\n    return vus\n  if total > r[\"semaine_max\"]:\n    vus.append((\"semaine_max\", None, \"%s dans la semaine, %s au plus\" % (ecrit(total), ecrit(r[\"semaine_max\"]))))\n  bornes = [(-10000, -168)] + [(q * 24 + jour(i + q)[0][0][0], q * 24 + jour(i + q)[0][-1][1]) for q in range(-7, 14) if jour(i + q)] + [(336, 10000)]\n  if not any(b[0] - a[1] >= r[\"repos_semaine\"] and min(b[0], 168) - max(a[1], 0) >= 24 for a, b in zip(bornes, bornes[1:])):\n    vus.append((\"repos_semaine\", None, \"pas de repos de %s de suite dans la semaine\" % ecrit(r[\"repos_semaine\"])))\n  if prive and r[\"repos_suite_prive\"] > 1 and not any(not jour(i + q) and not jour(i + q + 1) for q in range(-1, 7)):\n    vus.append((\"repos_suite_prive\", None, \"pas de repos de deux jours de suite (droit privé, selon la convention)\"))\n  return vus\n# --- fin de la règle\n# Pour chaque manque à venir, chaque personne habilitée : numéro du manque | personne | heures de la semaine | horaire quitté | raison qui l'écarte.\n# L'ordre est alphabétique : la base ne classe pas les personnes, le service choisit.\ns, L = $Service, []\nif not $Manques:\n  return \"\"\nplace = ($Lundi - s.Debut).days + s.Debut.weekday()\ntous = {h.id: h for h in Horaires.all if h.Plages}\ncherches = lambda q: set(b.Poste.id for b in Besoins.lookupRecords(Semaine_type=$Semaine_type.id) if b.Combien and q in (b.Jours or ()))\nnoms = (\"Lundi\", \"Mardi\", \"Mercredi\", \"Jeudi\", \"Vendredi\", \"Samedi\", \"Dimanche\")\nheure = lambda x: \"%dh%s\" % (int(x), \"%02d\" % round(x % 1 * 60) if x % 1 else \"\")\nfor numero, ligne in enumerate($Manques.split(\"\\n\")):\n  m = ligne.split(\" | \")\n  q = (datetime.date(*map(int, m[0].split(\"-\"))) - $Lundi).days\n  if $Lundi + datetime.timedelta(days=q) < TODAY() or not m[6]:\n    continue\n  voulu, R = tous[int(m[6])], []\n  for a in Agents.lookupRecords(Service=s.id):\n    if int(m[1]) not in [p.id for p in (a.Postes or [])]:\n      continue\n    J, prive, reels = a.Journees, a.Statut == \"Droit privé\", a.Reels or {}\n    code, h = J[place + q][1], tous.get(J[place + q][2])\n    plan = [(reels.get(x[0]) or tous[x[2]].Plages, tous[x[2]].Pause_comprise) if x[1] == \"T\" and x[2] in tous else None for x in J]\n    semaine, quitte = 0, \"\"\n    if code == \"H\":\n      raison = \"hors contrat ce jour-là\"\n    elif code == \"C\":\n      raison = \"en congé\"\n    elif code == \"A\":\n      raison = \"absence déjà notée\"\n    elif code == \"T\" and h and (h.Poste.id == int(m[1]) or h.Poste.id in cherches(noms[q])):\n      raison = \"travaille déjà ce jour-là, \" + \" et \".join(\"%s-%s\" % (heure(d), heure(z)) for d, z in h.Plages)\n    else:\n      quitte = str(h.id) if code == \"T\" and h else \"\"\n      sans, avec = list(plan), list(plan)\n      sans[place + q], avec[place + q] = None, (voulu.Plages, voulu.Pause_comprise)\n      neuves = [x for i in (place - 7, place, place + 7) if 0 <= i < len(plan) for x in controle(avec, i, prive) if (x[0], x[1]) not in [(y[0], y[1]) for y in controle(sans, i, prive)]]\n      raison = \" ; \".join(x[2] for x in neuves)\n      semaine = sum(z - d for p in avec[place:place + 7] if p for d, z in p[0])\n    R.append((bool(raison), [int(x) if x.isdigit() else x.lower() for x in re.split(r\"(\\d+)\", a.Nom or \"\")], \"%d | %d | %g | %s | %s\" % (numero, a.id, semaine, quitte, raison)))\n  L += [x[2] for x in sorted(R)]\nreturn \"\\n\".join(L)"
     }
    ]
   },
@@ -327,6 +439,13 @@
     {"id": "Agent", "libelle": "Agent", "type": "Ref:Agents"},
     {"id": "Jour", "libelle": "Le jour", "type": "Date"},
     {"id": "Horaire", "libelle": "Nouvel horaire (vide : repos)", "type": "Ref:Horaires"},
+    {"id": "Heures_faites", "libelle": "Heures réellement faites", "type": "Text"},
+    {
+     "id": "Plages_faites",
+     "libelle": "Plages faites, lues",
+     "type": "Any",
+     "formule": "# « 8h30-12h / 13h-17h30 » devient [(8.5, 12.0), (13.0, 17.5)]. Vide si l'horaire ne se lit pas.\nr = []\nfor bout in re.split(r\"[/;,]|\\bet\\b\", $Heures_faites or \"\"):\n  m = re.match(r\"^\\s*(\\d{1,2})\\s*(?:[h:]\\s*(\\d{2})?)?\\s*(?:-|–|à)\\s*(\\d{1,2})\\s*(?:[h:]\\s*(\\d{2})?)?\\s*$\", bout, re.I)\n  if not m:\n    return []\n  r.append((int(m[1]) + int(m[2] or 0) / 60.0, int(m[3]) + int(m[4] or 0) / 60.0))\nr.sort()\nfaux = any(b <= a or b > 24 or (i and a < r[i - 1][1]) for i, (a, b) in enumerate(r))\nreturn [] if faux else r"
+    },
     {"id": "Note_le", "libelle": "Noté le", "type": "Date"},
     {
      "id": "Avant",
@@ -339,7 +458,75 @@
      "libelle": "Changé depuis la remise",
      "type": "Bool",
      "formule": "bool($Note_le and $Agent.Service.Remis_le and $Note_le > $Agent.Service.Remis_le)"
+    },
+    {
+     "id": "Preavis",
+     "libelle": "Jours à l'avance",
+     "type": "Int",
+     "formule": "# Combien de jours avant le changement a été noté. Des heures relevées après coup ne s’annoncent pas.\nreturn ($Jour - $Note_le).days if $Depuis_la_remise and $Jour and $Jour >= $Note_le and not $Heures_faites else None"
     }
+   ]
+  },
+  {
+   "id": "Signal",
+   "role": "referentiel",
+   "libelle": "Signal des pages du service",
+   "description": "Une seule ligne, à garder : elle rafraîchit les pages du service, et les retire du menu des agents.",
+   "colonnes": [
+    {
+     "id": "Libelle",
+     "libelle": "À quoi sert cette ligne",
+     "type": "Text",
+     "cle": true
+    },
+    {
+     "id": "Pouls",
+     "libelle": "Change quand le planning change",
+     "type": "Int",
+     "formule": "# Un nombre qui change dès que quelque chose change dans le planning : les pages du service se rafraîchissent alors toutes seules.\n# Les agents ne lisent pas cette table : ces pages ne s'affichent donc pas dans leur menu.\nimport zlib\nvu = [(a.id, a.Nom, a.Service.id, a.Statut, a.Temps, a.Annee, a.Alertes, a.Ecart, a.Conges_a_poser, a.Verifiees) for a in Agents.all]\nvu += [(d.id, d.Agent.id, d.Nature, d.Du, d.Au, d.Heures, d.Reponse) for d in Demandes.all]\nvu += [(c.id, c.Semaine_type.id, c.Verifie_le, c.Manques) for c in Calendrier.all]\nvu += [(x.id, x.Agent.id, x.Nature, x.Du, x.Au) for x in Absences.all] + [(x.id, x.Agent.id, x.Jour, x.Horaire.id, x.Heures_faites) for x in Changements.all]\nvu += [(s.id, s.Nom, s.Debut, s.Remis_le) for s in Services.all] + [(t.id, t.Nom) for t in Semaines_types.all] + [(p.id, p.Nom) for p in Postes.all]\nvu += [(h.id, h.Nom, h.Poste.id, h.Heures) for h in Horaires.all] + [(b.id, b.Poste.id, b.Jours, b.Heures, b.Combien) for b in Besoins.all] + [(j.id, j.Jour_ferme, j.Pourquoi) for j in Fermetures.all]\nreturn zlib.crc32(repr(vu).encode(\"utf-8\")) % 1000000000"
+    }
+   ]
+  },
+  {
+   "id": "Demandes",
+   "role": "evenement",
+   "libelle": "Demandes des agents",
+   "description": "Ce qu'un agent demande ou signale : des dates et des heures, jamais un texte libre.",
+   "colonnes": [
+    {
+     "id": "Libelle",
+     "libelle": "Demande",
+     "type": "Text",
+     "cle": true,
+     "formule": "\"%s, %s du %s\" % ($Agent.Nom, ($Nature or \"\").lower(), ($Du or $Note_le).strftime(\"%d/%m/%Y\") if $Du or $Note_le else \"?\")"
+    },
+    {"id": "Agent", "libelle": "Agent", "type": "Ref:Agents"},
+    {
+     "id": "Nature",
+     "libelle": "Ce qui est demandé",
+     "type": "Choice",
+     "choix": ["Congé", "Heures faites", "Chiffre à vérifier"],
+     "couleurs": {"Congé": "bleu", "Heures faites": "vert", "Chiffre à vérifier": "orange"}
+    },
+    {"id": "Du", "libelle": "Du", "type": "Date"},
+    {"id": "Au", "libelle": "Jusqu'au", "type": "Date"},
+    {"id": "Heures", "libelle": "Heures réellement faites", "type": "Text"},
+    {
+     "id": "Sujet",
+     "libelle": "Quel chiffre",
+     "type": "Choice",
+     "choix": ["Les heures à faire", "Les heures au planning", "Les congés", "Un jour du calendrier"]
+    },
+    {"id": "Note_le", "libelle": "Noté le", "type": "Date", "defaut": "TODAY()"},
+    {
+     "id": "Reponse",
+     "libelle": "Réponse",
+     "type": "Choice",
+     "defaut": "\"À voir\"",
+     "choix": ["À voir", "Accepté", "Pas possible", "Vu ensemble"],
+     "couleurs": {"À voir": "orange", "Accepté": "vert", "Pas possible": "gris", "Vu ensemble": "vert"}
+    },
+    {"id": "Repondu_le", "libelle": "Répondu le", "type": "Date"}
    ]
   }
  ],
@@ -395,11 +582,26 @@
   },
   {
    "cle": "absences",
-   "controle": "Deux congés ou absences ne se chevauchent pas",
+   "controle": "Deux congés, ou deux absences, ne se chevauchent pas",
    "que_faire": "« Congés et absences » : corriger les dates.",
    "gravite": "À corriger",
-   "formule": "r = [x.Libelle for x in Absences.all if x.Du and x.Au and x.Au < x.Du]\nfor a in Agents.all:\n  l = sorted([x for x in Absences.lookupRecords(Agent=a.id) if x.Du], key=lambda x: x.Du)\n  r += [y.Libelle for x, y in zip(l, l[1:]) if y.Du <= (x.Au or x.Du)]\nreturn r"
+   "formule": "r = [x.Libelle for x in Absences.all if x.Du and x.Au and x.Au < x.Du]\nfor a in Agents.all:\n  for n in (\"Congé\", \"Absence\"):\n    l = sorted([x for x in Absences.lookupRecords(Agent=a.id, Nature=n) if x.Du], key=lambda x: x.Du)\n    r += [y.Libelle for x, y in zip(l, l[1:]) if y.Du <= (x.Au or x.Du)]\nreturn r"
   },
+  {
+   "cle": "heures",
+   "controle": "Les semaines passées sont vérifiées",
+   "que_faire": "« Préparer la semaine » : corriger ce qui s’est passé autrement, puis confirmer.",
+   "gravite": "À suivre",
+   "formule": "return [c.Libelle for c in Calendrier.all if c.Lundi and c.Semaine_type and not c.Verifie_le and c.Service.Debut and c.Lundi >= c.Service.Debut - datetime.timedelta(days=6) and c.Lundi + datetime.timedelta(days=13) < TODAY()]"
+  },
+  {
+   "cle": "demandes",
+   "controle": "Aucune demande n’attend depuis plus de sept jours",
+   "que_faire": "« Préparer la semaine » : répondre, en haut de la page.",
+   "gravite": "À suivre",
+   "formule": "return [x.Libelle for x in Demandes.all if x.Reponse == \"À voir\" and x.Note_le and (TODAY() - x.Note_le).days > 7]"
+  },
+  {"cle": "lignes", "controle": "Chaque agent inscrit n’a accès qu’à sa ligne", "que_faire": "« Gérer la base » : ouvrir sa fiche, choisir sa ligne du planning. Sans elle, il voit les heures de toute l’équipe.", "gravite": "À suivre", "formule": "return [a.Courriel for a in Acces.all if a.Profil == \"Contributeur\" and not a.Perimetre]"},
   {
    "cle": "manques",
    "controle": "Personne ne manque dans les trente jours",
@@ -447,9 +649,18 @@
    "fait_le": "J-3"
   },
   {
-   "geste": "Remettre à chacun son relevé",
+   "geste": "Confirmer les heures de la semaine passée",
+   "pourquoi": "Un planning dit ce qui était prévu, pas ce qui a été fait.",
+   "comment": "« Préparer la semaine » : revenir d’une semaine, corriger ce qui s’est passé autrement, puis « Confirmer les heures ».",
+   "tous_les": 7,
+   "fonction": 1,
+   "suppleant": 2,
+   "fait_le": "J-5"
+  },
+  {
+   "geste": "Inviter chacun à relire ses heures",
    "pourquoi": "Chacun vérifie ses heures, les erreurs se voient avant la fin de l’année.",
-   "comment": "« Relevé d’un agent » : choisir l’agent, « Imprimer ». Puis « Organiser l’année » : noter la date de remise.",
+   "comment": "« Planning d’un agent » : l’ouvrir avec la personne, ou l’imprimer. Puis « Organiser l’année » : noter la date de remise.",
    "tous_les": 90,
    "fonction": 1,
    "suppleant": 2,
@@ -502,9 +713,54 @@
  ],
  "widgets": [
   {
+   "page": "👋 PLANNING D’UN AGENT",
+   "ecran": "planning-annualise/releve.js",
+   "table": "Agents",
+   "dit": "Ses prochains jours, ses heures, ses congés ; demander un congé, signaler des heures"
+  },
+  {
+   "page": "▪ Règles du temps",
+   "ecran": "planning-annualise/regles.js",
+   "table": "Reglages",
+   "dans": 1,
+   "dit": "Les seuils contrôlés, avec leur texte, et ce qui change selon le statut"
+  },
+  {
+   "page": "📅 PRÉPARER LA SEMAINE",
+   "ecran": "planning-annualise/semaine.js",
+   "table": "Signal",
+   "dit": "Qui travaille quand, ce qui manque, qui peut remplacer, les demandes des agents"
+  },
+  {
+   "page": "🔹 Congés et absences",
+   "ecran": "planning-annualise/absences.js",
+   "table": "Signal",
+   "dans": 1,
+   "dit": "Des dates, jamais un motif ; qui est parti en même temps, et ce qu’il reste à poser"
+  },
+  {
+   "page": "⚖ SUIVRE LES HEURES",
+   "ecran": "planning-annualise/heures.js",
+   "table": "Signal",
+   "dit": "Pour les RH : l’année de chacun, ses congés, ses repos, à copier dans un tableur"
+  },
+  {
+   "page": "📆 ORGANISER L’ANNÉE",
+   "ecran": "planning-annualise/annee.js",
+   "table": "Signal",
+   "dit": "Une semaine type pour chaque semaine, les jours fermés, l’année suivante"
+  },
+  {
+   "page": "▪ Semaines types",
+   "ecran": "planning-annualise/types.js",
+   "table": "Signal",
+   "dans": 1,
+   "dit": "Qui fait quoi chaque jour, les horaires, l’effectif minimum"
+  },
+  {
    "page": "GUICHET UNIQUE",
    "modele": "guichet.html",
-   "table": "Agents",
+   "table": "Signal",
    "config": {
     "titre": "Guichet unique",
     "sousTitre": "Planning en temps annualisé : qui est là, qui n’est pas là, et les heures de chacun.",
@@ -530,6 +786,12 @@
        "ouvrir": "absence"
       },
       {
+       "q": "Comment un agent demande-t-il un congé ?",
+       "variantes": ["poser un congé", "demande de congé", "signaler mes heures"],
+       "r": "<p>Page « Planning d’un agent » : « Demander un congé », des dates, et c’est envoyé. La réponse du service s’affiche au même endroit.</p>",
+       "ouvrir": "demande"
+      },
+      {
        "q": "Faut-il écrire le motif d’une absence ?",
        "variantes": ["maladie", "motif", "arrêt maladie"],
        "r": "<p>Non, jamais. « Absence » et des dates suffisent.</p>",
@@ -544,14 +806,15 @@
      ]
     },
     "groupes": [
-     ["Consulter", ["voir"]],
-     ["Saisir", ["absence", "journee", "agent", "horaire", "ferme"]],
+     ["Pour un agent", ["voir", "demande"]],
+     ["Pour le service", ["absence", "journee", "agent", "horaire", "ferme"]],
      ["Reprendre des fichiers Excel", ["importer", "dossier-entier"]]
     ],
     "debut": {
      "intro": "Inutile de connaître les tableaux de la base : partir de ce qui arrive, le guichet ouvre la bonne page.",
      "situations": [
       {"quand": "Un agent demande où en sont ses heures", "action": "voir"},
+      {"quand": "Un agent veut demander un congé, ou signaler ses heures", "action": "demande"},
       {"quand": "Un congé est accordé, ou quelqu’un ne viendra pas", "action": "absence"},
       {"quand": "Une journée change", "action": "journee"},
       {"quand": "Une personne arrive dans l’équipe", "action": "agent"},
@@ -564,6 +827,7 @@
      ]
     },
     "chiffres": [
+     {"libelle": "demande(s) d’agent à voir, dans « Préparer la semaine »", "table": "Demandes", "action": "voir", "si": {"col": "Reponse", "egal": "À voir"}, "alerte": true},
      {"libelle": "agent(s) avec un repos à revoir", "table": "Agents", "action": "voir", "si": {"col": "Nb_alertes", "hors": [0]}, "alerte": true},
      {
       "libelle": "compteur(s) avec des heures en trop",
@@ -586,7 +850,7 @@
       "icone": "🔎",
       "libelle": "Voir un agent",
       "aide": "Ses heures, ses congés, ses journées changées.",
-      "intro": "Tout ce que la base sait, sur une seule page. Pour le compte expliqué ligne par ligne : « Relevé d’un agent ».",
+      "intro": "Tout ce que la base sait, sur une seule page. Pour le compte expliqué ligne par ligne : « Planning d’un agent ».",
       "mots": "consulter fiche compteur heures",
       "table": "Agents",
       "chercher": ["Nom", "Statut"],
@@ -631,6 +895,23 @@
       ]
      },
      {
+      "id": "demande",
+      "icone": "🙋",
+      "libelle": "Demander un congé, signaler des heures",
+      "aide": "Le service répond, sans papier ni courriel.",
+      "unite": "une demande",
+      "table": "Demandes",
+      "intro": "Des dates, jamais un motif. « Planning d’un agent » fait la même chose, et montre la réponse.",
+      "champs": [
+       {"col": "Agent", "libelle": "Agent", "type": "ref", "table": "Agents", "oblig": true, "garder": true, "syn": ["nom", "prénom"]},
+       {"col": "Nature", "libelle": "Que demander", "type": "choix", "choix": ["Congé", "Heures faites"], "oblig": true},
+       {"col": "Du", "libelle": "Du, ou le jour des heures", "type": "date", "oblig": true},
+       {"col": "Au", "libelle": "Jusqu’au", "type": "date"},
+       {"col": "Heures", "libelle": "Heures faites, par exemple 14h-21h", "type": "texte"}
+      ],
+      "cle": ["Agent", "Nature", "Du"]
+     },
+     {
       "id": "absence",
       "icone": "🌴",
       "libelle": "Noter un congé ou une absence",
@@ -644,7 +925,7 @@
        {"col": "Du", "libelle": "Du", "type": "date", "oblig": true, "syn": ["début", "date de début", "le"]},
        {"col": "Au", "libelle": "Jusqu’au", "type": "date", "syn": ["fin", "date de fin", "au"]}
       ],
-      "cle": ["Agent", "Du"]
+      "cle": ["Agent", "Nature", "Du"]
      },
      {
       "id": "journee",
@@ -744,63 +1025,12 @@
    }
   },
   {
-   "page": "📅 PRÉPARER LA SEMAINE",
-   "ecran": "planning-annualise/semaine.js",
-   "table": "Changements",
-   "dit": "Qui travaille quand, ce qui manque, et qui peut remplacer"
-  },
-  {
-   "page": "🔹 Congés et absences",
-   "ecran": "planning-annualise/absences.js",
-   "table": "Absences",
-   "dans": 1,
-   "dit": "Des dates, jamais un motif, et qui est parti en même temps"
-  },
-  {
-   "page": "⚖ SUIVRE LES HEURES",
-   "ecran": "planning-annualise/heures.js",
-   "table": "Agents",
-   "dit": "Les heures de l’année, agent par agent : faites, prévues, à placer"
-  },
-  {
-   "page": "🔸 Relevé d’un agent",
-   "ecran": "planning-annualise/releve.js",
-   "table": "Agents",
-   "dans": 1,
-   "dit": "Le compte expliqué ligne par ligne et l’année jour par jour, à imprimer"
-  },
-  {
-   "page": "📆 ORGANISER L’ANNÉE",
-   "ecran": "planning-annualise/annee.js",
-   "table": "Calendrier",
-   "dit": "Une semaine type pour chaque semaine, les jours fermés, l’année suivante"
-  },
-  {
-   "page": "▪ Semaines types",
-   "ecran": "planning-annualise/types.js",
-   "table": "Grille",
-   "dans": 1,
-   "dit": "Qui fait quoi chaque jour, les horaires, l’effectif minimum"
-  },
-  {
-   "page": "▪ Règles du temps",
-   "ecran": "planning-annualise/regles.js",
-   "table": "Reglages",
-   "dans": 1,
-   "dit": "Les seuils contrôlés, avec leur texte, et ce qui change selon le statut"
-  },
-  {
    "page": "🔧 ENTRETENIR LA BASE",
    "ecran": "entretenir.js",
    "table": "Controles_base",
    "dit": "Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples"
   },
-  {
-   "page": "🔐 GÉRER LA BASE",
-   "ecran": "gerer.js",
-   "table": "Acces",
-   "dit": "Qui a accès, avec quel profil, et ce qui doit évoluer"
-  },
+  {"page": "🔐 GÉRER LA BASE", "ecran": "gerer.js", "table": "Evolutions", "dit": "Qui a accès, avec quel profil, et ce qui doit évoluer"},
   {
    "page": "🔹 Listes et réglages",
    "ecran": "listes.js",
@@ -820,7 +1050,7 @@
     "Source": "Décret n° 2000-815, article 1 ; code du travail, article L3121-41",
     "Sens": "Congés, week-ends et jours fériés déjà retirés.",
     "Adresse": "https://www.legifrance.gouv.fr/loda/id/LEGITEXT000005629863",
-    "Relu_le": "2026-12-27"
+    "Relu_le": "2027-01-01"
    },
    {
     "Regle": "Travail dans une journée, au plus",
@@ -830,7 +1060,7 @@
     "Source": "Décret n° 2000-815, article 3 ; code du travail, article L3121-18",
     "Sens": "Pauses non comprises.",
     "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000042560150",
-    "Relu_le": "2026-12-27"
+    "Relu_le": "2027-01-01"
    },
    {
     "Regle": "Du début à la fin de la journée, au plus",
@@ -840,7 +1070,7 @@
     "Source": "Décret n° 2000-815, article 3",
     "Sens": "Agents publics. En droit privé, l’étendue se déduit du repos entre deux journées.",
     "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000042560150",
-    "Relu_le": "2026-12-27"
+    "Relu_le": "2027-01-01"
    },
    {
     "Regle": "Repos entre deux journées, au moins",
@@ -850,7 +1080,7 @@
     "Source": "Décret n° 2000-815, article 3 ; code du travail, article L3131-1",
     "Sens": "Finir à 23 h interdit de reprendre avant 10 h.",
     "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000042560150",
-    "Relu_le": "2026-12-27"
+    "Relu_le": "2027-01-01"
    },
    {
     "Regle": "Pause obligatoire à partir de",
@@ -860,7 +1090,7 @@
     "Source": "Décret n° 2000-815, article 3 ; code du travail, article L3121-16",
     "Sens": "Vingt minutes au moins.",
     "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000042560150",
-    "Relu_le": "2026-12-27"
+    "Relu_le": "2027-01-01"
    },
    {
     "Regle": "Travail dans une semaine, au plus",
@@ -870,17 +1100,17 @@
     "Source": "Décret n° 2000-815, article 3 ; code du travail, article L3121-20",
     "Sens": "Heures supplémentaires comprises.",
     "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000042560150",
-    "Relu_le": "2026-12-27"
+    "Relu_le": "2027-01-01"
    },
    {
     "Regle": "Moyenne sur douze semaines, au plus",
     "Cle": "moyenne",
     "Valeur": 44,
     "Unite": "h",
-    "Source": "Décret n° 2000-815, article 3 ; code du travail, article L3121-22",
-    "Sens": "Une semaine entière de congé ou d’absence est sautée : c’est le choix le plus protecteur.",
+    "Source": "Décret n° 2000-815, article 3 ; directive 2003/88/CE, article 16 ; code du travail, article L3121-22",
+    "Sens": "Une semaine entière de congé ou d’absence est sautée : elle est neutre pour ce calcul.",
     "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000042560150",
-    "Relu_le": "2026-12-27"
+    "Relu_le": "2027-01-01"
    },
    {
     "Regle": "Repos de suite chaque semaine, au moins",
@@ -890,27 +1120,27 @@
     "Source": "Décret n° 2000-815, article 3 ; code du travail, article L3132-2",
     "Sens": "Un jour entier, plus la nuit.",
     "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000042560150",
-    "Relu_le": "2026-12-27"
+    "Relu_le": "2027-01-01"
    },
    {
     "Regle": "Un jour d’absence compte",
     "Cle": "absence_jour",
-    "Valeur": 7,
+    "Valeur": 0,
     "Unite": "h",
-    "Source": "Conseil d’État, 4 novembre 2020, n° 426093 ; à fixer par la délibération",
-    "Sens": "À temps partiel : la durée moyenne des journées de la personne. Mettre 0 pour compter les heures qui étaient prévues.",
+    "Source": "Conseil d’État, 4 novembre 2020, n° 426093, pour le forfait",
+    "Sens": "0 : les heures prévues ce jour-là. 7 : le forfait, si la délibération le prévoit ; à temps partiel, la durée moyenne des journées de la personne.",
     "Adresse": "https://www.legifrance.gouv.fr/ceta/id/CETATEXT000042499818",
-    "Relu_le": "2026-12-27"
+    "Relu_le": "2027-01-01"
    },
    {
     "Regle": "Jours de fractionnement déduits",
     "Cle": "fractionnement",
     "Valeur": 1,
     "Unite": "oui 1, non 0",
-    "Source": "Décret n° 85-1250, article 1 ; à confirmer par la délibération",
-    "Sens": "Agents publics : 5 à 7 jours de congé pris hors du 1er mai au 31 octobre donnent un jour, 8 ou plus en donnent deux.",
+    "Source": "Décret n° 85-1250, article 1 ; Conseil d’État, 4 décembre 2023, n° 457244",
+    "Sens": "Agents publics : 5 à 7 jours de congé pris hors du 1er mai au 31 octobre donnent un jour, 8 ou plus en donnent deux. Un jour vaut la durée moyenne des journées de la personne.",
     "Adresse": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000054670016",
-    "Relu_le": "2026-12-27"
+    "Relu_le": "2027-01-01"
    },
    {
     "Regle": "Droit privé : jours de repos de suite",
@@ -920,7 +1150,7 @@
     "Source": "Convention des organismes de tourisme, article 16 ; à régler selon la convention",
     "Sens": "Mettre 1 si aucune convention ne le demande.",
     "Adresse": "https://www.legifrance.gouv.fr/conv_coll/id/KALICONT000005635728",
-    "Relu_le": "2026-12-27"
+    "Relu_le": "2027-01-01"
    },
    {
     "Regle": "Écart toléré sur l’année",
@@ -930,8 +1160,39 @@
     "Source": "Choix du service",
     "Sens": "En dessous, le compteur est dit équilibré.",
     "Adresse": "",
-    "Relu_le": "2026-12-27"
-   }
+    "Relu_le": "2027-01-01"
+   },
+   {
+    "Regle": "Droit privé : un jour d’absence compte la durée moyenne",
+    "Cle": "absence_prive",
+    "Valeur": 1,
+    "Unite": "oui 1, non 0",
+    "Source": "Cour de cassation, 3 juin 2026, n° 24-19.545",
+    "Sens": "Mettre 0 si un accord, plus favorable, compte les heures prévues.",
+    "Adresse": "https://www.courdecassation.fr/decision/6a1fbfb7cdc6046d47ea0a9b",
+    "Relu_le": "2027-01-01"
+   },
+   {
+    "Regle": "Congé : jours de suite, au plus",
+    "Cle": "conge_max",
+    "Valeur": 31,
+    "Unite": "jours",
+    "Source": "Décret n° 85-1250, article 4",
+    "Sens": "Agents publics, week-ends compris. Le congé bonifié et le compte épargne-temps ont leurs propres règles. 0 : pas de contrôle.",
+    "Adresse": "https://www.legifrance.gouv.fr/loda/id/LEGITEXT000006064760",
+    "Relu_le": "2027-01-01"
+   },
+   {
+    "Regle": "Préavis avant de changer un horaire",
+    "Cle": "preavis",
+    "Valeur": 0,
+    "Unite": "jours",
+    "Source": "Choix du service ; Conseil d’État, 21 juin 2021, n° 437768 ; droit privé : code du travail, article L3121-47",
+    "Sens": "Agents publics : aucun délai national. Le Conseil d’État a admis 7 jours, et 4 en cas d’urgence. Droit privé : 7 jours, sauf accord, même si cette valeur reste à 0.",
+    "Adresse": "https://www.legifrance.gouv.fr/ceta/id/CETATEXT000043688507",
+    "Relu_le": "2027-01-01"
+   },
+   {"Regle": "L’équipe voit qui travaille", "Cle": "equipe_visible", "Valeur": 1, "Unite": "oui 1, non 0", "Source": "Choix du service, avec le délégué à la protection des données", "Sens": "Les horaires de chacun, sans dire qui est en congé ou absent. 0 : chacun ne voit que lui.", "Adresse": "", "Relu_le": "2027-01-01"}
   ],
   "Services": [{"Nom": "Centre aquatique", "Debut": "S-16.2", "Remis_le": "J-12"}, {"Nom": "Office de tourisme", "Debut": "S-16.2", "Remis_le": "J-12"}],
   "Postes": [
@@ -1683,21 +1944,21 @@
    }
   ],
   "Calendrier": [
-   {"Service": "Centre aquatique", "Lundi": "S-16.1", "Semaine_type": "Vidange"},
-   {"Service": "Centre aquatique", "Lundi": "S-15.1", "Semaine_type": "Vidange"},
-   {"Service": "Centre aquatique", "Lundi": "S-14.1", "Semaine_type": "Scolaire B"},
-   {"Service": "Centre aquatique", "Lundi": "S-13.1", "Semaine_type": "Scolaire A"},
-   {"Service": "Centre aquatique", "Lundi": "S-12.1", "Semaine_type": "Scolaire B"},
-   {"Service": "Centre aquatique", "Lundi": "S-11.1", "Semaine_type": "Scolaire A"},
-   {"Service": "Centre aquatique", "Lundi": "S-10.1", "Semaine_type": "Scolaire B"},
-   {"Service": "Centre aquatique", "Lundi": "S-9.1", "Semaine_type": "Petites vacances"},
-   {"Service": "Centre aquatique", "Lundi": "S-8.1", "Semaine_type": "Petites vacances"},
-   {"Service": "Centre aquatique", "Lundi": "S-7.1", "Semaine_type": "Scolaire A"},
-   {"Service": "Centre aquatique", "Lundi": "S-6.1", "Semaine_type": "Scolaire B"},
-   {"Service": "Centre aquatique", "Lundi": "S-5.1", "Semaine_type": "Scolaire A"},
-   {"Service": "Centre aquatique", "Lundi": "S-4.1", "Semaine_type": "Scolaire B"},
-   {"Service": "Centre aquatique", "Lundi": "S-3.1", "Semaine_type": "Scolaire A"},
-   {"Service": "Centre aquatique", "Lundi": "S-2.1", "Semaine_type": "Scolaire B"},
+   {"Service": "Centre aquatique", "Lundi": "S-16.1", "Semaine_type": "Vidange", "Verifie_le": "S-15.1"},
+   {"Service": "Centre aquatique", "Lundi": "S-15.1", "Semaine_type": "Vidange", "Verifie_le": "S-14.1"},
+   {"Service": "Centre aquatique", "Lundi": "S-14.1", "Semaine_type": "Scolaire B", "Verifie_le": "S-13.1"},
+   {"Service": "Centre aquatique", "Lundi": "S-13.1", "Semaine_type": "Scolaire A", "Verifie_le": "S-12.1"},
+   {"Service": "Centre aquatique", "Lundi": "S-12.1", "Semaine_type": "Scolaire B", "Verifie_le": "S-11.1"},
+   {"Service": "Centre aquatique", "Lundi": "S-11.1", "Semaine_type": "Scolaire A", "Verifie_le": "S-10.1"},
+   {"Service": "Centre aquatique", "Lundi": "S-10.1", "Semaine_type": "Scolaire B", "Verifie_le": "S-9.1"},
+   {"Service": "Centre aquatique", "Lundi": "S-9.1", "Semaine_type": "Petites vacances", "Verifie_le": "S-8.1"},
+   {"Service": "Centre aquatique", "Lundi": "S-8.1", "Semaine_type": "Petites vacances", "Verifie_le": "S-7.1"},
+   {"Service": "Centre aquatique", "Lundi": "S-7.1", "Semaine_type": "Scolaire A", "Verifie_le": "S-6.1"},
+   {"Service": "Centre aquatique", "Lundi": "S-6.1", "Semaine_type": "Scolaire B", "Verifie_le": "S-5.1"},
+   {"Service": "Centre aquatique", "Lundi": "S-5.1", "Semaine_type": "Scolaire A", "Verifie_le": "S-4.1"},
+   {"Service": "Centre aquatique", "Lundi": "S-4.1", "Semaine_type": "Scolaire B", "Verifie_le": "S-3.1"},
+   {"Service": "Centre aquatique", "Lundi": "S-3.1", "Semaine_type": "Scolaire A", "Verifie_le": "S-2.1"},
+   {"Service": "Centre aquatique", "Lundi": "S-2.1", "Semaine_type": "Scolaire B", "Verifie_le": "S-1.1"},
    {"Service": "Centre aquatique", "Lundi": "S-1.1", "Semaine_type": "Scolaire A"},
    {"Service": "Centre aquatique", "Lundi": "S+0.1", "Semaine_type": "Petites vacances"},
    {"Service": "Centre aquatique", "Lundi": "S+1.1", "Semaine_type": "Petites vacances"},
@@ -1736,21 +1997,21 @@
    {"Service": "Centre aquatique", "Lundi": "S+34.1", "Semaine_type": "Été B"},
    {"Service": "Centre aquatique", "Lundi": "S+35.1", "Semaine_type": "Été A"},
    {"Service": "Centre aquatique", "Lundi": "S+36.1", "Semaine_type": "Vidange"},
-   {"Service": "Office de tourisme", "Lundi": "S-16.1", "Semaine_type": "Moyenne saison"},
-   {"Service": "Office de tourisme", "Lundi": "S-15.1", "Semaine_type": "Moyenne saison"},
-   {"Service": "Office de tourisme", "Lundi": "S-14.1", "Semaine_type": "Moyenne saison"},
-   {"Service": "Office de tourisme", "Lundi": "S-13.1", "Semaine_type": "Moyenne saison"},
-   {"Service": "Office de tourisme", "Lundi": "S-12.1", "Semaine_type": "Moyenne saison"},
-   {"Service": "Office de tourisme", "Lundi": "S-11.1", "Semaine_type": "Moyenne saison"},
-   {"Service": "Office de tourisme", "Lundi": "S-10.1", "Semaine_type": "Moyenne saison"},
-   {"Service": "Office de tourisme", "Lundi": "S-9.1", "Semaine_type": "Moyenne saison"},
-   {"Service": "Office de tourisme", "Lundi": "S-8.1", "Semaine_type": "Moyenne saison"},
-   {"Service": "Office de tourisme", "Lundi": "S-7.1", "Semaine_type": "Basse saison"},
-   {"Service": "Office de tourisme", "Lundi": "S-6.1", "Semaine_type": "Basse saison"},
-   {"Service": "Office de tourisme", "Lundi": "S-5.1", "Semaine_type": "Basse saison"},
-   {"Service": "Office de tourisme", "Lundi": "S-4.1", "Semaine_type": "Basse saison"},
-   {"Service": "Office de tourisme", "Lundi": "S-3.1", "Semaine_type": "Basse saison"},
-   {"Service": "Office de tourisme", "Lundi": "S-2.1", "Semaine_type": "Basse saison"},
+   {"Service": "Office de tourisme", "Lundi": "S-16.1", "Semaine_type": "Moyenne saison", "Verifie_le": "S-15.1"},
+   {"Service": "Office de tourisme", "Lundi": "S-15.1", "Semaine_type": "Moyenne saison", "Verifie_le": "S-14.1"},
+   {"Service": "Office de tourisme", "Lundi": "S-14.1", "Semaine_type": "Moyenne saison", "Verifie_le": "S-13.1"},
+   {"Service": "Office de tourisme", "Lundi": "S-13.1", "Semaine_type": "Moyenne saison", "Verifie_le": "S-12.1"},
+   {"Service": "Office de tourisme", "Lundi": "S-12.1", "Semaine_type": "Moyenne saison", "Verifie_le": "S-11.1"},
+   {"Service": "Office de tourisme", "Lundi": "S-11.1", "Semaine_type": "Moyenne saison", "Verifie_le": "S-10.1"},
+   {"Service": "Office de tourisme", "Lundi": "S-10.1", "Semaine_type": "Moyenne saison", "Verifie_le": "S-9.1"},
+   {"Service": "Office de tourisme", "Lundi": "S-9.1", "Semaine_type": "Moyenne saison", "Verifie_le": "S-8.1"},
+   {"Service": "Office de tourisme", "Lundi": "S-8.1", "Semaine_type": "Moyenne saison", "Verifie_le": "S-7.1"},
+   {"Service": "Office de tourisme", "Lundi": "S-7.1", "Semaine_type": "Basse saison", "Verifie_le": "S-6.1"},
+   {"Service": "Office de tourisme", "Lundi": "S-6.1", "Semaine_type": "Basse saison", "Verifie_le": "S-5.1"},
+   {"Service": "Office de tourisme", "Lundi": "S-5.1", "Semaine_type": "Basse saison", "Verifie_le": "S-4.1"},
+   {"Service": "Office de tourisme", "Lundi": "S-4.1", "Semaine_type": "Basse saison", "Verifie_le": "S-3.1"},
+   {"Service": "Office de tourisme", "Lundi": "S-3.1", "Semaine_type": "Basse saison", "Verifie_le": "S-2.1"},
+   {"Service": "Office de tourisme", "Lundi": "S-2.1", "Semaine_type": "Basse saison", "Verifie_le": "S-1.1"},
    {"Service": "Office de tourisme", "Lundi": "S-1.1", "Semaine_type": "Basse saison"},
    {"Service": "Office de tourisme", "Lundi": "S+0.1", "Semaine_type": "Basse saison"},
    {"Service": "Office de tourisme", "Lundi": "S+1.1", "Semaine_type": "Basse saison"},
@@ -1791,14 +2052,14 @@
    {"Service": "Office de tourisme", "Lundi": "S+36.1", "Semaine_type": "Haute saison B"}
   ],
   "Fermetures": [
-   {"Pourquoi": "Jour férié", "Service": "Centre aquatique", "Jour_ferme": "S+0.5"},
-   {"Pourquoi": "Jour férié", "Service": "Centre aquatique", "Jour_ferme": "S+1.5"},
-   {"Pourquoi": "Jour férié", "Service": "Centre aquatique", "Jour_ferme": "S+18.6"},
-   {"Pourquoi": "Jour férié", "Service": "Office de tourisme", "Jour_ferme": "S-8.7"},
-   {"Pourquoi": "Jour férié", "Service": "Office de tourisme", "Jour_ferme": "S-6.3"},
-   {"Pourquoi": "Jour férié", "Service": "Office de tourisme", "Jour_ferme": "S+0.5"},
-   {"Pourquoi": "Jour férié", "Service": "Office de tourisme", "Jour_ferme": "S+1.5"},
-   {"Pourquoi": "Jour férié", "Service": "Office de tourisme", "Jour_ferme": "S+18.6"}
+   {"Pourquoi": "Entretien du bassin", "Service": "Centre aquatique", "Jour_ferme": "S+0.5"},
+   {"Pourquoi": "Entretien du bassin", "Service": "Centre aquatique", "Jour_ferme": "S+1.5"},
+   {"Pourquoi": "Entretien du bassin", "Service": "Centre aquatique", "Jour_ferme": "S+18.6"},
+   {"Pourquoi": "Office fermé", "Service": "Office de tourisme", "Jour_ferme": "S-8.7"},
+   {"Pourquoi": "Office fermé", "Service": "Office de tourisme", "Jour_ferme": "S-6.3"},
+   {"Pourquoi": "Office fermé", "Service": "Office de tourisme", "Jour_ferme": "S+0.5"},
+   {"Pourquoi": "Office fermé", "Service": "Office de tourisme", "Jour_ferme": "S+1.5"},
+   {"Pourquoi": "Office fermé", "Service": "Office de tourisme", "Jour_ferme": "S+18.6"}
   ],
   "Absences": [
    {"Agent": "Agent 6", "Nature": "Congé", "Du": "S-16.1", "Au": "S-16.7"},
@@ -2035,6 +2296,14 @@
    {"Agent": "Agent 15", "Jour": "S+34.4", "Horaire": "Accueil ouverture", "Note_le": "J-40"},
    {"Agent": "Agent 13", "Jour": "S+36.2", "Horaire": "Accueil fermeture", "Note_le": "J-40"},
    {"Agent": "Agent 15", "Jour": "S+36.3", "Horaire": "Accueil ouverture", "Note_le": "J-40"}
+  ],
+  "Signal": [{"Libelle": "À garder : rafraîchit les pages du service"}],
+  "Demandes": [
+   {"Agent": "Agent 5", "Nature": "Congé", "Du": "S+6.1", "Au": "S+6.7", "Note_le": "J-2", "Reponse": "À voir"},
+   {"Agent": "Agent 1", "Nature": "Heures faites", "Du": "S-1.1", "Heures": "8h30-15h30", "Note_le": "J-3", "Reponse": "À voir"},
+   {"Agent": "Agent 8", "Nature": "Chiffre à vérifier", "Sujet": "Les congés", "Note_le": "J-4", "Reponse": "À voir"},
+   {"Agent": "Agent 8", "Nature": "Congé", "Du": "S+7.1", "Au": "S+7.7", "Note_le": "J-25", "Reponse": "Accepté", "Repondu_le": "J-22"},
+   {"Agent": "Agent 14", "Nature": "Congé", "Du": "S+3.1", "Au": "S+3.7", "Note_le": "J-20", "Reponse": "Accepté", "Repondu_le": "J-19"}
   ]
  }
 }

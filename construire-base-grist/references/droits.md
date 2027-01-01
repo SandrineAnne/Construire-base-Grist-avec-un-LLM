@@ -50,12 +50,19 @@ Clé `"droits"` du `.json`. Rien à écrire si la réponse à la question 2 est 
 | « Pas le motif quand c'est refusé » : des **cellules** | `{"table": "Aides", "colonnes": ["Suite"], "quand": {"colonne": "Statut", "valeurs": ["Refusée"]}}` |
 | « Chacun ne voit que sa direction » | `{"table": "Propositions", "hors_perimetre": true}`, avec `perimetre` |
 | « Chacun ne voit que ses demandes » | `{"table": "Demandes", "sauf_auteur": true}` |
+| « Chaque agent ne voit que lui » | `"perimetre": {"table": "Agents", "colonnes": {"Agents": "Ligne", "Absences": "Agent"}}` et `{"table": "Agents", "hors_perimetre": true}` pour chaque table ; « Ligne » est une colonne calculée, `$id` |
 | « Seuls les responsables changent cette liste » | `"lecture": ["Cles"]` |
 | « Chacun ne modifie que sa direction » | `"perimetre": {"table": "Directions", "colonnes": {"Propositions": "Direction"}}` |
 | « Une fois décidé, on n'y touche plus » | `"fige": {"Propositions": {"colonne": "Etat", "valeurs": ["Arbitrée"]}}` |
 | « Le montant retenu, c'est le responsable » | `"reserve": {"Propositions": ["Ajustement_retenu"]}` |
 
-`a` dit à qui l'on cache : contributeurs et lecteurs si rien n'est écrit. Exemples complets : `sante-etudiants-professionnels.json` (la direction suit les montants, sans un nom) et `budget-collectivite.json` (une direction ne modifie que ses propositions).
+`a` dit à qui l'on cache : contributeurs et lecteurs si rien n'est écrit. Exemples complets : `sante-etudiants-professionnels.json` (la direction suit les montants, sans un nom) `budget-collectivite.json` (une direction ne modifie que ses propositions) et `planning-annualise.json` (un agent ne lit que ses lignes et n'écrit que ses demandes).
+
+Dans `perimetre`, `dit` nomme le choix proposé dans « Gérer la base » (« Sa ligne du planning ») et `aide` l'explique. `profils` donne le profil d'une fonction quand son nom ne le dit pas (`{"Ressources humaines": "Responsable"}`). Dans `assume`, `"Agents.*"` vaut pour toutes les colonnes d'une table dont chaque ligne ne parle que d'une personne.
+
+**Un menu par profil.** Grist retire du menu toute page rattachée à une table que la personne ne lit pas. Rattacher donc les pages du service à une table cachée aux autres : `"table"` dans `widgets`, puis `{"table": "Signal", "a": ["Contributeur"]}` dans `cache`. Un écran se rafraîchit quand **sa** table change : « Signal » a pour cela une formule qui change dès que le planning change. Ce n'est qu'un confort : ce qui protège, ce sont les règles sur les données.
+
+**Montrer sans tout dire.** Une équipe a besoin de savoir qui travaille, pas pourquoi quelqu'un n'est pas là. Écrire alors une colonne calculée qui ne garde que l'utile, dans une table que tous lisent (`Calendrier.Equipe` du planning annualisé : un horaire, ou rien), et cacher le reste.
 
 ## Le piège : une formule répète ce qu'on cache
 Dans Grist, une formule lit toute la base, quels que soient les droits. Cacher le nom d'une personne ne sert à rien si une autre colonne affiche « Bourse · Mme X · 2026 », ou si une référence montre ce nom.

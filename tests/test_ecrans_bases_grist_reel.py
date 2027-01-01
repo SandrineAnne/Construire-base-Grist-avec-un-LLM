@@ -192,11 +192,11 @@ def budget(e):
 
 def annualise(e):
     f = e.page('Préparer la semaine'); manques = lambda: sum(c['Nb_manques'] for c in e.lignes('Calendrier')); avant, n = manques(), len(e.lignes('Changements')); assert avant and 'à pourvoir' in clair(f.inner_text('h1'))
-    for s in f.eval_on_selector_all('.sem-b div [data-sem]', 'L => L.map(x => x.dataset.sem)'):                                    # la première semaine où quelqu'un peut remplacer
-        f.click(f'.sem-b div [data-sem="{s}"]'); f.wait_for_timeout(250)
-        if f.locator('.regle .gestes .b').count():
+    for s in f.eval_on_selector_all('.eau-f [data-sem]', 'L => L.map(x => x.dataset.sem)'):                                    # la première semaine où quelqu'un peut remplacer
+        f.click(f'.eau-f [data-sem="{s}"]'); f.wait_for_timeout(150)
+        if f.locator('.liste small:has-text("dans la semaine")').count():
             break
-    f.locator('.regle .gestes .b').first.click(); f.wait_for_timeout(300); a = int(f.input_value('[data-c=Agent]')); envoyer(f); assert e.attendre(lambda: manques() == avant - 1 and len(e.lignes('Changements')) == n + 1)   # le remplaçant proposé convient
+    f.locator('.liste .b:has(small)').first.click(); f.wait_for_timeout(300); a = int(f.input_value('[data-c=Agent]')); envoyer(f); assert e.attendre(lambda: manques() == avant - 1 and len(e.lignes('Changements')) == n + 1)   # le remplaçant proposé convient
     x = max(e.lignes('Changements'), key=lambda c: c['id']); assert x['Agent'] == a and not x['Exemple']; f = e.page('Suivre les heures'); assert e.ligne('Agents', a)['Nom'] in f.inner_text('main')
 
 

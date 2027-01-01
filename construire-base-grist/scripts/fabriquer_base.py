@@ -90,9 +90,10 @@ def gerer(b, D):
             {'id': 'Demande', 'libelle': 'La demande', 'type': 'Text', 'cle': True}, {'id': 'Precision', 'libelle': 'Un exemple, inventé', 'type': 'Text'}, {'id': 'Fonction', 'libelle': 'Qui le demande', 'type': 'Ref:Equipe'},
             {'id': 'Demandee_le', 'libelle': 'Demandée le', 'type': 'Date'}, {'id': 'Etat', 'libelle': 'État', 'type': 'Choice', 'choix': list(etat), 'couleurs': etat}, {'id': 'Suite', 'libelle': 'Ce qui a été décidé', 'type': 'Text'}]}]
     revoir = next((e for e in b['entretien'] if 'accès' in e['geste']), b['entretien'][0]); tiennent = [b['equipe'][f - 1] if isinstance(f, int) else f for f in (revoir.get('fonction'), revoir.get('suppleant')) if f]
-    D['Acces'] = [{'Courriel': court(f) + '@exemple.fr', 'Profil': 'Gestionnaire' if f in tiennent else 'Responsable' if f.startswith('Responsable') else 'Contributeur', 'Fonction': propre(f), 'Invite_le': 'J-60', **({'Perimetre': 1} if per and f not in tiennent and not f.startswith('Responsable') else {})} for f in b['equipe']] \
-        + [{'Courriel': 'direction@exemple.fr', 'Profil': 'Lecteur'}]
-    D['Evolutions'] = [{'Demande': 'Voir les retards site par site', 'Precision': 'Site A : 3 retards. Site B : aucun.', 'Fonction': propre(b['equipe'][0]), 'Demandee_le': 'J-12', 'Etat': 'Retenue', 'Suite': 'À faire avec la prochaine mise à jour.'},
+    tenus = (b.get('droits') or {}).get('profils', {})                     # une fonction dont le profil ne se devine pas à son nom
+    D['Acces'] = [{'Courriel': court(f) + '@exemple.fr', 'Profil': 'Gestionnaire' if f in tiennent else tenus.get(f) or ('Responsable' if f.startswith('Responsable') else 'Contributeur'), 'Fonction': propre(f), 'Invite_le': 'J-60', **({'Perimetre': 1} if per and f not in tiennent and f not in tenus and not f.startswith('Responsable') else {})} for f in b['equipe']] \
+        + (b.get('droits') or {}).get('acces', []) + [{'Courriel': 'direction@exemple.fr', 'Profil': 'Lecteur'}]
+    D['Evolutions'] = b.pop('evolutions', None) or [{'Demande': 'Voir les retards site par site', 'Precision': 'Site A : 3 retards. Site B : aucun.', 'Fonction': propre(b['equipe'][0]), 'Demandee_le': 'J-12', 'Etat': 'Retenue', 'Suite': 'À faire avec la prochaine mise à jour.'},
                        {'Demande': 'Ajouter le numéro de téléphone', 'Fonction': propre(b['equipe'][-1]), 'Demandee_le': 'J-3', 'Etat': 'À étudier'}]
 
 
@@ -186,10 +187,34 @@ def gestion(base):
     return poser_droits.pour_ecran(base)
 
 
+AIDE_ROLES = 'Gestionnaire : tient la base. Responsable : décide, tient les listes. Contributeur : saisit et corrige. Lecteur : regarde.'
+AIDE_PERIMETRE = 'Pour un contributeur : il ne modifie que ces lignes. Il lit les autres.'
+
+
+def habit(dossier, ident, guichet=False):
+    """L'habit d'une base, à côté de ses écrans : « habit.css ». Trois parties : les écrans, puis « ==== guichet ==== », puis « ==== police ==== », pour les deux. Vide si la base garde la charte commune."""
+    f = pathlib.Path(dossier or BASES) / ident / 'habit.css'
+    if not f.exists():
+        return ''
+    t, _, police = f.read_text(encoding='utf-8').partition('/* ==== police ==== */'); ecrans, _, g = t.partition('/* ==== guichet ==== */'); return police + (g if guichet else ecrans)
+
+
+def commun(dossier, ident):
+    """Le code que les écrans propres à une base se partagent : « commun.js »."""
+    f = pathlib.Path(dossier or BASES) / ident / 'commun.js'
+    return f.read_text(encoding='utf-8') + '\n' if f.exists() else ''
+
+
 def code_ecran(w, base, dossier, ident):
     """Le fichier d'un écran : le réglage de la base, dans le moteur commun. « base » est la description étendue."""
     types = {t['id']: {c['id']: c['type'].split(':')[0] for c in t['colonnes']} for t in base['tables']}; q = reglage_ecran(w['ecran'], dossier).read_text(encoding='utf-8')
-    return moteur().une_page(q, w['ecran'], {'version': base.get('version', '1.0.0'), 'adresse': base.get('adresse', f'{SITE}{ident}/ecrans/')}, types, exemples(base), listes=listes(base, dossier) if '__LISTES__' in q else (), gestion=gestion(base) if '__GESTION__' in q else None)
+    aide, roles = ((base.get('droits') or {}).get('perimetre') or {}).get('aide'), (base.get('droits') or {}).get('roles')
+    if roles and w['ecran'] == 'gerer.js':                                  # ce que fait un « contributeur » dépend de la base
+        assert AIDE_ROLES in q; q = q.replace(AIDE_ROLES, roles)
+    if aide and w['ecran'] == 'gerer.js':                                  # un périmètre qui cache aussi : le dire là où on le choisit
+        assert AIDE_PERIMETRE in q; q = q.replace(AIDE_PERIMETRE, aide)
+    return moteur().une_page(q, w['ecran'], {'version': base.get('version', '1.0.0'), 'adresse': base.get('adresse', f'{SITE}{ident}/ecrans/')}, types, exemples(base), listes=listes(base, dossier) if '__LISTES__' in q else (), gestion=gestion(base) if '__GESTION__' in q else None, habit=habit(dossier, ident), commun=commun(dossier, ident) if '/' in w['ecran'] else '',
+                              **({'maj': moteur().court(moteur().maj_js(complete=True), 'maj.js')} if base.get('mise_a_jour') else {}))       # une base déjà remplie reçoit aussi ses calculs
 
 
 def code_page(w, base, dossier, ident):
@@ -198,7 +223,7 @@ def code_page(w, base, dossier, ident):
         return code_ecran(w, base, dossier, ident)
     h = code_widget(w['modele'], w.get('config'), dossier); api = '<script src="grist-plugin-api.js"></script>'; assert api in h, w['modele']
     h = h.replace(api, api + '\n' + RESERVE, 1)
-    return habiller(h, w['modele'], w['page'], w.get('dit', '')) if base.get('menu', {}).get('sans_tableaux') else h
+    return habiller(h, w['modele'], w['page'], w.get('dit', ''), habit(dossier, ident, guichet=True) if w['modele'] == 'guichet.html' else '') if base.get('menu', {}).get('sans_tableaux') else h
 
 
 def en_date(v, jour):
@@ -255,7 +280,7 @@ def nom_page(page):
     return n.capitalize() if n.isupper() else n
 
 
-def habiller(html, modele, page='', dit=''):
+def habiller(html, modele, page='', dit='', habit=''):
     """Le guichet, le tableau de bord et les autres modèles dans la même charte que les écrans : une feuille de style de plus, le modèle ne change pas."""
     # La mise à jour en un clic reconnaît un écran à son titre : c'est le nom de la page, car deux pages peuvent avoir le même modèle.
     t = f'<title>{nom_page(page)}</title>'
@@ -267,7 +292,7 @@ def habiller(html, modele, page='', dit=''):
     if modele in SANS_TITRE:
         bandeau = f'<header class="bandeau"><h1>{page}</h1><p>{dit}</p></header>'; charte = (ECRANS / 'habillage-bandeau.css').read_text(encoding='utf-8')
     i = html.rindex('</style>') + 8
-    return html[:i] + '<style>' + moteur().serrer(charte + f.read_text(encoding='utf-8')) + '</style>' + bandeau + html[i:]
+    return html[:i] + '<style>' + moteur().serrer(charte + f.read_text(encoding='utf-8') + habit) + '</style>' + bandeau + html[i:]
 
 
 def controler(base, dossier):

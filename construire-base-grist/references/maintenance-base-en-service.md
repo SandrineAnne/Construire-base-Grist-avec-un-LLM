@@ -39,6 +39,24 @@ Une base adoptée vit : une formule à corriger, une colonne à ajouter, un widg
 ## Quand un défaut n'apparaît qu'avec les vraies données
 Une valeur inattendue fait planter un widget, un calcul donne un résultat étrange. La personne habilitée rapporte **le message d'erreur exact** et décrit le cas **sans les valeurs** : « une date vide », « un nom avec une apostrophe », « une séance sans salle », « 2 000 lignes dans la table ». L'assistant reproduit le cas sur la copie avec une donnée fictive du même genre, corrige, ajoute le cas aux données fictives pour qu'il reste testé, puis on reporte comme ci-dessus. Ne jamais envoyer une capture ou un export de la base en service.
 
+## Une base publiée, installée et remplie ailleurs
+Une base prête évolue dans le dépôt pendant que d'autres s'en servent. Avec la clé `"mise_a_jour"` dans son `.json`, la page « Entretenir la base » fait tout, sans script ni clé :
+1. `bases/assembler.py` écrit `structure.json` à côté de `versions.json` : chaque colonne, chaque formule, chaque texte livré, **et l'empreinte de ceux des versions d'avant**. Aucune ligne de données.
+2. Dans la base, la page compare. Elle annonce : calculs corrigés, colonnes et tables nouvelles, écrans, pages.
+3. **Une formule changée par le service ne ressemble à aucune version publiée** : elle est montrée, et laissée telle quelle si personne ne la coche.
+4. **Une valeur réglée par le service n'est jamais changée.** Quand la base neuve en propose une autre, c'est une case à cocher, avec sa raison (`choix`).
+5. Une ligne retirée par le service ne revient pas. Une colonne renommée ou supprimée arrête tout, sans rien écrire.
+6. Ce qui a été saisi est relu avant et après, cellule par cellule ; la page dit le résultat. « Annuler » revient en arrière.
+
+| Dans `mise_a_jour` | Sert à |
+|---|---|
+| `consigne` | ce que lit une base trop ancienne : elle met d'abord à jour « Entretenir la base », puis recommence |
+| `choix` | ce que le service décide : `table`, les lignes visées (`si`, `vide`, `avant`), ce qu'on y met (`mettre`) |
+| `droits` | ce qu'il faut savoir avant de refaire les droits |
+| `renomme` | un geste d'entretien qui a changé de nom |
+
+Avant chaque version : `tests/test_mise_a_jour_grist_reel.py` part des fichiers publiés autrefois, les remplit, les met à jour dans un vrai Grist, et vérifie que rien ne manque. Limites : le type d'une colonne saisie ne change pas, rien ne se renomme ni ne se retire.
+
 ## Ce qui reste du ressort d'un humain
 Décider de la mise à jour, fermer la base pendant l'application, lancer le script avec sa clé, faire les gestes à la main, contrôler, et décider d'un retour arrière. La clé d'API reste sur le poste ; elle n'est jamais donnée à l'assistant.
 

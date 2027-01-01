@@ -18,7 +18,7 @@ Les communes, organismes, personnes et montants sont inventés.
 | `batiments-maintenance` | la plus complète : sites, équipements, contrôles, anomalies ; douze pages, dont carte, visite de sécurité, relevé sur place et lecture d'un rapport PDF | contrôle, sécurité, patrimoine, mainteneur |
 | `ateliers-permanences` | séances, inscriptions, présences, salles ; statistiques, cartes et PDF pour les élus | atelier, médiation, permanence |
 | `planning-equipe` | qui est là quand, effectif minimum, soldes | congés, télétravail, planning |
-| `planning-annualise` | **équipes au temps annualisé** : semaines types, 1 607 heures, repos obligatoires, qui peut remplacer, relevé expliqué à chacun ; onze pages, calculs longs dans les formules | piscine, office de tourisme, ATSEM, annualisation, compteur d'heures |
+| `planning-annualise` | **équipes au temps annualisé** : semaines types, 1 607 heures, repos obligatoires, qui peut remplacer ; la page de l'agent, ses demandes, et chacun ne voit que lui ; onze pages, calculs longs dans les formules, un habit à elle | piscine, office de tourisme, ATSEM, annualisation, compteur d'heures |
 | `conventions-contrats` | préavis à décider, échéances, rendez-vous de suivi | convention, bail, tacite reconduction |
 | `pret-materiel` | réservations, sorties, retours en retard, disponibilité | barnum, prêt, association |
 | `parc-vehicules` | contrôles techniques, entretiens, coûts, problèmes signalés | flotte, garage |
@@ -48,6 +48,12 @@ L'espace est le numéro qui suit `/ws/` dans l'adresse de l'espace de travail. `
 7. **Contrôler**, sans réseau ni clé : `python3 scripts/fabriquer_base.py ma-base.json --controle`. Il dit quelle action vise une colonne absente, quel choix n'existe pas, quelle date est illisible.
 8. **Fabriquer, essayer**, puis poursuivre à l'étape 6 du déroulé (`SKILL.md`). Les trois fiches (utilisateurs, gestionnaire, DSI) sortent du même fichier : `python3 scripts/fiches.py ma-base.json --dossier fiches`.
 9. **Poser les droits** avant d'inviter qui que ce soit : `python3 scripts/poser_droits.py --base ma-base.json --simulation` dit ce que chacun pourra faire et ce qu'une formule répéterait, puis la page « Gérer la base » les pose en deux clics (`droits.md`). Cas particuliers dans la clé `"droits"` du fichier.
+
+## Un habit, du code partagé, une mise à jour complète
+Trois choses facultatives, que montre `planning-annualise` :
+- **`<base>/habit.css`** change les couleurs, les caractères et la mise en page des écrans de cette base, par-dessus la charte commune. Après `/* ==== guichet ==== */`, ce qui vaut pour le guichet ; après `/* ==== police ==== */`, la police (sa licence dans `NOTICE-tiers.md`). Mesurer les contrastes, en clair et en sombre.
+- **`<base>/commun.js`** : ce que plusieurs écrans de la base se partagent.
+- **La clé `"mise_a_jour"`** : « Entretenir la base » ne remplace plus seulement les écrans ; elle pose aussi les tables, les colonnes et les calculs nouveaux dans une base **déjà remplie** (`assets/ecrans/maj.js`, seconde partie). À mettre dès qu'une base publiée a pu être installée ailleurs. Détail : [`maintenance-base-en-service.md`](maintenance-base-en-service.md).
 
 ## Des écrans à la place des tableaux
 Exemples complets : les onze bases. Partir de celle dont **la question** ressemble, pas de celle dont les tables ressemblent : une échéance (`conventions-contrats/decider.js`, `batiments-maintenance/echeances.js`), un chemin (`batiments-maintenance/a-reparer.js`), une enveloppe (`sante-etudiants-professionnels/aides.js`), des jours (`pret-materiel/comptoir.js`, `planning-equipe/valider.js`), ce qui est libre (`pret-salles/reserver.js`), un calendrier (`ateliers-permanences/seances.js`), une semaine à couvrir (`planning-annualise/semaine.js`), un total à expliquer (`planning-annualise/releve.js`).

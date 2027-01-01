@@ -71,21 +71,27 @@ Le fichier de la plateforme arrive au guichet. Le montant se calcule d'après le
 **[Le cas complet : la méthode, le code source, et comment la refaire avec votre territoire →](cas-subventions.md)**
 
 ## Une piscine, une année, 1 607 heures
-Des semaines hautes, des semaines basses, et le compte qui doit tomber juste au bout de l'année. Dans un tableur, chaque absence casse trois feuilles. Ici, la page dit qui manque, à quelle heure, et **qui peut venir sans gêner un repos**. Pour les autres, elle dit pourquoi pas.
+Des semaines hautes, des semaines basses, et le compte qui doit tomber juste au bout de l'année. Dans un tableur, chaque absence casse trois feuilles. Ici, deux personnes ont chacune leur entrée : l'agent, et celle ou celui qui tient le planning.
 
-![« Semaine du 28 décembre : 2 créneaux à pourvoir » : la semaine d'un centre aquatique comme sur le mur, une ligne par agent, les congés, les absences, et en rouge la journée où un repos est trop court](images/base-annualise-semaine.png)
+**L'agent ouvre sa page, sur un ordinateur ou un téléphone.** Ses prochains jours, ses heures, ses congés encore à poser. Il demande un congé ou signale ses heures en deux gestes, et lit la réponse au même endroit.
 
-![Dessous, ce qui est à régler : « Il manque 1 personne de 14h30 à 20h », un bouton par remplaçant possible, et pour chacun des autres la raison](images/base-annualise-remplacer.png)
+![« Agent 8 » : l'année en haut, une barre par semaine à sa vraie hauteur ; les trois prochaines semaines ; trois boutons, demander un congé, signaler des heures faites, faire vérifier un chiffre](images/base-annualise-releve.png)
 
-**L'année tombe-t-elle juste ?** Une balance par personne : à gauche, des heures à placer ; à droite, des heures en trop.
+**Le service voit qui manque, à quelle heure**, et répond aux demandes en un clic. Chaque poste a sa couleur ; sous la grille, l'effectif demi-heure par demi-heure.
 
-![Les compteurs de deux équipes : une barre par agent autour du point d'équilibre, l'écart toléré en vert](images/base-annualise-heures.png)
+![« 2 créneaux à pourvoir » : la semaine d'un centre aquatique comme sur le mur, une ligne par agent, les congés hachurés, et un cadre rouge sur la journée où un repos est trop court](images/base-annualise-semaine.png)
 
-**Et chacun peut vérifier le sien.** Une feuille recto verso, à remettre : d'où vient chaque heure, puis l'année jour par jour.
+**Qui peut venir sans gêner un repos ?** Un bouton par personne possible. Pour les autres, la raison.
 
-![« Agent 8 : 27 h à placer » : ce qui est à faire, ce que contient le planning, et la différence en une ligne](images/base-annualise-releve.png)
+![« Il manque 1 personne », un bouton par remplaçant possible, puis les demandes des agents avec « Accepter » et « Pas possible »](images/base-annualise-remplacer.png)
 
-Les agents portent un numéro ou un prénom, jamais un nom de famille, et une absence n'a jamais de motif. Chaque seuil contrôlé donne son texte et la date où il a été relu.
+**L'année tombe-t-elle juste ?** Une balance par personne : à gauche, des heures à placer ; à droite, des heures en trop. Des congés pas encore posés sont dits comme tels : ce ne sont pas des heures supplémentaires.
+
+![Le registre des ressources humaines : une ligne par agent, une balance autour du point d'équilibre, puis les heures, les congés à poser, les dimanches, les jours fériés, les nuits et les repos](images/base-annualise-heures.png)
+
+Les agents portent un numéro ou un prénom, jamais un nom de famille, et une absence n'a jamais de motif. Une fois les droits posés, chacun ne voit que lui, et les horaires de ses collègues si le service le veut bien. Chaque seuil contrôlé donne son texte et la date où il a été relu.
+
+**Déjà installée, déjà remplie ?** « Entretenir la base », « Chercher une mise à jour » : elle montre les calculs corrigés et les nouveaux écrans, puis les pose sans toucher à ce qui a été saisi.
 
 ## Ne rien laisser passer : conventions, absences, prêts, contrôles, séances
 La même règle partout, « [des écrans, pas des tableaux](ecrans.md) », et une image différente à chaque fois, parce que la question n'est pas la même.
@@ -147,7 +153,10 @@ Dit avant de commencer, pour éviter les déceptions :
 | Qui resterait présent si on dit oui | `planning-equipe` | « Valider les absences » |
 | Qui peut remplacer sans gêner un repos, et pourquoi pas les autres | `planning-annualise` | « Préparer la semaine » |
 | Heures de l'année, durées et repos obligatoires, selon le statut | `planning-annualise` | « Suivre les heures », « Règles du temps » |
-| Un total expliqué ligne par ligne à la personne concernée | `planning-annualise` | « Relevé d'un agent » |
+| Un total expliqué ligne par ligne à la personne concernée | `planning-annualise` | « Planning d'un agent » |
+| Une demande envoyée par un agent, acceptée en un clic | `planning-annualise` | « Planning d'un agent », « Préparer la semaine » |
+| Chacun ne voit que ses propres lignes | `planning-annualise` | « Gérer la base » |
+| Mettre à jour une base déjà remplie, calculs compris | `planning-annualise` | « Entretenir la base » |
 | **Piloter** | | |
 | Prévu face au réalisé des trois dernières années | `budget-collectivite` | « Tendances » |
 | Feuille pour les élus et rapport en Word, toujours à jour | `budget-collectivite` | « Synthèses, rapports » |

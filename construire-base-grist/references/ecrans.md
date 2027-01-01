@@ -68,10 +68,10 @@ Une image se choisit pour la question que l'on se pose devant cette table. **Un 
 | Qu'est-ce qui est libre ? | des cases, un lieu par ligne, un jour par colonne ; une case libre se clique | `o.cases`, `bases-types/pret-salles/reserver.js` |
 | Que se passe-t-il ces prochains jours ? | une colonne par jour | `bases-types/pret-materiel/comptoir.js` |
 | Qui resterait, si je dis oui ? | les absents par jour, et la conséquence écrite sur la carte | `bases-types/planning-equipe/valider.js` |
-| Qui travaille quand, et où manque-t-il quelqu'un ? | la semaine affichée au mur, une case se change d'un clic | `bases-types/planning-annualise/semaine.js` |
+| Qui travaille quand, et où manque-t-il quelqu'un ? | toute l'année en ligne d'eau, puis la semaine affichée au mur ; une case se change d'un clic | `bases-types/planning-annualise/semaine.js` |
 | L'année tombe-t-elle juste, personne par personne ? | une balance : à placer à gauche, en trop à droite | `bases-types/planning-annualise/heures.js` |
 | Quel modèle s'applique à quelle semaine ? | l'année semaine par semaine, on choisit puis on clique | `bases-types/planning-annualise/annee.js` |
-| D'où vient ce total ? | le calcul ligne par ligne, sur une feuille à remettre | `bases-types/planning-annualise/releve.js` |
+| Quand est-ce que je travaille, et d'où vient ce total ? | la page d'une seule personne : ses jours, ses demandes, son compte ligne par ligne ; une liste sur un téléphone, une feuille à l'impression | `bases-types/planning-annualise/releve.js` |
 | Depuis quand ? | des tranches, du plus récent à « jamais », un point par ligne | `o.colonnes` |
 | Quels jours sont pris ? | le calendrier de l'année, on clique sur un jour | `ecrans/calendrier.js` |
 | Combien reste-t-il avant de refaire ? | une jauge sur chaque carte | `jauge` |
@@ -130,6 +130,10 @@ Le code des écrans vit dans un dépôt, GitHub ou GitLab, avec ses versions. La
 - **L'adresse se change** : une organisation peut tenir sa propre copie. À dire clairement : un écran lit toute la base, on ne prend donc que d'une adresse de confiance.
 
 `python3 assembler.py --publier <dossier du site>` écrit les écrans et `versions.json`.
+
+**Les calculs aussi**, pour une base déjà remplie ailleurs : la seconde partie de `maj.js` remplace la première ([`maintenance-base-en-service.md`](maintenance-base-en-service.md)).
+
+**Un écran pour qui regarde.** Quand une page sert au service mais que d'autres peuvent l'ouvrir, lire la table « Accès » : une personne sans droit n'y voit que sa ligne. L'écran retire alors ses boutons (`lecture`) et dit où faire sa demande (`PL.lis`, `bases-types/planning-annualise/commun.js`).
 
 **Le reste, chaque nuit** : publier une page tirée de la base, ou recevoir un courriel quand un contrôle passe au rouge : `assets/automatique/LISEZMOI.md`. Seules les colonnes nommées sortent, la clé peut seulement lire, et un refus laisse l'ancienne version en place.
 

@@ -43,7 +43,7 @@ def ouvrir(b, f, D, l=1000, h=800, sombre=False):
     return p
 faux = lambda p: net(p.inner_text('#faux')) if p.query_selector('#faux') else ''; ouverte = lambda p: p.evaluate("document.querySelector('#fiche').open")
 def premier(p):
-    x = p.query_selector('main .fic button[data-o]') or p.query_selector('main .pnt')
+    x = next((y for y in p.query_selector_all('main .fic button[data-o], main .pnt') if y.is_visible()), None)
     if x: x.click()
     return bool(x)
 with sync_playwright() as pw:

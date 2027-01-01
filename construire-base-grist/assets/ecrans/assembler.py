@@ -10,6 +10,9 @@ Le réglage de chaque page est dans ecrans/. Les couleurs sont dans charte.css, 
 import argparse, functools, hashlib, json, pathlib, re, subprocess, sys
 R = pathlib.Path(__file__).resolve().parent; L = lambda p: p.read_text(encoding='utf-8'); LIMITE = 64 * 1024
 @functools.lru_cache(maxsize=64)
+def maj_js(complete=False):
+    """La mise à jour en un clic : celle des écrans ; ou, pour une base publiée qui a pu être remplie ailleurs, celle qui pose aussi ses calculs."""
+    a, _, b = L(R / 'maj.js').partition('/* ==== base remplie ==== */'); return b if complete else a
 def court(code, nom):
     """Raccourcit si node et npx sont là ; sinon garde le code tel quel. La syntaxe est vérifiée dans les deux cas quand node existe."""
     try: r = subprocess.run(['npx', '--yes', 'terser@5.44.0', '--compress', 'passes=2,ecma=2020', '--mangle'], input=code, capture_output=True, text=True, timeout=120)
@@ -19,15 +22,35 @@ def court(code, nom):
     return code
 def serrer(c):
     c = re.sub(r'/\*.*?\*/', '', c, flags=re.S); c = re.sub(r'\s*([{};,])\s*', r'\1', c); return re.sub(r'\s+', ' ', re.sub(r':\s+', ':', c)).replace(';}', '}').strip()
+# Les dessins du moteur qu'une page n'appelle pas : leurs règles de style s'en vont avec.
+DESSINS = {'cols': 'colonnes', 'pile': 'colonnes|parcours', 'nomc': 'colonnes|parcours', 'barre-p': 'colonnes|parcours', 'parc': 'parcours', 'barres': 'barres', 'bar': 'barres', 'bar-d': 'barres', 'cases': 'cases', 'ligne-t': 'ligne'}
+def purger(css, code, moteur):
+    """Retire du style ce qu'aucun élément de la page ne porte. Un nom court ou construit (« t-r », « p0 ») est gardé : on ne sait pas le prouver."""
+    mots = set(re.findall(r'[\w-]+', code + moteur + L(R / 'gabarit.html'))); sert = lambda c: (re.search(r'\bo\.(%s)\b' % DESSINS[c], code) is not None) if c in DESSINS else len(c) < 4 or c in mots or bool(re.match(r'[a-z]{1,2}-', c))
+    def regles(t):
+        s, i = '', 0
+        while i < len(t):
+            a = t.find('{', i)
+            if a < 0: return s + t[i:]
+            n, b = 1, a + 1
+            while n: n += {'{': 1, '}': -1}.get(t[b], 0); b += 1
+            tete, corps = t[i:a], t[a + 1:b - 1]; i = b
+            if tete.startswith(('@media', '@supports')): d = regles(corps); s += f'{tete}{{{d}}}' if d else ''; continue
+            if tete.startswith('@'): s += f'{tete}{{{corps}}}'; continue
+            g = [x for x in re.split(r',(?![^(]*\))', tete) if all(sert(c) for c in re.findall(r'\.([a-zA-Z][\w-]*)', x))]; s += f'{",".join(g)}{{{corps}}}' if g else ''
+        return s
+    return regles(css)
 titre = lambda code: (re.search(r"ECRAN\(\{\s*nom: '((?:[^'\\]|\\.)+)'", code) or re.search(r"nom: '((?:[^'\\]|\\.)+)'", code))[1]          # celui de la page, pas celui d'un champ écrit plus haut
-def une_page(code, nom, reglages, types=None, exemples=(), css=None, moteur=None, maj=None, listes=(), gestion=None):
+def une_page(code, nom, reglages, types=None, exemples=(), css=None, moteur=None, maj=None, listes=(), gestion=None, habit=None, commun=''):
     """Le fichier d'un écran, à partir de son réglage. Sert aussi à scripts/fabriquer_base.py, pour les écrans d'une base décrite dans un .json."""
     css = css or serrer(L(R / 'charte.css') + L(R / 'moteur.css')); moteur = moteur or court(L(R / 'moteur.js'), 'moteur.js'); q, avec_maj = code, '__ADRESSE__' in code
+    if habit: css = purger(css + serrer(habit), commun + code + (maj or maj_js() if avec_maj else ''), L(R / 'moteur.js'))     # l'habit d'une base : ses couleurs, ses caractères, par-dessus la charte commune
     connues = {t: list(types[t]) for t in re.findall(r"^\s*table: '(\w+)'", q, re.M) if types and t in types}
     assert 'ECRAN({' in q, nom + ' : ECRAN({ … }) absent'
     q = q.replace('ECRAN({', 'ECRAN({ version: ' + json.dumps(reglages['version']) + (', connues: ' + json.dumps(connues) if connues else '') + ',', 1).replace('__ADRESSE__', reglages.get('adresse', '')).replace('__VERSION__', reglages['version']).replace('__EXEMPLES__', ' '.join(exemples)).replace('__LISTES__', json.dumps(listes, ensure_ascii=False)).replace('__GESTION__', json.dumps(gestion, ensure_ascii=False).replace('</', '<\\/'))
-    h = L(R / 'gabarit.html').replace('__TITRE__', titre(code)).replace('/*CSS*/', css).replace('/*MOTEUR*/', moteur + (';' + (maj or court(L(R / 'maj.js'), 'maj.js')) if avec_maj else '')).replace('/*PAGE*/', court(q, nom + '.js'))
-    assert len(h.encode()) <= LIMITE, f'{nom} : {len(h.encode())} octets, plus de 64 Ko'
+    h = L(R / 'gabarit.html').replace('__TITRE__', titre(code)).replace('/*CSS*/', css).replace('/*MOTEUR*/', moteur + (';' + (maj or court(maj_js(), 'maj.js')) if avec_maj else '')).replace('/*PAGE*/', court(commun + q, nom + '.js'))
+    limite = LIMITE * 2 if habit else LIMITE                         # un habit apporte sa police : la page voyage alors dans le .grist, pas par le connecteur, limité à 64 Ko
+    assert len(h.encode()) <= limite, f'{nom} : {len(h.encode())} octets, plus de {limite // 1024} Ko'
     return h
 def gestion(G, types=None):
     """Ce que l'écran « Gérer la base » sait des droits, pour une base sans description : les tables où l'on saisit sont dans reglages.json, « saisies »."""
@@ -36,7 +59,7 @@ def gestion(G, types=None):
     sys.path.insert(0, str(d)); import poser_droits
     T = [t for t in types or {} if not t.startswith('_')]; return poser_droits.pour_ecran({'tables': [{'id': t, 'role': 'evenement' if t in G.get('saisies', []) else 'referentiel', 'colonnes': []} for t in T]})
 def fabriquer(types=None):
-    G = json.loads(L(R / 'reglages.json')); M = json.loads(L(R / 'menu.json'))['pages']; css = serrer(L(R / 'charte.css') + L(R / 'moteur.css')); moteur = court(L(R / 'moteur.js'), 'moteur.js'); maj = court(L(R / 'maj.js'), 'maj.js'); (R / 'sortie').mkdir(exist_ok=True); P = []
+    G = json.loads(L(R / 'reglages.json')); M = json.loads(L(R / 'menu.json'))['pages']; css = serrer(L(R / 'charte.css') + L(R / 'moteur.css')); moteur = court(L(R / 'moteur.js'), 'moteur.js'); maj = court(maj_js(), 'maj.js'); (R / 'sortie').mkdir(exist_ok=True); P = []
     for m in M:
         q = L(R / 'ecrans' / (m['ecran'] + '.js')); t = titre(q); b = une_page(q, m['ecran'], G, types, G.get('exemples', ()), css, moteur, maj, G.get('listes', ()), gestion(G, types) if '__GESTION__' in q else None).encode()
         (R / 'sortie' / (m['ecran'] + '.html')).write_bytes(b); P.append(dict(titre=t, fichier=m['ecran'] + '.html', sha256=hashlib.sha256(b).hexdigest(), octets=len(b)))

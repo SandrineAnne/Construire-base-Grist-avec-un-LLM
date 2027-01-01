@@ -27,7 +27,7 @@ Une clé « droits » dans le .json précise un cas particulier :
 « a » dit à qui : Contributeur et Lecteur si rien n'est écrit ; gestionnaires et responsables voient toujours. À la place de « quand » :
 « hors_perimetre: true » (chacun son site, sa direction) ou « sauf_auteur: true » (chacun ses propres lignes).
 Une formule lit toute la base : le script signale les colonnes calculées qui répéteraient ce qu'on cache. On les cache aussi, ou on dit
-pourquoi on les laisse : « assume »: { "Aides.Commune": "suivi par commune, sans nom" }.
+pourquoi on les laisse : « assume »: { "Aides.Commune": "suivi par commune, sans nom" }, ou « "Aides.*" » pour toute la table.
 Le script s'arrête si la base a déjà des règles qu'il n'a pas posées. --retirer enlève les siennes ; la table « Accès » reste.
 La clé d'API se lit dans la variable GRIST_API_KEY ; elle doit être celle d'un propriétaire.
 """
@@ -78,7 +78,7 @@ def caches(b):
         L.append((t, C, qui, S, 'ne voit pas ' + quoi + (', ' + ', '.join(dit) if dit else '') + '.'))
     if L and any(t['id'] == 'Controles_base' for t in b['tables']):                                              # un contrôle cite des lignes : il ne doit pas dire ce qu'on cache
         f = next((c.get('formule', '') for t in b['tables'] if t['id'] == 'Controles_base' for c in t['colonnes'] if c['id'] == 'Constat'), '')
-        qui = [p for p in PROFILS[2:] if any(p in q and re.search(rf'\b{t}\b', f) for t, _, q, *_ in L)]
+        qui = [p for p in PROFILS[2:] if not any(t == 'Controles_base' and C is None and p in q for t, C, q, *_ in L) and any(p in q and re.search(rf'\b{t}\b', f) for t, _, q, *_ in L)]
         if qui:
             L.append(('Controles_base', ['Constat', 'Detail'], qui, [], 'voit combien de lignes clochent dans « Entretenir la base », mais pas lesquelles.'))
     return L
@@ -104,7 +104,7 @@ def fuites(b):
                 if a:
                     dit = L.setdefault((x['id'], c['id']), [t + ('.' + ', '.join(vu) if C else ''), []]); dit[1] += a; suite.append((x['id'], [c['id']], a, [], ''))
     su = (b.get('droits') or {}).get('assume') or {}
-    return [(t, c, r, a) for (t, c), (r, a) in L.items() if f'{t}.{c}' not in su]
+    return [(t, c, r, a) for (t, c), (r, a) in L.items() if f'{t}.{c}' not in su and f'{t}.*' not in su]
 
 
 def regles(b, techniques=()):
@@ -151,13 +151,14 @@ def en_clair(b):
     """Les mêmes règles, en phrases : pour la simulation, l'écran « Gérer la base » et la fiche du gestionnaire. [(qui, quoi)]"""
     d = b.get('droits') or {}; T = {t['id']: t.get('libelle') or t['id'] for t in b['tables']}; S = tables_saisies(b); per = d.get('perimetre') or {}
     N = {(t['id'], c['id']): c.get('libelle') or c['id'] for t in b['tables'] for c in t['colonnes']}; citer = lambda t, C: ', '.join(f'« {N.get((t, c), c)} »' for c in C)
-    lus = [T[t] for t in T if t not in S and t not in (*A_PART, 'Controles_base')]
+    rien = {t for t, C, q, s, _ in caches(b) if 'Contributeur' in q and C is None and not s}; S = [t for t in S if t not in rien]               # une table entière cachée n'est ni lue, ni saisie
+    lus = [T[t] for t in T if t not in S and t not in rien and t not in (*A_PART, 'Controles_base')]
     L = [('Gestionnaire', 'modifie toutes les données et les listes, ouvre et ferme les accès. Pour inviter, ou changer une colonne, il est aussi « propriétaire » dans Grist.'),
          ('Responsable', 'modifie toutes les données et les listes. Il ne touche ni aux accès, ni à la forme de la base.'),
          ('Contributeur', 'saisit et corrige : ' + (', '.join(T[t] for t in S) or 'rien') + '. Il supprime ses propres lignes, et note les gestes d\'entretien qu\'il a faits.')]
     if lus:
         L.append(('Contributeur', 'lit sans modifier : ' + ', '.join(lus) + '.'))
-    L += [('Contributeur', f'{T[t]} : s\'il a un périmètre ({T[per["table"]]}), il ne modifie que les lignes de ce périmètre.') for t in (per.get('colonnes') or {})]
+    L += [('Contributeur', f'{T[t]} : s\'il a un périmètre ({T[per["table"]]}), il ne modifie que les lignes de ce périmètre.') for t in (per.get('colonnes') or {}) if t in S]
     L += [('Contributeur', f'{T[t]} : il ne modifie plus une ligne quand « {N.get((t, f["colonne"]), f["colonne"])} » vaut {" ou ".join(f["valeurs"])}.') for t, f in (d.get('fige') or {}).items()]
     L += [('Contributeur', f'{T[t]} : il ne change pas {citer(t, c)}.') for t, c in (d.get('reserve') or {}).items()]
     K = caches(b)
@@ -185,7 +186,7 @@ def pour_ecran(b):
     propre = lambda s: s.replace("'", '’'); per = (b.get('droits') or {}).get('perimetre') or {}; T = {t['id']: t for t in b['tables']}
     vu = next((c['id'] for c in T[per['table']]['colonnes'] if c.get('cle')), T[per['table']]['colonnes'][0]['id']) if per else ''
     return {'regles': [[t, c, [[f, p, propre(m)] for f, p, m in L]] for t, c, L in regles(b, TECHNIQUES)], 'clair': [[q, propre(d)] for q, d in en_clair(b)], 'saisies': tables_saisies(b),
-            'perimetre': {'table': per['table'], 'vu': vu, 'nom': 'Son périmètre (' + propre(T[per['table']].get('libelle', per['table'])).lower() + ')'} if per else None}
+            'perimetre': {'table': per['table'], 'vu': vu, 'nom': per.get('dit') or 'Son périmètre (' + propre(T[per['table']].get('libelle', per['table'])).lower() + ')'} if per else None}
 
 
 def verifier(b):

@@ -75,6 +75,10 @@ def test_mise_a_jour_publiee(base):
     """Le dépôt publie les écrans de chaque base : la page « Entretenir la base » les compare à ceux en service."""
     d = RACINE / 'bases' / base.stem / 'ecrans'; v = json.loads((d / 'versions.json').read_text(encoding='utf-8')); t = (d / 'entretenir-la-base.html').read_text(encoding='utf-8')
     assert f'https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/bases/{base.stem}/ecrans/' in t and v['dit']
+    if 'tout' in v:                                                          # une base qui met aussi à jour ses calculs : les anciennes versions n'y voient qu'« Entretenir la base », et la consigne
+        s = (d / v['structure']['fichier']).read_bytes(); assert [e['titre'] for e in v['ecrans']] == ['Entretenir la base'] and not v['colonnes'] and hashlib.sha256(s).hexdigest() == v['structure']['sha256'] and len(s) < 390000
+        S = json.loads(s); assert {t['id'] for t in S['tables']} >= {t['id'] for t in json.loads(base.read_text(encoding='utf-8'))['tables']} and not {'lignes', 'donnees'} & {k for t in S['tables'] for k in t} and {p['ecran'] for p in S['pages']} == {e['titre'] for e in v['tout']}
+        v['ecrans'] = v['tout']
     for e in v['ecrans']:
         assert hashlib.sha256((d / e['fichier']).read_bytes()).hexdigest() == e['sha256'] and f"<title>{e['titre']}</title>" in (d / e['fichier']).read_text(encoding='utf-8')
     assert len(v['ecrans']) == len({e['titre'] for e in v['ecrans']}) == len(list(d.glob('*.html')))
@@ -83,7 +87,7 @@ def test_mise_a_jour_publiee(base):
 @pytest.mark.parametrize('base', BASES, ids=lambda p: p.stem)
 def test_chaque_ecran_porte_le_nom_de_sa_page(base):
     """Le titre sert à reconnaître l'écran à la mise à jour : c'est celui de la page, pas celui d'un champ écrit plus haut dans le réglage."""
-    b = json.loads(base.read_text(encoding='utf-8')); D = RACINE / 'bases' / base.stem / 'ecrans'; T = {e['titre'] for e in json.loads((D / 'versions.json').read_text(encoding='utf-8'))['ecrans']}
+    b = json.loads(base.read_text(encoding='utf-8')); D = RACINE / 'bases' / base.stem / 'ecrans'; v = json.loads((D / 'versions.json').read_text(encoding='utf-8')); T = {e['titre'] for e in v.get('tout') or v['ecrans']}
     assert {'Entretenir la base', 'Gérer la base', 'Listes et réglages'} <= T, T
     for w in b['widgets']:
         if 'ecran' in w:

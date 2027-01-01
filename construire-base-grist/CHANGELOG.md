@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 1.25.0 — 2027-01-01
+**Une base publiée, déjà remplie ailleurs, se met à jour ; une base peut avoir son habit.**
+- **Clé `mise_a_jour`**, seconde partie de `assets/ecrans/maj.js` : « Entretenir la base » pose aussi tables, colonnes, calculs, textes livrés et pages. Une formule changée sur place est montrée, jamais écrasée ; une valeur réglée par le service devient une case à cocher ; ce qui a été saisi est relu avant et après. `references/maintenance-base-en-service.md`.
+- **`habit.css` et `commun.js`** à côté des écrans d'une base.
+- **Droits** : un périmètre peut être une personne (« Sa ligne du planning ») ; clés `profils`, `acces`, `dit`, `aide` ; `assume` accepte `"Table.*"`. Montrer qui travaille sans dire pourquoi quelqu'un n'est pas là : une colonne calculée qui ne garde que l'utile.
+- **Un menu par profil** : une page rattachée à une table qu'un profil ne lit pas disparaît de son menu. Une petite table « Signal », qui change quand le planning change, porte les pages du service et les rafraîchit. `references/droits.md`.
+- **Un écran pour qui regarde** : sans droit d'écrire, les boutons s'en vont, et la page dit où faire sa demande.
+- **« Planning en temps annualisé » 1.2.0** : règles corrigées, page de l'agent, demandes et réponses.
+- **À retenir** : une date de démonstration glisse avec le jour de fabrication. Ne jamais l'appeler « jour férié ».
+- **Limites** : la mise à jour ne change pas le type d'une colonne saisie, ne renomme rien, ne retire rien.
+
 ## 1.24.0 — 2026-12-30
 **« Subventions sportives » : le territoire et les données de l'année, sans script.**
 - **Au guichet, « Importer », « Données publiques »** : choisir un département ou une intercommunalité ; la base lit les sites publics, montre, attend l'accord. Deux tables de plus : « Fond de carte » et « Sources des données ».
