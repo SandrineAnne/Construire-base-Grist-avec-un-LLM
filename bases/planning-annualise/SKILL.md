@@ -6,7 +6,7 @@ license: EUPL-1.2
 
 # Planning en temps annualisé : refaire et adapter la base
 
-Piscine, office de tourisme, ATSEM : des semaines hautes, des semaines basses, et 1 607 heures à tenir. La base montre qui manque et qui peut venir sans gêner un repos. Chaque agent a sa page : ses jours, ses heures, ses congés, ses demandes.
+Piscine, office de tourisme, ATSEM : des semaines hautes, des semaines basses, et 1 607 heures à tenir. La base montre qui manque et qui peut venir sans gêner un repos. Chaque agent a sa page : ses jours, ses heures, ses congés, ses demandes. L'année est déjà dans Excel ? Une page la reprend, et remplace chaque nom par un numéro.
 
 Tout est dans ce dossier : la base avec des données inventées (`assets/bases-types/planning-annualise.grist`), sa description complète (`assets/bases-types/planning-annualise.json`), le code final de ses écrans (`ecrans/`), leurs modèles réglables et les scripts.
 
@@ -40,7 +40,7 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 | Contrôles | suivi | 8 | 4 |
 | Entretien | ce qui se passe | 9 | 2 |
 
-Écrans : « 👋 PLANNING D’UN AGENT » (`ecrans/planning-dun-agent.html`) ; « ▪ Règles du temps » (`ecrans/regles-du-temps.html`) ; « 📅 PRÉPARER LA SEMAINE » (`ecrans/preparer-la-semaine.html`) ; « 🔹 Congés et absences » (`ecrans/conges-et-absences.html`) ; « ⚖ SUIVRE LES HEURES » (`ecrans/suivre-les-heures.html`) ; « 📆 ORGANISER L’ANNÉE » (`ecrans/organiser-lannee.html`) ; « ▪ Semaines types » (`ecrans/semaines-types.html`) ; « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔐 GÉRER LA BASE » (`ecrans/gerer-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
+Écrans : « 👋 PLANNING D’UN AGENT » (`ecrans/planning-dun-agent.html`) ; « ▪ Règles du temps » (`ecrans/regles-du-temps.html`) ; « 📅 PRÉPARER LA SEMAINE » (`ecrans/preparer-la-semaine.html`) ; « 🔹 Congés et absences » (`ecrans/conges-et-absences.html`) ; « ⚖ SUIVRE LES HEURES » (`ecrans/suivre-les-heures.html`) ; « 📆 ORGANISER L’ANNÉE » (`ecrans/organiser-lannee.html`) ; « ▪ Semaines types » (`ecrans/semaines-types.html`) ; « ▪ Reprendre un Excel » (`ecrans/reprendre-un-excel.html`) ; « GUICHET UNIQUE » (`ecrans/guichet-unique.html`) ; « 🔧 ENTRETENIR LA BASE » (`ecrans/entretenir-la-base.html`) ; « 🔐 GÉRER LA BASE » (`ecrans/gerer-la-base.html`) ; « 🔹 Listes et réglages » (`ecrans/listes-et-reglages.html`).
 Actions du guichet : « voir », « demande », « absence », « journee », « agent », « horaire », « ferme », « importer », « dossier-entier ».
 
 ## Déroulé
@@ -105,6 +105,7 @@ Le premier jour du gestionnaire se fait avec lui (`references/gerer-la-base.md`)
 - Tant que les droits ne sont pas posés, qui ouvre la base voit les heures de tous. Dans « Gérer la base », chaque agent est « contributeur » avec sa ligne du planning : il ne voit alors que lui, et les horaires des autres si le service le veut bien.
 - Un changement s'affiche aussitôt sur la page de l'agent, mais rien ne le prévient : ni courriel, ni message. Un changement de dernière minute se dit de vive voix.
 - Jamais de motif d'absence, jamais de nom de famille : la base refuse le second et ne demande pas le premier.
+- « Reprendre un Excel » remplace les noms par des numéros, ce n'est pas un anonymat : l'équipe reconnaît quelqu'un à ses horaires. La liste qui dit qui est qui se garde à part, comme un fichier du personnel. La page lit les couleurs posées à la main, pas celles d'une mise en forme conditionnelle.
 - Les seuils viennent des textes en vigueur le 1er janvier 2027. La délibération, ou l'accord en droit privé, fixe le reste : tout relire chaque année.
 - Elle prépare et explique. Elle ne remplace ni la paie, ni le logiciel des ressources humaines, ni une pointeuse : les heures faites se notent à la main.
 - Ni juriste, ni équipe réelle ne l'ont encore éprouvée. Faire relire les règles par le centre de gestion avant de s'en servir pour une paie.

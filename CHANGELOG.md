@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 2.28.0 — 2027-01-01
+- **« Planning en temps annualisé » 1.3.0 : un planning Excel en grille entre dans la base, sans ressaisie et sans un nom** (skill 1.26.0). Page « Reprendre un Excel ». [Essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-annualise) avec [un planning inventé](docs/fichiers/planning-excel-invente.xlsx).
+- **Le fichier tel qu'il est** : une feuille par mois, par semaine ou pour l'année ; les personnes en lignes ou en colonnes ; des horaires écrits, des codes, des durées, ou seulement des couleurs ; des cases fusionnées ; une année scolaire. La légende du fichier est lue, et répond à la plupart des questions.
+- **Une question par code, jamais par case.** La carte du fichier montre ce qui n'est pas encore compris. Un fichier qui ne note que les absences est reconnu : la page demande alors ce que vaut une case vide.
+- **Chacun reçoit un numéro ou un prénom** avant toute écriture. La liste qui dit qui est qui se télécharge, se garde à part, et resservira l'an prochain. Le fichier est lu sur le poste.
+- **Les semaines types se retrouvent seules** : les semaines qui se ressemblent sont réunies, le reste est noté jour par jour.
+- **Vérifié avant, relu après** : le total du fichier est comparé à ce qui a été lu, puis chaque journée est relue dans la base. Repasser le même fichier n'ajoute rien. Tout peut se retirer d'un clic tant que la page reste ouverte.
+- **Corrigé** : quand une mise à jour changeait aussi « Entretenir la base », Grist rechargeait cette page avant la fin, et une page nouvelle n'arrivait qu'au second clic. Elle se remplace maintenant en dernier, et redit le résultat. Depuis la 1.2.0, il faut encore deux clics.
+- Tests : six formes de plannings inventés, comparées jour par jour à ce qu'elles devaient dire, avec un Grist simulé et dans un vrai Grist ; une équipe de trente personnes, 10 950 journées, écrites et relues en moins de deux secondes.
+- **Connu** : aucun vrai fichier de collectivité n'a encore été repris. Les couleurs d'une mise en forme conditionnelle ne se lisent pas, ni un ancien .xls, ni un horaire qui passe minuit. Un numéro n'est pas un anonymat.
+
 ## 2.27.0 — 2027-01-01
 - **« Planning en temps annualisé » 1.2.0 : les règles corrigées, des écrans redessinés, et une page pour chaque agent** (skill 1.25.0). [L'essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-annualise).
 - **Quatre règles corrigées**, d'après les textes et les décisions : un jour de fractionnement vaut la durée moyenne des journées de la personne (Conseil d'État, 4 décembre 2023, n° 457244) ; un arrêt pendant un congé laisse le congé à prendre ; une absence compte les heures prévues ce jour-là, ou la durée moyenne en droit privé (Cour de cassation, 3 juin 2026, n° 24-19.545) ; les heures prévues ne sont plus confondues avec les heures vérifiées. S'y ajoutent les congés à poser, 31 jours de suite au plus, et le préavis avant de changer un horaire.

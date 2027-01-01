@@ -8,8 +8,7 @@ ecrans/            un réglage par page, neuf exemples (voir plus bas)
 charte.css         les couleurs, une seule fois pour toute la base
 moteur.js, .css    lit, cherche, affiche, enregistre, annule. Ne pas y toucher
 maj.js             la mise à jour des écrans en un clic
-reglages.json      la version, et l'adresse où les écrans sont publiés (vide : pas de mise à jour en un clic)
-nouveautes.json    ce que change chaque version, une phrase par ligne
+reglages.json      la version, ce que change chacune (une phrase par ligne), et l'adresse où les écrans sont publiés (vide : pas de mise à jour en un clic)
 assembler.py       fabrique sortie/<ecran>.html, à lancer d'abord
 tester.py          essaie tous les écrans, sans base
 exemple/           des données inventées
@@ -143,7 +142,7 @@ Grist retire une colonne cachée, et remplace une cellule cachée par `['C']`. L
 
 ## Publier, pour la mise à jour en un clic
 
-1. Augmenter `version` dans `reglages.json`, dire ce qui change dans `nouveautes.json`.
+1. Dans `reglages.json` : augmenter `version`, et dire ce qui change dans `nouveautes`.
 2. `python3 assembler.py --types types.json --publier <dossier du site>` écrit `ecrans/` et `versions.json`.
 3. Mettre ce dossier en ligne. Le serveur doit permettre la lecture depuis une autre adresse (en-tête `Access-Control-Allow-Origin`). GitHub Pages le fait. GitLab Pages aussi, sauf si l'administrateur l'a coupé. Ailleurs, le vérifier d'abord.
    - **GitHub** : *Settings > Pages*, branche `main`.

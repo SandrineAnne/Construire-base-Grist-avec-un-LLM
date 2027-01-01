@@ -18,7 +18,7 @@ pw = pytest.importorskip('playwright.sync_api')
 URL, CLE, ESPACE, ETAT = os.environ.get('GRIST_URL', '').rstrip('/'), os.environ.get('GRIST_CLE'), os.environ.get('GRIST_ESPACE'), os.environ.get('GRIST_ETAT')
 pytestmark = pytest.mark.skipif(not (URL and CLE and ESPACE and ETAT), reason='GRIST_URL, GRIST_CLE, GRIST_ESPACE et GRIST_ETAT absents : test réservé à un Grist de test')
 SKILL = pathlib.Path(__file__).resolve().parent.parent / 'construire-base-grist'
-PAGES = ['releve', 'regles', 'semaine', 'absences', 'heures', 'annee', 'types', 'guichet', 'entretenir', 'gerer', 'listes']
+PAGES = ['releve', 'regles', 'semaine', 'absences', 'heures', 'annee', 'types', 'reprise', 'guichet', 'entretenir', 'gerer', 'listes']
 TABLES = ('Services', 'Postes', 'Horaires', 'Semaines_types', 'Agents', 'Grille', 'Besoins', 'Calendrier', 'Fermetures', 'Absences', 'Changements', 'Demandes')
 
 

@@ -3,6 +3,7 @@
 Après la mise à jour : tout ce qui a été saisi est là, rien de ce que le service a changé n'est écrasé, et la base calcule comme une base neuve.
 
 Sauté sans GRIST_URL, GRIST_CLE, GRIST_ESPACE et GRIST_ETAT, ou sans l'historique du dépôt. Les documents de test sont supprimés à la fin."""
+import hashlib
 import json
 import os
 import pathlib
@@ -130,6 +131,55 @@ def test_base_remplie(nav, nom, commit, version):
         # les pages du service sont rattachées à une table que les agents ne liront pas, et gardent leur place au menu
         T = {x['id']: x['tableId'] for x in b.lignes('_grist_Tables')}; W = {x['parentId']: T[x['tableRef']] for x in b.lignes('_grist_Views_section') if x['parentKey'] == 'creator'}; N = {v['id']: v['name'] for v in b.lignes('_grist_Views')}; G = [N[g['viewRef']] for g in sorted(b.lignes('_grist_Pages'), key=lambda g: g['pagePos'])]
         assert {N[v]: t for v, t in W.items()}['📅 PRÉPARER LA SEMAINE'] == 'Signal' and len(b.lignes('Signal')) == 1 and G[0].endswith('GUICHET UNIQUE') and G.index('📅 PRÉPARER LA SEMAINE') < G.index('⚖ SUIVRE LES HEURES') < G.index('🔧 ENTRETENIR LA BASE'), G
-        V = {v['id']: v['name'] for v in b.lignes('_grist_Views')}; assert '👋 PLANNING D’UN AGENT' in V.values() and '🔐 GÉRER LA BASE' in V.values() and len(V) == 11 and not [e for e in erreurs if 'grist' not in e.lower()], erreurs[:3]
+        V = {v['id']: v['name'] for v in b.lignes('_grist_Views')}; assert '👋 PLANNING D’UN AGENT' in V.values() and '🔐 GÉRER LA BASE' in V.values() and len(V) == 12 and '▪ Reprendre un Excel' in V.values() and not [e for e in erreurs if 'grist' not in e.lower()], erreurs[:3]
+    finally:
+        p.close(); nav.unroute(f'**/bases/{nom}/ecrans/*'); api('DELETE', f'/docs/{b.doc}')
+
+
+def test_une_page_de_plus(nav):
+    """De la 1.2.0 à la suivante, en une fois : la page « Reprendre un Excel » arrive sous « Organiser l'année », s'ouvre, et rien d'autre ne bouge."""
+    nom = 'planning-annualise'; r = subprocess.run(['git', 'show', f'c2cd41b:construire-base-grist/assets/bases-types/{nom}.grist'], cwd=RACINE, capture_output=True)
+    if r.returncode:
+        pytest.skip('historique du dépôt absent')
+    b = Base(r.stdout, nom + ' 1.2.0'); p = nav.new_page(); d = RACINE / 'bases' / nom / 'ecrans'; servir = lambda q: q.fulfill(body=(d / q.request.url.split('/')[-1]).read_text(encoding='utf-8'), headers={'Access-Control-Allow-Origin': '*'}, content_type='text/plain; charset=utf-8'); nav.route(f'**/bases/{nom}/ecrans/*', servir)
+
+    def ouvrir(vue, repere):
+        p.goto('about:blank'); p.goto(f'{URL}/doc/{b.doc}/p/{vue}', wait_until='domcontentloaded')
+        for _ in range(120):
+            p.wait_for_timeout(250); f = next((f for f in p.frames[1:] if f.query_selector(repere)), None)
+            if f:
+                p.wait_for_timeout(1000); p.evaluate("document.querySelectorAll('.test-onboarding-close, .test-welcome-tour-close').forEach(x => x.click())"); return f
+        raise AssertionError(repere)
+    try:
+        avant = b.saisi(); menu = lambda: [next(v['name'] for v in b.lignes('_grist_Views') if v['id'] == g['viewRef']) for g in sorted(b.lignes('_grist_Pages'), key=lambda g: g['pagePos'])]; M = menu(); s = next(x for x in b.lignes('_grist_Views_section') if '<title>Entretenir la base</title>' in (x['options'] or '')); f = ouvrir(s['parentId'], '[data-chercher]'); f.click('[data-chercher]'); f.wait_for_selector('#ecrans [data-poser]', timeout=20000); t = f.inner_text('#ecrans'); assert 'Reprendre un Excel' in t and 'deux temps' not in t, t
+        # la page de la 1.2.0 se recharge en se mettant à jour : les pages nouvelles attendent un second clic
+        f.click('#ecrans [data-poser]'); p.wait_for_timeout(5000); f = ouvrir(s['parentId'], '[data-chercher]'); f.click('[data-chercher]'); f.wait_for_selector('#ecrans [data-p="0"]', timeout=20000); f.click('#ecrans [data-poser]'); f.wait_for_function("/Contrôle fait|À vérifier|Rien n’a changé/.test(document.querySelector('#ecrans').innerText)", timeout=60000); t = f.inner_text('#ecrans'); assert 'Contrôle fait' in t and 'À jour' in t, t; assert b.saisi() == avant
+        N = menu(); i = N.index('▪ Semaines types'); assert N[i + 1] == '▪ Reprendre un Excel' and N[:i + 1] + N[i + 2:] == M, N
+        v = next(v['id'] for v in b.lignes('_grist_Views') if v['name'] == '▪ Reprendre un Excel'); f = ouvrir(v, '#rp-f'); assert 'Reprendre une année' in f.inner_text('h1')
+    finally:
+        p.close(); nav.unroute(f'**/bases/{nom}/ecrans/*'); api('DELETE', f'/docs/{b.doc}')
+
+
+def test_la_page_se_remplace_en_dernier(nav, tmp_path):
+    """Quand la mise à jour change aussi « Entretenir la base », Grist recharge cette page : tout le reste doit être fait avant, et le résultat redit après."""
+    nom = 'planning-annualise'; d = RACINE / 'bases' / nom / 'ecrans'; b = Base((RACINE / f'construire-base-grist/assets/bases-types/{nom}.grist').read_bytes(), nom + ' suite'); V = json.loads((d / 'versions.json').read_text(encoding='utf-8')); h = (d / 'entretenir-la-base.html').read_text(encoding='utf-8').replace('</body>', '<!-- suivante --></body>'); e = next(x for x in V['tout'] if x['titre'] == 'Entretenir la base'); e['anciens'].append(e['sha256']); e['sha256'] = hashlib.sha256(h.encode()).hexdigest(); V['version'] = '9.9.9'
+    F = {'versions.json': json.dumps(V), 'entretenir-la-base.html': h}; servir = lambda q: q.fulfill(body=F.get(q.request.url.split('/')[-1]) or (d / q.request.url.split('/')[-1]).read_text(encoding='utf-8'), headers={'Access-Control-Allow-Origin': '*'}, content_type='text/plain; charset=utf-8'); nav.route(f'**/bases/{nom}/ecrans/*', servir); p = nav.new_page()
+    try:
+        v = next(v['id'] for v in b.lignes('_grist_Views') if v['name'] == '▪ Reprendre un Excel'); b.faire(['RemoveView', v]); avant = b.saisi(); s = next(x for x in b.lignes('_grist_Views_section') if '<title>Entretenir la base</title>' in (x['options'] or '')); cadre = lambda: next((f for f in p.frames[1:] if f.query_selector('[data-chercher]')), None)
+        p.goto(f'{URL}/doc/{b.doc}/p/{s["parentId"]}', wait_until='domcontentloaded')
+        for _ in range(120):
+            p.wait_for_timeout(250)
+            if cadre():
+                break
+        p.wait_for_timeout(1000); f = cadre(); f.click('[data-chercher]'); f.wait_for_selector('#ecrans [data-poser]', timeout=20000); f.click('#ecrans [data-poser]'); t = ''
+        for _ in range(80):
+            p.wait_for_timeout(250)
+            try:
+                f = cadre(); t = f.inner_text('#ecrans') if f and 'suivante' in f.content() else ''
+            except Exception:          # la page se recharge
+                continue
+            if 'Contrôle fait' in t:
+                break
+        assert 'Contrôle fait' in t and 'À jour' in t, t; assert '▪ Reprendre un Excel' in [v['name'] for v in b.lignes('_grist_Views')] and b.saisi() == avant
     finally:
         p.close(); nav.unroute(f'**/bases/{nom}/ecrans/*'); api('DELETE', f'/docs/{b.doc}')

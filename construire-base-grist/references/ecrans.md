@@ -72,6 +72,7 @@ Une image se choisit pour la question que l'on se pose devant cette table. **Un 
 | L'année tombe-t-elle juste, personne par personne ? | une balance : à placer à gauche, en trop à droite | `bases-types/planning-annualise/heures.js` |
 | Quel modèle s'applique à quelle semaine ? | l'année semaine par semaine, on choisit puis on clique | `bases-types/planning-annualise/annee.js` |
 | Quand est-ce que je travaille, et d'où vient ce total ? | la page d'une seule personne : ses jours, ses demandes, son compte ligne par ligne ; une liste sur un téléphone, une feuille à l'impression | `bases-types/planning-annualise/releve.js` |
+| Que reste-t-il à comprendre dans ce fichier ? | la carte du fichier, un point par personne et par jour ; ce qui n'est pas compris reste en corail, et s'éteint à chaque réponse ; une question par code, jamais par case | `bases-types/planning-annualise/reprise.js` |
 | Depuis quand ? | des tranches, du plus récent à « jamais », un point par ligne | `o.colonnes` |
 | Quels jours sont pris ? | le calendrier de l'année, on clique sur un jour | `ecrans/calendrier.js` |
 | Combien reste-t-il avant de refaire ? | une jauge sur chaque carte | `jauge` |

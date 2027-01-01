@@ -18,7 +18,7 @@ Les communes, organismes, personnes et montants sont inventés.
 | `batiments-maintenance` | la plus complète : sites, équipements, contrôles, anomalies ; douze pages, dont carte, visite de sécurité, relevé sur place et lecture d'un rapport PDF | contrôle, sécurité, patrimoine, mainteneur |
 | `ateliers-permanences` | séances, inscriptions, présences, salles ; statistiques, cartes et PDF pour les élus | atelier, médiation, permanence |
 | `planning-equipe` | qui est là quand, effectif minimum, soldes | congés, télétravail, planning |
-| `planning-annualise` | **équipes au temps annualisé** : semaines types, 1 607 heures, repos obligatoires, qui peut remplacer ; la page de l'agent, ses demandes, et chacun ne voit que lui ; onze pages, calculs longs dans les formules, un habit à elle | piscine, office de tourisme, ATSEM, annualisation, compteur d'heures |
+| `planning-annualise` | **équipes au temps annualisé** : semaines types, 1 607 heures, repos obligatoires, qui peut remplacer ; la page de l'agent, ses demandes, et chacun ne voit que lui ; un planning Excel en grille repris sans un nom ; douze pages, calculs longs dans les formules, un habit à elle | piscine, office de tourisme, ATSEM, annualisation, compteur d'heures |
 | `conventions-contrats` | préavis à décider, échéances, rendez-vous de suivi | convention, bail, tacite reconduction |
 | `pret-materiel` | réservations, sorties, retours en retard, disponibilité | barnum, prêt, association |
 | `parc-vehicules` | contrôles techniques, entretiens, coûts, problèmes signalés | flotte, garage |

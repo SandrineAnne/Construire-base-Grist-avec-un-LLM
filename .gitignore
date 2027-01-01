@@ -36,3 +36,5 @@ rapport.txt
 # Exception : la page « Anomalies » d'une base, un écran, jamais des données (bases/assembler.py)
 !bases/*/ecrans/anomalies.html
 !construire-base-grist/assets/bases-types/*/anomalies.js
+# Exception : un planning entièrement inventé (tests/plannings_inventes.py), pour essayer « Reprendre un Excel »
+!docs/fichiers/planning-excel-invente.xlsx

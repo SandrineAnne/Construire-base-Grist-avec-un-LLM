@@ -1,5 +1,5 @@
 {
- "version": "1.2.0",
+ "version": "1.3.0",
  "date": "2027-01-01",
  "dit": [
   "Cette mise à jour se fait en deux temps, sans toucher à ce qui a été saisi.",
@@ -10,19 +10,19 @@
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "424bf87113a1d3c1dc02f33b6f749ebb41f57b575555b92551e00fbcf8e258d8",
+   "sha256": "cdd13777ef707eab6ad97205b2fa510c5003ae7686c2082b6b84565a7dd29318",
    "anciens": [
     "c3ee74f481538e4f7fffda19b536959d7e343d46f2c4d698e5c7880906edfc55",
-    "35af25c5c46bd22c65109fe9611e9d0408491a6b2ac9f843affa8db750c4cc20"
+    "35af25c5c46bd22c65109fe9611e9d0408491a6b2ac9f843affa8db750c4cc20",
+    "424bf87113a1d3c1dc02f33b6f749ebb41f57b575555b92551e00fbcf8e258d8"
    ]
   }
  ],
  "colonnes": {},
  "nouveau": [
-  "Quatre règles corrigées : la valeur d’un jour de fractionnement, l’arrêt pendant un congé, les heures prévues et vérifiées, la journée d’absence.",
-  "L’agent a sa page : ses prochains jours, ses heures, ses congés. Il demande un congé ou signale des heures en deux gestes.",
-  "Le service répond en un clic, confirme les heures de la semaine passée, et voit les congés encore à poser.",
-  "Les écrans sont redessinés : toute l’année se lit en haut de la page, et chaque poste a sa couleur."
+  "« Reprendre un Excel » : une page lit la grille existante, demande ce que veut dire chaque code, et met toute l’année dans la base.",
+  "Aucun nom n’entre dans la base : chacun y reçoit un numéro ou un prénom, et la liste qui dit qui est qui se garde à part.",
+  "Les semaines types sont retrouvées toutes seules. Chaque journée est relue après l’écriture, et tout peut se retirer d’un clic."
  ],
  "tout": [
   {
@@ -31,55 +31,61 @@
     "Relevé d’un agent"
    ],
    "fichier": "planning-dun-agent.html",
-   "sha256": "5bf10d635a84f027210588127137b9eaffc6d6aa8d83c518f88184bb417a50e0",
+   "sha256": "8e3aee5931dd833df3049a3a9759779f9885a17931c7cafa46b1222e32f2a2dd",
    "anciens": [
     "067d28163ad8eb3d2b95694f51067e6da87d11158044dea05a94e3953e91ac9d",
-    "e64e3a034223e36ec3dcd7b3fbe1f3698b4e06983b6b3f63f5a7734ce46fcfc2"
+    "e64e3a034223e36ec3dcd7b3fbe1f3698b4e06983b6b3f63f5a7734ce46fcfc2",
+    "5bf10d635a84f027210588127137b9eaffc6d6aa8d83c518f88184bb417a50e0"
    ]
   },
   {
    "titre": "Règles du temps",
    "fichier": "regles-du-temps.html",
-   "sha256": "edbdb655c469e167801f7c31beef09b18f05f38a559243ed33a45cb672226027",
+   "sha256": "24caedc64694bf1a07ef0a0685194b3556585ffec4967f2d2e0aa524cbe40f7a",
    "anciens": [
     "79f166f0e49b7210283ae14f2de7cbb34e810a51424b2448acf1c265ce8e2a6b",
-    "c68bab927671665c270d8e6b71435f899527a07fa9323c1a34340d7a2b612fd3"
+    "c68bab927671665c270d8e6b71435f899527a07fa9323c1a34340d7a2b612fd3",
+    "edbdb655c469e167801f7c31beef09b18f05f38a559243ed33a45cb672226027"
    ]
   },
   {
    "titre": "Préparer la semaine",
    "fichier": "preparer-la-semaine.html",
-   "sha256": "cb70914be109b70f4e389d836dcdbde48a63766bbc1b255ca620bf0e9cecfb2d",
+   "sha256": "b2def50ba66d6cbf5ced694b38ecb30d49e67443d19a6932637d6e5b12816f3f",
    "anciens": [
     "b85391b0eb25e85339317849b71a57cb6471548f5b0e494b8b87e9862825c020",
-    "af7bb54cda097f7bd8fbc251301ed241fc44ae29cf04e032179bd0a34071e2b3"
+    "af7bb54cda097f7bd8fbc251301ed241fc44ae29cf04e032179bd0a34071e2b3",
+    "cb70914be109b70f4e389d836dcdbde48a63766bbc1b255ca620bf0e9cecfb2d"
    ]
   },
   {
    "titre": "Congés et absences",
    "fichier": "conges-et-absences.html",
-   "sha256": "80915f657d05abb306071bf12bd6a5e609df112023edb835baeeabd6242ee6b0",
+   "sha256": "60e3d13ef428347cebfb08d02e589c6958875d53cbc96e4b4788f13014eb1330",
    "anciens": [
     "5e4373621461fee3eb2038d7cc1c73b570a78ad2f728976816d78d162f2e6fe6",
-    "ca9a8eb0ad4156f062e0df1f20ca4352aae7793af7e3b62e6d244f479af9ec5b"
+    "ca9a8eb0ad4156f062e0df1f20ca4352aae7793af7e3b62e6d244f479af9ec5b",
+    "80915f657d05abb306071bf12bd6a5e609df112023edb835baeeabd6242ee6b0"
    ]
   },
   {
    "titre": "Suivre les heures",
    "fichier": "suivre-les-heures.html",
-   "sha256": "a8410e3f1fac76df0c99f78777276f94c5005c2a2d0f5eccf44b2a0fc705e33c",
+   "sha256": "9c43f712ab0e6f0db3f25e42553b250b94d7bf9eabd2c5d6a7384b29216771e4",
    "anciens": [
     "bf4dffb08597527ecd6a12b2f1193d3325a756b2fcb8e0819613f92a74574eb7",
-    "d972d915478f9caad8c1a561b0b3c5976c1cd7f703ce5a2741edd149df19bae6"
+    "d972d915478f9caad8c1a561b0b3c5976c1cd7f703ce5a2741edd149df19bae6",
+    "a8410e3f1fac76df0c99f78777276f94c5005c2a2d0f5eccf44b2a0fc705e33c"
    ]
   },
   {
    "titre": "Organiser l’année",
    "fichier": "organiser-lannee.html",
-   "sha256": "638363b1440ccc14033422d28875f83d480fb3d425255a08a1880a4c3201d296",
+   "sha256": "534acec422575b3870eceeebd8631e7395d83987523a954aeefb95647fb500c5",
    "anciens": [
     "c8270d47dbe0ffa9e24138d08b162a3fb79f60e41cda91349aaa2a7593cc90f3",
-    "e37233571e1baf9276db1c1ac2de5d512928ec8bf239936b67fbb018423bf711"
+    "e37233571e1baf9276db1c1ac2de5d512928ec8bf239936b67fbb018423bf711",
+    "638363b1440ccc14033422d28875f83d480fb3d425255a08a1880a4c3201d296"
    ]
   },
   {
@@ -88,50 +94,61 @@
     "De quand à quand ?"
    ],
    "fichier": "semaines-types.html",
-   "sha256": "c45cc6e2b294c72fc6f67b82c16b5938b045d453d63b509779de320a08baadfb",
+   "sha256": "90052f78baa49754d9140a7f0f41ae40b37af479b45f02e0e23bd4a9eb0e40c9",
    "anciens": [
     "fab6c21e8393e45d44b90a25ad30714c2c5d7725c28655c5efe8b3a4010f9a39",
-    "605ad57220b3cf89e8789915d8d49631d0ca34e04d8f73f0219e93ea694544ca"
+    "605ad57220b3cf89e8789915d8d49631d0ca34e04d8f73f0219e93ea694544ca",
+    "c45cc6e2b294c72fc6f67b82c16b5938b045d453d63b509779de320a08baadfb"
    ]
+  },
+  {
+   "titre": "Reprendre un Excel",
+   "fichier": "reprendre-un-excel.html",
+   "sha256": "0977e8998762a5971e0542c08e696ac4d5a6fdd42dbac513f704802933199f87",
+   "anciens": []
   },
   {
    "titre": "Guichet unique",
    "fichier": "guichet-unique.html",
-   "sha256": "f4af34736a1f635710d75f1fb52b01b581568f4bf7d8d1be7decacf191674add",
+   "sha256": "f391ec7592b0a4332da8686fd63746ce0beed0879048db2edea1508cbcb925b9",
    "anciens": [
     "2c8cac2e820732921fa9c4258754bf0ce1944d631ae8187f191e8d5a75a5576b",
-    "6fa264dbca6b9ba255492ed0010328a79a83a2db959582a273ef3bce887e0583"
+    "6fa264dbca6b9ba255492ed0010328a79a83a2db959582a273ef3bce887e0583",
+    "f4af34736a1f635710d75f1fb52b01b581568f4bf7d8d1be7decacf191674add"
    ]
   },
   {
    "titre": "Entretenir la base",
    "fichier": "entretenir-la-base.html",
-   "sha256": "424bf87113a1d3c1dc02f33b6f749ebb41f57b575555b92551e00fbcf8e258d8",
+   "sha256": "cdd13777ef707eab6ad97205b2fa510c5003ae7686c2082b6b84565a7dd29318",
    "anciens": [
     "c3ee74f481538e4f7fffda19b536959d7e343d46f2c4d698e5c7880906edfc55",
-    "35af25c5c46bd22c65109fe9611e9d0408491a6b2ac9f843affa8db750c4cc20"
+    "35af25c5c46bd22c65109fe9611e9d0408491a6b2ac9f843affa8db750c4cc20",
+    "424bf87113a1d3c1dc02f33b6f749ebb41f57b575555b92551e00fbcf8e258d8"
    ]
   },
   {
    "titre": "Gérer la base",
    "fichier": "gerer-la-base.html",
-   "sha256": "a3c29615f09869c32b266f3cf5f932c920896fdebe8e6baf900227f05b2ca175",
+   "sha256": "aab8cadef5e4602a8055e2f28183e2d3394619a6e623ecdbb084e603ba93b3e6",
    "anciens": [
-    "477bd24c489eacde1990336dcd2844f802d82fbf827196757ac2ae3e929a17a9"
+    "477bd24c489eacde1990336dcd2844f802d82fbf827196757ac2ae3e929a17a9",
+    "a3c29615f09869c32b266f3cf5f932c920896fdebe8e6baf900227f05b2ca175"
    ]
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
-   "sha256": "97c09d9e1a7b906eefabccf69381dd4281bd6669ecceb67eeaf0263d21c8ef6f",
+   "sha256": "2eee08b52961408bc70978c7ba2a78abfa308daf1bfd77323e4c3dd1dbdcb9c3",
    "anciens": [
     "7b891c490e10bcfd0ca9c69602205988e5a88f2c0758d1fad1ba6c96cb2d484a",
-    "43c25606146a0b792a0c54e68ca65286f19c910e9e3403599219ce512e0d005d"
+    "43c25606146a0b792a0c54e68ca65286f19c910e9e3403599219ce512e0d005d",
+    "97c09d9e1a7b906eefabccf69381dd4281bd6669ecceb67eeaf0263d21c8ef6f"
    ]
   }
  ],
  "structure": {
   "fichier": "structure.json",
-  "sha256": "d6a9c9693b42c7e0103b8d08274fad0d9970222bbabff7b57608369ad72fc3c2"
+  "sha256": "72362b9f97814684eff7460f68034e12983dd61fd84e53e19d5c2964eb5f537a"
  }
 }

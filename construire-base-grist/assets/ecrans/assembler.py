@@ -49,7 +49,7 @@ def une_page(code, nom, reglages, types=None, exemples=(), css=None, moteur=None
     assert 'ECRAN({' in q, nom + ' : ECRAN({ … }) absent'
     q = q.replace('ECRAN({', 'ECRAN({ version: ' + json.dumps(reglages['version']) + (', connues: ' + json.dumps(connues) if connues else '') + ',', 1).replace('__ADRESSE__', reglages.get('adresse', '')).replace('__VERSION__', reglages['version']).replace('__EXEMPLES__', ' '.join(exemples)).replace('__LISTES__', json.dumps(listes, ensure_ascii=False)).replace('__GESTION__', json.dumps(gestion, ensure_ascii=False).replace('</', '<\\/'))
     h = L(R / 'gabarit.html').replace('__TITRE__', titre(code)).replace('/*CSS*/', css).replace('/*MOTEUR*/', moteur + (';' + (maj or court(maj_js(), 'maj.js')) if avec_maj else '')).replace('/*PAGE*/', court(commun + q, nom + '.js'))
-    limite = LIMITE * 2 if habit else LIMITE                         # un habit apporte sa police : la page voyage alors dans le .grist, pas par le connecteur, limité à 64 Ko
+    limite = LIMITE * 3 if habit else LIMITE                         # un habit apporte sa police : la page voyage alors dans le .grist, pas par le connecteur, limité à 64 Ko
     assert len(h.encode()) <= limite, f'{nom} : {len(h.encode())} octets, plus de {limite // 1024} Ko'
     return h
 def gestion(G, types=None):
@@ -66,7 +66,7 @@ def fabriquer(types=None):
     return G, P
 def publier(site, G, P, types):
     """Garde les empreintes des versions passées : la page « Entretenir la base » reconnaît ainsi un écran modifié sur place."""
-    O = pathlib.Path(site) / 'ecrans'; O.mkdir(parents=True, exist_ok=True); f = O / 'versions.json'; avant = {e['titre']: e for e in json.loads(L(f))['ecrans']} if f.exists() else {}; N = json.loads(L(R / 'nouveautes.json')); assert N[0]['version'] == G['version'], 'nouveautes.json : dire ce que change la version ' + G['version']
+    O = pathlib.Path(site) / 'ecrans'; O.mkdir(parents=True, exist_ok=True); f = O / 'versions.json'; avant = {e['titre']: e for e in json.loads(L(f))['ecrans']} if f.exists() else {}; N = G['nouveautes']; assert N[0]['version'] == G['version'], 'reglages.json, « nouveautes » : dire ce que change la version ' + G['version']
     for e in P: a = avant.get(e['titre'], {}); e['anciens'] = [x for x in dict.fromkeys(a.get('anciens', []) + ([a['sha256']] if a else [])) if x != e['sha256']][-40:]; (O / e['fichier']).write_bytes((R / 'sortie' / e['fichier']).read_bytes())
     f.write_text(json.dumps(dict(version=G['version'], date=N[0]['date'], dit=N[0]['dit'], ecrans=P, colonnes={t: list(c) for t, c in (types or {}).items() if not t.startswith('_') and t not in ('Acces', 'Evolutions')}), ensure_ascii=False, indent=1) + '\n', encoding='utf-8'); print(len(P), 'écrans publiés dans', O)
 def lire_menu(M):

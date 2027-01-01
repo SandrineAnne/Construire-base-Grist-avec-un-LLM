@@ -3,7 +3,7 @@
 
 [Accueil](../../README.md) · [Les onze bases](../README.md)
 
-Piscine, office de tourisme, ATSEM : des semaines hautes, des semaines basses, et 1 607 heures à tenir. La base montre qui manque et qui peut venir sans gêner un repos. Chaque agent a sa page : ses jours, ses heures, ses congés, ses demandes.
+Piscine, office de tourisme, ATSEM : des semaines hautes, des semaines basses, et 1 607 heures à tenir. La base montre qui manque et qui peut venir sans gêner un repos. Chaque agent a sa page : ses jours, ses heures, ses congés, ses demandes. L'année est déjà dans Excel ? Une page la reprend, et remplace chaque nom par un numéro.
 
 [![Aperçu de la base « Planning en temps annualisé », avec des données inventées](apercu.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-annualise)
 
@@ -75,6 +75,7 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 | ⚖ SUIVRE LES HEURES | Pour les RH : l’année de chacun, ses congés, ses repos, à copier dans un tableur | [`suivre-les-heures.html`](ecrans/suivre-les-heures.html) | [`heures.js`](../../construire-base-grist/assets/bases-types/planning-annualise/heures.js) |
 | 📆 ORGANISER L’ANNÉE | Une semaine type pour chaque semaine, les jours fermés, l’année suivante | [`organiser-lannee.html`](ecrans/organiser-lannee.html) | [`annee.js`](../../construire-base-grist/assets/bases-types/planning-annualise/annee.js) |
 | ▪ Semaines types | Qui fait quoi chaque jour, les horaires, l’effectif minimum | [`semaines-types.html`](ecrans/semaines-types.html) | [`types.js`](../../construire-base-grist/assets/bases-types/planning-annualise/types.js) |
+| ▪ Reprendre un Excel | Une année déjà écrite dans un tableur, mise dans la base sans la ressaisir ; chaque nom y devient un numéro | [`reprendre-un-excel.html`](ecrans/reprendre-un-excel.html) | [`reprise.js`](../../construire-base-grist/assets/bases-types/planning-annualise/reprise.js) |
 | GUICHET UNIQUE | La page d'entrée : chercher, voir une fiche, saisir, suivre, importer un tableur | [`guichet-unique.html`](ecrans/guichet-unique.html) | [`guichet.html`](../../construire-base-grist/assets/widgets-modeles/guichet.html) |
 | 🔧 ENTRETENIR LA BASE | Ce qui cloche, les gestes à refaire, la mise à jour des écrans, effacer les exemples | [`entretenir-la-base.html`](ecrans/entretenir-la-base.html) | [`entretenir.js`](../../construire-base-grist/assets/ecrans/ecrans/entretenir.js) |
 | 🔐 GÉRER LA BASE | Qui a accès, avec quel profil, et ce qui doit évoluer | [`gerer-la-base.html`](ecrans/gerer-la-base.html) | [`gerer.js`](../../construire-base-grist/assets/ecrans/ecrans/gerer.js) |
@@ -85,7 +86,7 @@ Créer la structure sans les données inventées : `--sans-donnees`, voir ci-des
 **Les trois fiches à remettre**, tirées de la base : utilisateurs, gestionnaire, service informatique. `python3 scripts/fiches.py assets/bases-types/planning-annualise.json --dossier fiches`. Qui la tient : [« Gérer la base »](../../construire-base-grist/references/gerer-la-base.md) ; côté DSI : [« Maintenance de la base »](../../construire-base-grist/references/maintenance-dsi.md).
 
 ## Je développe : le code et les outils
-**La base entière tient dans [`planning-annualise.json`](../../construire-base-grist/assets/bases-types/planning-annualise.json)** : 19 tables, 162 colonnes dont 55 calculées, 11 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
+**La base entière tient dans [`planning-annualise.json`](../../construire-base-grist/assets/bases-types/planning-annualise.json)** : 19 tables, 162 colonnes dont 55 calculées, 12 écrans, menu et données inventées. [Le format, sur un exemple de vingt lignes](../../docs/technique.md#une-base-dans-un-fichier).
 
 ```bash
 cd construire-base-grist
@@ -105,6 +106,7 @@ python3 scripts/fabriquer_base.py assets/bases-types/planning-annualise.json --s
 - Tant que les droits ne sont pas posés, qui ouvre la base voit les heures de tous. Dans « Gérer la base », chaque agent est « contributeur » avec sa ligne du planning : il ne voit alors que lui, et les horaires des autres si le service le veut bien.
 - Un changement s'affiche aussitôt sur la page de l'agent, mais rien ne le prévient : ni courriel, ni message. Un changement de dernière minute se dit de vive voix.
 - Jamais de motif d'absence, jamais de nom de famille : la base refuse le second et ne demande pas le premier.
+- « Reprendre un Excel » remplace les noms par des numéros, ce n'est pas un anonymat : l'équipe reconnaît quelqu'un à ses horaires. La liste qui dit qui est qui se garde à part, comme un fichier du personnel. La page lit les couleurs posées à la main, pas celles d'une mise en forme conditionnelle.
 - Les seuils viennent des textes en vigueur le 1er janvier 2027. La délibération, ou l'accord en droit privé, fixe le reste : tout relire chaque année.
 - Elle prépare et explique. Elle ne remplace ni la paie, ni le logiciel des ressources humaines, ni une pointeuse : les heures faites se notent à la main.
 - Ni juriste, ni équipe réelle ne l'ont encore éprouvée. Faire relire les règles par le centre de gestion avant de s'en servir pour une paie.

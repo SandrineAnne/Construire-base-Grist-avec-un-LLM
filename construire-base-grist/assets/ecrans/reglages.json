@@ -2,5 +2,8 @@
  "version": "1.0.0",
  "adresse": "https://exemple.fr/ma-base/ecrans/",
  "exemples": ["Anomalies", "Equipements", "Sites", "Reunions", "Annonces", "Changements", "Evolutions", "Acces"],
- "saisies": ["Anomalies", "Equipements", "Reunions", "Evolutions"]
+ "saisies": ["Anomalies", "Equipements", "Reunions", "Evolutions"],
+ "nouveautes": [
+  {"version": "1.0.0", "date": "2026-12-26", "dit": ["Première version."]}
+ ]
 }
