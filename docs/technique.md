@@ -103,6 +103,7 @@ Relevés sur Grist 1.7.23, utiles même sans ce projet :
 - **Une page suit la table de son widget** : qui ne peut pas lire cette table ne voit pas la page dans son menu. Une petite table, lue par le seul service, range ainsi le menu de chacun.
 - **`onRecords` ne part que si la table du widget change** : pour rafraîchir un écran qui en lit dix, une formule y garde une empreinte des autres.
 - **`AddRawTable` crée trois colonnes A, B et C** : les retirer après avoir ajouté les siennes.
+- **Un PDF se joint et se télécharge depuis un écran** : `getAccessToken` donne une adresse et un jeton au nom de la personne, et ses droits s'appliquent à la cellule. L'envoi demande l'en-tête `X-Requested-With`. Dans une page de Grist, aucun onglet ne s'ouvre : on télécharge, ou on copie l'adresse.
 - **Un `.grist` téléchargé garde son historique** : anciennes valeurs, adresses des auteurs. Utiliser `?nohistory=true`, vérifier avec `inspecter_grist.py`.
 
 ## Outils
@@ -143,7 +144,7 @@ Relevés sur Grist 1.7.23, utiles même sans ce projet :
 | `python3 -m pytest tests/ -q` | plus de cinq cents tests hors ligne (Chromium et Firefox) : doublons, saisies simultanées, relances, valeurs piégées, reprise de données mal tenues, plannings Excel relus jour par jour, bases cohérentes, versions publiées toutes reconnues, documentation à jour | de 40 minutes à une heure ; un fichier à la fois pendant le travail |
 | `python3 tests/verifier.py` | le parcours complet et les widgets, WebKit compris | environ 1 min |
 | `test_droits_grist_reel.py` et `test_gerer_grist_reel.py`, avec `GRIST_DROITS_URL` | cinq comptes : chaque profil ouvre chaque page ; aucun nom caché ne se lit, ni à l'écran ni par l'API | environ 4 min |
-| les autres tests `*_grist_reel.py`, avec `GRIST_URL`, `GRIST_CLE`, `GRIST_ESPACE` et `GRIST_ETAT` | contre un vrai Grist : onze bases fabriquées et essayées comme par un visiteur, import d'un classeur, report d'une évolution sans perte, mise à jour de trois versions publiées et remplies, six formes de plannings Excel reprises | de 2 à 10 min selon le fichier |
+| les autres tests `*_grist_reel.py`, avec `GRIST_URL`, `GRIST_CLE`, `GRIST_ESPACE` et `GRIST_ETAT` | contre un vrai Grist : onze bases fabriquées et essayées comme par un visiteur, import d'un classeur, report d'une évolution sans perte, mise à jour de quatre versions publiées et remplies, six formes de plannings Excel reprises | de 2 à 10 min selon le fichier |
 | tâche `windows` de l'intégration continue | le lanceur dans une vraie console, chemins avec espaces et accents | |
 
 Un Grist simulé ne prouve que ce qu'il imite : deux défauts sont passés au travers jusqu'à ce que les simulateurs reprennent les formes de données relevées sur un vrai Grist. D'où les tests `*_grist_reel.py`, à lancer avant chaque version. Dernier passage des onze bases : 28/12/2026 ; « Planning en temps annualisé » : 01/01/2027.

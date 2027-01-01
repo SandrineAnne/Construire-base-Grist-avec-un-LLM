@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.27.0 — 2027-01-01
+**Trois façons de faire, apprises sur le planning annualisé, deviennent des étapes de la méthode.**
+- **Le tour de l'ergonome** (`references/ecrans.md`, L) : prendre la place de chaque personne, six questions, et ce qu'elles ont changé pour de vrai.
+- **Dessiner un habit** (même fichier, M) : une idée tirée du métier, des couleurs qui ont un sens, et ce qui se mesure.
+- **Quand un calcul vient d'une règle de droit** (`references/modelisation.md`) : où chercher, dans quel ordre, quoi écrire dans la base, quoi dire quand on ne sait pas.
+- **« Planning en temps annualisé » 1.4.0** : la délibération a sa place dans « Règles du temps » (table `Deliberations`, lien, PDF, sept points), et sur la page de l'agent. Deux contrôles de plus. Dans `commun.js` et `regles.js` : joindre et télécharger un PDF depuis un écran, avec les droits de la personne.
+- **Corrigé** : dans « Règles du temps », la valeur d'un seuil passait sous sa ligne.
+
 ## 1.26.0 — 2027-01-01
 **Reprendre une grille de tableur depuis une page de la base.**
 - **« Reprendre un Excel »** (`bases-types/planning-annualise/reprise.js`) : lecture du classeur sans bibliothèque (textes, dates, heures, couleurs, cases fusionnées), sens de la grille, mois et année déduits des titres ou des jours de la semaine, légende, semaines types retrouvées par regroupement, écriture en un seul lot, relecture jour par jour, retrait. La première partie ne sait rien de l'écran : elle peut servir à une autre grille.

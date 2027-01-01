@@ -88,6 +88,7 @@ window.BASES = [
    "« Préparer la semaine » : répondre à une demande, puis choisir qui remplace sur un créneau à pourvoir",
    "« Suivre les heures » : voir en un coup d’œil qui a des heures ou des congés à placer, copier le tableau",
    "« Organiser l’année » : choisir une semaine type, glisser sur les semaines, les heures de l’équipe changent",
+   "« Règles du temps » : lire ce que la délibération fixe, et décider des deux points qui restent",
    "« Reprendre un Excel » : y déposer un planning inventé, répondre à une question, lire l’année retrouvée"
   ]
  },

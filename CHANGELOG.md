@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 2.29.0 — 2027-01-01
+- **« Planning en temps annualisé » 1.4.0 : la délibération a sa place** (skill 1.27.0). Elle autorise le temps annualisé et fixe ce que les textes laissent à décider ([décret n° 2001-623, article 4](https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000043498472)). [Essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-annualise), page « Règles du temps ».
+- **Sept points, un par un** : fixé, pas encore, sans objet. En face de chacun, ce que la base compte vraiment. Un forfait d'absence, ou moins de 1 607 heures, que le texte ne prévoit pas se signale.
+- **Le PDF se joint en un clic**, et chaque agent le télécharge depuis sa page. Il le lit, il ne le change pas.
+- **En droit privé**, la même carte sert à l'accord collectif.
+- **La base ne lit pas le texte** : les valeurs se reportent à la main, et c'est voulu.
+- **Une base déjà remplie** reçoit tout cela par « Entretenir la base », « Chercher une mise à jour ». Si les droits sont posés, les refaire ensuite dans « Gérer la base » : d'ici là, seul le gestionnaire peut noter la délibération.
+- **La méthode s'enrichit** : le tour de l'ergonome, personne par personne ; dessiner un habit ; vérifier une règle de droit. [Écrans, L et M](construire-base-grist/references/ecrans.md) · [Modéliser](construire-base-grist/references/modelisation.md).
+- Tests : la délibération notée, le PDF joint puis relu à l'octet près, dans un vrai Grist ; un compte de chaque profil ; la mise à jour depuis les versions 1.0.0, 1.1.0, 1.2.0 et 1.3.0, remplies.
+- **Connu** : aucun modèle de délibération n'est fourni ; le demander au centre de gestion.
+
 ## 2.28.0 — 2027-01-01
 - **« Planning en temps annualisé » 1.3.0 : un planning Excel en grille entre dans la base, sans ressaisie et sans un nom** (skill 1.26.0). Page « Reprendre un Excel ». [Essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-annualise) avec [un planning inventé](docs/fichiers/planning-excel-invente.xlsx).
 - **Le fichier tel qu'il est** : une feuille par mois, par semaine ou pour l'année ; les personnes en lignes ou en colonnes ; des horaires écrits, des codes, des durées, ou seulement des couleurs ; des cases fusionnées ; une année scolaire. La légende du fichier est lue, et répond à la plupart des questions.

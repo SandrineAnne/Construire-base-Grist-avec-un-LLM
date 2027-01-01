@@ -19,7 +19,7 @@ URL, CLE, ESPACE, ETAT = os.environ.get('GRIST_URL', '').rstrip('/'), os.environ
 pytestmark = pytest.mark.skipif(not (URL and CLE and ESPACE and ETAT), reason='GRIST_URL, GRIST_CLE, GRIST_ESPACE et GRIST_ETAT absents : test réservé à un Grist de test')
 SKILL = pathlib.Path(__file__).resolve().parent.parent / 'construire-base-grist'
 PAGES = ['releve', 'regles', 'semaine', 'absences', 'heures', 'annee', 'types', 'reprise', 'guichet', 'entretenir', 'gerer', 'listes']
-TABLES = ('Services', 'Postes', 'Horaires', 'Semaines_types', 'Agents', 'Grille', 'Besoins', 'Calendrier', 'Fermetures', 'Absences', 'Changements', 'Demandes')
+TABLES = ('Services', 'Postes', 'Horaires', 'Semaines_types', 'Agents', 'Grille', 'Besoins', 'Calendrier', 'Fermetures', 'Absences', 'Changements', 'Demandes', 'Deliberations')
 
 
 def api(methode, chemin, corps=None):
@@ -192,6 +192,28 @@ def test_poser_une_periode_et_copier_un_modele(essai):
 def test_changer_une_regle(essai):
     f = essai.page('regles'); r = next(x for x in essai.lignes('Reglages') if x['Cle'] == 'repos'); assert '15 règles' in dit(f, 'h1'); n = sum(a['Nb_alertes'] for a in essai.lignes('Agents')); i = f.locator(f'input[data-r="0:{r["id"]}"]'); i.fill('13'); i.press('Tab')
     attendre(f, lambda: sum(a['Nb_alertes'] for a in essai.lignes('Agents')) > n + 20, 'les alertes suivent'); attendre(f, lambda: '13 h de repos' in dit(f, '.jl'), 'l’image aussi'); f.click('#mot button'); attendre(f, lambda: sum(a['Nb_alertes'] for a in essai.lignes('Agents')) == n, 'et reviennent')
+
+
+def test_la_deliberation(essai, tmp_path):
+    """Noter le texte, joindre le PDF, dire ce qu'il fixe ; l'agent le retrouve et le télécharge ; un forfait que le texte ne prévoit pas se voit."""
+    controle = lambda cle: next(x for x in essai.lignes('Controles_base') if x['Cle'] == cle); net2 = lambda x: net(str(x['Detail'])); assert 'Office de tourisme' in net2(controle('deliberation')) and controle('ecarts_regle')['Etat'] == 'Tout va bien'
+    f = essai.page('regles'); assert 'Pas encore notée pour : Office de tourisme' in dit(f, '.dl-m'); f.click('.dl-m [data-n]'); f.wait_for_timeout(300); f.fill('[data-c=Vote_le]', '2026-03-12'); f.fill('[data-c=Avis_le]', '2026-04-12'); refuse(f, 'avant le vote'); f.fill('[data-c=Avis_le]', '2026-02-12'); f.fill('[data-c=Adresse]', 'exemple.fr'); refuse(f, 'https://'); f.fill('[data-c=Adresse]', 'https://exemple.fr/accueil'); envoyer(f)
+    d = max(essai.lignes('Deliberations'), key=lambda x: x['id']); assert (d['Nature'], d['Services']) == ('Délibération', ['L', essai.un('Services', 'Office de tourisme')['id']]); attendre(f, lambda: controle('deliberation')['Etat'] == 'Tout va bien', 'plus aucun service sans texte')
+    f.click(f'[data-etat="{d["id"]}:5:Fixé"]'); attendre(f, lambda: essai.ligne('Deliberations', d['id'])['Fixes'] == ['L', 'Préavis d’un changement'], 'fixé'); f.click(f'[data-etat="{d["id"]}:5:Sans objet"]'); attendre(f, lambda: (essai.ligne('Deliberations', d['id'])['Fixes'], essai.ligne('Deliberations', d['id'])['Sans_objet']) == (None, ['L', 'Préavis d’un changement']), 'un seul état à la fois')
+    faux, vrai = tmp_path / 'note.pdf', tmp_path / 'deliberation.pdf'; faux.write_bytes(b'bonjour'); vrai.write_bytes(b'%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n')
+    for p in (faux, vrai):
+        with essai.p.expect_file_chooser() as c:
+            f.click(f'[data-g="1:{d["id"]}:0"]')
+        c.value.set_files(str(p)); f.wait_for_timeout(1200)
+        if p == faux:
+            assert 'pas un PDF' in dit(f) and not essai.ligne('Deliberations', d['id'])['Fichier']
+    attendre(f, lambda: essai.ligne('Deliberations', d['id'])['Fichier'], 'le PDF est joint'); attendre(f, lambda: f.locator(f'[data-pdf="{d["id"]}"]').count(), 'le bouton arrive')
+    f = essai.page('releve'); f.select_option('#agent', label='Agent 12'); f.wait_for_timeout(300); assert '12 mars 2026' in dit(f, '#s-texte')
+    with essai.p.expect_download() as t:
+        f.click('#s-texte [data-pdf]')
+    assert pathlib.Path(t.value.path()).read_bytes() == vrai.read_bytes() and t.value.suggested_filename == 'deliberation-du-12-mars-2026.pdf'
+    r = next(x for x in essai.lignes('Reglages') if x['Cle'] == 'absence_jour'); api('PATCH', f'/docs/{essai.doc}/tables/Reglages/records', {'records': [{'id': r['id'], 'fields': {'Valeur': 7}}]}); f = essai.page('regles'); assert 'un forfait de 7 h' in dit(f, '.delib') and 'la délibération doit le prévoir' in dit(f, '.delib'); assert 'Office de tourisme' in net2(controle('ecarts_regle')) and 'Centre aquatique' not in net2(controle('ecarts_regle'))
+    api('PATCH', f'/docs/{essai.doc}/tables/Reglages/records', {'records': [{'id': r['id'], 'fields': {'Valeur': 0}}]}); assert not essai.erreurs, essai.erreurs[:3]
 
 
 def test_ouvrir_l_annee_suivante(essai):

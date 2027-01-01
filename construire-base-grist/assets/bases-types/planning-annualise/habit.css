@@ -144,7 +144,7 @@ button.cR:hover{background:var(--voile);}
 .cpt .tt td{font-weight:700;border-bottom:0;border-top:2px solid var(--encre);}
 /* Les colonnes d'un registre tombent les unes sous les autres, quelle que soit la ligne */
 @supports (grid-template-columns:subgrid){@media (min-width:861px){.cartes{display:grid;grid-template-columns:minmax(10rem,1.1fr) minmax(11rem,1.4fr) minmax(10rem,1.6fr) fit-content(15rem) auto auto;column-gap:1.4rem;}
-.fic,.fic .dedans{display:grid;grid-template-columns:subgrid;grid-column:1/-1;gap:0 1.4rem;align-items:center;}.ouvre,.grille .ouvre{grid-column:1/5;grid-template-columns:subgrid;}.rapide{grid-column:5;}.gestes{grid-column:6;justify-content:flex-end;}.ouvre .pt,.grille .pt{justify-self:start;}}}
+.fic,.fic .dedans{display:grid;grid-template-columns:subgrid;grid-column:1/-1;gap:0 1.4rem;align-items:center;}.ouvre,.grille .ouvre{grid-column:1/5;grid-template-columns:subgrid;}.rapide{grid-column:5;}.gestes{grid-column:6;justify-content:flex-end;}.ouvre,.rapide,.gestes{grid-row:1;}.ouvre .pt,.grille .pt{justify-self:start;}}}
 /* Un agent regarde, le service écrit */
 .lis .aller [data-n],.lis .rang [data-n],.lis .plus,.lis .pal,.lis.sans-effectif .sem tfoot{display:none;}.lis .fil+button{pointer-events:none;text-decoration:none;}.lis .cel,.lis .gb,.lis .rapide input{pointer-events:none;}.lis .rapide input{border-color:transparent!important;background:none;}
 /* Entre le menu de Grist et son panneau de droite, il reste souvent 850 pixels : les heures y tiennent */

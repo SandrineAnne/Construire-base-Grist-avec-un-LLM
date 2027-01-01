@@ -34,6 +34,7 @@ Tout est dans ce dossier : la base avec des données inventées (`assets/bases-t
 | Journées changées | ce qui se passe | 11 | 5 |
 | Signal des pages du service | liste de réglage | 2 | 1 |
 | Demandes des agents | ce qui se passe | 11 | 1 |
+| Délibérations et accords | ce qu'on suit | 11 | 1 |
 | Accès | ce qu'on suit | 7 | 1 |
 | Demandes d’évolution | ce qui se passe | 7 | – |
 | Fonctions | liste de réglage | 2 | – |
@@ -51,6 +52,7 @@ Remettre `assets/bases-types/planning-annualise.grist` (dans Grist : **Ajouter >
 - « Préparer la semaine » : répondre à une demande, puis choisir qui remplace sur un créneau à pourvoir
 - « Suivre les heures » : voir en un coup d’œil qui a des heures ou des congés à placer, copier le tableau
 - « Organiser l’année » : choisir une semaine type, glisser sur les semaines, les heures de l’équipe changent
+- « Règles du temps » : lire ce que la délibération fixe, et décider des deux points qui restent
 - « Reprendre un Excel » : y déposer un planning inventé, répondre à une question, lire l’année retrouvée
 
 Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
@@ -59,7 +61,7 @@ Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qu
 1. Quels services sont au temps annualisé, et quand commence l'année de décompte ?
 2. Quelles semaines types dans l'année : scolaire, vacances, été, fermeture ?
 3. Combien de personnes faut-il à chaque poste, et à quelles heures ?
-4. Que dit la délibération sur les absences, les jours de fractionnement et les bornes horaires ?
+4. Avez-vous la délibération sur le temps de travail ? Que dit-elle des absences, des heures en plus, du préavis et des bornes horaires ?
 5. Qui tient le planning ? Les agents auront-ils un compte, pour lire le leur et demander un congé ?
 6. Un agent peut-il voir les horaires de ses collègues ?
 7. Avez-vous déjà un tableau ? Quels sont ses titres de colonnes ?
@@ -113,6 +115,7 @@ Dans la base, « Entretenir la base », « Chercher une mise à jour » : les ca
 - Jamais de motif d'absence, jamais de nom de famille : la base refuse le second et ne demande pas le premier.
 - « Reprendre un Excel » remplace les noms par des numéros, ce n'est pas un anonymat : l'équipe reconnaît quelqu'un à ses horaires. La liste qui dit qui est qui se garde à part, comme un fichier du personnel. La page lit les couleurs posées à la main, pas celles d'une mise en forme conditionnelle.
 - Les seuils viennent des textes en vigueur le 1er janvier 2027. La délibération, ou l'accord en droit privé, fixe le reste : tout relire chaque année.
+- La base garde la délibération, elle ne la lit pas : reporter ses valeurs dans « Règles du temps », à la main. Sans délibération, rien n'autorise le temps annualisé ; un modèle se demande au centre de gestion.
 - Elle prépare et explique. Elle ne remplace ni la paie, ni le logiciel des ressources humaines, ni une pointeuse : les heures faites se notent à la main.
 - Ni juriste, ni équipe réelle ne l'ont encore éprouvée. Faire relire les règles par le centre de gestion avant de s'en servir pour une paie.
 - La même base sert aussi pour : des équipes périscolaires et des ATSEM, des gymnases et des équipements sportifs, des espaces verts, un musée ou une médiathèque ouverts le week-end.

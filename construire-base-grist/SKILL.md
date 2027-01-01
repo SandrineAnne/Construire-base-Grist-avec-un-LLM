@@ -25,6 +25,8 @@ Méthode indépendante de l'assistant IA utilisé (en ligne ou local). Quand une
 | « Remplir la base avec nos fichiers », « mon Excel est abîmé » | Étape 7 |
 | « Ajouter une colonne, corriger une formule » dans une base en service | Étape 8 |
 | « Qui peut voir quoi ? », « il ne faut pas que la direction voie les noms » | `references/droits.md` : cinq questions, puis des règles jusqu'à la cellule |
+| « Est-ce conforme ? », « d'où vient cette règle ? » | `references/modelisation.md`, « Quand un calcul vient d'une règle de droit » : chercher, dater, mettre la décision de l'organisation en face |
+| « Que ce soit beau », « mets-toi à la place de chacun » | `references/ecrans.md`, L (le tour de l'ergonome) et M (dessiner un habit) |
 | « C'est juste pour moi » | Étape 0, taille « seul » : une base sans profils ni remplaçant, un mémo d'une page |
 | « Qui s'en occupe ? », « la gestionnaire part » | `references/gerer-la-base.md` |
 | « On la sauvegarde comment ? », « elle ne s'ouvre plus », « nouvelle version de Grist » | `references/maintenance-dsi.md` |
@@ -96,6 +98,7 @@ Recueillir les actions dans les mots du métier et qui s'en servira, puis régle
 Menu : guichet en tête, puis les familles (`references/ecrans.md`, F). **Droits** : jamais oubliés, jamais remplacés par un formulaire ou une page masquée, qui simplifient mais ne protègent pas. Ranger un tableau dans « Données source » ne le ferme pas. Les règles vont **jusqu'à la cellule** ; elles viennent des réponses du cadrage, et la page « Gérer la base » les pose en deux clics, sans clé. Les essayer avec un compte de chaque profil avant d'inviter (`references/droits.md`).
 
 ### 6. Faire essayer, puis installer
+- **Le tour de l'ergonome** (`references/ecrans.md`, L) : prendre la place de chaque personne, avec son compte et son écran, et faire son geste jusqu'au bout. Écrire ce que cela a changé.
 - **La liste « Avant de dire c'est prêt »** (`references/ecrans.md`, K). Dire franchement si l'essai avec de vraies personnes reste à faire.
 - **Essai** par une personne qui saisira vraiment, sans aide : là où elle hésite, renommer ou simplifier.
 - **Installation** (`references/rapatriement-local.md`) : .grist téléchargé **sans historique** (le lien d'un connecteur le garde : `scripts/nettoyer_modele.py`), contrôlé par `scripts/inspecter_grist.py`, avec sa notice.

@@ -1,7 +1,16 @@
 {
  "base": "Planning en temps annualisé (démo)",
- "version": "1.3.0",
+ "version": "1.4.0",
  "nouveautes": [
+  {
+   "version": "1.4.0",
+   "date": "2027-01-01",
+   "dit": [
+    "« Règles du temps » : la délibération a sa place, avec son adresse, son PDF, et les sept points qu’elle fixe ou laisse à décider, en face de ce que la base compte.",
+    "Chaque agent lit, sur sa page, quel texte fixe ses règles, et télécharge le PDF.",
+    "« Entretenir la base » signale un service sans délibération, et un forfait ou une durée que la délibération ne prévoit pas."
+   ]
+  },
   {
    "version": "1.3.0",
    "date": "2027-01-01",
@@ -42,6 +51,7 @@
   "« Préparer la semaine » : répondre à une demande, puis choisir qui remplace sur un créneau à pourvoir",
   "« Suivre les heures » : voir en un coup d’œil qui a des heures ou des congés à placer, copier le tableau",
   "« Organiser l’année » : choisir une semaine type, glisser sur les semaines, les heures de l’équipe changent",
+  "« Règles du temps » : lire ce que la délibération fixe, et décider des deux points qui restent",
   "« Reprendre un Excel » : y déposer un planning inventé, répondre à une question, lire l’année retrouvée"
  ],
  "mots_cles": ["temps annualisé", "1607 heures", "planning", "piscine", "office de tourisme", "ATSEM", "remplacement", "repos"],
@@ -72,7 +82,7 @@
   ]
  },
  "droits": {
-  "lecture": ["Agents", "Services", "Postes", "Horaires", "Semaines_types", "Grille", "Besoins", "Calendrier", "Fermetures", "Absences", "Changements", "Evolutions"],
+  "lecture": ["Deliberations", "Agents", "Services", "Postes", "Horaires", "Semaines_types", "Grille", "Besoins", "Calendrier", "Fermetures", "Absences", "Changements", "Evolutions"],
   "perimetre": {
    "table": "Agents",
    "dit": "Sa ligne du planning",
@@ -538,6 +548,24 @@
     },
     {"id": "Repondu_le", "libelle": "Répondu le", "type": "Date"}
    ]
+  },
+  {
+   "id": "Deliberations",
+   "role": "objet",
+   "libelle": "Délibérations et accords",
+   "description": "Le texte voté, ou signé, qui fixe le temps de travail : son adresse, son PDF, et les points qu'il fixe.",
+   "colonnes": [
+    {"id": "Libelle", "libelle": "Texte", "type": "Text", "cle": true, "formule": "(\"%s du %s\" % ($Nature, $Vote_le.strftime(\"%d/%m/%Y\"))) if $Vote_le else $Nature"},
+    {"id": "Nature", "libelle": "Nature", "type": "Choice", "choix": ["Délibération", "Accord collectif"]},
+    {"id": "Objet", "libelle": "Son titre", "type": "Text"},
+    {"id": "Vote_le", "libelle": "Votée ou signé le", "type": "Date"},
+    {"id": "Avis_le", "libelle": "Avis du comité social territorial", "type": "Date"},
+    {"id": "Services", "libelle": "Services concernés", "type": "RefList:Services"},
+    {"id": "Adresse", "libelle": "Où la lire en ligne", "type": "Text"},
+    {"id": "Fichier", "libelle": "Le PDF", "type": "Attachments"},
+    {"id": "Fixes", "libelle": "Ce qu'elle fixe", "type": "ChoiceList", "choix": ["Cycles et bornes", "Heures d’une absence", "Période de congés", "Dimanches, fériés, nuits", "Heures en plus", "Préavis d’un changement", "Durée sous 1 607 heures"]},
+    {"id": "Sans_objet", "libelle": "Sans objet ici", "type": "ChoiceList", "choix": ["Cycles et bornes", "Heures d’une absence", "Période de congés", "Dimanches, fériés, nuits", "Heures en plus", "Préavis d’un changement", "Durée sous 1 607 heures"]}
+   ]
   }
  ],
  "controles": [
@@ -641,6 +669,20 @@
    "formule": "return [x.Regle for x in Reglages.all if not x.Relu_le or (TODAY() - x.Relu_le).days > 366]"
   },
   {
+   "cle": "deliberation",
+   "controle": "Chaque service a sa délibération, ou son accord",
+   "que_faire": "« Règles du temps » : « Noter la délibération », et cocher les services concernés.",
+   "gravite": "À suivre",
+   "formule": "return [s.Nom for s in Services.all if s.Nom and not Deliberations.lookupRecords(Services=CONTAINS(s.id))]"
+  },
+  {
+   "cle": "ecarts_regle",
+   "controle": "Un forfait d’absence, ou moins de 1 607 heures, est prévu par la délibération",
+   "que_faire": "« Règles du temps » : vérifier le texte, puis cocher « Fixé », ou revenir à la règle commune.",
+   "gravite": "À suivre",
+   "formule": "r = []\npublics = {a.Service.id for a in Agents.all if a.Service and a.Statut != \"Droit privé\"}\nfor cle, point in ((\"absence_jour\", \"Heures d’une absence\"), (\"annee\", \"Durée sous 1 607 heures\")):\n  v = Reglages.lookupOne(Cle=cle).Valeur\n  if (v or 0) > 0 and (cle == \"absence_jour\" or v < 1607):\n    for s in Services.all:\n      if s.id in publics and not any(point in (d.Fixes or ()) for d in Deliberations.lookupRecords(Services=CONTAINS(s.id))):\n        r.append(\"%s : %s\" % (s.Nom, point.lower()))\nreturn r"
+  },
+  {
    "cle": "annee",
    "controle": "L’année suivante est ouverte à temps",
    "que_faire": "« Organiser l’année » : « Ouvrir l’année suivante ».",
@@ -687,7 +729,7 @@
   {
    "geste": "Comparer aux textes et à la délibération",
    "pourquoi": "Un seuil change, tous les contrôles suivent.",
-   "comment": "« Règles du temps » : relire chaque texte, corriger la valeur, noter la date.",
+   "comment": "« Règles du temps » : relire chaque texte, corriger la valeur, noter la date. Une délibération nouvelle se note en haut de la page.",
    "tous_les": 365,
    "fonction": 3,
    "suppleant": 4,
@@ -807,6 +849,12 @@
        "ouvrir": "importer"
       },
       {
+       "q": "Où trouver la délibération sur le temps de travail ?",
+       "variantes": ["le texte qui fixe les règles", "accord collectif", "qui a décidé des 1607 heures"],
+       "r": "<p>Page « Règles du temps », sous l’image : son adresse, son PDF s’il est joint, et ce qu’elle fixe point par point. Chaque agent la retrouve aussi en bas de « Planning d’un agent ».</p>",
+       "ouvrir": "voir"
+      },
+      {
        "q": "Où voir qui peut remplacer ?",
        "variantes": ["remplaçant", "il manque quelqu’un"],
        "r": "<p>Page « Préparer la semaine » : chaque manque propose les personnes libres, et dit pourquoi les autres ne le sont pas.</p>",
@@ -850,7 +898,8 @@
      "lexique": [
       {"mot": "Semaine type", "sens": "Un modèle de semaine par période : scolaire, vacances, été."},
       {"mot": "Heures à faire", "sens": "1 607 heures à temps complet, ramenées au temps de travail et au contrat de chacun."},
-      {"mot": "Année de décompte", "sens": "Les douze mois sur lesquels les heures se comptent, fixés par la délibération."}
+      {"mot": "Année de décompte", "sens": "Les douze mois sur lesquels les heures se comptent, fixés par la délibération."},
+      {"mot": "Délibération", "sens": "Le texte voté par les élus qui autorise le temps annualisé. Elle se lit page « Règles du temps »."}
      ]
     },
     "chiffres": [
@@ -2323,6 +2372,9 @@
    {"Agent": "Agent 15", "Jour": "S+34.4", "Horaire": "Accueil ouverture", "Note_le": "J-40"},
    {"Agent": "Agent 13", "Jour": "S+36.2", "Horaire": "Accueil fermeture", "Note_le": "J-40"},
    {"Agent": "Agent 15", "Jour": "S+36.3", "Horaire": "Accueil ouverture", "Note_le": "J-40"}
+  ],
+  "Deliberations": [
+   {"Nature": "Délibération", "Objet": "Temps de travail des services annualisés", "Vote_le": "2025-12-11", "Avis_le": "2025-11-20", "Services": ["Centre aquatique"], "Adresse": "https://exemple.fr/deliberation-temps-de-travail", "Fixes": ["L", "Cycles et bornes", "Heures d’une absence", "Période de congés", "Dimanches, fériés, nuits"], "Sans_objet": ["L", "Durée sous 1 607 heures"]}
   ],
   "Signal": [{"Libelle": "À garder : rafraîchit les pages du service"}],
   "Demandes": [

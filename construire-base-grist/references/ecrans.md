@@ -168,4 +168,43 @@ python3 tester.py --donnees donnees.json --types types.json      # puis --firefo
 - [ ] la même charte partout : bandeau, titre, boutons, cartes, étiquettes ;
 - [ ] chaque texte qui cite une page cite un nom qui existe ;
 - [ ] ajouter, corriger, supprimer, annuler essayés dans un **vrai Grist**, sur une copie, avec un compte qui n'est pas propriétaire ;
+- [ ] le tour de l'ergonome est fait (L), et ce qu'il a changé est écrit ;
+- [ ] chaque page a été ouverte sur un téléphone, parcourue au clavier, imprimée (M, 5) ;
 - [ ] trois personnes ont réussi leur premier geste sans aide, ou l'on dit clairement que cela reste à faire.
+
+## L. Le tour de l'ergonome, personne par personne
+
+Quand la base marche, avant la liste K, et à chaque version. Celui qui a fait un écran le trouve clair : il faut changer de place.
+
+1. **Une ligne par personne qui ouvrira la base** : celle qui arrive aujourd'hui, celle qui saisit chaque jour, celle qui décide, celle qui vient une fois par an, et **celle dont la base parle**. Pour chacune : où elle est, sur quoi (téléphone, poste partagé, feuille au mur), combien de temps elle a, et sa question en arrivant.
+2. **Prendre sa place pour de vrai** : son compte, ses droits, sa largeur d'écran, la base vide, puis pleine. Jamais en lisant le code.
+3. **Faire son geste du début à la fin.** Compter les clics. Noter chaque arrêt, même court.
+4. **Poser six questions.** À droite, ce qu'elles ont changé dans le planning annualisé :
+
+| La question | Ce qu'on a vu, puis corrigé |
+|---|---|
+| La réponse se voit-elle sans rien faire ? | Sur un téléphone, l'agent cherchait son jour dans sept colonnes. C'est devenu une liste, un jour par ligne. |
+| Sait-elle ce qui va se passer avant de cliquer ? | On acceptait un congé sans voir qui manquerait. Les jours à découvert s'affichent avant « Accepter ». |
+| Voit-elle ce qui ne la regarde pas ? | La semaine affichée au mur disait qui était en congé ou absent. Elle ne dit plus que qui travaille. |
+| Y a-t-il plus à lire qu'à faire ? | Les ressources humaines parcouraient toute l'équipe. Seuls les comptes à revoir restent ouverts. |
+| Que voit-elle quand il n'y a rien ? | Une base vide n'expliquait rien. Elle dit par où commencer, et où l'on en est. |
+| Y arrive-t-elle sans souris ? | Cinquante-deux semaines, cinquante-deux arrêts au clavier. Un seul maintenant, puis les flèches. |
+
+5. **Corriger, puis passer à la personne suivante, et revenir à la première** : ce qui aide l'une gêne souvent l'autre.
+6. **Écrire ce que le tour a changé**, dans les nouveautés. Un tour qui ne change rien n'a pas été fait.
+
+Ce tour ne remplace pas l'essai par de vraies personnes (E). Il évite de leur faire perdre leur quart d'heure.
+
+## M. Dessiner un habit à une base
+
+Facultatif : la charte commune suffit le plus souvent. Il se justifie quand la base est ouverte chaque jour, ou par beaucoup de monde.
+
+1. **Partir du métier, pas d'une mode.** Un objet ou une matière que les gens connaissent : pour un centre aquatique, les lignes d'eau d'un bassin, et l'année y flotte, une barre par semaine. **Une seule idée forte** ; tout le reste se tait.
+2. **Peu de couleurs, un seul sens chacune**, le même dans toutes les pages (D). Ne pas mêler ce qui désigne (un poste) et ce qui alerte (à traiter). Jamais la couleur seule : une forme ou un mot avec.
+3. **Des filets plutôt que des boîtes.** Une carte, seulement si elle se clique d'un bloc.
+4. **Une police lisible**, embarquée, sa licence notée, des chiffres qui s'alignent.
+5. **Mesurer, ne pas estimer** : contraste d'au moins 4,5 pour un texte, 3 pour un grand titre ou un repère, en clair et en sombre ; aucun défilement de côté à 320, 390, 850 et 1280 pixels ; l'élément actif visible au clavier ; les animations coupées pour qui le demande ; l'impression sur une feuille A4, en noir et blanc.
+6. **Regarder toutes les pages côte à côte**, pas l'une après l'autre : c'est là que les écarts se voient.
+7. **Retirer une chose** avant de publier.
+
+Où l'écrire : `<base>/habit.css` ([`bases-types.md`](bases-types.md)). L'exemple entier : `assets/bases-types/planning-annualise/habit.css`.

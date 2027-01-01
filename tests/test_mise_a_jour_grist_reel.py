@@ -53,6 +53,10 @@ class Base:
                 I.update({(t, x['id'], c): x.get(c) for (tt, c), k in C.items() if tt == t and not k['isFormula']})
         return I
 
+    def du_service(self):
+        """Le même, sans ce qu'une version livre : ses contrôles, et le mode d'emploi des gestes d'entretien."""
+        return {k: v for k, v in self.saisi().items() if k[0] != 'Controles_base' and not (k[0] == 'Entretien' and k[2] in ('Comment', 'Pourquoi'))}
+
 
 @pytest.fixture(scope='module')
 def nav():
@@ -151,11 +155,42 @@ def test_une_page_de_plus(nav):
                 p.wait_for_timeout(1000); p.evaluate("document.querySelectorAll('.test-onboarding-close, .test-welcome-tour-close').forEach(x => x.click())"); return f
         raise AssertionError(repere)
     try:
-        avant = b.saisi(); menu = lambda: [next(v['name'] for v in b.lignes('_grist_Views') if v['id'] == g['viewRef']) for g in sorted(b.lignes('_grist_Pages'), key=lambda g: g['pagePos'])]; M = menu(); s = next(x for x in b.lignes('_grist_Views_section') if '<title>Entretenir la base</title>' in (x['options'] or '')); f = ouvrir(s['parentId'], '[data-chercher]'); f.click('[data-chercher]'); f.wait_for_selector('#ecrans [data-poser]', timeout=20000); t = f.inner_text('#ecrans'); assert 'Reprendre un Excel' in t and 'deux temps' not in t, t
+        avant = b.du_service(); menu = lambda: [next(v['name'] for v in b.lignes('_grist_Views') if v['id'] == g['viewRef']) for g in sorted(b.lignes('_grist_Pages'), key=lambda g: g['pagePos'])]; M = menu(); s = next(x for x in b.lignes('_grist_Views_section') if '<title>Entretenir la base</title>' in (x['options'] or '')); f = ouvrir(s['parentId'], '[data-chercher]'); f.click('[data-chercher]'); f.wait_for_selector('#ecrans [data-poser]', timeout=20000); t = f.inner_text('#ecrans'); assert 'Reprendre un Excel' in t and 'deux temps' not in t, t
         # la page de la 1.2.0 se recharge en se mettant à jour : les pages nouvelles attendent un second clic
-        f.click('#ecrans [data-poser]'); p.wait_for_timeout(5000); f = ouvrir(s['parentId'], '[data-chercher]'); f.click('[data-chercher]'); f.wait_for_selector('#ecrans [data-p="0"]', timeout=20000); f.click('#ecrans [data-poser]'); f.wait_for_function("/Contrôle fait|À vérifier|Rien n’a changé/.test(document.querySelector('#ecrans').innerText)", timeout=60000); t = f.inner_text('#ecrans'); assert 'Contrôle fait' in t and 'À jour' in t, t; assert b.saisi() == avant
+        f.click('#ecrans [data-poser]'); p.wait_for_timeout(5000); f = ouvrir(s['parentId'], '[data-chercher]'); f.click('[data-chercher]'); f.wait_for_selector('#ecrans [data-p="0"]', timeout=20000); f.click('#ecrans [data-poser]'); f.wait_for_function("/Contrôle fait|À vérifier|Rien n’a changé/.test(document.querySelector('#ecrans').innerText)", timeout=60000); t = f.inner_text('#ecrans'); assert 'Contrôle fait' in t and 'À jour' in t, t; assert b.du_service() == avant
         N = menu(); i = N.index('▪ Semaines types'); assert N[i + 1] == '▪ Reprendre un Excel' and N[:i + 1] + N[i + 2:] == M, N
         v = next(v['id'] for v in b.lignes('_grist_Views') if v['name'] == '▪ Reprendre un Excel'); f = ouvrir(v, '#rp-f'); assert 'Reprendre une année' in f.inner_text('h1')
+    finally:
+        p.close(); nav.unroute(f'**/bases/{nom}/ecrans/*'); api('DELETE', f'/docs/{b.doc}')
+
+
+def test_la_deliberation_arrive(nav):
+    """De la 1.3.0 à la suivante, d'un seul clic : une table, deux contrôles, et l'écran « Règles du temps », où l'on note aussitôt la délibération."""
+    nom = 'planning-annualise'; r = subprocess.run(['git', 'show', f'96a483e:construire-base-grist/assets/bases-types/{nom}.grist'], cwd=RACINE, capture_output=True)
+    if r.returncode:
+        pytest.skip('historique du dépôt absent')
+    b = Base(r.stdout, nom + ' 1.3.0'); d = RACINE / 'bases' / nom / 'ecrans'; nav.route(f'**/bases/{nom}/ecrans/*', lambda q: q.fulfill(body=(d / q.request.url.split('/')[-1]).read_text(encoding='utf-8'), headers={'Access-Control-Allow-Origin': '*'}, content_type='text/plain; charset=utf-8')); p = nav.new_page()
+
+    def ouvrir(titre, repere):
+        s = next(x for x in b.lignes('_grist_Views_section') if f'<title>{titre}</title>' in (x['options'] or '')); p.goto('about:blank'); p.goto(f'{URL}/doc/{b.doc}/p/{s["parentId"]}', wait_until='domcontentloaded')
+        for _ in range(120):
+            p.wait_for_timeout(250); f = next((f for f in p.frames[1:] if f.query_selector(repere)), None)
+            if f:
+                p.wait_for_timeout(1000); p.evaluate("document.querySelectorAll('.test-onboarding-close, .test-welcome-tour-close').forEach(x => x.click())"); return f
+        raise AssertionError(repere)
+    try:
+        b.faire(['AddRecord', 'Services', None, {'Nom': 'Médiathèque'}]); avant = b.du_service(); assert 'Deliberations' not in [t['tableId'] for t in b.lignes('_grist_Tables')]
+        f = ouvrir('Entretenir la base', '[data-chercher]'); f.click('[data-chercher]'); f.wait_for_selector('#ecrans [data-poser]', timeout=20000); f.click('#ecrans [data-poser]'); t = ''
+        for _ in range(120):
+            p.wait_for_timeout(250)
+            try:
+                f = next(f for f in p.frames[1:] if f.query_selector('#ecrans')); t = f.inner_text('#ecrans')
+            except Exception:          # la page se recharge
+                continue
+            if 'Contrôle fait' in t:
+                break
+        assert 'Contrôle fait' in t and 'À jour' in t, t; assert b.du_service() == avant and not b.lignes('Deliberations'); c = {x['Cle']: x for x in b.lignes('Controles_base')}; assert c['deliberation']['Nombre'] == 3 and c['ecarts_regle']['Nombre'] == 0, c['deliberation']
+        f = ouvrir('Règles du temps', '.delib'); assert 'Médiathèque' in f.inner_text('.dl-m'); f.click('.dl-m [data-n]'); f.fill('[data-c=Vote_le]', '2026-03-12'); f.click('#fiche [type=submit]'); f.wait_for_selector('.dl h3', timeout=10000); assert next(x for x in b.lignes('Controles_base') if x['Cle'] == 'deliberation')['Nombre'] == 0
     finally:
         p.close(); nav.unroute(f'**/bases/{nom}/ecrans/*'); api('DELETE', f'/docs/{b.doc}')
 

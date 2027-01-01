@@ -91,6 +91,10 @@ Des semaines hautes, des semaines basses, et le compte qui doit tomber juste au 
 
 Les agents portent un numéro ou un prénom, jamais un nom de famille, et une absence n'a jamais de motif. Une fois les droits posés, chacun ne voit que lui, et les horaires de ses collègues si le service le veut bien. Chaque seuil contrôlé donne son texte et la date où il a été relu.
 
+**Et la délibération ?** C'est elle qui autorise le temps annualisé. « Règles du temps » lui donne une place : sa date, son PDF, et sept points, chacun « fixé », « pas encore » ou « sans objet ». En face, ce que la base compte vraiment. L'agent la télécharge depuis sa page.
+
+![« Délibération du 11 décembre 2025 », inventée : deux points à décider sur sept, et un service pour lequel rien n'est encore noté, avec le bouton « Noter la délibération »](images/base-annualise-deliberation.png)
+
 **L'année est déjà dans Excel ?** La page « Reprendre un Excel » lit la grille telle qu'elle est : une feuille par mois, par semaine ou pour l'année, des codes, des heures ou seulement des couleurs. Une question par code, jamais par case. Chaque nom devient un numéro avant d'entrer dans la base, les semaines types se retrouvent seules, et chaque journée est relue après l'écriture. Essayer avec [un planning inventé](fichiers/planning-excel-invente.xlsx).
 
 ![« 3 réponses à donner » : la carte du fichier, une ligne par personne et un point par jour ; en corail, ce qui reste à expliquer ; dessous, une question par code, « De quand à quand ? »](images/base-annualise-reprise.png)
@@ -160,6 +164,7 @@ Dit avant de commencer, pour éviter les déceptions :
 | Un total expliqué ligne par ligne à la personne concernée | `planning-annualise` | « Planning d'un agent » |
 | Une demande envoyée par un agent, acceptée en un clic | `planning-annualise` | « Planning d'un agent », « Préparer la semaine » |
 | Chacun ne voit que ses propres lignes | `planning-annualise` | « Gérer la base » |
+| Un texte voté, son PDF, et ce qu'il fixe, en face de ce que la base compte | `planning-annualise` | « Règles du temps » |
 | Une année écrite dans un tableur, reprise sans la ressaisir et sans un nom | `planning-annualise` | « Reprendre un Excel » |
 | Mettre à jour une base déjà remplie, calculs compris | `planning-annualise` | « Entretenir la base » |
 | **Piloter** | | |

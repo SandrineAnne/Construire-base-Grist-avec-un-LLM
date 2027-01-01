@@ -63,6 +63,25 @@ len([s for s in Suivi.lookupRecords(Site=$id) if s.Statut == "En retard"])
 ```
 Une formule qui lit une table créée plus tard s'ajoute en second passage : `scripts/valider_schema.py --plan` les sépare (`colonnes_second_passage`).
 
+## Quand un calcul vient d'une règle de droit
+Temps de travail, aides, délais, seuils : une base fausse fait du tort, et personne ne le voit. L'exemple entier : `bases-types/planning-annualise.json`.
+
+**Chercher, dans cet ordre, et lire le document, pas l'extrait**
+1. **Le texte en vigueur**, à sa source officielle, à la date du jour.
+2. **Les décisions** qui disent comment l'appliquer. Un extrait de recherche dit parfois l'inverse de l'arrêt entier.
+3. **Les réponses ministérielles**, puis les rapports de contrôle : ils montrent où les autres se trompent.
+4. **Les guides du métier** (centres de gestion, fédérations, syndicats). Ils aident à comprendre ; ils ne font pas la règle. S'ils se contredisent, le dire.
+
+**Puis l'écrire dans la base**
+- **Une table des règles** : la règle, sa valeur, son unité, son texte, son adresse, ce qu'elle veut dire, et **la date où elle a été relue**. Aucun seuil dans une formule.
+- **Un contrôle** : un texte pas relu depuis un an se signale.
+- **Ce qui dépend de la personne** (statut, temps partiel, contrat) : une règle par cas, jamais une moyenne.
+- **Ce que l'organisation a décidé**, à part : sa délibération, son accord, son règlement. Sa date, son adresse, son document, et ce qu'il fixe, point par point. La base met ses propres valeurs en face ; un écart se voit (table `Deliberations`, page « Règles du temps »).
+- **Ce qu'aucun texte n'impose**, et que la base a choisi : le dire, dans une liste.
+- **Ce qui reste incertain** : le dire aussi, avec la question exacte à poser.
+
+**Enfin vérifier** : refaire les calculs autrement, avec un autre programme ou à la main, sur des cas tirés au hasard. Et l'écrire : **ni l'assistant ni la base ne sont juristes** ; une personne compétente relit avant la mise en service.
+
 ## Pages
 - Une page par table (consultation, corrections), plus les pages métier : retards ou échéances dépassées, tableau de bord, carte, saisie, fiche de préparation, outil intégré.
 - **Un seul affichage par page** : si une sélection est nécessaire, elle est intégrée au widget (liste déroulante) plutôt que dans un tableau lié.
