@@ -16,7 +16,7 @@ La base est faite avec [Grist](https://www.getgrist.com/), un logiciel libre qui
 
 > 🟢 **Utilisable dès maintenant.** Les onze bases ont été essayées sur un vrai Grist. Les serrures d'abord, les invités ensuite : poser les [droits d'accès](docs/gerer.md) avant d'ouvrir à une équipe.
 >
-> Un défaut, une idée ? [Écrire une carte postale](https://sandrineanne.github.io/ecrire/?outil=grist-ia), sans compte, ou [ouvrir un ticket](../../issues) (compte GitHub gratuit nécessaire) : une correction peut arriver le jour même.
+> Un défaut, une idée ? [Écrire une carte postale](https://sandrineanne.github.io/ecrire/?outil=grist-ia), sans compte, ou [ouvrir un ticket](../../issues) (compte GitHub gratuit nécessaire) : une correction peut arriver le jour même. N'y joignez ni vraies données ni noms.
 >
 > **Une base déjà remplie ?** [Elle continue de marcher : quoi faire, et quoi ne pas faire](https://sandrineanne.github.io/mettre-a-jour/#autres).
 >
@@ -28,12 +28,12 @@ La base est faite avec [Grist](https://www.getgrist.com/), un logiciel libre qui
 
 | Vous vous dites… | Votre page |
 |---|---|
-| « C'est quoi ? Est-ce pour moi ? » | **[Découvrir](docs/decouvrir.md)** : essayer en trois gestes, les questions qu'on n'ose pas poser, le lexique |
+| « C'est quoi ? Est-ce pour moi ? » | **[Découvrir](docs/decouvrir.md)** : essayer, les questions qu'on n'ose pas poser, le lexique |
 | « J'ai un fichier Excel à remplacer » | **[Construire sa base](docs/construire.md)** : quoi dire à l'assistant, les étapes, vos données |
 | « Montrez-moi le code » | **[Technique](docs/technique.md)** : architecture, commandes, sécurité, tests, limites |
 
 ## Juste un fichier Excel abîmé ?
-Accents cassés, doublons, dates illisibles, fichier trop lourd : l'**Atelier Excel** répare une copie, **même si vous ne passez jamais à Grist**. C'est une simple page à ouvrir d'un double-clic. Rien à installer, rien n'est envoyé, l'original n'est pas touché.
+Accents cassés, doublons, dates illisibles, fichier trop lourd : l'**Atelier Excel** répare une copie, **même si vous ne passez jamais à Grist**. Une simple page à ouvrir d'un double-clic. Rien à installer, rien n'est envoyé, l'original n'est pas touché.
 
 <a href="docs/astuces/diagnostic-excel-avant-import.md"><img src="docs/images/atelier-accueil.png" width="560" alt="Accueil de l'Atelier Excel : diagnostiquer un classeur, faire maigrir un fichier lourd, réparer un import, découper un gros fichier, vérifier avant envoi, comparer deux fichiers"></a>
 
@@ -57,13 +57,13 @@ Vous répondez à quelques questions ; les droits s'écrivent seuls, jusqu'à la
 
 [![Six des onze bases : aides aux étudiants et professionnels de santé, subventions, prêt de salles, conventions et contrats, bâtiments, planning d'équipe](docs/images/bases-pretes.png)](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/)
 
-**La dernière née : les subventions sportives, de la demande au vote.** Le montant se calcule, une personne décide. Le rapport et la délibération sortent dans Word, déjà remplis. Né d'un vrai service, données inventées. Un clic, et votre département apparaît.
+**La dernière née : les subventions sportives, de la demande au vote.** Le montant se calcule, une personne décide. Le rapport et la délibération sortent dans Word, déjà remplis. Un clic, et votre département apparaît.
 
 <a href="docs/cas-subventions.md"><img src="docs/images/base-subventions-guichet.png" width="560" alt="Guichet d'un département imaginaire : 66 dossiers importés, 35 à instruire, 177 678 euros proposés, et une piste d'athlétisme où chaque aide a son couloir"></a>
 
 **[La refaire avec votre territoire →](docs/cas-subventions.md)** · **[Le budget d'une collectivité →](docs/cas-budget.md)**
 
-Dix autres vont du planning au prêt de matériel. Chacune part de [qui l'ouvre, et de sa question](docs/ecrans.md#onze-bases-onze-questions). Tout y est inventé, vous ne pouvez rien casser. **[Chacune a sa page, pour la refaire chez vous →](bases/README.md)**
+Dix autres vont du planning au prêt de matériel. Chacune part de [qui l'ouvre, et de sa question](docs/ecrans.md#onze-bases-onze-questions). Tout y est inventé. **[Chacune a sa page, pour la refaire chez vous →](bases/README.md)**
 
 ## Ce que ça change
 - **Pour l'équipe** : une page d'entrée dans les mots du métier, une aide intégrée, et la même chose saisie deux fois est refusée.
@@ -77,7 +77,5 @@ Dix autres vont du planning au prêt de matériel. Chacune part de [qui l'ouvre,
 
 ## Et aussi
 [Exemples illustrés de chaque modèle](docs/exemples.md) · [Télécharger la dernière version](../../releases) · [Nouveautés](CHANGELOG.md) · [Contribuer](CONTRIBUTING.md)
-
-Une question, une idée, un défaut : [ouvrir un ticket](../../issues) (compte GitHub gratuit nécessaire). Merci de ne jamais y joindre de vraies données ni de capture où l'on lit des noms.
 
 Le projet s'appelle `construire-base-grist`. Licence publique de l'Union européenne [EUPL 1.2](LICENSE).
