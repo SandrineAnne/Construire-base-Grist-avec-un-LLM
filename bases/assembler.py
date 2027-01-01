@@ -186,7 +186,7 @@ def page(c):
 **[▶ Essayer en ligne]({essai})** · **[Télécharger la base Grist]({base})** · **[Télécharger la skill]({skill})** · [Le code](../../construire-base-grist/assets/bases-types/{i}.json) · [Les écrans](ecrans/)
 
 L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Noms et montants sont inventés, rien n'est enregistré, on ne peut rien casser.
-{cas}
+{chez_grist(c)}{cas}
 **À la place de** : {c['remplace']}.
 
 **À essayer**
@@ -245,13 +245,21 @@ python3 scripts/fabriquer_base.py assets/bases-types/{i}.json --serveur https://
 """
 
 
+def chez_grist(c):
+    """La même base, partagée sur docs.getgrist.com : « /m/fork » donne à chacun sa copie, l'original ne change pas."""
+    if 'grist' not in c:
+        return ''
+    assert re.fullmatch(r'https://docs\.getgrist\.com/\w+/[\w-]+/m/fork', c['grist']), c['id'] + ' : adresse Grist attendue, avec /m/fork'
+    return f"\n**[L'ouvrir sur getgrist.com]({c['grist']})** : la même base, hébergée par Grist. Chaque visiteur reçoit son bac à sable, sans compte : tout s'y change, l'original ne bouge pas. N'y mettre aucune vraie donnée.\n"
+
+
 def sommaire():
     L = []
     for c in C:
         essai, base, skill = liens(c['id'])
         L.append(f"""<tr><td width="42%"><a href="{c['id']}/README.md"><img src="{c['id']}/apercu.png" alt="Aperçu de la base {html.escape(c['titre'])}"></a></td>
 <td><b>{c['signe']} <a href="{c['id']}/README.md">{html.escape(c['titre'])}</a></b><br>{html.escape(c['pour'])}<br><br>
-<a href="{essai}"><b>▶ Essayer en ligne</b></a> · <a href="{base}">Télécharger la base Grist</a> · <a href="{skill}">La skill</a> · <a href="{c['id']}/README.md">Code et écrans</a></td></tr>""")
+<a href="{essai}"><b>▶ Essayer en ligne</b></a> · <a href="{base}">Télécharger la base Grist</a> · <a href="{skill}">La skill</a> · <a href="{c['id']}/README.md">Code et écrans</a>{' · <a href="' + c['grist'] + '">Sur getgrist.com</a>' if 'grist' in c else ''}</td></tr>""")
     return f"""<!-- Page fabriquée par bases/assembler.py : modifier catalogue.json, puis relancer. -->
 # Onze bases à essayer, à refaire, à adapter
 
@@ -391,7 +399,7 @@ def site():
 <div class="corps"><h2><span aria-hidden="true">{c['signe']}</span> {html.escape(c['titre'])}</h2><p>{html.escape(c['pour'])}</p>
 <details><summary>Que regarder ?</summary><ul>{''.join('<li>' + html.escape(x) + '</li>' for x in b['a_essayer'])}</ul></details>
 <p class="btn"><a class="go" href="essayer/?base={i}">Essayer en ligne<span class="x"> : {html.escape(c['titre'])}</span></a><a class="dl" href="construire-base-grist/assets/bases-types/{i}.grist" download>Télécharger la base Grist<span class="x"> : {html.escape(c['titre'])}</span></a></p>
-<p class="res">Pour la refaire : <a href="{DEPOT}/blob/main/bases/{i}/README.md#je-débute--la-refaire-pas-à-pas">pas à pas</a> · <a href="bases/{i}/{i}-grist.skill" download>la skill</a> · <a href="{DEPOT}/tree/main/bases/{i}/ecrans">les écrans</a> · <a href="{DEPOT}/blob/main/construire-base-grist/assets/bases-types/{i}.json">le code</a></p></div></article>""")
+<p class="res">{'<a href="' + c['grist'] + '">L’ouvrir sur getgrist.com</a>, dans un bac à sable à soi. ' if 'grist' in c else ''}Pour la refaire : <a href="{DEPOT}/blob/main/bases/{i}/README.md#je-débute--la-refaire-pas-à-pas">pas à pas</a> · <a href="bases/{i}/{i}-grist.skill" download>la skill</a> · <a href="{DEPOT}/tree/main/bases/{i}/ecrans">les écrans</a> · <a href="{DEPOT}/blob/main/construire-base-grist/assets/bases-types/{i}.json">le code</a></p></div></article>""")
     return (ICI / 'accueil-modele.html').read_text(encoding='utf-8').replace('<!-- CARTES -->', '\n'.join(cartes)).replace('{{DEPOT}}', DEPOT)
 
 

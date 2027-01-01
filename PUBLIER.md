@@ -60,7 +60,7 @@ Ne jamais partager un compte ni une clé d'API : partager les **documents**, un 
 1. Dans [docs.getgrist.com](https://docs.getgrist.com), créer un espace réservé aux démonstrations et y importer les fichiers `.grist` de `construire-base-grist/assets/bases-types/`.
 2. Pour chaque document : **Partager > Gérer les utilisateurs > Accès public : activé**, rôle **Lecteur**.
 3. Copier l'adresse du document et lui ajouter `/m/fork` : le visiteur peut tout essayer, saisie comprise, **dans sa propre copie** ; l'original ne change pas. Sans `/m/fork`, il ne peut que regarder.
-4. Vérifier dans une fenêtre de navigation privée, puis ajouter ces liens dans le tableau de `docs/demonstrations.md`.
+4. Vérifier dans une fenêtre de navigation privée, puis ajouter ces liens dans le tableau de `docs/demonstrations.md`, et dans `bases/catalogue.json` (clé `"grist"`) : l'assembleur les écrit sur la page de la base et sur celle du site.
 
 Ces documents ne contiennent que des données fictives : ne jamais y mettre autre chose, tout y est public. Essayé le 23/12/2026 sur Grist 1.7.23, visiteur non connecté.
 

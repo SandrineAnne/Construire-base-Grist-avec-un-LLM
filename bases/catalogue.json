@@ -49,7 +49,7 @@
   "questions": ["Quelles équipes, et quel effectif minimum ?", "Quels codes : congés, télétravail, formation… ?", "Qui pose, qui valide ?", "Quels jours de fermeture dans l'année ?"],
   "vigilance": ["Ce n'est pas le logiciel des ressources humaines : les soldes officiels restent chez elles.", "Jamais de motif d'absence médical : « absent » suffit."],
   "aussi": ["un tableau d'astreintes", "l'accueil d'une maison de services", "l'occupation de salles ou de véhicules"]},
- {"id": "planning-annualise", "signe": "🏊", "titre": "Planning en temps annualisé",
+ {"id": "planning-annualise", "signe": "🏊", "titre": "Planning en temps annualisé", "grist": "https://docs.getgrist.com/wGGpffLU7DqT/planning-annualise/m/fork",
   "pour": "Piscine, office de tourisme, ATSEM : des semaines hautes, des semaines basses, et 1 607 heures à tenir. La base montre qui manque et qui peut venir sans gêner un repos. Chaque agent a sa page : ses jours, ses heures, ses congés, ses demandes. L'année est déjà dans Excel ? Une page la reprend, et remplace chaque nom par un numéro.",
   "remplace": "le fichier Excel du planning, celui des compteurs d'heures et les feuilles collées au mur",
   "questions": ["Quels services sont au temps annualisé, et quand commence l'année de décompte ?", "Quelles semaines types dans l'année : scolaire, vacances, été, fermeture ?", "Combien de personnes faut-il à chaque poste, et à quelles heures ?", "Que dit la délibération sur les absences, les jours de fractionnement et les bornes horaires ?", "Qui tient le planning ? Les agents auront-ils un compte, pour lire le leur et demander un congé ?", "Un agent peut-il voir les horaires de ses collègues ?"],

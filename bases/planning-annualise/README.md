@@ -11,6 +11,8 @@ Piscine, office de tourisme, ATSEM : des semaines hautes, des semaines basses, e
 
 L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Noms et montants sont inventés, rien n'est enregistré, on ne peut rien casser.
 
+**[L'ouvrir sur getgrist.com](https://docs.getgrist.com/wGGpffLU7DqT/planning-annualise/m/fork)** : la même base, hébergée par Grist. Chaque visiteur reçoit son bac à sable, sans compte : tout s'y change, l'original ne bouge pas. N'y mettre aucune vraie donnée.
+
 **À la place de** : le fichier Excel du planning, celui des compteurs d'heures et les feuilles collées au mur.
 
 **À essayer**

@@ -56,3 +56,12 @@ def test_accueil_du_site():
     for h in re.findall(r'href="' + re.escape(assembler.DEPOT) + r'/(?:blob|tree)/main/([^"#]+)', t):
         assert (RACINE / h).exists(), h
     assert '<script' not in t and json.loads(re.search(r'BASES = (.*);', (RACINE / 'essayer/catalogue.js').read_text(encoding='utf-8'), re.S)[1])
+
+
+def test_une_base_partagee_sur_grist_s_ouvre_en_copie():
+    """Une adresse sans « /m/fork » laisserait le visiteur devant une base qu'il ne peut pas essayer ; elle est dite aux trois endroits où l'on choisit sa base."""
+    C = [c for c in json.loads((RACINE / 'bases/catalogue.json').read_text(encoding='utf-8')) if 'grist' in c]; assert C
+    for c in C:
+        assert re.fullmatch(r'https://docs\.getgrist\.com/\w+/[\w-]+/m/fork', c['grist']), c['id']
+        for f in ('index.html', 'bases/README.md', f"bases/{c['id']}/README.md", 'docs/demonstrations.md'):
+            assert c['grist'] in (RACINE / f).read_text(encoding='utf-8'), (c['id'], f)
