@@ -33,10 +33,10 @@ Python 3.9 ou plus. Dépendances facultatives (`pip install -r requirements.txt`
 | … [`SKILL.md`](../construire-base-grist/SKILL.md), [`references/`](../construire-base-grist/references/) | la méthode ; chaque référence n'est chargée qu'à son étape |
 | … [`assets/bases-types/`](../construire-base-grist/assets/bases-types/) | onze bases : `.json` (source) et `.grist` (fabriqué) ; un dossier du même nom quand la base a ses propres écrans |
 | … [`assets/widgets-modeles/`](../construire-base-grist/assets/widgets-modeles/) | douze widgets, un fichier HTML chacun, réglés par un bloc `CONFIG` |
-| … [`assets/ecrans/`](../construire-base-grist/assets/ecrans/LISEZMOI.md) | les écrans qui remplacent les tableaux : un moteur, un réglage par page, assembleur, essais, mise à jour en un clic ([présentation](ecrans.md), [neuf images](trouvailles.md)) |
+| … [`assets/ecrans/`](../construire-base-grist/assets/ecrans/LISEZMOI.md) | les écrans qui remplacent les tableaux : un moteur, un réglage par page, assembleur, essais, mise à jour en un clic ([présentation](ecrans.md), [douze images](trouvailles.md)). Une base peut y ajouter son habit et du code partagé ([comment](../construire-base-grist/references/bases-types.md#un-habit-du-code-partagé-une-mise-à-jour-complète)) |
 | … [`assets/automatique/`](../construire-base-grist/assets/automatique/LISEZMOI.md) | le robot de nuit : lire la base, vérifier, publier une page ou alerter ; GitHub et GitLab ([présentation](automatiser.md)) |
 | … [`scripts/`](../construire-base-grist/scripts/), [`lanceurs/`](../construire-base-grist/lanceurs/) | Python sans dépendance obligatoire ; menus Windows, Mac, Linux |
-| [`bases/`](../bases/README.md) | un dossier par base : page, écrans extraits, skill ; fabriqué par `assembler.py` d'après `catalogue.json` et les bases. Une base aux écrans propres y range aussi leurs sources : [`subventions/sources/`](../bases/subventions/sources/). Deux cas d'usage détaillés : [le budget](cas-budget.md), [les subventions](cas-subventions.md) |
+| [`bases/`](../bases/README.md) | un dossier par base : page, écrans extraits, skill, et ce que lit une base déjà installée pour se mettre à jour (`versions.json`, l'empreinte de chaque écran publié ; `structure.json`, ses calculs) ; fabriqué par `assembler.py` d'après `catalogue.json` et les bases. Une base aux écrans propres y range aussi leurs sources : [`subventions/sources/`](../bases/subventions/sources/). Deux cas d'usage détaillés : [le budget](cas-budget.md), [les subventions](cas-subventions.md) |
 | [`essayer/`](../essayer/LISEZMOI.md), `index.html` | le site d'essai : Grist dans le navigateur, sans serveur |
 | [`outils-navigateur/`](../outils-navigateur/README.md) | sources des trois outils HTML et leur assembleur |
 | [`tests/`](../tests/) | tests hors ligne, dans trois navigateurs, et contre un vrai Grist |
@@ -78,6 +78,10 @@ Tables, formules, couleurs, widgets, menu et données fictives, dates relatives 
 | **Régler un modèle, ne pas générer de code** à chaque demande | un modèle testé vaut mieux qu'un code neuf plausible |
 | **L'assistant n'est jamais branché sur la production**, même en lecture | un droit « structure seule » fuit par une formule de recherche |
 | **Le report ne supprime ni ne renomme rien** | une évolution ratée se rattrape, une colonne perdue non |
+| **Une base installée se met à jour par empreintes** : ce qui ressemble à une version publiée est remplacé, ce qui n'y ressemble pas est montré | on ne peut pas savoir autrement si un service a changé une formule ou un écran ; l'historique entier est relu à chaque essai, car une version oubliée passerait pour un changement local |
+| **Une grille de tableur est lue sans modèle** : sens, dates, légende, couleurs ; une question par code ; les noms remplacés avant la première écriture | on ne demande ni de mettre en forme le fichier, ni de le montrer |
+| **Les semaines types se retrouvent par le coût** : réunir deux groupes de semaines tant que cela fait moins de lignes à tenir | aucun seuil à régler ; un écart isolé reste un écart, une habitude devient un modèle |
+| **Écrire d'un seul bloc, puis relire** ce que les formules en ont fait, jour par jour | un import réussi n'est pas un import juste |
 
 Le détail : [`guichet.md`](../construire-base-grist/references/guichet.md), [`modelisation.md`](../construire-base-grist/references/modelisation.md), [`evolution-sans-perte.md`](../construire-base-grist/references/evolution-sans-perte.md).
 
@@ -94,6 +98,11 @@ Relevés sur Grist 1.7.23, utiles même sans ce projet :
 - **Une formule lit toute la base**, quels que soient les droits : cacher une colonne ne sert à rien si une autre la recopie.
 - **Une colonne cachée disparaît** des données envoyées à un widget ; une cellule cachée y vaut `["C"]`. Un écran qui l'ignore annonce un zéro faux, ou une panne.
 - **Une colonne n'accepte qu'un seul jeu de règles** : rassembler « cachée » et « réservée ». Les règles générales visent la ressource `*:*`, à créer.
+- **Une page dont le code change se recharge aussitôt** : un écran qui se met à jour lui-même le fait en dernier. `sessionStorage` n'y survit pas ; `grist.setOption`, si.
+- **Un numéro négatif relie les lignes d'un même envoi** : `BulkAddRecord` avec `-1`, puis une référence à `-1` dans une autre table, listes de références comprises. Tout passe, ou rien.
+- **Une page suit la table de son widget** : qui ne peut pas lire cette table ne voit pas la page dans son menu. Une petite table, lue par le seul service, range ainsi le menu de chacun.
+- **`onRecords` ne part que si la table du widget change** : pour rafraîchir un écran qui en lit dix, une formule y garde une empreinte des autres.
+- **`AddRawTable` crée trois colonnes A, B et C** : les retirer après avoir ajouté les siennes.
 - **Un `.grist` téléchargé garde son historique** : anciennes valeurs, adresses des auteurs. Utiliser `?nohistory=true`, vérifier avec `inspecter_grist.py`.
 
 ## Outils
@@ -131,13 +140,13 @@ Relevés sur Grist 1.7.23, utiles même sans ce projet :
 ## Tests
 | Commande | Ce qu'elle prouve | Durée |
 |---|---|---|
-| `python3 -m pytest tests/ -q` | plus de deux cents tests hors ligne (Chromium et Firefox) : doublons, saisies simultanées, relances, valeurs piégées, reprise de données mal tenues, bases cohérentes, documentation à jour | environ 6 min |
+| `python3 -m pytest tests/ -q` | plus de cinq cents tests hors ligne (Chromium et Firefox) : doublons, saisies simultanées, relances, valeurs piégées, reprise de données mal tenues, plannings Excel relus jour par jour, bases cohérentes, versions publiées toutes reconnues, documentation à jour | de 40 minutes à une heure ; un fichier à la fois pendant le travail |
 | `python3 tests/verifier.py` | le parcours complet et les widgets, WebKit compris | environ 1 min |
 | `test_droits_grist_reel.py` et `test_gerer_grist_reel.py`, avec `GRIST_DROITS_URL` | cinq comptes : chaque profil ouvre chaque page ; aucun nom caché ne se lit, ni à l'écran ni par l'API | environ 4 min |
-| les autres tests `*_grist_reel.py`, avec `GRIST_URL`, `GRIST_CLE`, `GRIST_ESPACE` et `GRIST_ETAT` | contre un vrai Grist : onze bases fabriquées et essayées comme par un visiteur, import d'un classeur, report d'une évolution sans perte | environ 2 min |
+| les autres tests `*_grist_reel.py`, avec `GRIST_URL`, `GRIST_CLE`, `GRIST_ESPACE` et `GRIST_ETAT` | contre un vrai Grist : onze bases fabriquées et essayées comme par un visiteur, import d'un classeur, report d'une évolution sans perte, mise à jour de trois versions publiées et remplies, six formes de plannings Excel reprises | de 2 à 10 min selon le fichier |
 | tâche `windows` de l'intégration continue | le lanceur dans une vraie console, chemins avec espaces et accents | |
 
-Un Grist simulé ne prouve que ce qu'il imite : deux défauts sont passés au travers jusqu'à ce que les simulateurs reprennent les formes de données relevées sur un vrai Grist. D'où les tests `*_grist_reel.py`, à lancer avant chaque version. Dernier passage : 28/12/2026.
+Un Grist simulé ne prouve que ce qu'il imite : deux défauts sont passés au travers jusqu'à ce que les simulateurs reprennent les formes de données relevées sur un vrai Grist. D'où les tests `*_grist_reel.py`, à lancer avant chaque version. Dernier passage des onze bases : 28/12/2026 ; « Planning en temps annualisé » : 01/01/2027.
 
 ## Sécurité
 - Les widgets échappent toutes les valeurs affichées, y compris les nombres (Grist accepte du texte dans une colonne numérique) ; une couleur venant des données n'est acceptée qu'en code hexadécimal.
@@ -149,8 +158,9 @@ Un Grist simulé ne prouve que ce qu'il imite : deux défauts sont passés au tr
 - Les outils du navigateur interdisent toute connexion (`connect-src 'none'`), embarquent leurs bibliothèques (vérifiées par empreinte SHA-256 à l'assemblage), insèrent les valeurs des fichiers comme du texte, et produisent des classeurs sans aucune formule.
 
 ## Limites et ce qui n'est pas éprouvé
-- Vérifié sur Grist **1.7.23 auto-hébergé, avec Chromium**. Pas d'essai systématique sur docs.getgrist.com ni sur les instances mutualisées. Un document fait sur une version récente peut être refusé par une instance plus ancienne : le refabriquer sur place.
+- Vérifié sur Grist **1.7.23 auto-hébergé, avec Chromium**. Sur docs.getgrist.com, même version : une base ouverte et mise à jour pour de vrai (« Planning en temps annualisé », 1er janvier 2027), pas d'essai systématique. Rien sur les instances mutualisées. Un document fait sur une version récente peut être refusé par une instance plus ancienne : le refabriquer sur place.
 - Les instances qui **interdisent les widgets personnalisés** gardent les tables et les formules, pas le guichet.
+- **Un planning Excel réel n'a pas encore été repris** : les six formes d'essai sont inventées. Ne se lisent pas : une couleur de mise en forme conditionnelle, un ancien `.xls`, un horaire qui passe minuit.
 - **Volume** : la formule gratuite en ligne s'arrête à 5 000 lignes par document (décembre 2026). Les widgets chargent les tables en entier dans le navigateur : au-delà de quelques dizaines de milliers de lignes, archiver par année.
 - **Accessibilité** : construit pour le clavier et les lecteurs d'écran, mais aucun audit RGAA n'a été fait.
 - Lanceur Windows : options 1, 4, 5 et 7 essayées en intégration continue ; 6 et 8 (écriture dans Grist) et 9 (fond de carte) ne le sont pas.

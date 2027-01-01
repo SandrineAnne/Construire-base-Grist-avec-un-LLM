@@ -51,6 +51,7 @@ Remettre `assets/bases-types/planning-annualise.grist` (dans Grist : **Ajouter >
 - « Préparer la semaine » : répondre à une demande, puis choisir qui remplace sur un créneau à pourvoir
 - « Suivre les heures » : voir en un coup d’œil qui a des heures ou des congés à placer, copier le tableau
 - « Organiser l’année » : choisir une semaine type, glisser sur les semaines, les heures de l’équipe changent
+- « Reprendre un Excel » : y déposer un planning inventé, répondre à une question, lire l’année retrouvée
 
 Demander : « Qu'est-ce qui vous va tel quel, qu'est-ce qui manque, qu'est-ce qui est en trop ? » Si tout va, passer à l'étape 4.
 
@@ -69,7 +70,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 
 ### 3. Adapter
 Copier `assets/bases-types/planning-annualise.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : « Signal des pages du service », « Fonctions » ;
+- **les listes d'abord** : « Fonctions » ;
 - **« Règles du temps »** : ces seuils ne sont pas inventés, ils viennent des textes ; les comparer à la délibération, puis noter la date de relecture ;
 - **les mots** : libellés des tables et des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
@@ -91,6 +92,8 @@ Sans clé d'API : garder la base importée et la modifier dans Grist (listes, li
 ### 5. Reprendre les vraies données
 Sur le poste de la personne, dans l'instance de son organisation, base fabriquée avec `--sans-donnees` : `references/reprise-donnees.md`. `scripts/modeles_import.py` donne un fichier vide par table ; `scripts/preparer_import.py` contrôle avant tout import, et son `rapport.md`, sans donnée, est le seul fichier à lire.
 
+**Un planning Excel en grille ?** Ne pas le convertir, ne pas le demander : la personne l'ouvre elle-même dans la page « Reprendre un Excel » de la base, sur son poste. Elle y répond une fois par code (horaire, repos, congé, absence, jour fermé), remplace chaque nom par un numéro ou un prénom, et garde à part la liste qui dit qui est qui. Un code qui résiste ? Demander ce qu'il veut dire, jamais le fichier. Une forme de grille mal lue se décrit sans données : où sont les jours, où sont les personnes, ce que contient une case.
+
 ### 6. Ouvrir à l'équipe
 Aucun droit n'est posé dans la base livrée. Écrire les réponses de l'étape 2 dans la clé `droits`, puis montrer à la personne ce que chacun pourra faire, et ce qu'une formule laisserait voir :
 ```bash
@@ -99,6 +102,9 @@ python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --simulat
 Dans la base, page « Gérer la base » : **« Poser les droits »**, en deux clics, sans clé. Un formulaire, une page masquée ou un tableau rangé dans « Données source » simplifie, mais ne protège pas. Essayer avec un compte de chaque profil avant d'inviter (`references/droits.md`).
 
 Le premier jour du gestionnaire se fait avec lui (`references/gerer-la-base.md`). La DSI reçoit sa fiche et `references/maintenance-dsi.md` ; avant l'installation, `references/fiche-service-informatique.md`.
+
+### 7. Plus tard, mettre à jour
+Dans la base, « Entretenir la base », « Chercher une mise à jour » : les calculs, les colonnes et les écrans se posent sans toucher à ce qui a été saisi (`references/maintenance-base-en-service.md`). Une personne « propriétaire » du document le fait, après avoir gardé une copie. « Modifié ici » à côté d'un écran : il a été changé sur place ; le cocher remplace ce changement.
 
 ## À dire avant de se lancer
 - Un prénom, ou même un numéro, reste une donnée personnelle dès qu'on peut reconnaître quelqu'un : prévenir l'équipe, et demander l'avis du délégué à la protection des données avant l'usage réel.

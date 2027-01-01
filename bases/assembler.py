@@ -150,7 +150,8 @@ def tableau_tables(b):
 
 
 def listes(b):
-    return [t['libelle'] for t in b['tables'] if t['role'] == 'referentiel']
+    """Les listes à remplacer par les siennes. Une table où tout se calcule sert aux écrans : personne n'y écrit."""
+    return [t['libelle'] for t in b['tables'] if t['role'] == 'referentiel' and not all('formule' in x for x in t['colonnes'] if not x.get('cle'))]
 
 
 def tableau_ecrans(i, E):
@@ -218,6 +219,8 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 
 {'Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous.' if not budget else 'Partir de votre extraction plutôt que des données inventées : [mode d’emploi](../../construire-base-grist/references/base-budget.md).'} Avant d'inviter l'équipe : page « Gérer la base », **« Poser les droits »** ([qui voit quoi, jusqu'à la cellule](../../construire-base-grist/references/droits.md)).
 
+{a_jour(b)}
+
 **Les trois fiches à remettre**, tirées de la base : utilisateurs, gestionnaire, service informatique. `python3 scripts/fiches.py assets/bases-types/{i}.json --dossier fiches`. Qui la tient : [« Gérer la base »](../../construire-base-grist/references/gerer-la-base.md) ; côté DSI : [« Maintenance de la base »](../../construire-base-grist/references/maintenance-dsi.md).
 
 ## Je développe : le code et les outils
@@ -233,7 +236,7 @@ python3 scripts/fabriquer_base.py assets/bases-types/{i}.json --serveur https://
 `--sans-donnees` ne garde que la structure et les listes ; `--sortie base.grist` télécharge le résultat. Pour votre version : copier le `.json`, le modifier, contrôler, fabriquer.
 
 - **Lire les formules** sans rien installer : [essayer en ligne]({essai}), puis « Vue du code » dans le menu de gauche.
-{c.get('developpe', '')}- **Tests** : `python3 -m pytest tests/test_bases_types.py -k {i}` ; sur un vrai Grist, `tests/test_bases_types_grist_reel.py`.
+{c.get('developpe', '')}- **Tests** : `python3 -m pytest tests/test_bases_types.py -k {i}` ; sur un vrai Grist, `tests/test_bases_types_grist_reel.py`.{c.get('essais', '')}
 - **Contribuer** : [les règles](../../AGENTS.md), [comment proposer](../../CONTRIBUTING.md). Licence EUPL 1.2.
 
 ## Avant de se lancer
@@ -243,6 +246,13 @@ python3 scripts/fabriquer_base.py assets/bases-types/{i}.json --serveur https://
 
 **La même base peut servir pour** : {', '.join(c['aussi'])}.
 """
+
+
+def a_jour(b):
+    """Une base installée ailleurs : ce qui se met à jour tout seul, et ce qui demande la notice."""
+    if 'mise_a_jour' in b:
+        return "**Déjà installée, déjà remplie ?** Dans la base, « Entretenir la base », « Chercher une mise à jour » : calculs, colonnes et écrans se posent sans toucher à ce qui a été saisi, et chaque ligne est relue après. La première fois, en deux temps. Un calcul changé sur place est montré, jamais écrasé. [Comment cela marche](../../construire-base-grist/references/maintenance-base-en-service.md)."
+    return "**Déjà installée ?** « Entretenir la base », « Chercher une mise à jour » remplace les écrans, sans toucher aux données. Les calculs et les colonnes, eux, se reportent [avec la notice](../../construire-base-grist/references/maintenance-base-en-service.md)."
 
 
 def chez_grist(c):
@@ -351,7 +361,7 @@ python3 scripts/fiches.py assets/bases-types/ma-base.json --dossier fiches
 Sans clé d'API : garder la base importée et la modifier dans Grist (listes, libellés), puis coller les écrans modifiés (menu ⋯ de la vue, « Edit source »). Donner à la personne trois choses à essayer et le résultat attendu. Trois fiches sortent du même fichier : utilisateurs, gestionnaire, DSI.
 
 ### 5. Reprendre les vraies données
-Sur le poste de la personne, dans l'instance de son organisation, base fabriquée avec `--sans-donnees` : `references/reprise-donnees.md`. `scripts/modeles_import.py` donne un fichier vide par table ; `scripts/preparer_import.py` contrôle avant tout import, et son `rapport.md`, sans donnée, est le seul fichier à lire.
+Sur le poste de la personne, dans l'instance de son organisation, base fabriquée avec `--sans-donnees` : `references/reprise-donnees.md`. `scripts/modeles_import.py` donne un fichier vide par table ; `scripts/preparer_import.py` contrôle avant tout import, et son `rapport.md`, sans donnée, est le seul fichier à lire.{c.get('skill_donnees', '')}
 
 ### 6. Ouvrir à l'équipe
 Aucun droit n'est posé dans la base livrée. Écrire les réponses de l'étape 2 dans la clé `droits`, puis montrer à la personne ce que chacun pourra faire, et ce qu'une formule laisserait voir :
@@ -361,6 +371,9 @@ python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --simulat
 Dans la base, page « Gérer la base » : **« Poser les droits »**, en deux clics, sans clé. Un formulaire, une page masquée ou un tableau rangé dans « Données source » simplifie, mais ne protège pas. Essayer avec un compte de chaque profil avant d'inviter (`references/droits.md`).
 
 Le premier jour du gestionnaire se fait avec lui (`references/gerer-la-base.md`). La DSI reçoit sa fiche et `references/maintenance-dsi.md` ; avant l'installation, `references/fiche-service-informatique.md`.
+
+### 7. Plus tard, mettre à jour
+Dans la base, « Entretenir la base », « Chercher une mise à jour » : {'les calculs, les colonnes et les écrans se posent sans toucher à ce qui a été saisi (`references/maintenance-base-en-service.md`)' if 'mise_a_jour' in b else 'les écrans se remplacent, sans toucher aux données ; les calculs se reportent sur une copie, jamais à l’aveugle'}. Une personne « propriétaire » du document le fait, après avoir gardé une copie. « Modifié ici » à côté d'un écran : il a été changé sur place ; le cocher remplace ce changement.
 
 ## À dire avant de se lancer
 {puces(c['vigilance'])}

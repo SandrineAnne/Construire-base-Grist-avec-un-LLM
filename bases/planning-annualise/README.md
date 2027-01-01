@@ -20,6 +20,7 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 - « Préparer la semaine » : répondre à une demande, puis choisir qui remplace sur un créneau à pourvoir
 - « Suivre les heures » : voir en un coup d’œil qui a des heures ou des congés à placer, copier le tableau
 - « Organiser l’année » : choisir une semaine type, glisser sur les semaines, les heures de l’équipe changent
+- « Reprendre un Excel » : y déposer un planning inventé, répondre à une question, lire l’année retrouvée
 
 | Je débute | Je connais un peu Grist | Je développe |
 |---|---|---|
@@ -39,10 +40,10 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
    - Que dit la délibération sur les absences, les jours de fractionnement et les bornes horaires ?
    - Qui tient le planning ? Les agents auront-ils un compte, pour lire le leur et demander un congé ?
    - Un agent peut-il voir les horaires de ses collègues ?
-5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. [`preparer-import-grist.html`](../../construire-base-grist/assets/outils-navigateur/) prépare toutes les tables d'un coup, sur votre poste. [Comment s'en servir](../../construire-base-grist/references/reprise-donnees.md).
+5. **Mettre vos vraies données**, sur votre poste, sans les montrer à l'assistant. **L'année est déjà dans un planning Excel ?** Dans la base, page « Reprendre un Excel » : elle lit la grille, demande ce que veut dire chaque code, donne un numéro à chacun, puis remplit l'année entière. S'exercer d'abord avec [un planning inventé](../../docs/fichiers/planning-excel-invente.xlsx). Sinon, tout se saisit dans la base : une base vide dit par où commencer. Pour des listes (agents, congés), « Importer un fichier Excel » du guichet.
 
 ## Je connais un peu Grist : l'adapter
-**D'abord les listes.** Remplacer les valeurs inventées de : « Signal des pages du service », « Fonctions ». Le reste suit. « Règles du temps » : ces seuils ne sont pas inventés, ils viennent des textes ; les comparer à la délibération, puis noter la date de relecture.
+**D'abord les listes.** Remplacer les valeurs inventées de : « Fonctions ». Le reste suit. « Règles du temps » : ces seuils ne sont pas inventés, ils viennent des textes ; les comparer à la délibération, puis noter la date de relecture.
 
 | Table | Ce que c'est | Colonnes | dont calculées |
 |---|---|---|---|
@@ -85,6 +86,8 @@ L'essai ouvre un vrai Grist dans le navigateur : ni compte, ni installation. Nom
 
 Créer la structure sans les données inventées : `--sans-donnees`, voir ci-dessous. Avant d'inviter l'équipe : page « Gérer la base », **« Poser les droits »** ([qui voit quoi, jusqu'à la cellule](../../construire-base-grist/references/droits.md)).
 
+**Déjà installée, déjà remplie ?** Dans la base, « Entretenir la base », « Chercher une mise à jour » : calculs, colonnes et écrans se posent sans toucher à ce qui a été saisi, et chaque ligne est relue après. La première fois, en deux temps. Un calcul changé sur place est montré, jamais écrasé. [Comment cela marche](../../construire-base-grist/references/maintenance-base-en-service.md).
+
 **Les trois fiches à remettre**, tirées de la base : utilisateurs, gestionnaire, service informatique. `python3 scripts/fiches.py assets/bases-types/planning-annualise.json --dossier fiches`. Qui la tient : [« Gérer la base »](../../construire-base-grist/references/gerer-la-base.md) ; côté DSI : [« Maintenance de la base »](../../construire-base-grist/references/maintenance-dsi.md).
 
 ## Je développe : le code et les outils
@@ -100,7 +103,10 @@ python3 scripts/fabriquer_base.py assets/bases-types/planning-annualise.json --s
 `--sans-donnees` ne garde que la structure et les listes ; `--sortie base.grist` télécharge le résultat. Pour votre version : copier le `.json`, le modifier, contrôler, fabriquer.
 
 - **Lire les formules** sans rien installer : [essayer en ligne](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-annualise), puis « Vue du code » dans le menu de gauche.
-- **Tests** : `python3 -m pytest tests/test_bases_types.py -k planning-annualise` ; sur un vrai Grist, `tests/test_bases_types_grist_reel.py`.
+- **Reprendre une autre grille** : la première partie de [`reprise.js`](../../construire-base-grist/assets/bases-types/planning-annualise/reprise.js) (`window.RP`) lit un classeur, trouve le sens, les dates, la légende et les semaines types, sans rien savoir de l'écran ni de Grist.
+- **Un habit à elle** : [`habit.css`](../../construire-base-grist/assets/bases-types/planning-annualise/habit.css) (couleurs, police, guichet) et [`commun.js`](../../construire-base-grist/assets/bases-types/planning-annualise/commun.js) (ce que ses écrans partagent). [Le mode d'emploi](../../construire-base-grist/references/bases-types.md#un-habit-du-code-partagé-une-mise-à-jour-complète).
+- **Ce que lit une base déjà installée** : [`versions.json`](ecrans/versions.json) (l'empreinte de chaque écran, anciennes comprises) et [`structure.json`](ecrans/structure.json) (tables, calculs, textes livrés).
+- **Tests** : `python3 -m pytest tests/test_bases_types.py -k planning-annualise` ; sur un vrai Grist, `tests/test_bases_types_grist_reel.py`. Propres à cette base : `test_planning_annualise.py` (les heures recomptées autrement), `test_reprise_planning.py` (six formes de plannings Excel, jour par jour) ; et, sur un vrai Grist, les mêmes avec `_grist_reel`, plus `test_mise_a_jour_grist_reel.py` (trois versions publiées, remplies, mises à jour sans perte).
 - **Contribuer** : [les règles](../../AGENTS.md), [comment proposer](../../CONTRIBUTING.md). Licence EUPL 1.2.
 
 ## Avant de se lancer

@@ -23,7 +23,7 @@ exemple/           des données inventées
 5. Regarder les images. Corriger. Recommencer.
 6. Dans Grist : une page, un widget « Widget Creator », **accès complet au document**, coller le fichier de `sortie/`. Rien d'autre sur la page.
 
-Un widget pèse 64 Ko au plus ; un écran en pèse environ 45.
+Un écran pèse environ 45 Ko. La limite est de 64 Ko quand il passe par le connecteur d'un assistant ; une page collée à la main, ou livrée dans un `.grist`, peut être bien plus lourde (192 Ko au plus pour une base qui a son habit, et le guichet en pèse 240).
 
 ## Les exemples, et l'image de chacun
 

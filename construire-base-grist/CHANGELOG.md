@@ -5,6 +5,7 @@
 - **« Reprendre un Excel »** (`bases-types/planning-annualise/reprise.js`) : lecture du classeur sans bibliothèque (textes, dates, heures, couleurs, cases fusionnées), sens de la grille, mois et année déduits des titres ou des jours de la semaine, légende, semaines types retrouvées par regroupement, écriture en un seul lot, relecture jour par jour, retrait. La première partie ne sait rien de l'écran : elle peut servir à une autre grille.
 - **« Entretenir la base » se remplace en dernier** (`maj.js`, seconde partie) : Grist recharge une page dont le code change, et ce qui restait à faire était perdu.
 - **Une page de base avec son habit peut peser 192 Ko.**
+- **Notices complétées** : quel chemin pour une grille au temps annualisé, pourquoi aucune empreinte publiée ne doit être oubliée, le vrai poids permis à une page. La skill de chaque base dit comment la mettre à jour.
 - `nouveautes.json` est réuni à `reglages.json` (dossier `assets/ecrans`) : la skill reste à 200 fichiers.
 - **À retenir** : un tableau d'absences laisse vide la case d'une personne présente. Ne jamais prendre une case vide pour un repos sans regarder ce que le fichier note.
 

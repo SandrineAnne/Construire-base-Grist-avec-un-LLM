@@ -58,6 +58,16 @@ Quand vous avez fini, supprimez le document. C'est tout.
 Non. Vous travaillez dans votre propre copie, avec des personnes et des communes inventées. Vos fichiers Excel ne sont jamais touchés.
 </details>
 
+<details><summary><b>J'ai déjà un fichier Excel. Faut-il tout ressaisir ?</b></summary>
+
+Le plus souvent, non. Un outil prépare vos listes sur votre poste, et vous demande ce qu'il ne comprend pas. Un planning en temps annualisé se reprend même tel quel. Une page de la base lit la grille, ses codes et ses couleurs, puis remplit l'année. Chaque nom y devient un numéro. Pour voir : [un planning inventé](fichiers/planning-excel-invente.xlsx), à déposer dans [cette base](https://sandrineanne.github.io/Construire-base-Grist-avec-un-LLM/essayer/?base=planning-annualise), page « Reprendre un Excel ».
+</details>
+
+<details><summary><b>Ma base est déjà remplie. Une nouvelle version sort : je perds tout ?</b></summary>
+
+Non. Dans la base, la page « Entretenir la base » cherche la mise à jour, montre ce qui change, puis attend votre accord. Ce que vous avez saisi ne bouge pas. Gardez quand même une copie avant : icône de partage, puis « Télécharger ».
+</details>
+
 <details><summary><b>Est-ce que c'est gratuit ?</b></summary>
 
 Ce projet, oui, entièrement. Grist aussi, si votre organisation l'installe sur ses serveurs. En ligne, sa formule gratuite est limitée à 5 000 lignes par document (décembre 2026) : largement assez pour essayer.

@@ -39,14 +39,15 @@ Vous avez ouvert une base ou deux, vous vous servez parfois d'un assistant IA, e
 **Le bon réflexe** : faites essayer le prototype à la personne la moins à l'aise de l'équipe, sans l'aider. Là où elle hésite, c'est la base qu'il faut changer.
 
 ## 4. Y mettre ses vraies données
-Quatre outils, selon ce que vous avez. Les trois premiers sont de simples pages : un double-clic, rien à installer, aucune connexion, et vos fichiers d'origine ne sont pas modifiés. Pour les récupérer : ouvrir le lien, puis cliquer sur la flèche de téléchargement, en haut à droite du fichier.
+Cinq chemins, selon ce que vous avez. Les trois premiers sont de simples pages : un double-clic, rien à installer, aucune connexion, et vos fichiers d'origine ne sont pas modifiés. Pour les récupérer : ouvrir le lien, puis cliquer sur la flèche de téléchargement, en haut à droite du fichier.
 
 | Votre situation | L'outil |
 |---|---|
 | Mon tableur est abîmé, trop lourd, plein de doublons | **[Atelier Excel](../construire-base-grist/assets/outils-navigateur/atelier-excel.html)** |
 | Ma base est neuve : il faut remplir toutes ses tables | **[Préparer un import Grist](../construire-base-grist/assets/outils-navigateur/preparer-import-grist.html)** |
 | Ma table contient déjà des lignes, je veux la compléter | **[Comparateur Grist et Excel](../construire-base-grist/assets/outils-navigateur/comparateur-grist-excel.html)** |
-| Mon planning Excel a une colonne par jour | le menu à double-cliquer ([`lanceurs/`](../construire-base-grist/lanceurs/)), option 3 (demande Python) |
+| Mon planning Excel a une colonne par jour, et l'équipe est au temps annualisé | la page **« Reprendre un Excel »** de la base [Planning en temps annualisé](../bases/planning-annualise/README.md) : une question par code, un numéro à la place de chaque nom, et toute l'année est remplie |
+| Un autre planning, avec une colonne par jour | le menu à double-cliquer ([`lanceurs/`](../construire-base-grist/lanceurs/)), option 3 (demande Python) |
 
 ![Préparer un import Grist : deux tables reconnues, ce qui a été corrigé seul, les valeurs à rapprocher avec une proposition](images/preparer-import.png)
 
@@ -68,7 +69,11 @@ Ce qui est sûr est corrigé seul ; ce qui est douteux vous est demandé **une 
 </details>
 
 ## 6. La faire vivre
-Les accès se règlent dans « Gérer la base », les listes juste en dessous. Pour le reste, une règle : **l'assistant n'est jamais branché sur la base en service**.
+Les accès se règlent dans « Gérer la base », les listes juste en dessous.
+
+**Une base prête, gardée telle quelle ?** « Entretenir la base », « Chercher une mise à jour » : ses écrans se remplacent, vos données ne bougent pas. « Planning en temps annualisé » met aussi à jour ses calculs. Un écran marqué « Modifié ici » a été changé chez vous : ne le cocher que pour abandonner ce changement.
+
+**Une base adaptée ?** Une règle : **l'assistant n'est jamais branché sur la base en service**.
 1. Dans Grist, **Dupliquer le document** en cochant **« Comme modèle »** : la copie garde tout, sauf les données.
 2. L'assistant fait et teste le changement sur cette copie.
 3. La personne habilitée le reporte avec un outil qui compare, simule, sauvegarde, puis vérifie qu'aucune ligne ne manque.

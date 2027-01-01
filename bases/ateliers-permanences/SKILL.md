@@ -60,7 +60,7 @@ Puis résumer en une page : ce qu'on suit, les listes, ce qui alerte, les écran
 
 ### 3. Adapter
 Copier `assets/bases-types/ateliers-permanences.json` sous un autre nom, à côté, et modifier la copie :
-- **les listes d'abord** : « Thèmes », « Salles », « Fonctions » ;
+- **les listes d'abord** : « Salles », « Fonctions » ;
 - **les mots** : libellés des tables et des colonnes, des actions du guichet (`widgets[0].config`, `references/guichet.md`) ;
 - **les colonnes** : en ajouter ou en retirer ; une colonne citée par une formule ou par un écran se retire aussi là ;
 - **les données inventées** : au moins un cas en retard, un incomplet, un à jour.
@@ -89,6 +89,9 @@ python3 scripts/poser_droits.py --base assets/bases-types/ma-base.json --simulat
 Dans la base, page « Gérer la base » : **« Poser les droits »**, en deux clics, sans clé. Un formulaire, une page masquée ou un tableau rangé dans « Données source » simplifie, mais ne protège pas. Essayer avec un compte de chaque profil avant d'inviter (`references/droits.md`).
 
 Le premier jour du gestionnaire se fait avec lui (`references/gerer-la-base.md`). La DSI reçoit sa fiche et `references/maintenance-dsi.md` ; avant l'installation, `references/fiche-service-informatique.md`.
+
+### 7. Plus tard, mettre à jour
+Dans la base, « Entretenir la base », « Chercher une mise à jour » : les écrans se remplacent, sans toucher aux données ; les calculs se reportent sur une copie, jamais à l’aveugle. Une personne « propriétaire » du document le fait, après avoir gardé une copie. « Modifié ici » à côté d'un écran : il a été changé sur place ; le cocher remplace ce changement.
 
 ## À dire avant de se lancer
 - Des habitants y figurent : prévenir votre délégué à la protection des données et fixer une durée de conservation.

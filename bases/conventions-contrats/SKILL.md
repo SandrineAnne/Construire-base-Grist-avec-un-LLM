@@ -85,6 +85,9 @@ Dans la base, page « Gérer la base » : **« Poser les droits »**, en deux cl
 
 Le premier jour du gestionnaire se fait avec lui (`references/gerer-la-base.md`). La DSI reçoit sa fiche et `references/maintenance-dsi.md` ; avant l'installation, `references/fiche-service-informatique.md`.
 
+### 7. Plus tard, mettre à jour
+Dans la base, « Entretenir la base », « Chercher une mise à jour » : les écrans se remplacent, sans toucher aux données ; les calculs se reportent sur une copie, jamais à l’aveugle. Une personne « propriétaire » du document le fait, après avoir gardé une copie. « Modifié ici » à côté d'un écran : il a été changé sur place ; le cocher remplace ce changement.
+
 ## À dire avant de se lancer
 - La date de préavis est calculée d'après ce qui est saisi : relire l'article du contrat avant de décider.
 - Les pièces signées restent dans votre gestion documentaire ; la base en garde le lien.

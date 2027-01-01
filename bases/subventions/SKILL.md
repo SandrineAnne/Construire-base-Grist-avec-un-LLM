@@ -136,6 +136,9 @@ Dans la base, page « Gérer la base » : **« Poser les droits »**, en deux cl
 
 Le premier jour du gestionnaire se fait avec lui (`references/gerer-la-base.md`). La DSI reçoit sa fiche et `references/maintenance-dsi.md` ; avant l'installation, `references/fiche-service-informatique.md`.
 
+### 7. Plus tard, mettre à jour
+Dans la base, « Entretenir la base », « Chercher une mise à jour » : les écrans se remplacent, sans toucher aux données ; les calculs se reportent sur une copie, jamais à l’aveugle. Une personne « propriétaire » du document le fait, après avoir gardé une copie. « Modifié ici » à côté d'un écran : il a été changé sur place ; le cocher remplace ce changement.
+
 ## À dire avant de se lancer
 - Les noms et coordonnées des responsables d'associations sont des données personnelles : l'import les laisse de côté. Pour les aides à de jeunes sportifs, seul le club est repris.
 - Le modèle de convention est un exemple : le service juridique l'approuve avant tout envoi.

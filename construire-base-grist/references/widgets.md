@@ -111,7 +111,7 @@ Deux modèles issus de widgets utilisés en service, pour toute activité faite 
 - **Afficher une page extérieure dans un widget** : une `iframe` dans un `<dialog>` fonctionne, et les deux pages se parlent par `postMessage`. L'origine reçue vaut « null » : contrôler `e.source === iframe.contentWindow`, donner une forme fixe aux messages, limiter la longueur du texte rendu. Rien ne part sur le réseau. Dire d'où vient la page, et prévoir le cas où elle ne s'ouvre pas.
 - **Un message dans une fenêtre ouverte** (`showModal`) : tout ce qui est hors de la fenêtre est inerte. Un bouton « Annuler » placé dans la page ne se clique plus : déplacer la zone de message dans la fenêtre ouverte, puis la remettre à la fermeture.
 - **Glisser-déposer** : dans Firefox, un `<button>` ne se glisse pas. Mettre `draggable` sur l'élément de liste et un `div role="button" tabindex="0"` dedans, avec Entrée et Espace. Offrir toujours le même geste au clavier, dans la fiche.
-- **64 Ko par widget** par le connecteur : si la page dépasse, raccourcir avec terser (deux ou trois passes), retirer les commentaires, et surtout **en faire deux pages** quand elles répondent à deux questions.
+- **64 Ko par widget** par le connecteur (pas dans un `.grist`, ni en collant le code à la main) : si la page dépasse, raccourcir avec terser (deux ou trois passes), retirer les commentaires, et surtout **en faire deux pages** quand elles répondent à deux questions.
 - **L'ouvrir pour de vrai avant de dire « en ligne »** : relire le code enregistré ne suffit pas. Si le document n'est plus public, l'essai sans compte affiche « Accès refusé » : le dire à la personne, elle seule règle le partage.
 
 ## Suivre des demandes : le modèle `suivi.html`

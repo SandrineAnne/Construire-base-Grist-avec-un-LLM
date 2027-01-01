@@ -55,7 +55,7 @@ Une base prête évolue dans le dépôt pendant que d'autres s'en servent. Avec 
 | `droits` | ce qu'il faut savoir avant de refaire les droits |
 | `renomme` | un geste d'entretien qui a changé de nom |
 
-Avant chaque version : `tests/test_mise_a_jour_grist_reel.py` part des fichiers publiés autrefois, les remplit, les met à jour dans un vrai Grist, et vérifie que rien ne manque. Limites : le type d'une colonne saisie ne change pas, rien ne se renomme ni ne se retire.
+Avant chaque version : `tests/test_mise_a_jour_grist_reel.py` part des fichiers publiés autrefois, les remplit, les met à jour dans un vrai Grist, et vérifie que rien ne manque. `tests/test_bases.py` relit en plus chaque version de l'historique : **un écran publié mais oublié dans `versions.json` passerait pour « Modifié ici », et ne serait plus jamais mis à jour**. Un fichier donné à quelqu'un avant d'être publié pose le même problème : ajouter ses empreintes à `anciens`. Limites : le type d'une colonne saisie ne change pas, rien ne se renomme ni ne se retire.
 
 ## Ce qui reste du ressort d'un humain
 Décider de la mise à jour, fermer la base pendant l'application, lancer le script avec sa clé, faire les gestes à la main, contrôler, et décider d'un retour arrière. La clé d'API reste sur le poste ; elle n'est jamais donnée à l'assistant.

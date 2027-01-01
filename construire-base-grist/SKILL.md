@@ -107,7 +107,7 @@ Sur le poste, jamais dans la conversation : `references/reprise-donnees.md`. L'a
 | Situation | Sans rien installer (navigateur, `assets/outils-navigateur/`) | Avec Python (`scripts/`, menus de `lanceurs/`) |
 |---|---|---|
 | Tableur abîmé, trop lourd, export CSV illisible | `atelier-excel.html` | |
-| Grille calendrier, planning | | `convertir_grille.py` |
+| Grille calendrier, planning | temps annualisé : la page « Reprendre un Excel » de la base `planning-annualise` (noms remplacés, semaines types retrouvées) | `convertir_grille.py` |
 | Remplir une base neuve, **plusieurs tables liées** | `preparer-import-grist.html` | `modeles_import.py`, puis `preparer_import.py` |
 | Compléter une table **déjà remplie** | `comparateur-grist-excel.html` | |
 | Importer | interface de Grist, dans l'ordre indiqué | `importer_grist.py` (clé et accord du service informatique) |
