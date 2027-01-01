@@ -15,6 +15,7 @@
    "fichier": "planning-de-lequipe.html",
    "sha256": "e45f3c255f34eb59f012b155759deb0b778fda26e89f4d71ed951153fc18e0fc",
    "anciens": [
+    "6627d2e9240719d70609777d88b3403804586d0c18ad28ac706795a0fecdf631",
     "b7803418e1c7e4b68b222006bd982c28e551ad3c4a3bdf267b63bfd1cb4c164d"
    ]
   },
@@ -23,6 +24,7 @@
    "fichier": "valider-les-absences.html",
    "sha256": "46f40d3f60387d8eae6a0295839519ace63497457e3bfc6659ed91efe36db333",
    "anciens": [
+    "7cfd9ab06b1fc8828d5cd30598b0918bc86a93a370c802ef0bff7739552678c2",
     "51f919f361d4935fac7da38063db0536c6c4dd899274d82091987e22d8e01534"
    ]
   },
@@ -31,6 +33,7 @@
    "fichier": "agents.html",
    "sha256": "7d9b41c9a5b98d68ba4201f28a32cbbda0feede9a2e10bc0ec92d6613f45a83c",
    "anciens": [
+    "e2288a542d841574870a8af8b51ccf8edbff69e440e1c3523cad25b468f7d0bc",
     "ed8221653b6c2100d6b813b6a17b39b86e0461f1f9378af81114c76e308edc89"
    ]
   },
@@ -39,6 +42,7 @@
    "fichier": "entretenir-la-base.html",
    "sha256": "16bc9ad380a83b5441adfe53f43a218d0b5a91e1a3801f32d34f12f0ed8e7ef5",
    "anciens": [
+    "73597ae9526ee52a52752eb95f57e9f65b2d6d37015d19e7b7d1e03075ab2565",
     "3c13b05ffa3d71cd96d250993d6a396a213e5c9f68aa253b395073d326965d99"
    ]
   },
@@ -46,13 +50,16 @@
    "titre": "Gérer la base",
    "fichier": "gerer-la-base.html",
    "sha256": "6e1f5faa76fe8e478f59da732c1ade079d5b92871a3db3f0d8299efcc20947b9",
-   "anciens": []
+   "anciens": [
+    "679a903fb79c09ff210345fb952b9afeb1a083dcc07d132d12c3b3d9cea7c821"
+   ]
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
    "sha256": "0ab3fc0feb83be1e43c3d5b2b67e8294286b5c493a0f4eeb3aececf9dfacc775",
    "anciens": [
+    "087b821152cc0a7af0e919c1d455cca6789ffd3eb57ef634d5aec26b670db89c",
     "3afc5b739395f7d8bc7d185345bc28b736d83bbdfdf9eeeddabc9165b891c71d"
    ]
   }

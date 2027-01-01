@@ -16,6 +16,7 @@
    "fichier": "guichet.html",
    "sha256": "4b9fdc189a558e63f7b1b8a46034169b2a594baa17782a804dcc4623c9596118",
    "anciens": [
+    "b16db490054c3715db0715ab1b7f0c223b8778e1786344d5315415225985bf3d",
     "5ad6d3640df60b3c2c2f17918e926704e497b7ca075870d8eafb29ab9d73c445"
    ]
   },
@@ -27,6 +28,7 @@
    "fichier": "seance.html",
    "sha256": "1e1db88614ae1f7f4f2292043aa33ff073085bf7b0a2eaae9428a96941b8fb6f",
    "anciens": [
+    "66477eca1a1d6b05ade4f80f15f2171b9279c8a36669c37621ff83d8119306ef",
     "6d244cc92d4a86b826d0fd8eb9ae55055585f4248729d6a8158cd1cd8e97979b"
    ]
   },
@@ -38,6 +40,7 @@
    "fichier": "cartes.html",
    "sha256": "181b01d025b50b17b27eeb168afe2561a29b4d02a1dd57c694db1df13e53f150",
    "anciens": [
+    "1f5a209d16f2a0896468a0b16790e503a85f14b0d7b7b550ca04d4000c944f54",
     "21aefa2e069085b90b3dd8b73ac5433a3303664f137abc26d590df39cf3924b6",
     "0e0bc07f40815ab5d2dc48eb9318f65e1942a96237cca01500ebe06868aedbd9"
    ]
@@ -50,6 +53,7 @@
    "fichier": "statistiques.html",
    "sha256": "37a73457eae54f831ffbf43da5a37f3d83c686ee39a335d8b2b49fabd2d6cfb3",
    "anciens": [
+    "2022bb013ff59b54d108f2289859b4a8e8a5c61337faf858074cf06b8402bad7",
     "c41c70c2165f23868a6aae372772806da5d8170de8d69263f5c483c253df5b4d",
     "efea125c0307837e4a1ef896b95d95c080eb84200842fe0613d53a43460b413a"
    ]
@@ -62,6 +66,7 @@
    "fichier": "evaluation.html",
    "sha256": "84352083ac7f6927cc0cc9e082ccf63914bbbeb5debae5cd8b4362dadbec079d",
    "anciens": [
+    "00ac8ed7a345f4cf5fc83e80f1160e78842f106bfb86c023fdf0705b7934b4b4",
     "126726c133b161cb8ff2fe924bb16572a1c56dfc2163b6d8ae680c41bca195ed",
     "9c082b62463cfe0411a46b7b4e7680de967eecaea8eadfd0fb4d8b5abb076a41",
     "ef5da6438ee05af4205055bb9fafcc3fe47bda27bbadaf784741555d182323e3"
@@ -72,6 +77,7 @@
    "fichier": "structures.html",
    "sha256": "74fdf67e16faae43ff1307dc7f9ebd20df295799260f8018bb28a41caf1d5a54",
    "anciens": [
+    "5a2b145bf13bcd3933c41382cb9dc2cbe8f209fe41af5f17e750db981e236d1a",
     "976a0f783e0add577e600ac828311b882398f91d0b7afec25c900b2bc908755f"
    ]
   },
@@ -80,6 +86,7 @@
    "fichier": "credits-et-baremes.html",
    "sha256": "0cd914149a894fb541df8331d35692d9293789d79e6146ef4e5b537dd4e58b60",
    "anciens": [
+    "0a051ac2c877baa75a1123ee08389737d7731dfd8505f766e00b686e9d554f2a",
     "355d853811824f5d732af4f7289088e0b2eb52c83aac1253739ae7f80b51286f"
    ]
   },
@@ -88,6 +95,7 @@
    "fichier": "la-collectivite.html",
    "sha256": "804ea868092a3fa1fa6006cf38fc732ee3af15cab3df8ef5ea7dcdb948f4eac2",
    "anciens": [
+    "e50bb70bc70ad8b6dfeb499eeccb54f129f4c109b7c0b3f88f9612722b390622",
     "e102bfdc7f7f1882ea4a0323c1860fe522c14723662bc40d4801a7fe0a4b774c"
    ]
   },
@@ -96,6 +104,8 @@
    "fichier": "entretenir-la-base.html",
    "sha256": "2d142aaab2cd9032179ddae8966f6faf43defc4bf0760a44d6facab7b5e8fd0e",
    "anciens": [
+    "819c6e764e7d83dcec17d25c32325bf35c5f4d564f28f5cb86c2e0c3f700a8e5",
+    "f1adcec6297a3a073639aaaaf07e01d1b51c0cce252ec2df959aceaf8f883aff",
     "25ffcc9bfc00dee26ed35be23462bcbe9cded4f57e23a17652d03fda57097667",
     "3ebebc81498d4043c29413b3060b3ed21a6fefef519a05134ffa639196457018",
     "3bf55add219028cd112b13408124334fa25ba07c7f030fd2875a8c8f76357d67",
@@ -109,6 +119,7 @@
    "fichier": "gerer-la-base.html",
    "sha256": "5c577eb31ababd8be266daaa3a4cc5dd382f3974d804f2bcae9b072c975b3b0e",
    "anciens": [
+    "f8f732d7f565f686959e4a4ca1e0fd70c70004073d5e4fb93ed7e6e1d61366fa",
     "8800592fefc5aca12f9f958d97071d7fcb01c664f512f4a560a4bf42522546a5",
     "02e16b4176426e61d97abbb3d8d31794b769666df876e2a0252b4ec9387c709c"
    ]
@@ -118,6 +129,8 @@
    "fichier": "listes-et-reglages.html",
    "sha256": "6083f84e133030a4d609b211ef3fd037f8068693059e4ffba1cf1c7095f656b7",
    "anciens": [
+    "fb7c995c3349a4f670b914572daccc47beed948801892a8f933826bb438a78c5",
+    "9ffca5fde0b4826d3f9a3eece44435de23b8402c81ac6b0f1c3d8bec3335f83a",
     "7804b77a88f88a9a76b27a65f3668d0e1a586f2f46ce9e03ac54ea78b80fab6f",
     "f71461565f01aafd3766a3201a9359e336e8e731a2a8ef49f50da5c8fe8ff40c",
     "c7420bdeda105ed2952ae4386186da19a40b5fb858e5e7bbf0510e59a9b2423d"

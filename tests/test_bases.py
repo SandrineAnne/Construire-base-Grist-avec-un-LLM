@@ -65,3 +65,26 @@ def test_une_base_partagee_sur_grist_s_ouvre_en_copie():
         assert re.fullmatch(r'https://docs\.getgrist\.com/\w+/[\w-]+/m/fork', c['grist']), c['id']
         for f in ('index.html', 'bases/README.md', f"bases/{c['id']}/README.md", 'docs/demonstrations.md'):
             assert c['grist'] in (RACINE / f).read_text(encoding='utf-8'), (c['id'], f)
+
+
+def test_toute_version_publiee_est_reconnue():
+    """« Entretenir la base » compare chaque écran installé aux empreintes de « versions.json ». Une version oubliée passe pour un écran modifié sur place, et n'est plus jamais mise à jour : c'est arrivé aux onze bases, puis à une base bien réelle."""
+    import hashlib, sqlite3, subprocess, tempfile
+    g = lambda *a: subprocess.run(['git', *a], cwd=RACINE, capture_output=True)
+    if g('rev-parse', '--is-shallow-repository').stdout.strip() != b'false':
+        import pytest
+        pytest.skip('historique du dépôt absent')
+    oubliees = []
+    for v in sorted((RACINE / 'bases').glob('*/ecrans/versions.json')):
+        b = v.parent.parent.name; V = json.loads(v.read_text(encoding='utf-8')); L = V.get('tout') or V['ecrans']; p = f'construire-base-grist/assets/bases-types/{b}.grist'
+        for c in g('log', '--format=%h', '--', p).stdout.decode().split():
+            o = g('show', f'{c}:{p}').stdout
+            if not o:
+                continue
+            with tempfile.NamedTemporaryFile(suffix='.grist') as f:
+                f.write(o); f.flush(); q = sqlite3.connect(f.name); R = q.execute("select options from _grist_Views_section where parentKey = 'creator'").fetchall(); q.close()
+            for (x,) in R:
+                h = json.loads(x).get('html') or ''; t = (re.search('<title>([^<]*)', h) or ['', ''])[1]; e = next((e for e in L if t == e['titre'] or t in (e.get('autres') or [])), None); s = hashlib.sha256(h.encode()).hexdigest()
+                if e and s != e['sha256'] and s not in e['anciens']:
+                    oubliees.append((b, c, t))
+    assert not oubliees, f'{len(oubliees)} écrans publiés que la mise à jour ne reconnaîtrait pas : ajouter leur empreinte à « anciens ». {oubliees[:5]}'

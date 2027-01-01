@@ -8,6 +8,7 @@
 - **Les semaines types se retrouvent seules** : les semaines qui se ressemblent sont réunies, le reste est noté jour par jour.
 - **Vérifié avant, relu après** : le total du fichier est comparé à ce qui a été lu, puis chaque journée est relue dans la base. Repasser le même fichier n'ajoute rien. Tout peut se retirer d'un clic tant que la page reste ouverte.
 - **Corrigé** : quand une mise à jour changeait aussi « Entretenir la base », Grist rechargeait cette page avant la fin, et une page nouvelle n'arrivait qu'au second clic. Elle se remplace maintenant en dernier, et redit le résultat. Depuis la 1.2.0, il faut encore deux clics.
+- **Corrigé, dans les onze bases** : des écrans pourtant publiés n'étaient plus reconnus par « Entretenir la base », qui les croyait modifiés sur place et les laissait en l'état. Leurs empreintes sont ajoutées, et un essai relit toutes les versions de l'historique. Une base restée en partie ancienne se complète en cherchant de nouveau une mise à jour.
 - Tests : six formes de plannings inventés, comparées jour par jour à ce qu'elles devaient dire, avec un Grist simulé et dans un vrai Grist ; une équipe de trente personnes, 10 950 journées, écrites et relues en moins de deux secondes.
 - **Connu** : aucun vrai fichier de collectivité n'a encore été repris. Les couleurs d'une mise en forme conditionnelle ne se lisent pas, ni un ancien .xls, ni un horaire qui passe minuit. Un numéro n'est pas un anonymat.
 

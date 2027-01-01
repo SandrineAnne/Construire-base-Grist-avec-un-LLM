@@ -20,6 +20,7 @@
    "fichier": "ce-qui-arrive.html",
    "sha256": "cd9d183d65f6bcfe8cfce590d16f06a04dee67e0934cc1a5cda1b7b4356e8657",
    "anciens": [
+    "13493421ea545f94c1ba28870114042100dc608092f008ec2b2a87a565948c05",
     "4a23da3e3e988bc8ff9917ccf5f47600df6f7787f358586a53e025fe4c5af495"
    ]
   },
@@ -28,6 +29,7 @@
    "fichier": "anomalies.html",
    "sha256": "19731f7346241108425c808d15610d1ffd5c4d6c72ae8985a392bd9db46e2431",
    "anciens": [
+    "edf234170e45f19342a2df07013c2fb6a420bd70054ed30dc9d9b6e5674991eb",
     "e6f2dc0b4840ad7d50f4380e30088fd882332bcc96dc9bff2a23e1949ba41365"
    ]
   },
@@ -44,6 +46,7 @@
    "fichier": "connaitre-un-site.html",
    "sha256": "64e7fca461206855209f524cdb44d215c3744cb0183449444536e5d749dc554d",
    "anciens": [
+    "357cabb03a9fea5daef65f8ca73ae94b6e9ea0b2c77d5b6a4e51c1180b2d9847",
     "adf588cf3074a9de150d3497211085156392993062bbdae33ba4cc214e6c7972"
    ]
   },
@@ -79,6 +82,8 @@
    "fichier": "rendre-compte.html",
    "sha256": "bb06579efabfd503459bf0420ec794cfeed77014c90e8880fe46fa4d3a2cd0f9",
    "anciens": [
+    "c0ba0a9d78b3af0194a405c34b00ca8ffa486e4086726b0d4afd11355f205d26",
+    "7d06acfccc8741e34ac0038c618b6e190c0f507fa0546f25d5405da94236190a",
     "810c6de58eb85edb25ecf50bf5623a2f17f1f849afa9eb65918a43bd34fbb30d"
    ]
   },
@@ -87,6 +92,7 @@
    "fichier": "entretenir-la-base.html",
    "sha256": "ee13f15326052be0a6d31ea9db247ef98e7b73da19047782eb0d1f37ab780ac7",
    "anciens": [
+    "efa220a3ca9badedae074e2145e37fdd6bc4420ac916634427f4b86b9ee76ceb",
     "b59f74a9a9479fb496796af2d9c57df4800772507851395db8db28f826412de1"
    ]
   },
@@ -94,13 +100,16 @@
    "titre": "Gérer la base",
    "fichier": "gerer-la-base.html",
    "sha256": "d237ff5f100d11678c58fa55e76199022f126813c6c6e92d0d6457d386212dfd",
-   "anciens": []
+   "anciens": [
+    "bd54c7d039fd7059b08a64e86bb059e1a4a95f1a1f99780f94bb947fe426f360"
+   ]
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
    "sha256": "de7db25bb5a4cbeeab2eb8b1525956c73ef43384d5127fe7e2da27b003f9d09e",
    "anciens": [
+    "2cf7cb465235fcc0f7051c45bec573d1b96fe46c2ca6069d1a0bf88464d7c4b2",
     "b1c18704a1d8f99bd78830f4a69ec7bcf15b62fdb09ecb065951bb9035ec7cd5"
    ]
   }

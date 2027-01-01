@@ -20,6 +20,7 @@
    "fichier": "suivre-le-parc.html",
    "sha256": "b067552ddbc2095f5dbdb13385e74d903e02c95b281c461cb31d52f34343b0b1",
    "anciens": [
+    "d5c1dcf8a077ffd49d3925273e0cc64b6bd64ba1ff884324c9d080872acec4f5",
     "d3327bb03fe3385f948a979d99d4ce3d832cd013630b8456126c1b19e13c18db"
    ]
   },
@@ -28,6 +29,7 @@
    "fichier": "problemes-signales.html",
    "sha256": "65f843949b2a9b1849dbc85f606248c91487a2cb67d49c941f3e8df27540bfd1",
    "anciens": [
+    "7d95c1fa593367a4c4f1187be37632137e0972a70e6c04cee3c459aed9cc5cbd",
     "f8212e0c8ea7262cee2d71881e262fba8a2d37a8e66715f46127ab5e712b1bca"
    ]
   },
@@ -39,6 +41,8 @@
    "fichier": "rendre-compte.html",
    "sha256": "826082bdaba43abae5c9f987d279f2734fa87b239b705cd322ed258473778539",
    "anciens": [
+    "bea10e2a11b00b6e1a40faaf636d9eb169e228c71e889bdedc079a2ed4d2e9ec",
+    "da30edd5fba9461d1e025b2e7233f00d0a0a92a8d6b71443540bb6bda68d7dcd",
     "991847f2b39e7502391f8adb0627dc75c5ecab271ab0095a9412b1794eee9156"
    ]
   },
@@ -47,6 +51,7 @@
    "fichier": "entretenir-la-base.html",
    "sha256": "f5aae6331dff8ae25c4be39e21a4cfcfe9ccf501b60baca7aeccb4c3635bef8e",
    "anciens": [
+    "9a114c931a1f3be413e7f706d1685a69936946680aa23795a0a84e5b48111cd4",
     "6830e1446af04f2c888b16bb10b76f15a825a4ecd3721baf8ac257b235ff256a"
    ]
   },
@@ -54,13 +59,16 @@
    "titre": "Gérer la base",
    "fichier": "gerer-la-base.html",
    "sha256": "17baef17b15b72e738a77c8f34396438272522afa9859965796add6776100185",
-   "anciens": []
+   "anciens": [
+    "c355f8cf471250b2edf721039d8179b803562f793eb41142b277b45dd024e1f1"
+   ]
   },
   {
    "titre": "Listes et réglages",
    "fichier": "listes-et-reglages.html",
    "sha256": "bfe871dc94f8e3b097c48dbd68f48776978817a18ef9daf09166d85baf4cd37f",
    "anciens": [
+    "4771da6002162a1d067b14a86e4360a93f0843fb5a70f4cfc043de2527df53f0",
     "a898e303c04906d73d735c131a52747339f7348b2ac71ed7d3df70b01423b617"
    ]
   }
